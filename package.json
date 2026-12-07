@@ -1,0 +1,18 @@
+{
+  "name": "cookapli-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cookapli en appli mobile (Capacitor) : code dans src/ (cookapli, friscan, recettes)",
+  "scripts": {
+    "assembler": "powershell -ExecutionPolicy Bypass -File scripts/assembler.ps1",
+    "sync": "npm run assembler && npx cap sync android",
+    "android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor-community/speech-recognition": "^8.0.0",
+    "@capacitor-community/text-to-speech": "^8.0.2",
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/cli": "^9.1.0",
+    "@capacitor/core": "^9.1.0"
+  }
+}

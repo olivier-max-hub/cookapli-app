@@ -1,0 +1,17 @@
+{
+  "id": "/friscan/",
+  "name": "Cookapli – Mes réserves",
+  "short_name": "Mes réserves",
+  "description": "Tes réserves (frigo et placard) et des recettes simples et rapides avec ce que tu as.",
+  "lang": "fr",
+  "start_url": "/friscan/",
+  "scope": "/friscan/",
+  "display": "standalone",
+  "background_color": "#eef8fb",
+  "theme_color": "#0f6b78",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

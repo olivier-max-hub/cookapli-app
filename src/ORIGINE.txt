@@ -1,0 +1,5 @@
+Code repris le 07/12/2026 depuis les dépôts du site (qui ne sont plus modifiés) :
+- cookapli : commit 3565dcd
+- friscan : commit 3e59611
+- recettes : commit 0587eecb
+Les voix des chefs (audio/) restent sur le site en ligne : https://olivier-max-hub.github.io/recettes/audio/

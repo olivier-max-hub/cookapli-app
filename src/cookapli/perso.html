@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b78">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Mes options · Cookapli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Economica:ital,wght@0,400;0,700;1,400;1,700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#eef8fb;--wash1:#f1fafc;--wash2:#e6f6f7;--wash3:#eaf5fb;--card:#fff;--line:#d3e6ea;--ink:#1f2a24;
+  --acc:#0f6b78;--acc-deep:#0b4f59;--acc-pale:#e3f6f8;--on:#fff;--sh-card:0 2px 8px rgba(0,0,0,.1);--sh-header:0 2px 10px rgba(0,0,0,.15);
+  --font:Nunito,"Segoe UI",Arial,sans-serif;color-scheme:light;
+}
+html{font-size:112.5%}
+*,*::before,*::after{box-sizing:border-box}
+small,.note{font-weight:700;color:#000}
+body{margin:0;color:var(--ink);font:1rem/1.5 var(--font);background:linear-gradient(160deg,var(--wash1),var(--wash2) 55%,var(--wash3)) fixed,var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--acc);z-index:10}
+.wrap{max-width:700px;margin:0 auto}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+:where(a,button):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--acc);color:var(--on);box-shadow:var(--sh-header);padding-block:10px 14px}
+.hdr a.back{display:inline-flex;align-items:center;min-height:44px;color:var(--on);font-weight:700;font-size:1.1rem;text-underline-offset:3px}
+.hdr a.back:focus-visible{outline-color:var(--on)}
+.hdr h1{margin:0;font-size:1.9rem;line-height:1.1}
+main{padding-block:16px 40px}
+section{display:grid;gap:10px;margin-bottom:22px}
+h2{margin:0;font-size:1.45rem;color:var(--acc)}
+p{margin:0}
+.profils{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.prof{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:84px;padding:12px;border-radius:20px;border:1px solid var(--line);background:var(--card);font:inherit;text-align:left;cursor:pointer;color:#000;box-shadow:var(--sh-card)}
+.prof b{font-size:1.15rem;line-height:1.1}
+.prof[aria-pressed="true"]{background:var(--acc-pale);border:3px solid var(--acc)}
+.blocs{display:grid;gap:6px}
+.bl{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:16px;background:var(--card);box-shadow:var(--sh-card)}
+.bl.off{background:#e4ecee;box-shadow:none}
+.sw{width:64px;height:44px;border:0;background:transparent;padding:0;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}
+.sw i{display:block;position:relative;width:56px;height:32px;border-radius:99px;background:#9aaeb3}
+.sw i::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.sw[aria-pressed="true"] i{background:var(--acc)}
+.sw[aria-pressed="true"] i::after{left:28px}
+.bl .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.bl .t b{font-size:1.1rem;line-height:1.15;color:#000}
+.bl .t small{font-size:.85rem}
+.bl .t a{color:var(--acc);font-weight:700;font-size:.9rem;text-underline-offset:2px}
+.new{display:inline-block;background:#d9ab3a;color:#000;border-radius:99px;padding:0 8px;font-size:.8rem;font-weight:700;margin-left:6px}
+.ar{width:44px;height:44px;border-radius:99px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}
+.ar:disabled{cursor:default;background:#eef3f4}
+.btns{display:grid;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border:1px solid var(--acc);border-radius:99px;background:var(--acc);color:var(--on);font:inherit;font-size:1.15rem;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.alt{background:var(--card);color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);width:min(520px,calc(100% - 32px));display:flex;align-items:center;gap:12px;background:#fff;color:#1f2a24;border:1px solid #d3e6ea;border-left:6px solid #0f6b78;border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 10px 28px rgba(15,107,120,.25);font-size:1.05rem;line-height:1.3;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:30}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast::before{content:"✓";flex:none;width:28px;height:28px;border-radius:50%;background:#0f6b78;color:#fff;display:grid;place-items:center;font-weight:700}
+#toast>span{flex:1}
+#toast button{flex:none;border:1px solid #0f6b78;background:#e3f6f8;color:#0b4f59;border-radius:99px;padding:6px 14px;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#toast,.sw i::after{transition:none}}
+.filtres{display:grid;gap:6px}
+.filtres h3{margin:6px 0 0;font-size:1.05rem;color:var(--acc-deep,#0b4f59)}
+.fl{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--card);box-shadow:var(--sh-card);cursor:pointer}
+.fl input{width:24px;height:24px;accent-color:#1f9d55;flex:none;margin:0}
+.fl span{display:flex;flex-direction:column;line-height:1.2}
+.fl b{font-size:1.08rem;color:#000}.fl small{font-size:.85rem}
+.avert{background:#fff6e0;border:1px solid #e9c44a;border-radius:14px;padding:10px 12px;font-size:.92rem;color:#3a2a00}
+html{font-size:14px}
+h2{font-size:1.25rem!important}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:99px;padding:8px 14px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;min-height:44px}
+.pchip[aria-pressed="true"]{background:var(--acc);color:#fff}
+.vlist{list-style:none;margin:0;padding:0 2px;display:flex;flex-direction:column}
+.vlist li{border-bottom:1px solid rgba(15,107,120,.14)}.vlist li:last-child{border-bottom:0}
+.vl{display:flex;align-items:center;gap:12px;padding:10px 2px;cursor:pointer}
+.vl-i{flex:none;width:28px;text-align:center;font-size:1.25rem;line-height:1}
+.vl-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.vl-t b{font-size:1.05rem;font-weight:800;color:#0b4f59;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vl-t small{font-size:.86rem;color:#3d5559;font-weight:600}
+.vl-c{flex:none;width:26px;height:26px;margin:0;accent-color:#1f9d55;cursor:pointer}
+.avert{background:#fff6e0;border:1px solid #e9c44a;border-radius:14px;padding:10px 12px;font-size:.92rem;color:#3a2a00}
+section[hidden]{display:none}
+</style>
+</head>
+<body>
+<header class="hdr gut">
+  <div class="wrap">
+    <div class="toprow" style="display:flex;align-items:center;gap:8px"><a class="back" href="./">← Cookapli</a></div>
+    <h1>Mes outils</h1>
+  </div>
+</header>
+<main class="gut">
+  <div class="wrap" id="mesOutils"></div>
+</main>
+<script src="onglets.js?v=10"></script>
+<script src="accueil.js?v=18"></script>
+<script src="filtres.js?v=3"></script>
+<script src="mesoutils.js?v=13"></script>
+<script src="../friscan/data.js?v=26"></script>
+<script src="commentaire.js?v=7" data-context="Cookapli · Mes outils" defer></script>
+<script>CookMesOutils.monter(document.getElementById("mesOutils"))</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
+</body>
+</html>

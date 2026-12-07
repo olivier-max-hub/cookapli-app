@@ -1,0 +1,1703 @@
+{
+"v": 3,
+"note": "Classement batch cooking validé par Olivier le 18/11/2026. Les préparations ne sont jamais utilisées. Recettes vegan ajoutées le 22/11/2026.",
+"recettes": [
+{
+"n": "Flan au Butternut",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Végétarien"
+},
+{
+"n": "Pâté de foies de volailles",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout",
+"prot": "Porc"
+},
+{
+"n": "Salade Coleslaw",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "cru",
+"saison": "tout",
+"prot": "Végétarien"
+},
+{
+"n": "Salade de Lentilles au Yaourt à la Grecque",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Végétarien"
+},
+{
+"n": "Salade de Poulet à l'Orientale",
+"src": "livre",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "tout",
+"prot": "Volaille",
+"fin": "Garder la salade et les amandes à part ; assembler et assaisonner au moment de servir."
+},
+{
+"n": "Salade de Radis à l'asiatique",
+"src": "livre",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "ete",
+"prot": "Végétarien",
+"fin": "Garder la sauce à part ; assaisonner au moment de servir."
+},
+{
+"n": "Soupe de Butternut, Crème de Coco et Curry",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Végétarien"
+},
+{
+"n": "Terrine d'été à la ratatouille et au chèvre",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Végétarien"
+},
+{
+"n": "Velouté de Petits Pois à la menthe",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Végétarien"
+},
+{
+"n": "Endives aux Noix et au Roquefort",
+"src": "livre",
+"type": "entree",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "cru",
+"saison": "hiver",
+"prot": "Végétarien"
+},
+{
+"n": "Tartare de Saumon fumé",
+"src": "livre",
+"type": "entree",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "cru",
+"saison": "tout",
+"prot": "Poisson"
+},
+{
+"n": "Ballotin de foie gras de canard",
+"src": "livre",
+"type": "entree",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Volaille"
+},
+{
+"n": "Coq au vin Simone",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Volaille"
+},
+{
+"n": "Jambalaya",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Volaille"
+},
+{
+"n": "Quiche au Camembert, Lardons et Pommes de Terre",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Porc"
+},
+{
+"n": "Fricassée de Crevettes au Curry, Poivrons, Ail et Gingembre",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Fruits de mer",
+"fin": "Réchauffer à la poêle 3 min, sans recuire les crevettes."
+},
+{
+"n": "Salade de Poulet à la Coriandre",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Volaille",
+"fin": "Garder la sauce et la coriandre à part ; assembler au moment de servir."
+},
+{
+"n": "Viande sautée façon thaïlandaise",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Volaille",
+"fin": "Réchauffer à la poêle bien chaude 3 à 4 min."
+},
+{
+"n": "Filet Mignon en croûte sauce St Agur",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "four",
+"saison": "tout",
+"prot": "Porc"
+},
+{
+"n": "Cassolette de Noix de Saint Jacques et Fruits de Mer",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Fruits de mer"
+},
+{
+"n": "Huîtres chaudes au Sabayon",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Fruits de mer"
+},
+{
+"n": "Vols au Vent aux Fruits de Mer",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Fruits de mer"
+},
+{
+"n": "Courgettes Farcies Façon Bolognaise",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Bœuf"
+},
+{
+"n": "Gratin de Patates Douces et Montbéliard",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Porc"
+},
+{
+"n": "La tourte du vendangeur",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Porc"
+},
+{
+"n": "Poêlée de courge butternut et de poulet",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Volaille"
+},
+{
+"n": "Quiche Norvégienne au Saumon et au Poireau",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Poisson"
+},
+{
+"n": "Samoussas au Poulet et au Curcuma",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout",
+"prot": "Volaille"
+},
+{
+"n": "Beignets de Crevettes à la Chinoise",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "friture",
+"saison": "tout",
+"prot": "Fruits de mer"
+},
+{
+"n": "Hamburger Maison",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Bœuf"
+},
+{
+"n": "Clafoutis Carottes et Poireaux",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Végétarien"
+},
+{
+"n": "Gâteau invisible aux Pommes de terre et au Comté",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Végétarien"
+},
+{
+"n": "Quiche Sans Pâte Courgette & Chèvre",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Végétarien"
+},
+{
+"n": "Tarte sans pâte aux courgettes",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Végétarien"
+},
+{
+"n": "Boulettes de Patate Douce (Thaï street food)",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Végétarien",
+"fin": "Réchauffer 10 min au four à 180 °C pour qu'elles restent croustillantes."
+},
+{
+"n": "Accra végétariens aux Oignons",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": true,
+"cuisson": "friture",
+"saison": "tout",
+"prot": "Végétarien",
+"fin": "Réchauffer 8 min au four à 200 °C (pas au micro-ondes)."
+},
+{
+"n": "Nems végétariens",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": true,
+"cuisson": "friture",
+"saison": "tout",
+"prot": "Végétarien",
+"fin": "Réchauffer 10 min au four à 200 °C pour qu'ils restent croustillants."
+},
+{
+"n": "Patate douce au four, Chèvre et Miel",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Porc",
+"fin": "Ajouter le chèvre et le miel, puis passer 10 min au four."
+},
+{
+"n": "Tarte à la tomate et à la moutarde",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Végétarien",
+"fin": "Réchauffer 10 min au four à 180 °C pour garder la pâte croustillante."
+},
+{
+"n": "Tarte Tomate & Moutarde à l'ancienne",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Végétarien",
+"fin": "Réchauffer 10 min au four à 180 °C pour garder la pâte croustillante."
+},
+{
+"n": "Tarte à la Courgette et aux Oignons",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Porc",
+"fin": "Réchauffer 10 min au four à 180 °C."
+},
+{
+"n": "Tatin d'Endives au Roquefort et aux Noix",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Végétarien",
+"fin": "Réchauffer 10 min au four à 180 °C."
+},
+{
+"n": "Courge Butternut, Pois Chiches et Curry rouge",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver"
+},
+{
+"n": "Flan aux légumes d'été",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "ete"
+},
+{
+"n": "Flan de Courgettes",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "ete"
+},
+{
+"n": "Flan de Courgette au Chèvre Frais",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "ete"
+},
+{
+"n": "Gâteau de Pommes de Terre",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver"
+},
+{
+"n": "Poêlée d’hiver aux endives, pommes de terre et carottes",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver"
+},
+{
+"n": "Poêlée d’hiver au brocoli, carottes et pommes de terre",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver"
+},
+{
+"n": "Nids de Pommes de Terre, Fromage & Lardons",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "possible",
+"congele": true,
+"cuisson": "four",
+"saison": "tout",
+"fin": "Réchauffer 8 min au four à 200 °C."
+},
+{
+"n": "Poêlée de Patates Douces Sautées",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver",
+"fin": "Réchauffer à la poêle ; ajouter le persil au moment de servir."
+},
+{
+"n": "Poêlée de riz aux poireaux, champignons et parmesan",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver",
+"fin": "Réchauffer à la poêle avec un filet d'eau ; parmesan au moment de servir."
+},
+{
+"n": "Riz Cantonnais",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"fin": "Réchauffer à la poêle bien chaude, à cœur."
+},
+{
+"n": "Beignets de Courgette à la Grecque",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "friture",
+"saison": "ete"
+},
+{
+"n": "Frites de patates douces croustillantes",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver"
+},
+{
+"n": "Cake aux Pistaches",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Carrot Cake et son glaçage",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Cheesecake au citron sans cuisson",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "cru",
+"saison": "tout"
+},
+{
+"n": "Cheesecake aux Pistaches",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Crème onctueuse au chocolat",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout"
+},
+{
+"n": "Crème Brulée à la Chicorée",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Crème brûlée",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Flan Pâtissier",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Flan Poires et Chocolat",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver"
+},
+{
+"n": "Fondant aux pommes et mascarpone",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver"
+},
+{
+"n": "Gâteau au Chocolat et Courgette",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "ete"
+},
+{
+"n": "Gâteau invisible aux pommes (1)",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver"
+},
+{
+"n": "Gâteau invisible aux pommes (2)",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver"
+},
+{
+"n": "Gâteau aux Pommes et aux Noix",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver"
+},
+{
+"n": "Gâteau au potimarron, noix et pommes",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver"
+},
+{
+"n": "Gâteau d'automne, Pommes et Noix",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver"
+},
+{
+"n": "Gâteau au Yaourt et Coco",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Gâteau allemand au fromage blanc",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Gâteau Antillais Ananas et Rhum",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Gâteau au Citron et à la Ricotta, glaçage aux Pistaches grillées",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Gâteau aux Noix",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver"
+},
+{
+"n": "Mousse au chocolat Aquafaba",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "tout"
+},
+{
+"n": "Muffins marbrés au chocolat corsé",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Semoule au lait",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout"
+},
+{
+"n": "Tarte au Fromage Blanc",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Tirami su",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "tout"
+},
+{
+"n": "Tarte à la Rhubarbe",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "ete"
+},
+{
+"n": "Tarte au Sucre",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Tartelette Pomme et Amandes",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver"
+},
+{
+"n": "Crème au Chocolat aux œufs durs",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "tout"
+},
+{
+"n": "Nougat glacé",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "cru",
+"saison": "tout"
+},
+{
+"n": "Quatre-Quarts",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Gâteau nuage au chocolat",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Gâteau Forêt Noire",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "tout"
+},
+{
+"n": "Chili con carne express",
+"src": "friscan",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Bœuf"
+},
+{
+"n": "Dal de lentilles coco",
+"src": "friscan",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Végétarien"
+},
+{
+"n": "Poulet curry-coco",
+"src": "friscan",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Volaille"
+},
+{
+"n": "Poêlée façon ratatouille et feta",
+"src": "friscan",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Végétarien"
+},
+{
+"n": "Pâtes à l’aubergine (alla Norma)",
+"src": "friscan",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Végétarien",
+"fin": "Cuire les pâtes le jour même ; réchauffer la sauce, ricotta et parmesan au moment de servir."
+},
+{
+"n": "Pâtes sauce tomate à l’ail",
+"src": "friscan",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Végétarien",
+"fin": "Cuire les pâtes le jour même ; réchauffer la sauce."
+},
+{
+"n": "Salade de quinoa",
+"src": "friscan",
+"type": "plat",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Végétarien"
+},
+{
+"n": "Aubergines rôties au yaourt",
+"src": "friscan",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Végétarien",
+"fin": "Réchauffer les aubergines ; ajouter la sauce au yaourt et les herbes au moment de servir."
+},
+{
+"n": "Chou-fleur rôti aux épices",
+"src": "friscan",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Végétarien",
+"fin": "Réchauffer 10 min au four ; ajouter le yaourt et les herbes au moment de servir."
+},
+{
+"n": "Tarte fine tomate-moutarde",
+"src": "friscan",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Végétarien",
+"fin": "Réchauffer 8 min au four à 200 °C pour garder la pâte croustillante."
+},
+{
+"n": "Shakshuka",
+"src": "friscan",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Végétarien",
+"fin": "Réchauffer la sauce préparée à l'avance et y cuire les œufs."
+},
+{
+"n": "Poêlée de courgettes à la feta",
+"src": "friscan",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Végétarien",
+"fin": "Réchauffer les courgettes ; ajouter la feta et le citron au moment de servir."
+},
+{
+"n": "Tofu sauté aux légumes",
+"src": "friscan",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Végétarien",
+"fin": "Réchauffer à la poêle ; cuire le riz le jour même ou le réchauffer à cœur."
+},
+{
+"n": "Nouilles sautées au poulet",
+"src": "friscan",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Volaille",
+"fin": "Réchauffer à la poêle avec un filet d'eau."
+},
+{
+"n": "Pommes de terre sautées aux lardons",
+"src": "friscan",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Porc",
+"fin": "Réchauffer à la poêle pour qu'elles redeviennent dorées ; persil au moment de servir."
+},
+{
+"n": "Saucisses fumées et pommes de terre rissolées",
+"src": "friscan",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Porc",
+"fin": "Réchauffer à la poêle 5 min."
+},
+{
+"n": "Côtes de porc à la moutarde",
+"src": "friscan",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Porc",
+"fin": "Réchauffer la viande dans sa sauce ; cuire les pâtes le jour même."
+},
+{
+"n": "Velouté de courgette au fromage frais",
+"src": "friscan",
+"type": "entree",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Végétarien"
+},
+{
+"n": "Velouté de courge",
+"src": "friscan",
+"type": "entree",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Végétarien"
+},
+{
+"n": "Salade de riz",
+"src": "friscan",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Poisson",
+"fin": "Assaisonner au moment de servir ; ajouter les œufs durs écalés le jour même."
+},
+{
+"n": "Salade de pâtes au thon",
+"src": "friscan",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Poisson",
+"fin": "Assaisonner au moment de servir."
+},
+{
+"n": "Poireaux vinaigrette",
+"src": "friscan",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Végétarien",
+"fin": "Garder la vinaigrette à part ; assaisonner au moment de servir."
+},
+{
+"n": "Houmous express",
+"src": "friscan",
+"type": "entree",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "cru",
+"saison": "tout",
+"prot": "Végétarien"
+},
+{
+"n": "Purée de patate douce",
+"src": "friscan",
+"type": "accompagnement",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver"
+},
+{
+"n": "Haricots verts à l’ail",
+"src": "friscan",
+"type": "accompagnement",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "ete",
+"fin": "Réchauffer à la poêle avec le beurre ; ajouter les fruits secs au moment de servir."
+},
+{
+"n": "Brocoli sauté à l’ail, sauce soja",
+"src": "friscan",
+"type": "accompagnement",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver",
+"fin": "Réchauffer à la poêle 2 min ; sésame au moment de servir."
+},
+{
+"n": "Riz sauté aux œufs",
+"src": "friscan",
+"type": "accompagnement",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"fin": "Réchauffer à la poêle bien chaude, à cœur."
+},
+{
+"n": "Yaourt pomme-cannelle",
+"src": "friscan",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver"
+},
+{
+"n": "Poires au chocolat",
+"src": "friscan",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver"
+},
+{
+"n": "Salade de fruits",
+"src": "friscan",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "tout"
+},
+{
+"n": "Tiramisu express en verrine",
+"src": "friscan",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "tout"
+},
+{
+"n": "Velouté de potimarron au lait de coco et gingembre",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Houmous maison crémeux et crudités croquantes",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "cru",
+"saison": "tout",
+"prot": "Vegan",
+"fin": "Couper les crudités au moment de servir."
+},
+{
+"n": "Bruschettas méditerranéennes aux tomates confites et basilic",
+"src": "livre",
+"type": "entree",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Soupe miso traditionnelle au tofu soyeux et algues wakamé",
+"src": "livre",
+"type": "entree",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Tartare d'avocat, mangue et coriandre fraîche",
+"src": "livre",
+"type": "entree",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "cru",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Carpaccio de courgettes au citron, pignons et levure maltée",
+"src": "livre",
+"type": "entree",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "cru",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Velouté de lentilles corail à l'indienne",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Salade de pois chiches méditerranéenne façon « Thon » (Chickpea Tuna)",
+"src": "livre",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Gaspacho andalou classique et croûtons à l'ail",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "cru",
+"saison": "ete",
+"prot": "Vegan",
+"fin": "Préparer les croûtons au moment de servir."
+},
+{
+"n": "Minestrone italien aux haricots blancs et légumes de saison",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan",
+"fin": "Cuire les pâtes au moment de servir."
+},
+{
+"n": "Houmous de betterave",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "cru",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Soupe crémeuse aux haricots blancs",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Velouté de carottes au gingembre",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Salade méditerranéenne de pois chiches",
+"src": "livre",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Soupe poireaux-pommes de terre",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Rillettes végétales lentilles-noix",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Bouillon thaï aux nouilles de riz",
+"src": "livre",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan",
+"fin": "Cuire les nouilles de riz au moment de servir."
+},
+{
+"n": "Velouté de butternut aux lentilles corail",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Dhal de lentilles corail crémeux et riz basmati",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Chili sin carne aux haricots rouges et protéines de soja",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Curry vert thaï aux légumes croquants et tofu doré",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Bolognaise végétale aux lentilles vertes et champignons",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan",
+"fin": "Cuire les pâtes au moment de servir."
+},
+{
+"n": "Pad Thaï végétal au tofu mariné et cacahuètes",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Risotto crémeux aux champignons forestiers et thym",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Poêlée de gnocchis croustillants aux légumes rôtis et pesto vert",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Tagliatelles crémeuses aux champignons",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Lasagnes fondantes aux épinards, « ricotta » de tofu et sauce tomate",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Hachis Parmentier végétal aux lentilles et patates douces",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Bourguignon de champignons et tofu fumé au vin rouge",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Curry de patates douces et pois chiches",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Ratatouille provençale",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Tomates farcies végétales",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Buddha bowl au quinoa",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan",
+"fin": "Assembler le bol et ajouter la sauce au moment de servir."
+},
+{
+"n": "Couscous aux légumes et pois chiches",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan",
+"fin": "Préparer la semoule au moment de servir."
+},
+{
+"n": "Nouilles sautées au tofu",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Lasagnes aux légumes et béchamel végétale",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Banana Bread moelleux aux pépites de chocolat et noix",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Cookies américains crousti-moelleux aux pépites de chocolat",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Muffins au citron",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Crème dessert à la vanille maison",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Panna cotta coco et coulis de fruits rouges",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Riz au lait crémeux à la cannelle et zestes d'orange",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Crumble aux pommes fondantes, cannelle et flocons d'avoine",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Pancakes américains ultra-fluffy au sirop d'érable",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Chia pudding exotique à la mangue et noix de coco",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "cru",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Fondant au chocolat noir express et cœur coulant",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": true,
+"cuisson": "four",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Tarte aux pommes",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Fondant poire-chocolat",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Far breton vegan aux pruneaux",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "four",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Glace chocolat-noisette",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "cru",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Tarte aux fraises et crème pâtissière végétale",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Vegan"
+}
+]
+}

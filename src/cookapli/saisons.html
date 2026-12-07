@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendrier des saisons · Cookapli</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--canard:#0f6b78;--vert-fonce:#1f7a43}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:#000;background:linear-gradient(180deg,#eef8ed 0%,#fff 60%);min-height:100vh}
+a{color:var(--canard)}
+.wrap{max-width:980px;margin:0 auto;padding:14px 16px 40px}
+.top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.top .ckc-tete{margin-left:auto}
+.retour{display:inline-block;font-weight:800;text-decoration:none;background:#fff;border:2px solid var(--canard);border-radius:999px;padding:6px 14px}
+header h1{margin:16px 0 2px;font-size:1.7rem;font-weight:900;color:var(--canard)}
+header p{margin:0 0 14px;font-weight:700}
+.onglets{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px;padding-bottom:2px}
+.onglet{flex:none;font:inherit;font-weight:800;font-size:.95rem;border:2px solid var(--canard);background:#fff;color:var(--canard);border-radius:999px;padding:6px 14px;cursor:pointer}
+.onglet[aria-selected="true"]{background:var(--canard);color:#fff}
+.saisons{display:grid;gap:14px}
+@media (min-width:760px){.saisons{grid-template-columns:1fr 1fr}}
+.saison{border-radius:18px;padding:14px 16px 16px;border:2px solid rgba(0,0,0,.06);scroll-margin-top:12px}
+.saison h2{margin:0;font-size:1.35rem;font-weight:900;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mois{margin:2px 0 10px;font-weight:800;font-size:.92rem}
+.maint{background:var(--vert-fonce);color:#fff;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:800}
+.saison h3{margin:12px 0 6px;font-size:1rem;font-weight:900}
+.liste{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.liste a{display:inline-block;background:rgba(255,255,255,.9);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.92rem;color:#000;text-decoration:none;border:1px solid rgba(0,0,0,.08)}
+.liste a:hover,.liste a:focus-visible{background:#fff;border-color:var(--canard)}
+.liste a::after{content:" ›";color:var(--canard);font-weight:900}
+.aide{margin:0 0 12px;font-weight:800}
+.hiver{background:linear-gradient(135deg,#e3f1fb,#c9e3f5)}
+.printemps{background:linear-gradient(135deg,#e6f6dd,#cdeccb)}
+.ete{background:linear-gradient(135deg,#fff6cf,#ffe7a3)}
+.automne{background:linear-gradient(135deg,#ffe6d6,#ffd0b5)}
+.source{margin:18px 0 0;font-weight:700;font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="retour" href="./">← Cookapli</a></div>
+  <header>
+    <h1>📅 Calendrier des saisons</h1>
+    <p>Les fruits et légumes de chaque saison, en France. De saison, ils sont meilleurs, souvent moins chers, et ils se gâchent moins.</p>
+  </header>
+  <p class="aide">👉 Touche un fruit ou un légume pour voir les recettes qui l'utilisent.</p>
+  <div class="onglets" id="onglets" role="tablist" aria-label="Choisir une saison"></div>
+  <div class="saisons" id="saisons"></div>
+  <p class="source">Source : calendrier des fruits et légumes de saison de l'ADEME (guide « Recettes et astuces anti gaspi », ADEME et Too Good To Go, 2024).</p>
+</div>
+<script>
+/* 02/12/2026 — calendrier des saisons (listes du guide ADEME, séparées en légumes et fruits) */
+const SAISONS = [
+  {id:"hiver", nom:"Hiver", emoji:"❄️", mois:"Décembre · Janvier · Février", m:[11,0,1],
+   leg:["Betterave","Carotte","Céleri-branche","Céleri-rave","Chou","Chou-fleur","Courge","Crosne","Endive","Épinard","Fenouil","Frisée","Mâche","Navet","Panais","Patate douce","Poireau","Rutabaga","Salsifis","Topinambour"],
+   fru:["Châtaigne","Citron","Clémentine","Kaki","Kiwi","Mandarine","Orange","Pamplemousse","Physalis","Poire","Pomme"]},
+  {id:"printemps", nom:"Printemps", emoji:"🌸", mois:"Mars · Avril · Mai", m:[2,3,4],
+   leg:["Artichaut","Asperge","Betterave","Blette","Carotte","Céleri-rave","Chou","Chou-fleur","Concombre","Courgette","Crosne","Endive","Épinard","Fenouil","Frisée","Laitue","Navet","Panais","Petit pois","Radis","Salsifis","Topinambour"],
+   fru:["Cerise","Citron","Fraise","Kiwi","Orange","Pamplemousse","Poire","Pomme","Rhubarbe"]},
+  {id:"ete", nom:"Été", emoji:"☀️", mois:"Juin · Juillet · Août", m:[5,6,7],
+   leg:["Artichaut","Aubergine","Betterave","Blette","Brocoli","Carotte","Chou romanesco","Concombre","Courgette","Fenouil","Haricot vert","Laitue","Petit pois","Poivron","Radis","Tomate"],
+   fru:["Abricot","Brugnon","Cassis","Cerise","Citron","Fraise","Framboise","Groseille","Melon","Mirabelle","Mûre","Myrtille","Nectarine","Pamplemousse","Pastèque","Pêche","Pomme","Prune","Rhubarbe"]},
+  {id:"automne", nom:"Automne", emoji:"🍂", mois:"Septembre · Octobre · Novembre", m:[8,9,10],
+   leg:["Artichaut","Aubergine","Betterave","Blette","Brocoli","Carotte","Céleri-branche","Chou","Chou romanesco","Concombre","Courge","Courgette","Crosne","Endive","Épinard","Fenouil","Haricot vert","Laitue","Mâche","Navet","Panais","Patate douce","Poireau","Poivron","Rutabaga","Salsifis","Tomate","Topinambour"],
+   fru:["Cassis","Châtaigne","Citron","Clémentine","Coing","Figue","Framboise","Kaki","Kiwi","Mandarine","Melon","Mirabelle","Mûre","Myrtille","Noisette","Noix","Orange","Pêche","Physalis","Poire","Pomme","Prune","Raisin"]}
+];
+const now = new Date().getMonth();
+const ici = SAISONS.findIndex(s => s.m.includes(now));
+/* la saison en cours en premier, puis les suivantes dans l'ordre de l'année */
+const ordre = SAISONS.slice(ici).concat(SAISONS.slice(0, ici));
+/* lien vers le Livre : #avec-celeri-rave (minuscules, sans accents, tirets) */
+const cle = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/* certains produits sont cherchés sous un nom plus court : les recettes disent souvent « céleri » tout court */
+const LIEN = {}; /* 05/12 : céleri-branche et céleri-rave ont chacun leur lien */
+const li = a => a.map(x => `<li><a href="../recettes/#avec-${LIEN[x] || cle(x)}">${x}</a></li>`).join("");
+document.getElementById("saisons").innerHTML = ordre.map((s, k) => `
+  <section class="saison ${s.id}" id="${s.id}" aria-labelledby="h-${s.id}">
+    <h2 id="h-${s.id}">${s.emoji} ${s.nom}${k === 0 ? ' <span class="maint">En ce moment</span>' : ''}</h2>
+    <p class="mois">${s.mois}</p>
+    <h3>🥕 Légumes (${s.leg.length})</h3><ul class="liste">${li(s.leg)}</ul>
+    <h3>🍎 Fruits (${s.fru.length})</h3><ul class="liste">${li(s.fru)}</ul>
+  </section>`).join("");
+document.getElementById("onglets").innerHTML = ordre.map((s, k) =>
+  `<button type="button" class="onglet" role="tab" aria-selected="${k === 0}" data-id="${s.id}">${s.emoji} ${s.nom}</button>`).join("");
+document.getElementById("onglets").addEventListener("click", e => {
+  const b = e.target.closest(".onglet"); if (!b) return;
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.getElementById(b.dataset.id).scrollIntoView({behavior: "smooth", block: "start"});
+});
+</script>
+<script src="../friscan/data.js?v=26"></script>
+<script src="commentaire.js?v=7" data-context="Cookapli · Calendrier des saisons" defer></script>
+<script src="onglets.js?v=10"></script>
+</body>
+</html>

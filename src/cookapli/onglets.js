@@ -1,0 +1,118 @@
+/* Cookapli — la « coque » commune à toutes les pages (06/12/2026) : barre d'onglets en bas,
+   police Nunito, fonds unis (sans papier peint). Onglets : Accueil · Recettes · Réserves (gros bouton, devient « Scanner » sur Mes réserves) · Semaine · Courses. */
+/* Formules (feuille de route, 01/12/2026) : options payantes marquées d'une couronne argent (Cookapli+) ou or (Premium),
+   toujours avec le nom de la formule. Pour l'instant tout reste accessible : la couronne annonce seulement la future formule.
+   CookFormules.badge('planif') → HTML de la pastille ; CookFormules.niveau(id) → 'plus' | 'premium' | ''. */
+(function () {
+  var NIV = { planif: 'plus', equilibre: 'plus', antigaspi: 'plus', batch: 'premium', celebrations: 'premium', voixrecettes: 'premium', partage: 'premium' };
+  var NOM = { plus: 'Cookapli+', premium: 'Premium' };
+  var COU = '<svg class="crs" width="14" height="12" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 6l5 5 5-8 5 8 5-5-2 12H4z" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  function niveau(id) { return NOM[id] ? id : (NIV[id] || ''); }
+  function badge(id) { var n = niveau(id); return n ? '<span class="cr cr-' + n + '" title="Option ' + NOM[n] + ' (pour l’instant accessible à tous)">' + COU + NOM[n] + '</span>' : ''; }
+  if (!document.getElementById('crCss')) {
+    var st = document.createElement('style'); st.id = 'crCss';
+    st.textContent = '.cr{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;white-space:nowrap;border-radius:99px;padding:2px 8px 2px 6px;font-size:.72rem;font-weight:900;line-height:1.3;letter-spacing:0;text-transform:none;font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
+      '.cr-plus{background:#eef1f4;color:#39444d;border:1px solid #c9d1d8}.cr-plus .crs{fill:#b7c0c8;stroke:#6f7b85}' +
+      '.cr-premium{background:#fff4cc;color:#5c4300;border:1px solid #ecc94b}.cr-premium .crs{fill:#f2c230;stroke:#a87600}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+  window.CookFormules = { niveau: niveau, badge: badge, NOM: NOM };
+})();
+(function () {
+  var src = document.currentScript ? document.currentScript.src : location.href;
+  function u(p) { return new URL(p, src).href; }
+  var path = location.pathname, hash = location.hash;
+  var page = /\/recettes\//.test(path) ? 'recettes'
+    : /\/friscan\//.test(path) ? 'reserves'
+    : /\/(planning|batch)\.html/.test(path) ? 'semaine'
+    : /\/courses\.html/.test(path) ? 'courses'
+    : /\/cookapli\/(index\.html|presentation\.html)?$/.test(path) ? 'accueil'
+    : 'autre';
+  var nb = 0;
+  try { var L = JSON.parse(localStorage.getItem('cookapli.courses') || '[]'); if (Array.isArray(L)) nb = L.filter(function (x) { return !x.done; }).length; } catch (e) {}
+  var I = {
+    accueil: '<path d="M4 11l8-7 8 7v9H4z"/>',
+    recettes: '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 8h6M9 12h6"/>',
+    scan: '<path d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/>',
+    semaine: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',
+    courses: '<path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>'
+  };
+  function ic(k) { return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[k] + '</svg>'; }
+  /* le gros bouton du milieu : Mes réserves, ou le scanner quand on y est déjà (ou depuis la liste de courses) */
+  var milieu = page === 'reserves' && !/#scan/.test(hash) ? { href: u('../friscan/#scan'), t: 'Scanner' }
+    : page === 'courses' ? { href: u('../friscan/?depuis=courses#scan'), t: 'Scanner' }
+    : { href: u('../friscan/#frigo'), t: 'Réserves' };
+  var police = 'Nunito,"Segoe UI",Arial,sans-serif';
+  var css = 'html.ckth{font-size:15px!important}body.cko,body.cko button,body.cko input,body.cko select,body.cko textarea,body.cko h1,body.cko h2,body.cko h3,body.cko h4{font-family:' + police + '!important}' +
+    'body.cko{--deco:none!important}' +
+    'body.cko{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;--bar:66px!important}' +
+    'body.cko nav[aria-label="Navigation"],body.cko .scanbar,body.cko #sharebar{display:none!important}' +
+    'body.cko #toast,body.cko #moToast{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}' +
+    /* plus de bouton « Commentaire » flottant : le lien « Laisser un commentaire » en bas de chaque page suffit */
+    /* en-têtes au design de l'accueil : coins arrondis, plus de lien « ← Cookapli » (l'onglet Accueil le remplace) */
+    'body.cko header,body.cko .hdr{border-radius:0 0 24px 24px}body.cko .hdr{padding-top:16px!important;padding-bottom:16px!important}' +
+    'body.cko a.home[href$="cookapli/"],body.cko a.back[href="./"],body.cko a.retour[href="./"]{display:none!important}' +
+    'body.cko .ckc-fab,body.cko .chef-f,body.cko #toqueH,body.cko .ckc-toque,body.cko .ckc-tete{display:none!important}' +
+    /* fiche recette : la barre « aux courses / mode cuisine » s'ajoute au-dessus des onglets */
+    'body.cko.view-recipe,body.cko:has(#v-recette:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important;background:#fff!important}' +
+    'body.cko.view-recipe .ckc-fab,body.cko.view-recipe .chef-f,body.cko:has(#v-recette:not([hidden])) .ckc-fab,body.cko:has(#v-recette:not([hidden])) .chef-f,body.cko.view-recipe #toast,body.cko:has(#v-recette:not([hidden])) #toast{bottom:calc(156px + env(safe-area-inset-bottom,0px))!important}' +
+    '#ckoBar{display:block!important;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #d3e6ea;box-shadow:0 -2px 12px rgba(15,107,120,.08);padding:0 4px env(safe-area-inset-bottom,0px);font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
+    '#ckoBar .in{max-width:700px;margin:0 auto;height:66px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}' +
+    '#ckoBar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;text-decoration:none;color:#5d6f6b;font-size:.8rem;font-weight:700;-webkit-tap-highlight-color:transparent}' +
+    '#ckoBar a[aria-current="page"]{color:#0f6b78;font-weight:900}' +
+    '#ckoBar a[aria-current="page"] svg{stroke-width:2.4}' +
+    '#ckoBar a.mid{margin-top:-30px;color:#0f6b78;font-weight:900}' +
+    '#ckoBar a.mid .rond{width:60px;height:60px;border-radius:50%;background:#0f6b78;color:#fff;display:grid;place-items:center;border:4px solid #fff;box-shadow:0 6px 14px rgba(15,107,120,.35)}' +
+    '#ckoBar a.mid .rond svg{width:28px;height:28px}' +
+    '#ckoBar .pas{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#c2410c;color:#fff;font-size:.68rem;font-weight:900;display:grid;place-items:center}' +
+    '#ckoSeg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#e3f0f2;border-radius:22px;padding:4px;margin:12px auto 0;max-width:668px;width:calc(100% - 32px);box-sizing:border-box;font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
+    '#ckoSeg a{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:52px;padding:4px 2px;line-height:1.1;border-radius:19px;color:#0b4f59;font-weight:800;font-size:.95rem;text-decoration:none}' +
+    '#ckoSeg a[aria-current="page"]{background:#0f6b78;color:#fff}' +
+    /* 06/12/2026 : guidage vocal des chefs, juste sous « Préparation » dans toutes les fiches */
+    '.fchef{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 10px;background:#e3f6f8;border:0;border-radius:16px;padding:12px 14px;text-align:left;cursor:pointer;font-family:Nunito,"Segoe UI",Arial,sans-serif;color:#1f2a24}' +
+    '.fchef .fc-i{flex:none;width:44px;height:44px;border-radius:50%;background:#0f6b78;display:grid;place-items:center}.fchef .fc-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}' +
+    '.fchef b{font-size:1.05rem;font-weight:900;color:#0b4f59}.fchef small{font-size:.88rem;font-weight:700;color:#3d5559}' +
+    /* 06/12/2026 : un seul lien retour, identique sur toutes les pages qui ramènent au Livre de recettes */
+    '.ckback{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px 0 10px;border-radius:22px;background:#fff;border:2px solid #0f6b78;color:#0f6b78!important;font:900 1rem/1 Nunito,"Segoe UI",Arial,sans-serif!important;text-decoration:none!important;cursor:pointer;box-sizing:border-box}' +
+    '.ckback svg{flex:none}.ckhead{margin:0 0 14px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}' +
+    '.cktitre{margin:0!important;font:900 1.45rem/1.15 Nunito,"Segoe UI",Arial,sans-serif!important;color:#0b4f59!important;border:0!important;padding:0!important;background:none!important}.cktitre::before,.cktitre::after{display:none!important}.cksous{margin:-6px 0 0!important;color:#3d5559;font-weight:700;font-size:.95rem}';
+  /* lien retour commun : CookRetour("Livre de recettes", "../recettes/") */
+  window.CookRetour = function (txt, href) { return '<a class="ckback" href="' + href + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>' + txt + '</a>'; };
+  function monter() {
+    if (document.getElementById('ckoBar')) return;
+    if (!document.querySelector('link[href*="family=Nunito"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap'; document.head.appendChild(l); }
+    if (/Economica/.test(getComputedStyle(document.body).fontFamily)) document.documentElement.classList.add('ckth');
+    var s = document.createElement('style'); s.id = 'ckoCss'; s.textContent = css; document.head.appendChild(s);
+    document.body.classList.add('cko');
+    var T = [
+      { k: 'accueil', href: u('./'), t: 'Accueil' },
+      { k: 'recettes', href: u('../recettes/'), t: 'Recettes' },
+      { k: 'mid' },
+      { k: 'semaine', href: u('planning.html'), t: 'Semaine' },
+      { k: 'courses', href: u('courses.html'), t: 'Courses' }
+    ];
+    /* une div (pas une balise nav) : certaines pages cachent leurs « nav » selon la vue */
+    var n = document.createElement('div'); n.id = 'ckoBar'; n.setAttribute('role', 'navigation'); n.setAttribute('aria-label', 'Navigation Cookapli');
+    n.innerHTML = '<div class="in">' + T.map(function (x) {
+      if (x.k === 'mid') return '<a class="mid" href="' + milieu.href + '"' + (page === 'reserves' && milieu.t === 'Réserves' ? ' aria-current="page"' : '') + '><span class="rond">' + ic('scan') + '</span>' + milieu.t + '</a>';
+      return '<a href="' + x.href + '"' + (page === x.k ? ' aria-current="page"' : '') + '>' + ic(x.k) + x.t + (x.k === 'courses' && nb ? '<span class="pas" aria-label="' + nb + ' articles">' + (nb > 99 ? '99+' : nb) + '</span>' : '') + '</a>';
+    }).join('') + '</div>';
+    document.body.appendChild(n);
+    /* Mes réserves est une seule page à plusieurs vues : le bouton du milieu suit la vue */
+    if (page === 'reserves') addEventListener('hashchange', function () {
+      var a = n.querySelector('a.mid'), sc = /#scan/.test(location.hash);
+      a.href = sc ? u('../friscan/#frigo') : u('../friscan/#scan'); a.lastChild.textContent = sc ? 'Réserves' : 'Scanner';
+    });
+    /* Semaine : Planificateur · Batch 3 h · Ton menu */
+    if (page === 'semaine') {
+      var seg = document.createElement('div'); seg.id = 'ckoSeg'; seg.setAttribute('role', 'navigation'); seg.setAttribute('aria-label', 'Ma semaine');
+      var b = /batch\.html/.test(path);
+      var cB = CookFormules.badge;
+      seg.innerHTML = '<a href="' + u('planning.html') + '"' + (!b ? ' aria-current="page"' : '') + '><span>Planificateur</span>' + cB('plus') + '</a><a href="' + u('batch.html') + '"' + (b ? ' aria-current="page"' : '') + '><span>Batch 3 h</span>' + cB('premium') + '</a><a href="' + u('../recettes/#equilibre') + '"><span>Ton menu</span>' + cB('plus') + '</a>';
+      var h = document.querySelector('header');
+      if (h && h.parentNode) h.parentNode.insertBefore(seg, h.nextSibling); else document.body.insertBefore(seg, document.body.firstChild);
+    }
+  }
+  if (document.body) monter(); else document.addEventListener('DOMContentLoaded', monter);
+  window.CookOnglets = { actif: true };
+})();

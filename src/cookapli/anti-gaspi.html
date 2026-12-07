@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anti-gaspi · Cookapli</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--canard:#0f6b78;--vert1:#cdeccb;--vert2:#9fd89a;--vert-fonce:#1f7a43;--orange:#e07a4f;--indic:#5d6f73}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:#000;background:linear-gradient(180deg,#eef8ed 0%,#fff 60%);min-height:100vh}
+a{color:var(--canard)}
+.wrap{max-width:980px;margin:0 auto;padding:14px 16px 40px}
+.top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.top .ckc-tete{margin-left:auto}
+.retour{display:inline-block;font-weight:800;text-decoration:none;background:#fff;border:2px solid var(--canard);border-radius:999px;padding:6px 14px;margin-right:6px}
+header h1{margin:16px 0 2px;font-size:1.7rem;font-weight:900;color:var(--canard)}
+header p{margin:0 0 14px;font-weight:700}
+.recherche{position:relative;margin-bottom:10px}
+.recherche input{width:100%;font:inherit;font-size:1.05rem;padding:12px 44px 12px 16px;border:2px solid var(--vert2);border-radius:14px;background:#fff;color:#000}
+.recherche input::placeholder{color:var(--indic)}
+.recherche button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:1.2rem;cursor:pointer;display:none}
+.puces{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.puce{font:inherit;font-weight:800;font-size:.9rem;border:2px solid var(--vert2);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;color:#000}
+.puce.on{background:linear-gradient(135deg,var(--vert1),var(--vert2));border-color:var(--vert-fonce)}
+.compte{font-weight:800;margin:0 0 10px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.carte{background:rgba(255,255,255,.85);backdrop-filter:blur(4px);border:2px solid var(--vert1);border-radius:16px;overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:#000;padding:0;display:flex;flex-direction:column;transition:transform .15s}
+.carte:hover{transform:translateY(-2px);border-color:var(--vert2)}
+.photo{position:relative;aspect-ratio:4/3;background:linear-gradient(135deg,var(--vert1),var(--vert2));display:flex;align-items:center;justify-content:center;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .vide{text-align:center;font-weight:800}
+.photo .vide span{display:block;font-size:2.6rem}
+.cat{position:absolute;left:8px;top:8px;background:#fff;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:800}
+.carte .txt{padding:10px 12px 12px}
+.carte h2{font-size:1.02rem;margin:0 0 4px;font-weight:900}
+.carte p{margin:0;font-size:.88rem;font-weight:700}
+.rien{font-weight:800;background:#fff;border:2px dashed var(--vert2);border-radius:14px;padding:16px;text-align:center}
+/* Fiche */
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 12px;z-index:50}
+.voile.ouvert{display:flex}
+.fiche{background:#fff;border-radius:18px;max-width:640px;width:100%;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.fiche .photo{aspect-ratio:16/9}
+.fiche .corps{padding:16px 18px 20px}
+.fiche h2{margin:0 0 6px;font-size:1.4rem;font-weight:900;color:var(--canard)}
+.fiche .intro{font-weight:700;margin:0 0 12px}
+.fiche h3{font-size:1rem;margin:14px 0 6px;font-weight:900}
+.fiche ol{margin:0;padding-left:22px}
+.fiche li{margin:4px 0}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{background:var(--vert1);border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:800;cursor:pointer;border:0;font-family:inherit;color:#000}
+.securite{margin-top:14px;border-left:5px solid var(--orange);background:#fff4ee;border-radius:8px;padding:10px 12px;font-weight:700}
+.securite b{color:#000}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{font:inherit;font-weight:800;text-decoration:none;border-radius:999px;padding:8px 16px;border:2px solid var(--canard);background:var(--canard);color:#fff;cursor:pointer}
+.btn.inverse{background:#fff;color:var(--canard)}
+.fermer{float:right;border:0;background:#fff;border-radius:999px;width:36px;height:36px;font-size:1.2rem;cursor:pointer;margin:10px;position:relative;z-index:2}
+/* 06/12/2026 : au design de l'appli */
+body{background:#f4f9fa!important}
+.wrap{padding-top:0!important}
+header{background:#0f6b78;color:#fff;margin:0 -16px 14px;padding:16px 16px 18px;border-radius:0 0 24px 24px}
+header h1{color:#fff!important;margin:0 0 2px!important;font-size:1.9rem!important}
+header .sur{font-weight:900;opacity:.85;margin:0 0 6px!important}
+header p{color:#e3f6f8}
+.top{margin:0 0 14px}
+.recherche input{border:2px solid #d3e6ea!important;border-radius:14px}
+.puce{border:2px solid #e3f6f8!important;background:#e3f6f8!important;color:#0b4f59!important;min-height:40px}
+.puce.on{background:#0f6b78!important;border-color:#0f6b78!important;color:#fff!important}
+.carte{background:#fff!important;border:0!important;border-radius:18px!important;box-shadow:0 2px 8px rgba(15,107,120,.12)}
+.photo{background:#e3f6f8!important}
+.carte h2{color:#0b4f59}
+.tag{background:#e3f6f8!important;color:#0b4f59!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  
+  <header>
+    <h1>Anti-gaspi</h1>
+    <p class="sur">Le bon réflexe Cookapli ♻️</p>
+    <p>Moins de gaspillage, plus de gourmandise ! Des fiches pratiques pour utiliser ce que tu as déjà.</p>
+  </header>
+  <div class="top"><a class="retour" href="./">← Cookapli</a><a class="ckback" href="../recettes/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Livre de recettes</a></div>
+
+  <div class="recherche">
+    <input id="q" type="search" placeholder="Cherche un ingrédient : pain, banane, brocoli…" autocomplete="off" aria-label="Rechercher par ingrédient">
+    <button id="effacer" aria-label="Effacer la recherche">✕</button>
+  </div>
+  <div class="puces" id="puces"></div>
+  <p class="compte" id="compte"></p>
+  <div class="grille" id="grille"></div>
+</div>
+
+<div class="voile" id="voile" role="dialog" aria-modal="true">
+  <div class="fiche" id="fiche"></div>
+</div>
+
+<script>
+/* ============================================================
+   FICHES ANTI-GASPI — source : Google Sheets « Cookapli · Fiches anti-gaspi »
+   (onglet Fiches). Les photos sont dans le dossier Drive du tableau,
+   partagées « Tous les utilisateurs disposant du lien » ; PHOTOS associe
+   chaque nom de fiche à l'identifiant Drive de sa photo.
+   Sans photo, un cadre « Photo à venir » s'affiche.
+   ============================================================ */
+const PHOTOS = {
+ "brocoli": "1lnfWE4h_9Xl_7jQx0EPtiaDe5wjMeX-n",
+ "inventaire": "183jl1z_gLLAeIuBjL8T9oaDrDhYEg1-V",
+ "bouillon": "1mDbNO8j4fpvZ8Woy9WTLXjaN-KefPvkU",
+ "restes-frigo": "1I820OfMiKlRV7jBzN_qFs0J9Uf61R1h4",
+ "premier-entre": "13d6-XTlnGZEZD-39rnRh2L7TPS6QNHZB",
+ "pain": "10mnUEgm2AKdFPPcLeMxn-xvh1a7Je4g0",
+ "menus": "1Ym85pGJVq5TVLpwzbO_YyngzVtTOkFYy",
+ "compote": "1Ypp-0CikEOa2cff2AUOeqgJWYSFOy_RO",
+ "soupe-bouillon": "1D06HGruCJywLROZ8CttEDnpVonbotjj2",
+ "riz-saute": "1bLhPNGPQACAB8A6lduvY5JxB9SAUPNP1",
+ "dlc-ddm": "1WJ4gpG3BZa6qB4Ow_bwTtGtOVhC_knvS",
+ "fruits-mures": "1BRFXj8jbqfY1URuWOTDpVPm-azmhGzXc",
+ "champignons": "1b7mQHxwAuI5wtX3Qv-oyd8BnHz7-sDIs",
+ "bac-glacons": "1xMOJPW4lp6qnGNuoFf1KYY9rEHvPJcg8",
+ "fanes": "1i-7cq7niixRK7eDkoqaXXA7SDnB9xvOx",
+ "repas-restes": "15mp_jNOyQ9bWCgN8VlvGDxZ29MKRRz0Q",
+ "herbes": "1fzKs8XLRC9m1gEeAlcHvS3VV2hhFpnfq",
+ "portions": "1hNfpUjNKgwV2NvrURQX3dd9IzZsKs8St",
+ "zestes": "1fszzq6mBmKHKymOli6MAj3kR3jH7vYlJ",
+ "fromage": "1-TP8k1hdBXwHk5fPgtFVetMaAtt96sk4",
+ "chips": "1cnhrqxCk3QqPdY6gFeZX4wfInr3pZ4mF",
+ "salade": "1u2xtBmSs3MBnEhSk_nt1SjGM45rSd2fM",
+ "coulis": "1kL-We5bNwacNJk1HBsQ1OINMXGXSSgya",
+ "securite": "1V-I_4SZzStEr3j6pVRbg8CWdAzLRMTUv",
+ "pasteque": "1Xk1nAx9vWNAL7SSdpx7K-GAebq_Ft9Au",
+ "mauvais-voisins": "1qUWVH8hFyi2Hcq4P_BCdLjhcBBlwUYHu",
+ "chocolat": "1Y4gSRJIJZNCjVB4K8CpiWpWzjMfJgnK0",
+ "courges": "1fIMhs5bVdlvHZn9gIuOyJwP8Y94Nlp_N",
+ "ranger-fruits-legumes": "13SMCdHKRGS1ycFaWf2IFUW3a-GIyal0w",
+ "croquettes-galettes": "1z0KWbRzZsD9emjFbiEM-D7tk2Ex2twcB",
+ "aquafaba": "1Y3Qh3M65hpFxcDl5ChiFErhBujgMSBKt",
+ "blanc-oeuf": "1jhOgWNkDvwmZbRUAILGYiSvz78rn4ZDZ",
+ "queues-fraises": "1yHTFaLH-73gX0jaTKgqdtxwXFDrJV7cw"
+};
+const photoSrc = id => PHOTOS[id] ? "https://lh3.googleusercontent.com/d/"+PHOTOS[id]+"=w1200" : "";
+const FICHES = [
+ {"id": "brocoli", "emoji": "🥦", "cat": "Épluchures", "titre": "Ne jette plus les pieds de brocoli", "intro": "Le pied du brocoli est aussi bon que les fleurettes. Il suffit de retirer la peau fibreuse.", "etapes": ["Coupe la base sèche du pied.", "Épluche la partie extérieure, un peu dure, avec un économe.", "Coupe le cœur tendre en rondelles ou en bâtonnets.", "Cuisine-le en soupe, en poêlée ou en gratin, avec les fleurettes."], "ingr": ["brocoli", "pied de brocoli", "tige"], "liens": [{"r": "avec-brocoli", "n": "Brocoli"}]},
+ {"id": "inventaire", "emoji": "🗄️", "cat": "Organisation", "titre": "Fais l'inventaire de tes placards", "intro": "Avant les courses, un coup d'œil dans les placards évite les achats en double. Tu as peut-être déjà de quoi faire plusieurs repas.", "etapes": ["Regarde les pâtes, le riz, la semoule, les lentilles et les conserves.", "Note les produits dans tes réserves.", "Regarde les recettes possibles avec ce que tu as.", "Ajoute seulement le manquant à ta liste de courses."], "ingr": ["pâtes", "riz", "semoule", "lentilles", "conserves", "pois chiches"], "liens": ["reserves"]},
+ {"id": "soupe-bouillon", "alias": ["bouillon", "soupe"], "emoji": "🍲", "cat": "Restes", "titre": "Soupes et bouillon maison : rien ne se perd", "intro": "Des légumes un peu fatigués et des chutes propres de légumes font de bonnes soupes et un bouillon parfumé, presque gratuit.", "etapes": ["Soupe : rassemble les légumes encore sains (carottes, poireaux, courgettes, pommes de terre…), épluche-les et coupe-les en morceaux.", "Couvre d'eau ou de bouillon, fais cuire 25 minutes environ, puis mixe et ajuste le sel et le poivre.", "Bouillon : garde au congélateur, dans un sac, les chutes propres de carotte, poireau, céleri et oignon.", "Quand le sac est plein, couvre-les d'eau froide, ajoute thym, laurier et poivre, laisse mijoter 45 minutes à 1 heure, puis filtre.", "Garde le bouillon 2 à 3 jours au frigo ou congèle-le en portions : il servira de base à tes prochaines soupes."], "ingr": ["carotte", "poireau", "courgette", "pomme de terre", "céleri", "oignon", "épluchures", "légumes", "soupe", "bouillon"], "securite": "Uniquement des légumes sains et bien lavés, sans moisissure ni parties abîmées.", "liens": [{"r": "plat-soupe,potage,veloute,bouillon", "n": "Soupes et potages"}]},
+ {"id": "restes-frigo", "emoji": "🥘", "cat": "Restes", "titre": "5 repas faciles avec les restes du frigo", "intro": "Quelques restes de légumes, de pâtes ou de pain peuvent devenir un vrai repas.", "etapes": ["Omelette : ajoute tes légumes cuits à des œufs battus avec un peu de fromage.", "Gratin de pâtes : pâtes restantes, sauce tomate, légumes et fromage, au four.", "Pudding salé : morceaux de pain rassis, lait, œufs, légumes et fromage, au four.", "Muffins salés : légumes cuits et fromage dans une pâte à base d'œufs et de farine.", "Tarte salée : un fond de pâte, tes petits restes et un appareil aux œufs."], "ingr": ["œufs", "oeufs", "pâtes", "pain", "légumes", "fromage", "courgette", "restes"], "securite": "Les restes doivent avoir été mis au frigo rapidement. Réchauffe-les bien à cœur.", "liens": ["possibles"]},
+ {"id": "premier-entre", "emoji": "🔁", "cat": "Organisation", "titre": "Premier entré, premier sorti", "intro": "Une règle simple utilisée en restauration : on consomme d'abord ce qui est là depuis le plus longtemps.", "etapes": ["Quand tu ranges tes courses, recule les nouveaux produits.", "Mets les plus anciens devant, bien en vue.", "Fais pareil dans le frigo, le congélateur et les placards."], "ingr": ["yaourt", "lait", "conserves", "frigo"], "liens": ["vite"]},
+ {"id": "pain", "emoji": "🥖", "cat": "Conserver", "titre": "Le pain, zéro perte", "intro": "Le pain se congèle très bien, et le pain sec a encore plein d'usages.", "etapes": ["Coupe le pain en tranches avant de le congeler : tu sors seulement ce qu'il te faut.", "Fais griller les tranches directement, sans décongeler.", "Pain sec : coupe-le en petits cubes, ajoute de l'huile d'olive et des herbes, puis fais dorer au four pour des croûtons.", "Tu peux aussi le mixer en chapelure.", "Pour le garder frais, enveloppe-le dans un torchon, à température ambiante : il ne ramollit pas et ne sèche pas trop vite."], "ingr": ["pain", "baguette", "pain rassis", "croûtons", "chapelure"], "liens": [{"r": "plat-pain-perdu,pudding,croutons", "n": "Pain perdu, pudding, croûtons"}]},
+ {"id": "menus", "emoji": "📝", "cat": "Organisation", "titre": "Prépare tes menus avant les courses", "intro": "Savoir ce que tu vas cuisiner évite d'acheter trop, ou d'acheter des choses qui dorment ensuite au frigo.", "etapes": ["Choisis quelques repas pour les jours qui viennent.", "Vérifie ce que tu as déjà dans tes réserves.", "Mets seulement les ingrédients manquants dans ta liste de courses."], "ingr": ["courses", "menu", "liste"], "liens": ["courses"]},
+ {"id": "compote", "emoji": "🍎", "cat": "Fruits", "titre": "Pommes abîmées → compote", "intro": "Une pomme tapée ou un peu ridée fait une excellente compote.", "etapes": ["Retire les parties abîmées et le trognon.", "Coupe le reste en morceaux.", "Fais cuire à feu doux avec un fond d'eau et une pincée de cannelle, 15 à 20 minutes.", "Écrase ou mixe selon la texture que tu aimes."], "ingr": ["pomme", "poire", "cannelle", "fruits"], "securite": "Jette les fruits moisis : on ne se contente pas de retirer la partie visible.", "liens": [{"r": "avec-pomme", "n": "Pommes"}]},
+ {"id": "riz-saute", "emoji": "🍚", "cat": "Restes", "titre": "Riz d'hier → riz sauté", "intro": "Le riz cuit de la veille est parfait pour un riz sauté : il colle moins.", "etapes": ["Fais revenir des légumes coupés dans un peu d'huile.", "Ajoute le riz et fais-le sauter quelques minutes.", "Ajoute des épices, une sauce de ton choix, éventuellement un œuf brouillé.", "Sers bien chaud."], "ingr": ["riz", "œufs", "oeufs", "légumes", "petits pois"], "securite": "Le riz cuit est un aliment sensible : mets-le au frigo rapidement après la cuisson, mange-le dans les 24 heures environ et réchauffe-le bien à cœur.", "liens": [{"r": "avec-riz", "n": "Riz"}]},
+ {"id": "dlc-ddm", "emoji": "📅", "cat": "Sécurité", "titre": "DLC ou DDM : ne les confonds plus", "intro": "Deux dates différentes, deux règles différentes.", "etapes": ["DLC, « À consommer jusqu'au » : la date est impérative. On ne consomme pas après.", "DDM, « À consommer de préférence avant » : le produit peut souvent être consommé après, s'il a été bien conservé et que l'emballage et l'aspect sont normaux.", "La DDM concerne surtout les produits secs : pâtes, riz, biscuits, conserves."], "ingr": ["yaourt", "viande", "poisson", "pâtes", "riz", "biscuits", "conserves"], "securite": "Après la DLC, on jette, même si le produit a l'air bon.", "liens": ["vite"]},
+ {"id": "fruits-mures", "emoji": "🍌", "cat": "Fruits", "titre": "Bananes et fruits très mûrs en pâtisserie", "intro": "Plus une banane est mûre, plus elle est sucrée : idéal pour les gâteaux.", "etapes": ["Écrase les bananes très mûres à la fourchette.", "Utilise-les dans des pancakes, un gâteau ou un banana bread.", "Les poires, pêches et prunes très mûres apportent aussi du moelleux aux cakes.", "Une peau tachetée n'est pas un problème si la chair est saine.", "Bananes trop mûres : coupe-les en morceaux et congèle-les. Mixées avec un peu de lait végétal, elles font une glace express sans sucre ajouté."], "ingr": ["banane", "poire", "pêche", "prune", "fruits"], "securite": "Chair saine uniquement, sans moisissure.", "liens": [{"r": "avec-banane", "n": "Banane"}, {"r": "avec-poire", "n": "Poire"}, {"r": "avec-peche", "n": "Pêche"}, {"r": "avec-prune", "n": "Prune"}]},
+ {"id": "champignons", "emoji": "🍄", "cat": "Conserver", "titre": "Des champignons qui ne deviennent pas visqueux", "intro": "Les champignons détestent l'humidité enfermée.", "etapes": ["Retire-les de leur barquette plastique fermée.", "Mets-les dans un sac en papier.", "Range-les dans le bac à légumes du frigo.", "Nettoie-les seulement au moment de les cuisiner."], "ingr": ["champignons", "champignon de Paris"], "liens": [{"r": "avec-champignon", "n": "Champignons"}, "reserves"]},
+ {"id": "bac-glacons", "emoji": "🧊", "cat": "Conserver", "titre": "Le bac à glaçons magique", "intro": "Un petit reste de sauce peut servir plus tard, en portions pratiques.", "etapes": ["Verse le reste de sauce tomate, de pesto ou de bouillon dans un bac à glaçons.", "Mets au congélateur.", "Une fois pris, démoule les cubes dans un sac et note le nom et la date.", "Ajoute un ou deux cubes directement dans tes plats."], "ingr": ["sauce tomate", "pesto", "bouillon", "sauce"], "liens": [{"r": "avec-sauce-tomate", "n": "Sauce tomate"}, {"r": "avec-pesto", "n": "Pesto"}]},
+ {"id": "fanes", "emoji": "🌿", "cat": "Épluchures", "titre": "Fanes de carottes : retire-les, puis cuisine-les", "intro": "Les fanes puisent l'humidité des carottes. Une fois retirées, elles font un très bon pesto.", "etapes": ["Coupe les fanes dès l'achat : les carottes resteront fermes plus longtemps.", "Lave soigneusement les fanes fraîches.", "Mixe-les avec de l'huile d'olive, de l'ail, des graines ou des noix et un peu de fromage.", "Utilise ce pesto sur des pâtes ou des tartines."], "ingr": ["carotte", "fanes", "pesto", "ail"], "securite": "Utilise seulement des fanes fraîches, vertes et saines, bien lavées.", "liens": ["livre"]},
+ {"id": "repas-restes", "emoji": "🍽️", "cat": "Organisation", "titre": "Le repas spécial restes", "intro": "Une fois par semaine, on ne fait pas de courses : on cuisine ce qu'il y a déjà.", "etapes": ["Choisis un jour fixe dans la semaine.", "Sors tout ce qui doit être consommé vite.", "Compose ton repas avec ce que tu as, ou regarde les recettes possibles."], "ingr": ["restes", "frigo"], "liens": ["vite"]},
+ {"id": "herbes", "emoji": "🌱", "cat": "Conserver", "titre": "Des herbes fraîches qui durent plus longtemps", "intro": "Traite tes herbes comme un bouquet de fleurs.", "etapes": ["Coupe le bout des tiges.", "Place le persil, la coriandre ou la menthe dans un verre avec un peu d'eau.", "Range le verre au frigo.", "Change l'eau régulièrement.", "Basilic : lave-le, sèche-le et enveloppe-le dans un torchon avant de le mettre au frigo.", "Herbes défraîchies : plonge-les quelques minutes dans de l'eau glacée, elles reprennent de la tenue."], "ingr": ["persil", "coriandre", "menthe", "herbes", "ciboulette"], "liens": [{"r": "avec-persil", "n": "Persil"}, {"r": "avec-coriandre", "n": "Coriandre"}, {"r": "avec-menthe", "n": "Menthe"}]},
+ {"id": "portions", "emoji": "❄️", "cat": "Conserver", "titre": "Congèle tes portions en trop", "intro": "Un plat en trop se garde bien mieux au congélateur qu'oublié au fond du frigo.", "etapes": ["Laisse refroidir le plat, puis mets-le au frigo dans les 2 heures.", "Répartis-le en portions dans des boîtes adaptées.", "Note le nom et la date sur chaque boîte.", "Congèle ce que tu ne mangeras pas dans les jours qui viennent."], "ingr": ["restes", "plat", "congélation"], "securite": "Ne recongèle jamais un aliment cru décongelé sans l'avoir cuit avant.", "liens": ["reserves"]},
+ {"id": "zestes", "emoji": "🍋", "cat": "Épluchures", "titre": "Zeste avant de presser", "intro": "Le zeste parfume gâteaux, marinades et sauces. Dommage de le jeter !", "etapes": ["Lave et sèche le citron ou l'orange.", "Prélève le zeste avec une râpe fine, sans la partie blanche amère.", "Presse ensuite le fruit.", "Utilise le zeste tout de suite ou congèle-le dans une petite boîte."], "ingr": ["citron", "orange", "agrumes", "zeste", "clémentine"], "securite": "Choisis des agrumes non traités pour utiliser la peau.", "liens": [{"r": "avec-citron", "n": "Citron"}, {"r": "avec-orange", "n": "Orange"}]},
+ {"id": "fromage", "emoji": "🧀", "cat": "Conserver", "titre": "Le fromage râpé au congélateur", "intro": "Un sachet de fromage râpé entamé ? Il se congèle très bien.", "etapes": ["Répartis le fromage en petites portions dans des sachets.", "Note la date.", "Utilise-le directement sans décongeler, sur les gratins, pizzas et quiches."], "ingr": ["fromage", "gruyère", "emmental", "mozzarella"], "liens": [{"r": "plat-gratin", "n": "Gratins"}, {"r": "plat-pizza", "n": "Pizzas"}, {"r": "plat-quiche", "n": "Quiches"}]},
+ {"id": "chips", "emoji": "🥔", "cat": "Épluchures", "titre": "Chips d'épluchures", "intro": "Les épluchures de pommes de terre et de carottes deviennent des chips croustillantes.", "etapes": ["Lave très bien les légumes avant de les éplucher.", "Mélange les épluchures avec un peu d'huile, du sel et des épices.", "Étale-les sur une plaque, sans les superposer.", "Fais cuire au four à 200 °C environ 10 à 15 minutes, en surveillant."], "ingr": ["pomme de terre", "carotte", "épluchures"], "securite": "Jamais d'épluchures de pommes de terre avec des parties vertes ou des germes.", "liens": []},
+ {"id": "salade", "emoji": "🥬", "cat": "Conserver", "titre": "Une salade croquante plus longtemps", "intro": "L'humidité est l'ennemie de la salade.", "etapes": ["Lave les feuilles.", "Sèche-les soigneusement (essoreuse puis torchon propre).", "Range-les dans une boîte hermétique avec du papier absorbant.", "Remplace le papier dès qu'il est humide.", "Tu peux aussi l'emballer dans un emballage à la cire d'abeille."], "ingr": ["salade", "laitue", "mâche", "roquette"], "liens": ["reserves"]},
+ {"id": "coulis", "emoji": "🍓", "cat": "Fruits", "titre": "Fruits trop mûrs → coulis", "intro": "Des fruits trop mûrs pour être croqués font un coulis délicieux.", "etapes": ["Lave et coupe les fruits (fraises, framboises, pêches, abricots).", "Fais-les cuire quelques minutes avec un peu de sucre et un filet de citron.", "Mixe, puis filtre si tu veux un coulis lisse.", "Sers sur des yaourts, des glaces ou des desserts."], "ingr": ["fraise", "framboise", "pêche", "abricot", "fruits"], "securite": "Écarte les fruits moisis.", "liens": [{"r": "avec-fraise", "n": "Fraise"}, {"r": "avec-framboise", "n": "Framboise"}, {"r": "avec-peche", "n": "Pêche"}, {"r": "avec-abricot", "n": "Abricot"}]},
+ {"id": "securite", "emoji": "🛡️", "cat": "Sécurité", "titre": "Anti-gaspi, oui, mais en sécurité", "intro": "Ne pas gaspiller, c'est bien. Ne pas se rendre malade, c'est mieux.", "etapes": ["Mets les restes au frigo dans les 2 heures après la préparation.", "Un aliment moisi se jette, surtout s'il est mou (fromage frais, yaourt, fruits tendres, pain de mie, confiture).", "Respecte toujours la DLC.", "Réchauffe les restes bien à cœur."], "ingr": ["restes", "fromage", "yaourt", "pain", "fruits"], "liens": ["vite"]},
+ {"id": "pasteque", "emoji": "🍉", "cat": "Fruits", "titre": "La partie blanche de la pastèque", "intro": "Entre la chair rouge et la peau verte, la partie blanche se cuisine.", "etapes": ["Retire la peau verte avec un économe.", "Coupe la partie blanche en dés ou en bâtonnets.", "Prépare-la en pickles (vinaigre, sucre, sel, épices) ou en poêlée aigre-douce."], "ingr": ["pastèque", "melon"], "liens": [{"r": "avec-pasteque", "n": "Pastèque"}]},
+{id:"mauvais-voisins", emoji:"🚫", cat:"Conserver", titre:"Les mauvais voisins du panier",
+  intro:"Certains fruits font mûrir plus vite ceux qu'on range à côté. Sépare-les pour qu'ils durent plus longtemps.",
+  etapes:["Range les courges et les potirons loin des pommes et des poires : ils mûriraient plus vite.","Pommes, poires, bananes et avocats dégagent un gaz (l'éthylène) qui accélère la maturation : garde-les à part des autres fruits et légumes.","À l'inverse, pour faire mûrir un avocat ou un kiwi trop ferme, mets-le dans un sac avec une pomme ou une banane."],
+  ingr:["courge","potiron","pomme","poire","banane","avocat","kiwi","fruits","légumes"], lien:"reserves"},
+{id:"chocolat", emoji:"🍫", cat:"Conserver", titre:"Le chocolat, à l'abri de la lumière",
+  intro:"La lumière et le froid abîment le goût et la couleur du chocolat.",
+  etapes:["Range le chocolat dans un endroit sombre, ou dans un emballage opaque.","Évite le frigo : garde-le à température ambiante.","Un chocolat qui a blanchi reste bon : fais-le fondre pour un gâteau ou une sauce."],
+  ingr:["chocolat","cacao"], liens:[{r:"avec-chocolat",n:"Chocolat"}]},
+{id:"courges", emoji:"🎃", cat:"Conserver", titre:"Courges et potirons : rien ne se perd",
+  intro:"Une courge entière se garde longtemps, et presque tout se mange.",
+  etapes:["Garde la courge entière dans un endroit sec, entre 15 et 20 °C.","Ne colle pas les courges les unes aux autres.","Épluchures de potimarron : mets-les sur une plaque avec un filet d'huile d'olive et des épices, 30 minutes à 120 °C, pour des chips.","Garde les graines et fais-les griller."],
+  ingr:["courge","potiron","potimarron","butternut","citrouille"], liens:[{r:"avec-courge,potiron,potimarron,butternut,citrouille",n:"Courges"}]},
+{id:"ranger-fruits-legumes", alias:["ranger-legumes","ranger-fruits"], emoji:"🧺", cat:"Conserver", titre:"Bien ranger ses fruits et légumes",
+  intro:"Frigo, corbeille ou bocal d'eau ? Chaque fruit et chaque légume a sa bonne place pour rester frais plus longtemps.",
+  etapes:["Carottes : garde-les dans de l'eau, elles restent croquantes.","Chou : au frigo, dans une boîte hermétique avec du papier absorbant.","Chou-fleur : garde ses feuilles, il se conserve mieux, au frigo.","Asperges : fais tremper les tiges dans un bocal d'eau.","Blettes : humidifie le bout des tiges et emballe-les dans un torchon.","Topinambours : dans le bac à légumes du frigo, dans un sachet en tissu ouvert.","Au frigo : raisins et pamplemousses.","Framboises : lave-les dans un mélange d'eau et de vinaigre de cidre, puis garde-les au frais.","Myrtilles : dans du papier absorbant ou un torchon. Mûres : au frais, dans un contenant peu profond.","Figues : mange-les vite, sinon au frigo dans un sachet fermé.","Prunes : hors du frigo, pour qu'elles mûrissent.","Bananes : entoure les tiges de film alimentaire, elles mûrissent moins vite.","Noix : au frais et au sec, dans une boîte hermétique."],
+  ingr:["carotte","chou","chou-fleur","asperge","blette","topinambour","légumes","raisin","pamplemousse","framboise","myrtille","mûre","figue","prune","banane","noix","fruits"], lien:"reserves"},
+ {"id": "croquettes-galettes", "emoji": "🍚", "cat": "Restes", "titre": "Croquettes et galettes", "intro": "Un peu de riz, un reste de pommes de terre ou les pâtes de la veille feront un délicieux repas.", "etapes": ["Transforme du riz, des pâtes ou de la purée en croquettes ou en galettes dorées à la poêle, parfaites avec une salade."], "ingr": ["pomme de terre", "purée", "pâtes", "riz", "restes"], "liens": [{"r": "plat-croquette,galette-de-puree,galette-de-pomme,galette-de-riz,galette-de-quinoa,galette-de-legume", "n": "Croquettes et galettes"}]},
+ {"id": "aquafaba", "emoji": "🫘", "cat": "Restes", "titre": "Aquafaba", "intro": "Le jus des pois chiches remplace le blanc d'œuf.", "etapes": ["Après avoir égoutté une boîte de pois chiches, récupère le jus.", "Bats ce jus au batteur, comme si tu montais des blancs en neige : tu verras, c'est bluffant."], "ingr": ["pois chiches", "aquafaba"], "liens": [{"r": "avec-pois-chiche", "n": "Pois chiches"}]},
+ {"id": "blanc-oeuf", "emoji": "🥚", "cat": "Restes", "titre": "Blancs d'œufs", "intro": "Quelques blancs d'œufs n'ont pas servi pour ta recette ? Ne les jette pas.", "etapes": ["Bats-les en neige, ajoute un peu de sucre et de noix de coco râpée, forme des petits tas et fais-les cuire au four : tu as de délicieux rochers coco.", "Tu peux aussi t'en servir pour faire un glaçage royal et couvrir tes biscuits préférés."], "ingr": ["blanc d'œuf", "oeuf", "noix de coco", "sucre"], "securite": "Le glaçage royal contient du blanc d'œuf cru : il est déconseillé aux femmes enceintes, aux jeunes enfants et aux personnes âgées ou fragiles.", "liens": [{"r": "plat-rochers-coco", "n": "Rochers coco"}, {"r": "plat-glacage-royal", "n": "Glaçage royal"}]},
+ {"id": "queues-fraises", "emoji": "🍓", "cat": "Restes", "titre": "Queues de fraises", "intro": "Les queues de fraises se mangent. Eh oui !", "etapes": ["Mixe-les avec un peu d'huile d'olive, de parmesan et d'herbes : ce pesto accompagne très bien un plat de pâtes."], "ingr": ["fraise", "queues de fraises", "pesto"], "liens": [{"r": "plat-pesto-vert-de-queues-de-fraises", "n": "Pesto de queues de fraises"}]}
+];
+
+const LIENS = {
+  reserves:{txt:"🧺 Ouvrir mes réserves", href:"../friscan/"},
+  possibles:{txt:"🍳 Voir les recettes possibles", href:"../friscan/#possibles"},
+  vite:{txt:"⏰ Voir ce qui est à consommer vite", href:"../friscan/#recettes"},
+  livre:{txt:"📖 Ouvrir le Livre de recettes", href:"../recettes/"},
+  courses:{txt:"🛒 Ouvrir ma liste de courses", href:"courses.html"}
+};
+
+const CATS_AG = ["Toutes","Conserver","Restes","Épluchures","Fruits","Organisation","Sécurité"];
+let cat = "Toutes";
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe").trim();
+const $ = id => document.getElementById(id);
+
+function photoHTML(f){
+  return `<div class="photo">
+    <img src="${photoSrc(f.id)}" alt="${f.titre}" loading="lazy"
+      onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'vide',innerHTML:'<span>${f.emoji}</span>Photo à venir'}))">
+    <span class="cat">${f.cat}</span></div>`;
+}
+
+function correspond(f, q){
+  if(!q) return true;
+  const mots = norm(q).split(/[\s,]+/).filter(Boolean);
+  const texte = norm([f.titre, f.intro, f.ingr.join(" "), f.etapes.join(" ")].join(" "));
+  return mots.every(m => texte.includes(m.replace(/s$/,"")));
+}
+
+function afficher(){
+  const q = $("q").value;
+  $("effacer").style.display = q ? "block" : "none";
+  const liste = FICHES.filter(f => (cat==="Toutes" || f.cat===cat) && correspond(f,q));
+  $("compte").textContent = liste.length ? `${liste.length} fiche${liste.length>1?"s":""}` : "";
+  $("grille").innerHTML = liste.length ? liste.map(f => `
+    <button class="carte" data-id="${f.id}">
+      ${photoHTML(f)}
+      <div class="txt"><h2>${f.emoji} ${f.titre}</h2><p>${f.intro}</p></div>
+    </button>`).join("")
+    : `<div class="rien">Aucune fiche pour « ${q} » pour le moment.<br>Essaie un autre ingrédient, ou regarde les recettes possibles avec tes réserves.</div>`;
+}
+
+function ouvrir(id){
+  const f = FICHES.find(x => x.id===id || (x.alias||[]).includes(id)); if(!f) return;
+  const liens = f.liens || (f.lien ? [f.lien] : []);
+  const rec = liens.filter(x => typeof x === "object");
+  const boutons = liens.map(x => typeof x === "object"
+    ? `<a class="btn" href="../recettes/#${x.r}">🍳 Voir les recettes possibles${rec.length>1 ? " · "+x.n : ""}</a>`
+    : LIENS[x] ? `<a class="btn${rec.length ? " inverse" : ""}" href="${LIENS[x].href}">${LIENS[x].txt}</a>` : "").join("");
+  $("fiche").innerHTML = `
+    <button class="fermer" aria-label="Fermer">✕</button>
+    ${photoHTML(f)}
+    <div class="corps">
+      <h2>${f.emoji} ${f.titre}</h2>
+      <p class="intro">${f.intro}</p>
+      <h3>Comment faire</h3>
+      <ol>${f.etapes.map(e=>`<li>${e}</li>`).join("")}</ol>
+      <h3>Ingrédients concernés</h3>
+      <div class="tags">${[...new Set(f.ingr.filter(i=>i!=="oeufs"))].map(i=>`<button class="tag" data-ingr="${i}">${i}</button>`).join("")}</div>
+      ${f.securite ? `<div class="securite"><b>⚠️ Sécurité :</b> ${f.securite}</div>` : ""}
+      <div class="actions">
+        ${boutons}
+        <button class="btn inverse" data-fermer>← Toutes les fiches</button>
+      </div>
+    </div>`;
+  $("voile").classList.add("ouvert");
+  history.replaceState(null,"","#"+id);
+}
+function fermer(){ $("voile").classList.remove("ouvert"); history.replaceState(null,"",location.pathname+location.search); }
+
+$("puces").innerHTML = CATS_AG.map(c=>`<button class="puce${c===cat?" on":""}" data-cat="${c}">${c}</button>`).join("");
+$("puces").addEventListener("click", e => {
+  const b = e.target.closest(".puce"); if(!b) return;
+  cat = b.dataset.cat;
+  document.querySelectorAll(".puce").forEach(p=>p.classList.toggle("on", p===b));
+  afficher();
+});
+$("q").addEventListener("input", afficher);
+$("effacer").addEventListener("click", () => { $("q").value=""; afficher(); $("q").focus(); });
+$("grille").addEventListener("click", e => { const c=e.target.closest(".carte"); if(c) ouvrir(c.dataset.id); });
+$("voile").addEventListener("click", e => {
+  if(e.target.id==="voile" || e.target.closest(".fermer") || e.target.closest("[data-fermer]")) return fermer();
+  const t = e.target.closest(".tag");
+  if(t){ fermer(); $("q").value=t.dataset.ingr; cat="Toutes";
+    document.querySelectorAll(".puce").forEach(p=>p.classList.toggle("on",p.dataset.cat==="Toutes")); afficher(); }
+});
+document.addEventListener("keydown", e => { if(e.key==="Escape") fermer(); });
+
+/* Recherche venant d'un lien : anti-gaspi.html?ingr=banane */
+const p = new URLSearchParams(location.search).get("ingr");
+if(p) $("q").value = p;
+afficher();
+if(location.hash.length>1) ouvrir(location.hash.slice(1));
+</script>
+<script src="../friscan/data.js?v=26"></script>
+<script src="commentaire.js?v=7" data-context="Cookapli · Anti-gaspi" defer></script>
+<script src="onglets.js?v=10"></script>
+</body>
+</html>

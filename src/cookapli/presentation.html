@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b78">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Découvrir Cookapli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+<style>
+:root{--acc:#0f6b78;--deep:#0b4f59;--pale:#e3f6f8;--ink:#1f2a24;--mute:#3d5559;--bg:#f4f9fa;color-scheme:light}
+html{font-size:14px}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.4 Nunito,"Segoe UI",Arial,sans-serif;min-height:100vh}
+:where(a,button):focus-visible{outline:3px solid #f2b84b;outline-offset:2px}
+.wrap{max-width:700px;margin:0 auto}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{background:var(--acc);color:#fff;border-radius:0 0 28px 28px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:22px;overflow:hidden}
+.top .in{display:flex;align-items:flex-end;gap:10px}
+.top .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.top .logo{font-size:1.1rem;font-weight:900;opacity:.9}
+.top h1{margin:0;font-size:2.1rem;line-height:1.05;font-weight:900;letter-spacing:-.5px}
+.top h1 span{display:block;color:#bfeef4}
+.top p{margin:4px 0 0;font-size:1.05rem;font-weight:600;opacity:.95}
+.top img{flex:none;width:120px;height:auto;margin-bottom:-22px}
+main{padding-top:18px;padding-bottom:24px;display:flex;flex-direction:column;gap:16px}
+.cta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 14px;border-radius:25px;border:2px solid var(--acc);background:var(--acc);color:#fff;font-weight:900;font-size:1.02rem;text-decoration:none;text-align:center}
+.btn.alt{background:#fff;color:var(--acc)}
+.card{background:#fff;border-radius:20px;box-shadow:0 2px 8px rgba(15,107,120,.1);padding:6px 14px}
+h2{margin:6px 0 0;font-size:1.3rem;font-weight:900;color:var(--deep)}
+ul.av{list-style:none;margin:0;padding:0}
+ul.av li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #e8f0f1}
+ul.av li:last-child{border-bottom:0}
+.av .i{flex:none;width:42px;height:42px;border-radius:50%;background:var(--pale);display:grid;place-items:center;font-size:1.3rem;font-weight:900;color:var(--deep)}
+.av .t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.av .t b{font-size:1.05rem;font-weight:900;color:var(--deep)}
+.av .t small{font-size:.9rem;color:var(--mute);font-weight:600}
+.av .ok{flex:none;width:24px;height:24px;border-radius:50%;background:#1f9d55;display:grid;place-items:center}
+.av .ok::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:translateY(-1px) rotate(-45deg)}
+.note{text-align:center;color:var(--mute);font-weight:700;font-size:.92rem;margin:0}
+</style>
+</head>
+<body>
+<header class="top gut">
+  <div class="wrap in">
+    <div class="tx">
+      <span class="logo">Cookapli</span>
+      <h1>Cookapli c'est quoi&nbsp;?<span>Cookapli c'est toi&nbsp;!</span></h1>
+      <p>De vraies recettes, avec ce que tu as.</p>
+    </div>
+    <img src="mascotte/pouce.webp" alt="Le chef Cookapli" width="140" height="160">
+  </div>
+</header>
+<main class="gut"><div class="wrap" style="display:flex;flex-direction:column;gap:16px">
+  <div class="cta"><a class="btn" href="perso.html">Choisir mes options</a><a class="btn alt" href="./">Voir mon accueil</a></div>
+  <h2>Tout ce que Cookapli fait pour toi</h2>
+  <div class="card"><ul class="av" id="av"></ul></div>
+  <p class="note">Toutes les recettes sont réelles et testées en cuisine.</p>
+  <p class="note" id="noteForm"></p>
+  <div class="cta"><a class="btn" href="perso.html">Choisir mes options</a><a class="btn alt" href="./">Voir mon accueil</a></div>
+</div></main>
+<script src="onglets.js?v=10"></script>
+<script>
+(function(){
+  var CB='<svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><g fill="#0b4f59"><rect x="1" y="1" width="2" height="18"/><rect x="5" y="1" width="1" height="18"/><rect x="8" y="1" width="3" height="18"/><rect x="12" y="1" width="1" height="18"/><rect x="15" y="1" width="2" height="18"/><rect x="19" y="1" width="1" height="18"/><rect x="21" y="1" width="2" height="18"/></g></svg>';
+  var L=[["🥕","Une recette avec ce que tu as","tes réserves suffisent"],["🍳","De vraies recettes testées","testées en cuisine"],["⏱️","Max 30 min","des recettes prêtes en 30 minutes"],["🗓️","Planificateur semaine","tes repas du lundi au dimanche, midi et soir","plus"],["🛒","Courses auto","en un clic, ce qui manque pour ta recette"],[CB,"Scanne chez toi ou en magasin","+ d'articles en réserve = + de recettes pour toi"],["🎤","Commande à la voix","ajoute et retire des ingrédients vocalement"],["⚖️","Calories / personne","pour chaque recette"],["🥗","Équilibre alimentaire","compose ton menu équilibré","plus"],["€","Budget / personne","€, €€ ou €€€ pour chaque recette"],["🍱","Batch cooking 3 h","tes repas de la semaine prêts le week-end","premium"],["🎙️","Un chef qui te guide","les étapes lues à voix haute"],["📅","Calendrier des saisons","les fruits et légumes de chaque saison"],["🍂","Inspiration de saison","les bons produits du moment"]];
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  document.getElementById("av").innerHTML=L.map(function(x){return '<li><span class="i" aria-hidden="true">'+x[0]+'</span><span class="t"><b>'+esc(x[1])+'</b>'+(x[3]&&window.CookFormules?'<span style="margin:2px 0">'+CookFormules.badge(x[3])+'</span>':'')+'<small>'+esc(x[2])+'</small></span><span class="ok" aria-hidden="true"></span></li>'}).join("");
+  if(window.CookFormules)document.getElementById("noteForm").innerHTML=CookFormules.badge("plus")+" et "+CookFormules.badge("premium")+" : futures formules. Pour l'instant, tout est accessible gratuitement.";
+})();
+</script>
+<script src="../friscan/data.js?v=26"></script>
+<script src="commentaire.js?v=7" data-context="Cookapli · Découvrir Cookapli" defer></script>
+<script src="onglets.js?v=7"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
+</body>
+</html>

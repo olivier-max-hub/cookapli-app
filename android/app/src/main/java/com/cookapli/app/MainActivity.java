@@ -1,0 +1,119 @@
+package com.cookapli.app;
+
+import android.net.Uri;
+import android.os.Bundle;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebView;
+import android.content.res.Configuration;
+import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.SystemBarStyle;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import com.getcapacitor.Bridge;
+import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebViewClient;
+import com.getcapacitor.WebViewListener;
+import java.util.Map;
+
+public class MainActivity extends BridgeActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // Cookapli a toujours un fond clair : barres du téléphone transparentes avec icônes foncées, même en mode sombre
+        int transparent = android.graphics.Color.TRANSPARENT;
+        EdgeToEdge.enable(this, SystemBarStyle.light(transparent, transparent), SystemBarStyle.light(transparent, transparent));
+        bridge.setWebViewClient(new DossierWebViewClient(bridge));
+        bridge.addWebViewListener(new WebViewListener() {
+            @Override
+            public void onPageLoaded(WebView webView) { iconesFoncees(); }
+        });
+        iconesFoncees();
+
+        // Touche retour : page précédente ; s'il n'y en a pas, l'accueil ; depuis l'accueil, on quitte l'appli
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                WebView w = bridge.getWebView();
+                String path = w.getUrl() == null ? "" : String.valueOf(Uri.parse(w.getUrl()).getPath());
+                boolean accueil = path.equals("/cookapli/index.html") || path.equals("/cookapli/") || path.equals("/") || path.equals("/index.html");
+                if (w.canGoBack()) w.goBack();
+                else if (!accueil) w.loadUrl(Uri.parse(bridge.getAppUrl()).buildUpon().path("/cookapli/index.html").fragment(null).build().toString());
+                else { setEnabled(false); getOnBackPressedDispatcher().onBackPressed(); setEnabled(true); }
+            }
+        });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        iconesFoncees();
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // passage en mode sombre pendant que l'appli est ouverte : on remet les icônes foncées après les réglages de Capacitor
+        getWindow().getDecorView().post(this::iconesFoncees);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) iconesFoncees();
+    }
+
+    private void iconesFoncees() {
+        runOnUiThread(() -> {
+            WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+            c.setAppearanceLightStatusBars(true);
+            c.setAppearanceLightNavigationBars(true);
+        });
+    }
+
+    /**
+     * Comme sur le site : un lien vers un dossier (« ../recettes/ », « ./ ») ouvre son index.html.
+     * L'adresse affichée reste celle du dossier, donc les liens relatifs de la page restent justes.
+     */
+    static class DossierWebViewClient extends BridgeWebViewClient {
+        private final Bridge bridge;
+
+        DossierWebViewClient(Bridge bridge) {
+            super(bridge);
+            this.bridge = bridge;
+        }
+
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            Uri url = request.getUrl();
+            String path = url.getPath();
+            if (path != null && path.length() > 1 && path.endsWith("/") && url.getHost() != null
+                    && url.getHost().equals(Uri.parse(bridge.getAppUrl()).getHost())) {
+                WebResourceResponse r = bridge.getLocalServer().shouldInterceptRequest(
+                        new Requete(request, url.buildUpon().path(path + "index.html").build()));
+                if (r != null) return r;
+            }
+            return super.shouldInterceptRequest(view, request);
+        }
+    }
+
+    /** Même requête, autre adresse. */
+    static class Requete implements WebResourceRequest {
+        private final WebResourceRequest base;
+        private final Uri url;
+
+        Requete(WebResourceRequest base, Uri url) {
+            this.base = base;
+            this.url = url;
+        }
+
+        @Override public Uri getUrl() { return url; }
+        @Override public boolean isForMainFrame() { return base.isForMainFrame(); }
+        @Override public boolean isRedirect() { return base.isRedirect(); }
+        @Override public boolean hasGesture() { return base.hasGesture(); }
+        @Override public String getMethod() { return base.getMethod(); }
+        @Override public Map<String, String> getRequestHeaders() { return base.getRequestHeaders(); }
+    }
+}
