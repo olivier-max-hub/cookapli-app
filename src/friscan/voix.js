@@ -121,7 +121,9 @@
       if (qty !== null && !unit) unit = 'p';
       const id = guessIng(name, []);
       if (!op && !id) return;                                              /* ni verbe ni produit connu : bruit ou phrase hors sujet */
-      const canPl = !!(id && ING[id].p);
+      /* 07/12/2026 : les réserves de base ne gardent que le produit, pas son nom ; un nom précisé (« vinaigre balsamique »)
+         va donc dans les réserves, comme à la main */
+      const canPl = enBase({ id, typed: name });
       let place = placeAll || (canPl ? 'placard' : 'frigo');
       if (!canPl) place = 'frigo';                                          /* le placard ne contient que les produits de base */
       out.push({ op: op || 'add', qty, unit, typed: name, id, place });
@@ -180,9 +182,12 @@
   const GARDE_NOM = { sauce_tomate: 1, creme: 1, lait: 1, lait_vegetal: 1, lait_coco: 1, yaourt: 1, fromage: 1, fromage_rape: 1, fromage_frais: 1, olives: 1, cornichons: 1 };
   /* 07/12/2026 : comme à la main, un nom dit avec une précision (« sardines à la tomate », « thon au naturel ») est gardé ;
      seul le nom tout court (« sardines », « des œufs ») prend le nom de la liste */
-  const nomSeul = a => { const t = sing(norm(a.typed).trim()), d = ING[a.id]; return [d.n, ...d.k].some(k => sing(norm(k).trim()) === t); };
+  /* comparé au nom de la liste seulement : les mots-clés désignent souvent une sorte (« huile d'olive », « pépins de raisin ») */
+  /* « Vin blanc (cuisine) », « Maïzena / fécule » : « vin blanc », « maïzena » ou « fécule » comptent comme le nom tout court */
+  const nomSeul = a => { const t = sing(norm(a.typed).trim()); return ING[a.id].n.replace(/\(.*?\)/g, '').split('/').some(n => sing(norm(n).trim()) === t); };
   const garde = a => !!(a.id && a.typed && (GARDE_NOM[a.id] || !nomSeul(a)));
   const label = a => !a.id || garde(a) ? cap(a.typed) : ING[a.id].n;
+  const enBase = a => !!(a.id && ING[a.id].p && nomSeul(a));   /* peut aller dans les réserves de base */
   const qTxt = (q, u) => window.qteTxt({ qty: q, unit: u });
   const what = (q, u, n) => { n = n.toLowerCase(); if (q == null) return n; const t = qTxt(q, u); return u === 'p' ? t + ' ' + (q <= 1 ? n.replace(/s$/, '') : n) : t + (/^[aeiouyhéèêœ]/.test(n) ? " d'" : ' de ') + n; };
 
@@ -208,7 +213,7 @@
     }
     $v('.vhead').textContent = 'Je fais ça ?';
     $v('.vacts').innerHTML = pending.map((a, i) => {
-      const canPl = a.id && ING[a.id].p, q = a.qty != null ? qTxt(a.qty, a.unit) : '';
+      const canPl = enBase(a), q = a.qty != null ? qTxt(a.qty, a.unit) : '';
       const where = a.op !== 'add' ? '' : canPl
         ? `<select data-vi="${i}" aria-label="Où ranger ${esc(label(a))}"><option value="frigo"${a.place === 'frigo' ? ' selected' : ''}>Réserves</option><option value="placard"${a.place === 'placard' ? ' selected' : ''}>Réserves de base</option></select>`
         : '<span class="vwhere">Réserves</span>';

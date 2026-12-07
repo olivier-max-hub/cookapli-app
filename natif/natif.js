@@ -6,6 +6,8 @@
 (function () {
   'use strict';
   var w = window;
+  if (w.__cookapliNatif) return;   /* une seule fois par page */
+  w.__cookapliNatif = true;
   function cap() { return w.Capacitor; }
   function natif(plugin, methode, options) {
     var c = cap();
@@ -35,7 +37,24 @@
       appeler(self.onstart, { type: 'start' });
       /* sécurité : dans une cuisine bruyante, le téléphone peut écouter sans fin ; on arrête au bout de 15 s */
       self._securite = setTimeout(function () { self.stop(); }, 15000);
-      return natif('SpeechRecognition', 'start', { language: self.lang, maxResults: self.maxAlternatives || 1, partialResults: false, popup: false })
+      /* 07/12/2026 : juste après une réponse parlée ou une écoute précédente, Android refuse parfois d'écouter
+         et échoue tout de suite (« rien entendu » au 2e appui). On coupe la voix, on attend un peu et on réessaie. */
+      var essais = 0;
+      function lancer() {
+        var debut = Date.now();
+        return natif('SpeechRecognition', 'start', { language: self.lang, maxResults: self.maxAlternatives || 1, partialResults: false, popup: false })
+          .catch(function (e) {
+            var msg = String((e && e.message) || e || '');
+            if (!self._annule && essais < 3 && Date.now() - debut < 1500 && !/permission/i.test(msg)) {
+              essais++;
+              natif('SpeechRecognition', 'stop').catch(function () {});   /* stop ne répond jamais : on n'attend pas sa réponse */
+              return new Promise(function (ok) { setTimeout(ok, 400 * essais); }).then(lancer);
+            }
+            throw e;
+          });
+      }
+      natif('TextToSpeech', 'stop').catch(function () {});
+      return new Promise(function (ok) { setTimeout(ok, 250); }).then(lancer)
         .then(function (r) {
           var m = (r && r.matches) || [];
           if (m.length && !self._annule) {
@@ -98,6 +117,55 @@
     if (enCours && d && typeof d.start === 'number') appeler(enCours.onboundary, { type: 'boundary', name: 'word', charIndex: d.start, utterance: enCours });
   });
   try { Object.defineProperty(w, 'speechSynthesis', { value: synth, configurable: true, writable: true }); } catch (e) { w.speechSynthesis = synth; }
+
+  /* ---------- hors ligne (07/12/2026) ----------
+     La feuille de recettes (CSV) et les fiches (script Google) sont gardées sur le téléphone à chaque chargement.
+     Sans réseau, la dernière copie sert ; sinon la copie mise dans l'appli à sa construction (/hors-ligne/).
+     Les fiches mettent ~9 s à venir : la copie gardée est donnée tout de suite et mise à jour en arrière-plan. */
+  var fetchReseau = w.fetch && w.fetch.bind(w), CACHE = 'cookapli-donnees';
+  function genre(u) {
+    if (/docs\.google\.com\/spreadsheets\/.*output=csv/.test(u)) return 'csv';
+    if (/script\.google\.com\/macros\/.*[?&]all=1/.test(u)) return 'fiches';
+    return '';
+  }
+  function boite() { return w.caches ? w.caches.open(CACHE) : Promise.reject(new Error('pas de cache')); }
+  function lireGarde(k) { return boite().then(function (c) { return c.match(k); }).catch(function () { return null; }); }
+  function copieAppli(g) {
+    return fetchReseau('/hors-ligne/' + (g === 'csv' ? 'recettes.csv' : 'fiches.json'))
+      .then(function (r) { return r.ok ? r : null; }).catch(function () { return null; });
+  }
+  function valable(g, t) {
+    if (g === 'csv') return t.length > 100 && t.charAt(0) !== '<';
+    try { JSON.parse(t); return true; } catch (e) { return false; }
+  }
+  if (fetchReseau) w.fetch = function (entree, opts) {
+    var u = typeof entree === 'string' ? entree : (entree && entree.url) || '';
+    var g = genre(u);
+    if (!g || (opts && opts.method && opts.method.toUpperCase() !== 'GET')) return fetchReseau(entree, opts);
+    var k = u.replace(/([?&])t=\d+(&|$)/, '$1').replace(/[?&]$/, '');
+    var reseau = fetchReseau(entree, opts).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text().then(function (t) {
+        if (!valable(g, t)) throw new Error('réponse invalide');
+        var type = g === 'csv' ? 'text/csv' : 'application/json';
+        boite().then(function (c) { return c.put(k, new Response(t, { headers: { 'Content-Type': type } })); }).catch(function () {});
+        return new Response(t, { status: 200, headers: { 'Content-Type': type } });
+      });
+    });
+    reseau.catch(function () {});
+    return lireGarde(k).then(function (garde) {
+      return garde ? garde : copieAppli(g);
+    }).then(function (secours) {
+      if (!secours) return reseau;                       /* rien sur le téléphone : on attend le réseau */
+      if (g === 'fiches') return secours;                /* mise à jour en arrière-plan pour la prochaine fois */
+      /* feuille : le réseau a 4 s pour répondre, sinon la copie */
+      return new Promise(function (ok) {
+        var fini = false, t = setTimeout(function () { if (!fini) { fini = true; ok(secours); } }, 4000);
+        reseau.then(function (r) { if (!fini) { fini = true; clearTimeout(t); ok(r); } },
+                    function () { if (!fini) { fini = true; clearTimeout(t); ok(secours); } });
+      });
+    });
+  };
 
   document.documentElement.classList.add('appli-native');
 })();

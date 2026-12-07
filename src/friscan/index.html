@@ -329,6 +329,7 @@ body.vopen{overflow:hidden}
 .vwhere{font-weight:700;font-size:.95rem}
 .vrow{display:flex;gap:8px;margin-top:12px}
 .vrow .btn{flex:1;margin:0;white-space:nowrap;padding:12px 8px;font-size:1.1rem;min-width:0}
+.vrow .btn[hidden]{display:none}/* 07/12/2026 : .btn (inline-flex) affichait « Redire » et « Valider » pendant l'écoute */
 .vtag{font-size:.85rem;font-weight:700;padding:2px 9px;border-radius:99px;color:#fff;background:var(--ok)}
 .vtag.rem{background:var(--ko)}
 .vrow .vno,.vrow .vagain{background:#e9f1f2;color:var(--deep)}
@@ -984,8 +985,9 @@ function renderRecipes() {
     box.innerHTML = status + `<${msg[2] ? `a href="${msg[2]}"` : `button data-goto="presque"`} class="catb" style="--c1:#ffe0b3;--c2:#fbc16b"><span><b>${msg[0]}</b><small>${msg[1]}</small></span>${ill}</${msg[2] ? 'a' : 'button'}>`;
     return;
   }
-  box.innerHTML = status + noteBudget() + list.slice(0, 80).map(x => x.html(x.a)).join('');
-  nbPage = Math.min(list.length, 80); updateSub();
+  /* 07/12/2026 : plus de limite à 80 cartes, sinon une partie des recettes n'était jamais visible */
+  box.innerHTML = status + noteBudget() + list.map(x => x.html(x.a)).join('');
+  nbPage = list.length; updateSub();
 }
 function missingOf(key) {
   if (key.startsWith('r:')) { const r = RECETTES.find(x => x.id === key.slice(2)); if (!r) return null; const a = analyse(r);
@@ -1037,6 +1039,8 @@ const EAU = /^(\d+|cl|ml|l|g|gr|litre|litres|de|d|du|eau|froide|chaude|tiede|bou
 function lineIng(t) {
   const n = norm(t).trim();
   if (!n || /inserez/.test(n)) return { skip: 1 };
+  /* 07/12/2026 : titres de partie (« Pour la sauce : ») et ustensiles ne sont pas des ingrédients manquants */
+  if (/:\s*$/.test(t) || /(^| )(ficelle|cure dents?|glacons?|colorant)( |$)/.test(n)) return { skip: 1 };
   const w = n.split(' ');
   if (w.length > 16 || VERBES.test(n)) return { skip: 1 };          /* phrase d'explication */
   if (/^moule (a|de|en) /.test(n) || /facultati|falcultati|optionnel|pour servir/.test(n) || /( |^)deco(ration)?( |$)/.test(n)) return { skip: 1 };
@@ -1048,7 +1052,7 @@ function lineIng(t) {
   return id ? { id } : { unk: 1 };
 }
 /* à changer quand le référentiel change : les recettes du Livre sont alors relues */
-const MINE_V = 44; /* 44 : châtaigne, coing, kaki, physalis, crosnes, salsifis (05/12/2026) */ /* 38 : préparation, cuisson, difficulté et lignes d’ingrédients gardées pour les pastilles */
+const MINE_V = 47; /* 47 : pâte sablée séparée de la brisée (07/12/2026) */ /* 46 : titres de partie ignorés, darnes de saumon (07/12/2026) */ /* 45 : vin rouge séparé de l'alcool (07/12/2026) */ /* 44 : châtaigne, coing, kaki, physalis, crosnes, salsifis (05/12/2026) */ /* 38 : préparation, cuisson, difficulté et lignes d’ingrédients gardées pour les pastilles */
 async function loadMine(force) {
   const old = store.get('mine', null);
   if (!force && old && old.v === MINE_V && Date.now() - old.t < 6 * 3600e3) return;

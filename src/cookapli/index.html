@@ -300,7 +300,7 @@ window.cookToast=function(m){toast(m)};
 window.cookMajReserves=function(){fridge=lg("friscan.fridge",[]);if(!Array.isArray(fridge))fridge=[];var pl=lg("friscan.placard",null);if(Array.isArray(pl))placard=pl;majNres();dessinerPoss()};
 window.VOIX_HOTE={ecrire:function(S){try{localStorage.setItem("friscan.fridge",JSON.stringify(S.fr));localStorage.setItem("friscan.placard",JSON.stringify(S.pl));localStorage.setItem("friscan.placardQte",JSON.stringify(S.plQ))}catch(e){}window.cookMajReserves()},
   toast:function(m){toast(m)},guessIng:function(n){return window.cookGuess?window.cookGuess(n):null}};
-window.cookGuess=window.cookGuess||function(t){if(!HAS)return null;var x=nrm(t),best=null,bi=1e9,bl=0;Object.keys(ING).forEach(function(id){if(ING[id].old)return;ING[id].k.forEach(function(k){var p=" "+nrm(k)+" ",i=(" "+x+" ").indexOf(p);if(i>=0&&(i<bi||(i===bi&&p.length>bl))){best=id;bi=i;bl=p.length}})});return best};
+window.cookGuess=window.cookGuess||function(t){if(!HAS)return null;var x=nrm(t),best=null,bi=1e9,bl=0;Object.keys(ING).forEach(function(id){if(ING[id].old)return;ING[id].k.forEach(function(k){var p=" "+nrm(k)+(/ $/.test(k)?" ":""),i=(" "+x+" ").indexOf(p);if(i>=0&&(i<bi||(i===bi&&p.length>bl))){best=id;bi=i;bl=p.length}})});return best};
 /* micro affiché seulement si le navigateur sait écouter, et masqué sur ordinateur quand aucun micro n'est détecté */
 function montrerMicro(){if(!document.documentElement.classList.contains("voix-ok"))return;var m=$("micv");
   if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices)navigator.mediaDevices.enumerateDevices().then(function(d){m.hidden=!d.some(function(x){return x.kind==="audioinput"})}).catch(function(){m.hidden=false});else m.hidden=false}

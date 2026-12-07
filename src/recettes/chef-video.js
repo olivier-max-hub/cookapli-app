@@ -703,7 +703,7 @@ Player.prototype.play = function (i) {
   this.stopAll(); this.hideOv();
   S.i = Math.max(0, Math.min(this.clips.length - 1, i));
   var c = this.clips[S.i], tok = S.token;
-  S.frac = 0; S.elapsed = 0; S.actIdx = 0; S.restart = false;
+  S.frac = 0; S.elapsed = 0; S.actIdx = 0; S.restart = false; this._relu = false;
   S.est = Math.max(2600, c.text.split(/\s+/).length / 2.55 * 1000 + 600);
   this.badge.textContent = c.badge; this.subs.textContent = c.text;
   this.setFood(c.food); this.showScene(c.acts[0].scene); this.setGesture(c.acts[0].g);
@@ -722,7 +722,16 @@ Player.prototype.speak = function (text, tok) {
   if (pv.v) { u.voice = pv.v; u.lang = pv.v.lang; } else u.lang = "fr-FR";
   u.rate = pv.v && /natural|neural|online|premium|enhanced/i.test(pv.v.name) ? 1 : 0.95; u.pitch = pv.adjust ? CHEFS[S.chef].pitch : 1;
   u.onboundary = function (e) { if (tok !== S.token) return; if (typeof e.charIndex === "number") self.setFrac(e.charIndex / text.length); self.setMouth(2); };
-  u.onend = function () { if (tok === S.token) self.finish(tok); };
+  /* 07/12/2026 : sans réseau, la voix du téléphone dit parfois « fini » tout de suite sans rien lire (1re phrase surtout) :
+     la vidéo sautait alors à l'étape suivante. Fin bien trop rapide : on relit une fois, puis on garde les sous-titres. */
+  var t0 = performance.now();
+  u.onend = function () {
+    if (tok !== S.token) return;
+    var trop = performance.now() - t0 < Math.min(1500, S.est * 0.3) && text.split(/\s+/).length >= 4;
+    if (trop && !self._relu) { self._relu = true; clearTimeout(self.timers.safety); setTimeout(function () { if (tok === S.token) self.speak(text, tok); }, 500); return; }
+    if (trop) { self._relu = false; S.mode = "silent"; S.elapsed = 0; self.startTick(); return; }
+    self._relu = false; self.finish(tok);
+  };
   u.onerror = function (e) {
     if (tok !== S.token || e.error === "interrupted" || e.error === "canceled") return;
     self.note.innerHTML = '<span class="cv-warn">La voix n’est pas disponible sur cet appareil : la vidéo continue avec les sous-titres.</span>';

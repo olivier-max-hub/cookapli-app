@@ -207,6 +207,12 @@
    "n": 0,
    "ref": 6
   },
+  "pate_sablee": {
+   "e": 6,
+   "src": "ref",
+   "n": 0,
+   "ref": 6
+  },
   "pizza": {
    "e": 7.78,
    "src": "op",
