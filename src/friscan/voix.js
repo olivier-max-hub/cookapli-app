@@ -178,7 +178,11 @@
   /* 05/12/2026 : on garde le nom dit pour les produits qui ont plusieurs sortes (crème fraîche / liquide, lait entier / demi-écrémé, lait d'amande…) */
   /* 07/12/2026 : olives (vertes, noires…) et cornichons gardent aussi le nom dit, comme à la main */
   const GARDE_NOM = { sauce_tomate: 1, creme: 1, lait: 1, lait_vegetal: 1, lait_coco: 1, yaourt: 1, fromage: 1, fromage_rape: 1, fromage_frais: 1, olives: 1, cornichons: 1 };
-  const label = a => !a.id ? cap(a.typed) : GARDE_NOM[a.id] && a.typed ? cap(a.typed) : ING[a.id].n;
+  /* 07/12/2026 : comme à la main, un nom dit avec une précision (« sardines à la tomate », « thon au naturel ») est gardé ;
+     seul le nom tout court (« sardines », « des œufs ») prend le nom de la liste */
+  const nomSeul = a => { const t = sing(norm(a.typed).trim()), d = ING[a.id]; return [d.n, ...d.k].some(k => sing(norm(k).trim()) === t); };
+  const garde = a => !!(a.id && a.typed && (GARDE_NOM[a.id] || !nomSeul(a)));
+  const label = a => !a.id || garde(a) ? cap(a.typed) : ING[a.id].n;
   const qTxt = (q, u) => window.qteTxt({ qty: q, unit: u });
   const what = (q, u, n) => { n = n.toLowerCase(); if (q == null) return n; const t = qTxt(q, u); return u === 'p' ? t + ' ' + (q <= 1 ? n.replace(/s$/, '') : n) : t + (/^[aeiouyhéèêœ]/.test(n) ? " d'" : ' de ') + n; };
 
@@ -230,7 +234,7 @@
   }
 
   /* ---------- appliquer ---------- */
-  const same = a => o => a.id && !GARDE_NOM[a.id] ? o.ing === a.id : norm(o.name) === norm(label(a));
+  const same = a => o => a.id && !garde(a) ? o.ing === a.id : norm(o.name) === norm(label(a));
   /* ajoute la quantité dite à o ({ qty, unit }) ; unités impossibles à convertir (g / boîte) : on garde la nouvelle */
   function plus(o, a, name, where) {
     if (a.qty == null) return o.qty != null ? `${name.toLowerCase()} déjà ${where}` : `${name} ${where}`;
