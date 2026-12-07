@@ -6,8 +6,9 @@ $racine = Split-Path $PSScriptRoot -Parent
 $src = Join-Path $racine 'src'
 $www = Join-Path $racine 'www'
 $utf8 = New-Object System.Text.UTF8Encoding $false
-# Adresse en ligne des voix des chefs (365 Mo) : trop lourdes pour l'appli, lues depuis le site
-$AUDIO_EN_LIGNE = 'https://olivier-max-hub.github.io/recettes/audio/'
+# Adresse en ligne des voix des chefs (365 Mo, src/recettes/audio) : trop lourdes pour l'APK,
+# lues depuis la mise en ligne de ce dépôt (GitHub Pages de cookapli-app)
+$AUDIO_EN_LIGNE = 'https://olivier-max-hub.github.io/cookapli-app/src/recettes/audio/'
 
 if (Test-Path $www) { Remove-Item $www -Recurse -Force }
 New-Item -ItemType Directory $www | Out-Null
