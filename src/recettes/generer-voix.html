@@ -98,7 +98,7 @@ iframe{display:none}
 "use strict";
 var $ = function (id) { return document.getElementById(id); };
 var CHEF_NOM = { f: "Louise", m: "Gabriel" };
-var W = null, man = null, todo = [], blobs = { f: {}, m: {} }, arret = false, enCours = false, KEY = "";
+var DEBUT = Date.now(), W = null, man = null, todo = [], blobs = { f: {}, m: {} }, arret = false, enCours = false, KEY = "";
 
 function log(m) { var j = $("journal"); j.hidden = false; j.textContent += m + "\n"; j.scrollTop = j.scrollHeight; }
 function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -123,6 +123,9 @@ async function analyser() {
   try {
     W = $("site").contentWindow;
     await attendre(function () { return W.recipes && W.recipes.length && W.fiches && Object.keys(W.fiches).length && typeof W.chefRecette === "function"; }, 60000);
+    /* 08/12/2026 : attendre les fiches fraîches du serveur (la copie du navigateur arrive d'abord et faisait rater les textes modifiés) */
+    $("analyse").textContent = "Chargement des textes à jour…";
+    await attendre(function () { try { var c = JSON.parse(localStorage.getItem("recettes-fiches") || "null"); return c && c.t >= DEBUT; } catch (e) { return false; } }, 60000).catch(function () {});
     man = await fetch("audio/index.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("audio/index.json introuvable"); return r.json(); });
   } catch (e) {
     $("analyse").innerHTML = '<span class="ko">Analyse impossible : ' + e.message + '.</span> Ouvre cette page depuis ton site (même adresse que les recettes).';
