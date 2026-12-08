@@ -217,8 +217,9 @@ function imperative(sentence) {
   return s;
 }
 function speakable(s) {
-  return String(s).replace(/c\. ?à ?c\.?/gi, "cuillère à café").replace(/c\. ?à ?s\.?/gi, "cuillère à soupe")
-    .replace(/(\d|½|¼|¾)\s*cac\b/gi, "$1 cuillère à café").replace(/(\d|½|¼|¾)\s*cas\b/gi, "$1 cuillère à soupe") /* 05/12/2026 : « cas » seulement après un nombre (« Dans ce cas » restait lu « cuillère à soupe ») */
+  /* 08/12/2026 : « c. à soupe » était lu « cuillère à soupeoupe », et « dans les 2 cas » « 2 cuillère à soupe » */
+  return String(s).replace(/c\. ?(?:à ?)?(café|soupe)/gi, "cuillère à $1").replace(/c\. ?à ?c\.?(?![a-zà-ÿ])/gi, "cuillère à café").replace(/c\. ?à ?s\.?(?![a-zà-ÿ])/gi, "cuillère à soupe")
+    .replace(/(\d|½|¼|¾)\s*cac\b(?!\s+(?:le|la|les|on|il|elle|ce|où)\b)/gi, "$1 cuillère à café").replace(/(\d|½|¼|¾)\s*cas\b(?=\s*(?:de\b|d[’']|rase|bomb|$|\)))/gi, "$1 cuillère à soupe") /* 05/12/2026 : « cas » seulement après un nombre (« Dans ce cas » restait lu « cuillère à soupe ») */
     .replace(/(\d+)\s?kg\b/g, "$1 kilo").replace(/(\d+)\s?g\b/g, "$1 grammes").replace(/(\d+)\s?cl\b/g, "$1 centilitres").replace(/(\d+)\s?ml\b/g, "$1 millilitres")
     .replace(/(\d+)\s?°\s?C?/g, "$1 degrés").replace(/(\d+)\s?min\b/g, "$1 minutes").replace(/(\d+)\s?mn\b/g, "$1 minutes").replace(/(\d+)\s?h\b/g, "$1 heure")
     .replace(/\bth\.?\s?(\d+)/gi, "thermostat $1")
@@ -238,7 +239,7 @@ var DOMAIN = /\b[\w-]+\.(?:com|net|fr|org|be|ch|ca|eu|info)\b\S*/gi;
 function sentences(t) {
   var clean = String(t).replace(DOMAIN, " ").replace(/\s+/g, " ").trim();
   /* 08/12/2026 — « 1 c. à s. d'épices » était coupé en trois phrases : le point des abréviations est masqué pendant le découpage */
-  clean = clean.replace(/\b(c|cuil|cuill|env|qq|th|ex|approx|cf)\.(?=\s|[a-zà-ÿ\d])/gi, "$1․")
+  clean = clean.replace(/(^|[\s(])(c|cuil|cuill|env|qq|th|ex|approx|cf)\.(?=\s|[a-zà-ÿ\d])/gi, "$1$2․") /* précédé d'une espace : « 190°C. » reste une fin de phrase */
     .replace(/(^|[\s.․])(à ?[sc])\.(?=\s+[a-zà-ÿ\d(]|\s*[,;:)]|[a-zà-ÿ])/g, "$1$2․");
   /* un point collé (« 1.5 kg », « c.à.s ») ne coupe plus la phrase et ne fait plus disparaître le début */
   var out = clean.match(/(?:[^.!?]|[.!?](?!\s|$))+(?:[.!?]+(?=\s|$)|$)/g) || [];
