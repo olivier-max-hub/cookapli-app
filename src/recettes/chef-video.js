@@ -51,6 +51,8 @@ var CSS = `
 .cv-ctl.main{background:#0f6b78;border-color:#0f6b78;color:#fff;padding-inline:18px}
 .cv-ctl:disabled{opacity:.45;cursor:default}
 .cv-ctl[aria-pressed=false]{color:#5d6f73}
+.cv-opts .cv-ctl[aria-pressed=true]{background:#0f6b78!important;border-color:#0f6b78!important;color:#fff!important;font-weight:700}
+.cv-opts .cv-ctl[aria-pressed=false]{background:#fff!important;border:1px dashed #9db4b9!important;color:#1f2a24!important;font-weight:400}
 .cv-opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.9rem;color:#5d6f73}
 .cv-opts label{display:inline-flex;gap:6px;align-items:center}
 .cv-opts select{border:1px solid #d3e6ea;border-radius:10px;background:#fff;color:#1f2a24;padding:3px 8px;max-width:210px;font:inherit}
@@ -295,6 +297,34 @@ function detect(spoken) {
   return out;
 }
 
+/* ---------------- Article des ingrédients sans quantité (08/12/2026) ----------------
+   À la lecture seulement : « Sel, poivre » -> « du sel, du poivre », « Muscade » -> « de la muscade », « Huile d'olive » -> « de l'huile d'olive ».
+   Une ligne avec une quantité, un titre (« Pour la sauce : ») ou un article déjà présent n'est pas touchée ; un mot inconnu non plus. */
+var ART = {};
+"sel poivre piment persil basilic thym paprika gingembre curcuma cumin laurier romarin sucre beurre lait cacao colorant sirop sésame jus zeste vert coulis miel vinaigre safran cerfeuil estragon".split(" ").forEach(function (w) { ART[w] = "du "; });
+"coriandre ciboulette vanille muscade chapelure farine menthe fleur levure cannelle sauce ficelle noix crème moutarde sauge mélisse citronnelle".split(" ").forEach(function (w) { ART[w] = "de la "; });
+"huile origan aneth eau extrait ail".split(" ").forEach(function (w) { ART[w] = "de l’"; });
+"herbes graines flocons oignons pistaches amandes restes pommes oeufs œufs épices epices fanes noisettes raisins".split(" ").forEach(function (w) { ART[w] = "des "; });
+function partitif(t) {
+  var s = String(t).trim();
+  if (!s || /[\d½¼¾⅓⅔]/.test(s) || /:\s*$/.test(s) || /^(?:le|la|les|l['’]|du|de|des|un|une|quelques|pour|au|entre|optionnel|déco|garniture)\b/i.test(s)) return t;
+  /* on coupe aux virgules, « et », « ou », « + », hors parenthèses */
+  var parts = [], cur = "", depth = 0, m;
+  for (var i = 0; i < s.length; i++) {
+    var ch = s[i];
+    if (ch === "(") depth++; else if (ch === ")") depth = Math.max(0, depth - 1);
+    if (!depth && (m = /^(\s*,\s*|\s+(?:et|ou)\s+|\s*\+\s*)/i.exec(s.slice(i)))) { parts.push(cur, m[0]); cur = ""; i += m[0].length - 1; continue; }
+    cur += ch;
+  }
+  parts.push(cur);
+  return parts.map(function (p, k) {
+    if (k % 2) return /,/.test(p) ? ", " : /\+/.test(p) ? " et " : p;
+    var x = p.trim(); if (!x) return p;
+    var w = x.split(/[\s’']/)[0].toLowerCase().replace(/[.,;:!?]+$/, ""), a = ART[w];
+    return a ? a + x.charAt(0).toLowerCase() + x.slice(1) : x;
+  }).join("");
+}
+
 /* ---------------- Construction des mini-vidéos ---------------- */
 var CAT_PHR = { "apéritif": "l’apéritif", "entrée": "une entrée", "plat": "un bon plat", "plat unique": "un repas complet", "plat unique végétarien": "un repas complet", "accompagnement": "accompagner tes plats", "préparation salée": "tes préparations salées", "dessert": "le dessert", "préparation sucrée": "les gourmands", "biscuits": "le goûter" };
 function buildClips(R) {
@@ -306,7 +336,10 @@ function buildClips(R) {
     acts: [{ scene: "intro", g: "wave", pos: 0 }] });
   if (R.ingredients && R.ingredients.length) {
     clips.push({ group: "Introduction", badge: "Ingrédients", label: "Les ingrédients", step: null, ingr: true, food: main,
-      text: "Pour cette recette, il te faut : " + R.ingredients.map(function (t, k) { var s = speakable(t).replace(/[.;]+$/, ""); return k ? lowerFirst(s) : s; }).join(", ") + ".",
+      /* 08/12/2026 : un point (et non une virgule) après chaque ingrédient : la voix marque une petite pause, la liste n'est plus récitée d'une traite */
+      text: "Pour cette recette, il te faut : " + R.ingredients.map(function (t) { var s = speakable(partitif(t)).trim().replace(/[\s.;,]+$/, ""); return s.charAt(0).toUpperCase() + s.slice(1); }).join(". ") + ".",
+      /* ancien texte (virgules) : son enregistrement sert tant que le nouveau n'est pas généré */
+      oldText: "Pour cette recette, il te faut : " + R.ingredients.map(function (t, k) { var s = speakable(t).replace(/[.;]+$/, ""); return k ? lowerFirst(s) : s; }).join(", ") + ".",
       acts: [{ scene: "intro", g: "present", pos: 0 }] });
   }
   var openers = ["Ensuite,", "Maintenant,", "Après ça,"], last = "intro", lastFood = main;
@@ -561,8 +594,11 @@ function Player() {
   this.syncOpts(); this.fillVoices();
 }
 Player.prototype.syncOpts = function () {
+  /* 08/12/2026 : sur le téléphone, la couleur seule ne suffisait pas à voir l'état : le texte le dit aussi */
   this.btn.sound.setAttribute("aria-pressed", String(this.S.sound));
   this.btn.auto.setAttribute("aria-pressed", String(this.S.auto));
+  this.btn.sound.textContent = this.S.sound ? "🔊 Son activé" : "🔇 Son coupé";
+  this.btn.auto.textContent = this.S.auto ? "✓ Enchaîner" : "✕ Pas d’enchaînement";
   this.btn.chef.textContent = this.S.chef ? "Chef " + CHEFS[this.S.chef].name + " · changer" : "Changer de chef";
 };
 Player.prototype.fillVoices = function () {
@@ -716,7 +752,7 @@ Player.prototype.play = function (i) {
   this.renderIngr(!!c.ingr);
   this.markCurrent(); this.fill.style.width = "0";
   this.setStatus("playing");
-  var url = S.sound ? audioUrl(S.chef, c.text) : null;
+  var url = S.sound ? (audioUrl(S.chef, c.text) || (c.oldText ? audioUrl(S.chef, c.oldText) : null)) : null;
   S.mode = url ? "audio" : S.sound && speechOk ? "voice" : "silent";
   if (url) this.playAudio(url, c.text, tok);
   this.startMouth(); this.startTick();

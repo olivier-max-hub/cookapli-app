@@ -68,6 +68,16 @@ main{padding-block:16px 40px}
 .add input{flex:1;min-width:0;border:0;background:transparent;font-size:1.05rem;padding:8px 0}
 .add input:focus-visible{outline:none}
 .add:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+/* 08/12/2026 : suggestions maison (le menu d'Android était noir et dans le désordre) */
+.addbox{position:relative}
+.sugg{position:absolute;left:8px;right:8px;top:calc(100% + 6px);z-index:20;margin:0;padding:6px;list-style:none;max-height:min(55vh,420px);overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.18);overscroll-behavior:contain}
+.sugg[hidden]{display:none}
+.sugg li{padding:11px 14px;border-radius:12px;cursor:pointer;color:var(--ink);font-size:1.05rem}
+.sugg li+li{border-top:1px solid #eef5f6}
+.sugg li:hover,.sugg li.on{background:var(--acc-pale);color:var(--acc-deep)}
+.sugg li b{color:var(--acc-deep)}
+.sugg .lettre{position:sticky;top:-6px;background:#fff;color:var(--acc);font-weight:800;font-size:.85rem;padding:6px 14px 2px;cursor:default;border-top:0}
+.sugg .lettre:hover{background:#fff;color:var(--acc)}
 .btn{border:1px solid var(--acc);background:var(--acc);color:var(--on);padding:8px 18px;border-radius:99px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .btn.alt{background:var(--card);color:var(--acc)}
 .btn.small{padding:5px 12px;font-size:.95rem}
@@ -189,11 +199,13 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
   <div class="wrap">
 
     <section class="view" id="v-liste" aria-label="Ma liste">
+      <div class="addbox">
       <form class="add" id="add-form">
-        <input id="add-input" aria-label="Ajouter un article" list="ing-list" autocomplete="off" placeholder="Ajouter un article : lait, 6 œufs, lessive…">
+        <input id="add-input" aria-label="Ajouter un article" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg" autocomplete="off" placeholder="Ajouter un article : lait, 6 œufs, lessive…">
         <button class="btn" type="submit">Ajouter</button>
       </form>
-      <datalist id="ing-list"></datalist>
+      <ul class="sugg" id="sugg" role="listbox" aria-label="Suggestions" hidden></ul>
+      </div>
       <div id="groups"></div>
       <div class="actions" id="list-actions" hidden>
         <button class="btn" type="button" id="b-ranger">🧺 Ranger les articles pris dans mes réserves</button>
@@ -597,7 +609,71 @@ function retourScan() {
 window.addEventListener('pageshow', e => { if (e.persisted) { list = store.get('cookapli.courses', []); if (!Array.isArray(list)) list = []; renderList(); renderPresque(); } retourScan(); });
 
 /* ---------- démarrage ---------- */
-$('#ing-list').innerHTML = Object.values(IG).map(d => `<option value="${esc(d.n)}"></option>`).join('');
+/* ---------- suggestions de la saisie (08/12/2026) ----------
+   Tous les ingrédients des recettes (nom tiré de chaque ligne de fiche : « 2 c. à s. de graines de coriandre » -> « Graines de coriandre »)
+   + ceux du dictionnaire de Friscan, sans doublon, de A à Z. Liste maison : le menu natif d'Android ne se colore pas. */
+const UNITE = "(?:kg|mg|g|gr|grammes?|cl|ml|dl|l|litres?|c\\.? ?à ?[sc]\\.?|c\\.? ?à ?(?:soupe|café)|c\\.? ?(?:soupe|café)|cuill[eè]res?(?: à (?:soupe|café|dessert))?|cs|cc|cas|cac|pincées?|gousses?|sachets?|tranches?|bottes?|bouquets?|bo[iî]tes?|conserves?|verres?|bols?|tasses?|brins?|branches?|tiges?|poignées?|morceaux?|noix|noisettes?|traits?|gouttes?|filets?|briques?|pots?|paquets?|rouleaux?|feuilles?|cubes?|blocs?|spray|zestes?|bâtons?|bâtonnets?|têtes?|pieds?|boules?|bouchons?|darnes?|rondelles?|lamelles?|quartiers?|dés|jus|fin|cm|peu|grosses?|gros|petites?|petits?|belles?|beaux?|moyennes?|moyens?|bonnes?|bons?|demi|un|une|environ|quelques)";
+const RE_Q = new RegExp("^(?:(?:≈|env\\.?|environ)\\s*)?(?:[\\d½¼¾⅓⅔]+(?:[.,/]\\d+)?(?:\\s*[½¼¾])?\\s*(?:[-–à]\\s*[\\d½¼¾]+(?:[.,]\\d+)?)?\\s*)?(?:" + UNITE + "\\s+)*(?:(?:de|du|des|d['’])\\s*)?(?:la |le |les |l['’])?", 'i');
+const ETAT = /\s+(?:fondue?s?|ramollie?s?|mou|molle|tiède|froide?s?|chaude?s?|dénoyautée?s?|épluchée?s?|pelée?s?|lavée?s?|égouttée?s?|ciselée?s?|émincée?s?|hachée?s?|pressée?s?|écrasée?s?|finement .*|grossièrement .*|en (?:morceaux|tranches|rondelles|dés|cubes|lamelles|quartiers|bâtonnets)|légèrement .*|bien .*|coupée?s? .*)$/i;
+function nomCourse(t) {
+  let s = String(t).replace(/\([^)]*\)?/g, ' ').replace(/\s+/g, ' ').trim();
+  s = s.split(/\s*[:;,]\s*|\s+(?:pour|ou|soit|à température|fraîchement)\b/i)[0];
+  let prev; do { prev = s; s = s.replace(RE_Q, '').trim(); } while (s !== prev && s);
+  do { prev = s; s = s.replace(ETAT, '').trim(); } while (s !== prev);
+  s = s.replace(/[.\s]+$/, '').replace(/^(\S+) \1$/i, '$1');
+  if (s.length < 3 || /[\d½¼¾]/.test(s)) return null;
+  const n = norm(s).trim();
+  if (n.split(' ').length > 5 || VERBES.test(n) || /^pour /.test(n) || /facultati|optionnel|servir|deco|moule/.test(n) || /^eau( |$)/.test(n)) return null;
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+let suggSrc = null, suggAll = [];
+function suggNoms() {
+  if (suggSrc === mine && suggAll.length) return suggAll;
+  const vus = new Map(), cle = s => norm(s).replace(/s /g, ' ').replace(/x /g, ' ').trim();
+  const ajoute = (n, poids) => { if (!n) return; const k = cle(n), e = vus.get(k) || { v: {} }; e.v[n] = (e.v[n] || 0) + poids; vus.set(k, e); };
+  Object.values(IG).forEach(d => ajoute(d.n, 1000));
+  (mine || []).forEach(r => (r.lines || []).forEach(l => ajoute(nomCourse(l.t), 1)));
+  /* l'orthographe la plus fréquente l'emporte (« Vin blanc sec » plutôt que « Vin Blanc sec ») */
+  suggAll = [...vus.values()].map(e => Object.entries(e.v).sort((a, b) => b[1] - a[1])[0][0]).sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
+  suggSrc = mine;
+  return suggAll;
+}
+const sugg = $('#sugg'), addIn = $('#add-input');
+let suggSel = -1;
+function suggShow() {
+  const q = norm(addIn.value).trim(), mots = q ? q.split(' ') : [];
+  let res = suggNoms();
+  if (mots.length) {
+    res = res.filter(n => { const m = norm(n); return mots.every(w => m.includes(' ' + w) ); });
+    const debut = res.filter(n => norm(n).startsWith(' ' + q)), reste = res.filter(n => !norm(n).startsWith(' ' + q));
+    res = debut.concat(reste);
+  }
+  suggSel = -1;
+  if (!res.length || (res.length === 1 && norm(res[0]) === norm(addIn.value))) { suggHide(); return; }
+  let h = '', lettre = '';
+  res.forEach((n, i) => {
+    if (!mots.length) { const L = norm(n).trim().charAt(0).toUpperCase(); if (L !== lettre) { lettre = L; h += `<li class="lettre" aria-hidden="true">${esc(L)}</li>`; } }
+    h += `<li role="option" data-i="${i}" data-v="${esc(n)}">${esc(n)}</li>`;
+  });
+  sugg.innerHTML = h; sugg.hidden = false; sugg.scrollTop = 0; addIn.setAttribute('aria-expanded', 'true');
+}
+function suggHide() { sugg.hidden = true; addIn.setAttribute('aria-expanded', 'false'); suggSel = -1; }
+function suggPick(v) { addIn.value = v; suggHide(); $('#add-form').requestSubmit(); }
+addIn.addEventListener('focus', suggShow);
+addIn.addEventListener('input', suggShow);
+addIn.addEventListener('blur', () => setTimeout(suggHide, 200));
+addIn.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { suggHide(); return; }
+  if (sugg.hidden || !/^(ArrowDown|ArrowUp|Enter)$/.test(e.key)) return;
+  const opts = [...sugg.querySelectorAll('[role=option]')];
+  if (e.key === 'Enter') { if (suggSel >= 0 && opts[suggSel]) { e.preventDefault(); suggPick(opts[suggSel].dataset.v); } else suggHide(); return; }
+  e.preventDefault();
+  suggSel = Math.max(0, Math.min(opts.length - 1, suggSel + (e.key === 'ArrowDown' ? 1 : -1)));
+  opts.forEach((o, i) => o.classList.toggle('on', i === suggSel)); opts[suggSel].scrollIntoView({ block: 'nearest' });
+});
+/* mousedown bloqué : le champ garde le focus (la liste ne se ferme pas) ; le choix se fait au click, pour que faire défiler la liste au doigt ne choisisse rien */
+sugg.addEventListener('mousedown', e => e.preventDefault());
+sugg.addEventListener('click', e => { const li = e.target.closest('[role=option]'); if (li) suggPick(li.dataset.v); });
 renderList(); route(); loadMine();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
