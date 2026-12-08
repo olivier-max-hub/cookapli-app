@@ -1241,7 +1241,7 @@ function renderRecipe(id, silent, keepScroll) {
   const chb = $('#chefBtn'), chc = $('#chefCard');
   if (chc) chc.onclick = () => chb && chb.click();
   if (chb) chb.onclick = () => {
-    const R = { name: r.n, cat: r.cat, type: '', notes: [], steps: r.steps.slice(),
+    const R = { name: r.n, cat: r.cat, type: '', notes: [], steps: r.steps.slice(), img: r.img || '', emoji: r.e || '',
       ingredients: r.ing.map(([i, qty, opt, lbl]) => (qty ? qtyScale(qty, k) + ' ' : '') + String(lbl || ING[i].n).toLowerCase() + (opt ? ' (facultatif)' : '')) };
     const go = () => window.ChefVideo.open(R, 0);
     if (window.ChefVideo) return go();

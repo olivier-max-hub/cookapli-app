@@ -174,6 +174,77 @@ var CSS = `
 .cv-stage.paused .cv-ingr li{animation-play-state:paused}
 .cv-stage.ended .cv-chef .ch-body,.cv-stage.ended .cv-chef .eye{animation-play-state:running!important}
 @media (prefers-reduced-motion:reduce){.cv-modal .scene *,.cv-modal .ch-head,.cv-modal .ch-body{animation-duration:.01s!important;animation-iteration-count:1!important}.cv-modal .fall,.cv-modal .drop,.cv-modal .steam,.cv-modal .bubble{display:none}}
+
+/* ---- 09/12/2026 : nouvel écran — photo du plat en haut, portrait de Louise ou Gabriel, la phrase en grand ---- */
+.cv-dialog{width:min(600px,100%);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.cv-body{grid-template-columns:minmax(0,1fr)!important}
+.cv-stage{aspect-ratio:auto;background:#fff;display:flex;flex-direction:column;container-type:normal;padding-bottom:6px}
+.cv-hero{position:relative;height:clamp(150px,28vh,240px);flex:none;background:linear-gradient(135deg,#bfe8ee,#fbe3c4);display:grid;place-items:center;overflow:hidden}
+.cv-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cv-hero img[hidden]{display:none}
+.cv-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.22),transparent 35%,transparent 62%,rgba(0,0,0,.3));pointer-events:none}
+.cv-emoji{font-size:84px;line-height:1}
+.cv-hero .cv-clipbar{z-index:2;background:rgba(255,255,255,.35)}
+.cv-badge{left:12px;top:12px;z-index:3;background:rgba(255,255,255,.94);color:#0b4f59;font-size:.85rem;font-weight:800;padding:5px 12px}
+.cv-who{display:flex;align-items:flex-end;gap:12px;padding:0 14px;margin-top:-40px;position:relative;z-index:3}
+.cv-av{width:80px;height:80px;border-radius:50%;position:relative;flex:none}
+.cv-avin{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:4px solid #fff;background:#fbf6ee;box-shadow:0 3px 10px rgba(0,0,0,.18);z-index:1;animation:cvResp 3.2s ease-in-out infinite}
+.cv-avin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%;transform:scale(1.9);transform-origin:50% 20%;opacity:0}
+.cv-avin img.on{opacity:1}
+.cv-av.talking::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid #0f6b78;animation:cvRing 1.4s ease-out infinite}
+@keyframes cvRing{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.2);opacity:0}}
+@keyframes cvResp{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.cv-whot{padding-bottom:4px;min-width:0;flex:1}
+.cv-whot b{color:#0b4f59;font-size:1.05rem}
+.cv-whot small{display:block;color:#6b7c80;font-size:.8rem;min-height:1.2em}
+.cv-wave{display:none;gap:3px;align-items:flex-end;height:14px;margin-left:7px;vertical-align:-1px}
+.cv-av.talking+.cv-whot .cv-wave{display:inline-flex}
+.cv-wave i{width:3px;background:#f08a24;border-radius:2px;animation:cvW .9s ease-in-out infinite}
+.cv-wave i:nth-child(2){animation-delay:.15s}.cv-wave i:nth-child(3){animation-delay:.3s}.cv-wave i:nth-child(4){animation-delay:.45s}
+@keyframes cvW{0%,100%{height:4px}50%{height:14px}}
+.cv-timerbox:empty{display:none}
+.cv-timerbox{flex:none;align-self:center;margin-top:34px;display:flex;align-items:center;gap:6px;background:#fff4e8;border:1px solid #f6cfa5;color:#8a4a0c;border-radius:99px;padding:5px 6px 5px 12px;font-weight:800;font-variant-numeric:tabular-nums}
+.cv-timerbox button{border:0;background:#f08a24;color:#fff;border-radius:99px;width:26px;height:26px;cursor:pointer;font:inherit;font-size:.8rem;line-height:1}
+.cv-timerbox.done{background:#f08a24;color:#fff;animation:cvBlinkT .8s ease-in-out infinite alternate}
+.cv-timerbox.done button{background:#fff;color:#f08a24}
+@keyframes cvBlinkT{to{transform:scale(1.06)}}
+.cv-stage .cv-segs{margin:12px 14px 0}
+.cv-text{padding:12px 16px 4px;min-height:8.5em}
+.cv-now{margin:0;font-size:1.22rem;line-height:1.38;font-weight:650;color:#1f2a24;text-wrap:pretty}
+.cv-now:empty{display:none}
+.cv-next{margin:10px 0 0;color:#98a7aa;font-size:.98rem;line-height:1.35}
+.cv-next:empty{display:none}
+.cv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cv-chips:empty{display:none}
+.cv-chip{background:#e3f6f8;color:#0b4f59;border-radius:99px;padding:5px 11px;font-size:.86rem;font-weight:600}
+.cv-tim{border:1px solid #f6cfa5;background:#fff4e8;color:#8a4a0c;border-radius:99px;padding:5px 12px;font:inherit;font-size:.86rem;font-weight:800;cursor:pointer}
+.cv-stage .cv-ingr{position:static;width:auto;max-height:none;background:none;box-shadow:none;padding:0;margin-top:8px;font-size:1rem;border-radius:0}
+.cv-stage .cv-ingr h4{display:none}
+.cv-stage .cv-ingr ul{padding-left:1.2em;columns:2 200px;column-gap:18px}
+.cv-stage .cv-ingr li{break-inside:avoid;margin-bottom:3px}
+.cv-stage .cv-ov{border-radius:18px;z-index:6}
+/* fin de phrase : les boutons se posent sur la photo, le texte reste lisible dessous */
+.cv-stage .cv-ov.light{inset:0 0 auto 0;height:clamp(150px,28vh,240px);border-radius:18px 18px 0 0;background:rgba(10,32,36,.35);backdrop-filter:none}
+.cv-stage .cv-ov.light .cv-ovbox{color:#fff}
+.cv-stage .cv-ov.light .cv-ovbox h4{color:#fff}
+.cv-pick button{width:10.5em;padding:.4em .4em .6em}
+.cv-pick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block;background:#fbf6ee}
+.cv-chap{max-height:none;padding:0}
+.cv-chap summary{cursor:pointer;list-style:none;padding:11px 14px;font-weight:700;color:#0f6b78;display:flex;justify-content:space-between;align-items:center}
+.cv-chap summary::-webkit-details-marker{display:none}
+.cv-chap summary::after{content:"▾";transition:transform .2s}
+.cv-chap[open] summary::after{transform:rotate(180deg)}
+.cv-chap ol{padding:0 8px 10px;max-height:50vh;overflow:auto}
+.cv-note{font-size:.8rem}
+@media (max-width:520px){
+  .cv-controls{gap:8px}
+  .cv-controls [data-a=prev],.cv-controls [data-a=next],.cv-controls [data-a=replay]{font-size:0;gap:0;width:48px;height:48px;padding:0;justify-content:center;flex:none}
+  .cv-controls [data-a=prev] svg,.cv-controls [data-a=next] svg,.cv-controls [data-a=replay] svg{width:18px;height:18px}
+  .cv-controls [data-a=play]{flex:1 1 auto;justify-content:center;height:48px;font-size:1.05rem}
+  .cv-controls [data-a=prev]{order:1}.cv-controls [data-a=replay]{order:2}.cv-controls [data-a=play]{order:3}.cv-controls [data-a=next]{order:4}
+  .cv-controls .cv-grow{display:none}.cv-controls .cv-opts{order:5}
+}
+@media (prefers-reduced-motion:reduce){.cv-avin,.cv-av.talking::before,.cv-wave i{animation:none!important}}
 `;
 
 var CHEFS = { f: { name: "Louise", role: "Cuisinière", pitch: 1.12 }, m: { name: "Gabriel", role: "Cuisinier", pitch: 0.82 } };
@@ -526,6 +597,24 @@ function hashText(s) {
   return ("0000000" + (h1 >>> 0).toString(16)).slice(-8) + ("0000000" + (h2 >>> 0).toString(16)).slice(-8);
 }
 /* dossier audio à côté de ce script, pour que les voix marchent aussi depuis Mes réserves (../recettes/chef-video.js) */
+/* portraits des chefs (dossier chefs à côté de ce script) */
+var CHEF_DIR = (function () { try { var s = document.currentScript && document.currentScript.src; if (s) return s.replace(/[^\/]*$/, "") + "chefs/"; } catch (e) {} return "chefs/"; })();
+var CHEF_IMG = { f: "louise", m: "gabriel" };
+function normTxt(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, " ").trim(); }
+var ING_SKIP = /^(\d+|[\d,.\/]+|g|gr|kg|mg|cl|ml|dl|l|c|a|s|cuillere|cuilleres|cuill|soupe|cafe|pincee|pincees|gousse|gousses|sachet|sachets|tranche|tranches|botte|bouquet|boite|verre|bol|brin|brins|branche|feuille|feuilles|morceau|morceaux|filet|noix|pot|paquet|rouleau|cube|zeste|jus|de|d|du|des|la|le|les|l|un|une|quelques|peu|gros|grosse|petit|petite|petits|petites|belle|beau|bonne|demi|env|environ)$/;
+/* mot principal d'une ligne d'ingrédient (« 125 g de raisins secs » -> « raisin ») */
+function ingKey(t) {
+  var w = normTxt(String(t).replace(/\([^)]*\)/g, " ")).split(" ").filter(function (x) { return x.length > 2 && !ING_SKIP.test(x); })[0];
+  return w ? w.replace(/(s|x)$/, "") : "";
+}
+/* sonnerie du minuteur : trois bips + vibration */
+function ring() {
+  try { if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; var ac = new AC();
+    [0, .5, 1].forEach(function (t) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(.0001, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.3, ac.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + t + .35); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .4); });
+  } catch (e) {}
+}
 var AUDIO_DIR = (function () { try { var s = document.currentScript && document.currentScript.src; if (s) return s.replace(/[^\/]*$/, "") + "audio/"; } catch (e) {} return "audio/"; })(), MANIFEST = null, manifestP = null;
 function loadManifest() {
   if (!manifestP) manifestP = fetch(AUDIO_DIR + "index.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) { MANIFEST = m; return m; }).catch(function () { MANIFEST = null; return null; });
@@ -546,9 +635,14 @@ function Player() {
   root.className = "cv-modal"; root.hidden = true;
   root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true");
   root.innerHTML = '<div class="cv-dialog"><div class="cv-top"><b class="cv-title"></b><button type="button" class="cv-x">Fermer ✕</button></div>' +
-    '<div class="cv-body"><div class="cv-main"><div class="cv-stage idle"><svg viewBox="0 0 960 540" role="img" aria-label="Cuisine animée">' + BACKDROP + '</svg>' +
-    '<div class="cv-badge"></div><div class="cv-ingr" hidden></div><div class="cv-subs" aria-live="polite"></div><div class="cv-clipbar"><i></i></div><div class="cv-ov"></div></div>' +
+    /* 09/12/2026 : photo du plat + portrait animé du chef + phrase en cours en grand (l'ancienne cuisine dessinée n'est plus affichée) */
+    '<div class="cv-body"><div class="cv-main"><div class="cv-stage idle">' +
+    '<div class="cv-hero"><img class="cv-photo" alt="" hidden><span class="cv-emoji" aria-hidden="true"></span><div class="cv-clipbar"><i></i></div></div><div class="cv-badge"></div>' +
+    '<div class="cv-who"><div class="cv-av"><div class="cv-avin"><img data-f="n" class="on" alt=""><img data-f="b" alt=""><img data-f="y" alt=""></div></div>' +
+    '<div class="cv-whot"><b class="cv-chefname"></b><span class="cv-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><small class="cv-state"></small></div><div class="cv-timerbox" aria-live="polite"></div></div>' +
     '<div class="cv-segs" aria-label="Progression"></div>' +
+    '<div class="cv-text"><p class="cv-now" aria-live="polite"></p><div class="cv-ingr" hidden></div><div class="cv-chips"></div><p class="cv-next"></p></div>' +
+    '<div class="cv-ov"></div></div>' +
     '<div class="cv-controls"><button class="cv-ctl" type="button" data-a="prev"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h2v12H3zM14 2.5v11L6 8z" fill="currentColor"/></svg>Précédent</button>' +
     '<button class="cv-ctl" type="button" data-a="replay"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3a5 5 0 1 1-4.6 3H1.2A7 7 0 1 0 3 3.2V1L.5 4.5 4 6.5V4.4A5 5 0 0 1 8 3z" fill="currentColor"/></svg>Rejouer</button>' +
     '<button class="cv-ctl main" type="button" data-a="play"><span class="cv-pi"></span><span class="cv-pl">Lancer</span></button>' +
@@ -556,13 +650,20 @@ function Player() {
     '<span class="cv-grow"></span><div class="cv-opts"><button class="cv-ctl" type="button" data-a="sound">Son</button><button class="cv-ctl" type="button" data-a="auto">Enchaîner</button>' +
     '<button class="cv-ctl" type="button" data-a="chef">Changer de chef</button><label>Voix de l’appareil <select class="cv-voice"><option value="">Automatique</option></select></label></div></div>' +
     '<p class="cv-note">Une mini-vidéo par phrase. À la fin de chaque phrase, la vidéo s’arrête : rejoue-la ou continue.</p></div>' +
-    '<nav class="cv-chap" aria-label="Chapitres"><h4>Chapitres</h4><ol></ol></nav></div></div>';
+    '<details class="cv-chap"><summary>Toutes les étapes</summary><ol></ol></details></div></div>';
   document.body.appendChild(root);
   var q = function (s) { return root.querySelector(s); };
   this.root = root;
-  this.stage = q(".cv-stage"); this.slot = q(".cv-chefslot"); this.scenes = q(".cv-scenes"); this.subs = q(".cv-subs"); this.badge = q(".cv-badge");
+  this.stage = q(".cv-stage"); this.slot = q(".cv-chefslot"); this.scenes = q(".cv-scenes"); this.subs = q(".cv-now"); this.badge = q(".cv-badge");
   this.ingr = q(".cv-ingr"); this.ov = q(".cv-ov"); this.fill = q(".cv-clipbar i"); this.segs = q(".cv-segs"); this.chap = q(".cv-chap ol");
   this.note = q(".cv-note"); this.voiceSel = q(".cv-voice"); this.title = q(".cv-title");
+  this.photo = q(".cv-photo"); this.emoji = q(".cv-emoji"); this.chefName = q(".cv-chefname"); this.state = q(".cv-state");
+  this.next = q(".cv-next"); this.chips = q(".cv-chips"); this.timerBox = q(".cv-timerbox");
+  this.avImgs = {}; root.querySelectorAll(".cv-avin img").forEach(function (im) { self.avImgs[im.dataset.f] = im; });
+  this.chips.addEventListener("click", function (e) { var b = e.target.closest("[data-min]"); if (b) self.startTimer(+b.dataset.min, b.dataset.lbl); });
+  this.timerBox.addEventListener("click", function (e) { if (e.target.closest("button")) self.stopTimer(); });
+  /* clignement des yeux de temps en temps, quand la bouche est fermée */
+  (function blink() { setTimeout(function () { if (!root.hidden && self._face === "n") { self.face("y"); setTimeout(function () { if (self._face === "y") self.face("n"); }, 150); } blink(); }, 2600 + Math.random() * 2800); })();
   this.btn = {}; root.querySelectorAll("[data-a]").forEach(function (b) { self.btn[b.dataset.a] = b; });
   this.S = { i: 0, status: "idle", chef: store.get("mr-chef") || null, sound: store.get("mr-sound") !== "0", auto: store.get("mr-auto") === "1",
     voiceURI: store.get("mr-voice") || "", token: 0, frac: 0, elapsed: 0, tStart: 0, est: 3000, actIdx: 0, mode: "silent", restart: false, pending: 0 };
@@ -615,15 +716,50 @@ Player.prototype.pickVoice = function () {
   var want = S.chef === "m" ? MASC : FEM;
   return { v: best, adjust: !want.test(best.name) };
 };
-Player.prototype.mountChef = function () { this.slot.innerHTML = chefMarkup(this.S.chef || "f"); this.chef = this.slot.querySelector(".cv-chef"); };
-Player.prototype.setGesture = function (g) { if (!this.chef) return; this.chef.setAttribute("data-g", g); this.chef.setAttribute("data-tool", TOOL[g] || ""); };
-Player.prototype.setMouth = function (n) { if (this.chef) this.chef.setAttribute("data-mouth", String(n)); };
-Player.prototype.showScene = function (name) { this.scenes.querySelectorAll(".scene").forEach(function (g) { g.classList.toggle("on", g.getAttribute("data-scene") === name); }); };
-Player.prototype.setFood = function (f) { this.stage.style.setProperty("--food", f[0]); this.stage.style.setProperty("--food2", f[1]); this.stage.style.setProperty("--food3", f[2]); };
+/* 09/12/2026 : le chef est un portrait (3 images : normale, bouche ouverte, yeux fermés) */
+Player.prototype.mountChef = function () {
+  var k = this.S.chef || "f", base = CHEF_DIR + CHEF_IMG[k], im = this.avImgs;
+  im.n.src = base + ".png"; im.b.src = base + "-bouche.png"; im.y.src = base + "-yeux.png";
+  this.chefName.textContent = CHEFS[k].name; this.chef = this.root.querySelector(".cv-av"); this.face("n");
+};
+Player.prototype.face = function (f) { var im = this.avImgs; this._face = f; ["n", "b", "y"].forEach(function (x) { im[x].classList.toggle("on", x === f); }); };
+Player.prototype.setGesture = function () {};
+Player.prototype.setMouth = function (n) { this.face(n ? "b" : "n"); };
+Player.prototype.showScene = function () {};
+Player.prototype.setFood = function () {};
+/* ingrédients cités dans la phrase en cours */
+Player.prototype.stepIngr = function (c) {
+  if (c.step == null || !this.recipe.ingredients) return [];
+  var txt = " " + normTxt(c.label) + " ";
+  var vus = {};
+  return this.recipe.ingredients.filter(function (t) { var k = ingKey(t); if (!k || vus[k] || !new RegExp(" " + k + "(s|x)? ").test(txt)) return false; vus[k] = 1; return true; }).slice(0, 4);
+};
+/* minuteur : proposé quand la phrase donne une durée, il continue d'une phrase à l'autre */
+Player.prototype.offerTimer = function (c) {
+  if (c.step == null) return "";
+  var m = String(c.label).match(/(\d+)\s*(?:à\s*\d+\s*)?(h|heures?)\s*(\d{1,2})?|(\d+)\s*(?:à\s*(\d+)\s*)?(?:min\b|minutes?|mn\b)/i), min = 0, lbl = "";
+  if (!m) return "";
+  if (m[1]) { min = +m[1] * 60 + (+m[3] || 0); lbl = m[1] + " h" + (m[3] ? " " + m[3] : ""); }
+  else { min = +(m[5] || m[4]); lbl = (m[5] ? m[4] + " à " + m[5] : m[4]) + " min"; }
+  if (!min || min > 360) return "";
+  return '<button type="button" class="cv-tim" data-min="' + min + '" data-lbl="' + esc(lbl) + '">⏱ ' + esc(lbl) + " · lancer le minuteur</button>";
+};
+Player.prototype.startTimer = function (min, lbl) {
+  var self = this; this.stopTimer();
+  var end = Date.now() + min * 60000;
+  var draw = function () {
+    var r = Math.max(0, Math.round((end - Date.now()) / 1000)), h = Math.floor(r / 3600), mm = Math.floor(r % 3600 / 60), ss = r % 60;
+    self.timerBox.innerHTML = "⏱ " + (h ? h + ":" + String(mm).padStart(2, "0") : mm) + ":" + String(ss).padStart(2, "0") + ' <button type="button" aria-label="Arrêter le minuteur">✕</button>';
+    if (r <= 0) { clearInterval(self._timer); self.timerBox.classList.add("done"); self.timerBox.innerHTML = '⏰ C’est l’heure ! <button type="button" aria-label="Arrêter">✕</button>'; ring(); }
+  };
+  this.timerBox.classList.remove("done"); draw(); this._timer = setInterval(draw, 1000);
+};
+Player.prototype.stopTimer = function () { clearInterval(this._timer); this._timer = null; this.timerBox.classList.remove("done"); this.timerBox.innerHTML = ""; };
 Player.prototype.setStatus = function (st) {
   var S = this.S, last = S.i >= this.clips.length - 1; S.status = st;
   this.stage.classList.toggle("paused", st === "paused"); this.stage.classList.toggle("idle", st === "idle"); this.stage.classList.toggle("ended", st === "ended");
   if (this.chef) this.chef.classList.toggle("talking", st === "playing");
+  if (this.state) this.state.textContent = st === "playing" ? "te parle…" : st === "paused" ? "en pause" : "";
   this.root.querySelector(".cv-pi").innerHTML = st === "playing" ? ICON_PAUSE : ICON_PLAY;
   this.root.querySelector(".cv-pl").textContent = st === "playing" ? "Pause" : st === "paused" ? "Reprendre" : st === "ended" ? (last ? "Revoir" : "Continuer") : "Lancer";
   this.btn.prev.disabled = S.i === 0; this.btn.next.disabled = last;
@@ -638,10 +774,9 @@ Player.prototype.renderLists = function () {
   this.segs.innerHTML = this.clips.map(function (c, i) { return '<button type="button" data-i="' + i + '" title="' + esc(c.badge) + '" aria-label="' + esc(c.badge) + '"' + (i > 0 && self.clips[i - 1].group !== c.group ? ' class="gap"' : "") + "><i></i></button>"; }).join("");
 };
 Player.prototype.markCurrent = function () {
-  var i = this.S.i, chap = this.chap.parentNode;
+  /* 09/12/2026 : la liste des étapes est repliée et ne défile plus toute seule ; l'étape en cours y reste surlignée */
+  var i = this.S.i;
   this.chap.querySelectorAll("button[data-i]").forEach(function (b) { b.setAttribute("aria-current", +b.dataset.i === i ? "true" : "false"); });
-  var cur = this.chap.querySelector('button[aria-current="true"]');
-  if (cur && chap.scrollHeight > chap.clientHeight) { var top = cur.offsetTop - chap.clientHeight / 2; chap.scrollTop = Math.max(0, top); }
   Array.prototype.forEach.call(this.segs.children, function (b, k) { b.firstChild.style.width = k < i ? "100%" : "0"; });
 };
 Player.prototype.setFrac = function (f) {
@@ -657,7 +792,7 @@ Player.prototype.renderIngr = function (on) {
   this.ingr.innerHTML = "<h4>Ingrédients</h4><ul>" + list.map(function (t, k) { return '<li style="--d:' + ((800 + k * per) / 1000).toFixed(2) + 's">' + esc(t) + "</li>"; }).join("") + "</ul>";
   this.ingr.hidden = false;
 };
-Player.prototype.portrait = function (k) { return '<svg viewBox="140 0 200 290" aria-hidden="true">' + chefMarkup(k) + "</svg>"; };
+Player.prototype.portrait = function (k) { return '<img src="' + CHEF_DIR + CHEF_IMG[k] + '.png" alt="">'; };
 Player.prototype.showPicker = function (startAt) {
   var self = this, S = this.S; S.pending = startAt == null ? S.i : startAt;
   this.ov.className = "cv-ov";
@@ -746,7 +881,10 @@ Player.prototype.play = function (i) {
   var c = this.clips[S.i], tok = S.token;
   S.frac = 0; S.elapsed = 0; S.actIdx = 0; S.restart = false; this._relu = false;
   S.est = Math.max(2600, c.text.split(/\s+/).length / 2.55 * 1000 + 600);
-  this.badge.textContent = c.badge; this.subs.textContent = c.text;
+  this.badge.textContent = c.badge; this.subs.textContent = c.ingr ? "Pour cette recette, il te faut :" : c.text;
+  var nx = this.clips[S.i + 1];
+  this.next.textContent = !nx ? "" : nx.step != null && nx.step === c.step ? nx.text : "Ensuite : " + nx.badge.replace(/ · .*/, "") + (nx.step != null ? "" : nx.label && nx.label !== nx.badge ? " · " + nx.label : "");
+  this.chips.innerHTML = this.stepIngr(c).map(function (t) { return '<span class="cv-chip">' + esc(t) + "</span>"; }).join("") + this.offerTimer(c);
   this.setFood(c.food); this.showScene(c.acts[0].scene); this.setGesture(c.acts[0].g);
   var temp = c.text.match(/(\d{2,3}) degrés/); var tEl = this.root.querySelector(".cv-temp"); if (tEl) tEl.textContent = (temp ? temp[1] : "180") + "°C";
   this.renderIngr(!!c.ingr);
@@ -837,7 +975,11 @@ Player.prototype.open = function (recipe, stepIndex, opts) {
   this.root.setAttribute("aria-label", "Vidéo : " + recipe.name);
   this.renderLists(); this.mountChef();
   this.setFood(this.clips[start].food); this.showScene(this.clips[start].acts[0].scene); this.setGesture(start ? this.clips[start].acts[0].g : "wave");
-  this.badge.textContent = this.clips[start].badge; this.subs.textContent = ""; this.renderIngr(false);
+  this.badge.textContent = this.clips[start].badge; this.subs.textContent = ""; this.next.textContent = ""; this.chips.innerHTML = ""; this.renderIngr(false);
+  /* photo du plat (sinon l'émoji de la recette rapide, sinon un fond coloré) */
+  var ph = this.photo; ph.hidden = !recipe.img; ph.onerror = function () { ph.hidden = true; };
+  if (recipe.img) ph.src = recipe.img; else ph.removeAttribute("src");
+  this.emoji.textContent = recipe.img ? "" : (recipe.emoji || "🍽️");
   this.markCurrent(); this.fill.style.width = "0"; this.setStatus("idle"); this.syncOpts(); this.fillVoices();
   this.note.textContent = speechOk ? "Une mini-vidéo par phrase. À la fin de chaque phrase, la vidéo s’arrête : rejoue-la ou continue." : "Ce navigateur ne sait pas lire à voix haute : la vidéo passe avec les sous-titres.";
   this.lastFocus = document.activeElement;

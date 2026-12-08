@@ -701,7 +701,7 @@ function tuForm(texte) {
 }
 /* texte transmis au chef : exactement ce qui est affiché sur la page (sans noms, sources, sous-titres ni lignes de temps) */
 function chefRecette(r,f){
-  var R={name:r.name,cat:r.cat,type:r.type,ingredients:[],steps:[],notes:[]};
+  var R={name:r.name,cat:r.cat,type:r.type,img:r.img?imgUrl(r.img):"",ingredients:[],steps:[],notes:[]}; /* img : photo en haut du lecteur du chef (09/12/2026) */
   (f.ing||[]).forEach(function(it){if(it.l)return;var t=net(it.t,"");if(t)R.ingredients.push(tuForm(t))});
   (f.steps||[]).forEach(function(x){if(x.l)return;var t=net(x.t,r.name);if(t)R.steps.push(tuForm(t))});
   (f.notes||[]).forEach(function(x){if(typeof x==="string")x={t:x};var t=net(x.t,r.name);if(t&&!/^temps\b/i.test(t))R.notes.push(tuForm(t))});
