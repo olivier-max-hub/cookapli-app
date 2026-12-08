@@ -36,7 +36,7 @@ iframe{display:none}
 <header><h1>Voix des chefs avec Google</h1></header>
 <main>
 <section>
-  <p>Cet outil enregistre les phrases lues par Léa et Hugo avec les voix Google Chirp 3 HD, puis te donne les fichiers à déposer dans ton dépôt <b>recettes</b>. Il couvre les recettes du Livre et les recettes rapides de Mes réserves.</p>
+  <p>Cet outil enregistre les phrases lues par Louise et Gabriel avec les voix Google Chirp 3 HD, puis te donne les fichiers à déposer dans ton dépôt <b>recettes</b>. Il couvre les recettes du Livre et les recettes rapides de Mes réserves.</p>
   <p class="mute">Ta clé reste dans cette page : elle n’est envoyée qu’à Google et n’est enregistrée nulle part. Page à usage privé.</p>
 </section>
 
@@ -52,21 +52,21 @@ iframe{display:none}
   <label for="cle">Clé d’API Google Cloud</label>
   <input id="cle" type="password" autocomplete="off" placeholder="Colle ta clé ici">
   <div class="row">
-    <div><label for="voix_f">Voix de Léa</label><input id="voix_f" type="text" value="fr-FR-Chirp3-HD-Zephyr"></div>
-    <div><label for="voix_m">Voix de Hugo</label><input id="voix_m" type="text" value="fr-FR-Chirp3-HD-Zubenelgenubi"></div>
+    <div><label for="voix_f">Voix de Louise</label><input id="voix_f" type="text" value="fr-FR-Chirp3-HD-Zephyr"></div>
+    <div><label for="voix_m">Voix de Gabriel</label><input id="voix_m" type="text" value="fr-FR-Chirp3-HD-Zubenelgenubi"></div>
   </div>
   <div class="row">
     <div><label for="vitesse">Vitesse : <span id="v_vitesse">1,00</span></label><input id="vitesse" type="range" min="0.8" max="1.2" step="0.05" value="1"></div>
     <div><label for="qui">Voix à générer</label>
-      <select id="qui"><option value="fm" selected>Léa et Hugo</option><option value="f">Léa seulement</option><option value="m">Hugo seulement</option></select></div>
+      <select id="qui"><option value="fm" selected>Louise et Gabriel</option><option value="f">Louise seulement</option><option value="m">Gabriel seulement</option></select></div>
   </div>
 </section>
 
 <section>
   <h2>3. Essai</h2>
   <p>Génère une seule phrase pour vérifier la clé et la voix.</p>
-  <button id="essai_f" type="button" disabled>Essayer Léa</button>
-  <button id="essai_m" type="button" disabled>Essayer Hugo</button>
+  <button id="essai_f" type="button" disabled>Essayer Louise</button>
+  <button id="essai_m" type="button" disabled>Essayer Gabriel</button>
   <audio id="lecteur" controls style="width:100%;margin-top:10px;display:none"></audio>
   <div id="essai_msg" class="mute"></div>
 </section>
@@ -97,7 +97,7 @@ iframe{display:none}
 (function () {
 "use strict";
 var $ = function (id) { return document.getElementById(id); };
-var CHEF_NOM = { f: "Léa", m: "Hugo" };
+var CHEF_NOM = { f: "Louise", m: "Gabriel" };
 var W = null, man = null, todo = [], blobs = { f: {}, m: {} }, arret = false, enCours = false, KEY = "";
 
 function log(m) { var j = $("journal"); j.hidden = false; j.textContent += m + "\n"; j.scrollTop = j.scrollHeight; }
@@ -143,9 +143,9 @@ async function analyser() {
   var total = Object.keys(phrases).length;
   var car = { f: 0, m: 0 }; todo.forEach(function (x) { car[x.ch] += x.t.length; });
   $("analyse").innerHTML = nbL + " recettes du Livre et " + nbR + " recettes rapides, " + total.toLocaleString("fr-FR") + " phrases distinctes. <b>" +
-    todo.filter(function (x) { return x.ch === "f"; }).length.toLocaleString("fr-FR") + "</b> à enregistrer pour Léa et <b>" +
-    todo.filter(function (x) { return x.ch === "m"; }).length.toLocaleString("fr-FR") + "</b> pour Hugo, soit <b>" +
-    (car.f + car.m).toLocaleString("fr-FR") + " caractères</b> (Léa " + car.f.toLocaleString("fr-FR") + ", Hugo " + car.m.toLocaleString("fr-FR") +
+    todo.filter(function (x) { return x.ch === "f"; }).length.toLocaleString("fr-FR") + "</b> à enregistrer pour Louise et <b>" +
+    todo.filter(function (x) { return x.ch === "m"; }).length.toLocaleString("fr-FR") + "</b> pour Gabriel, soit <b>" +
+    (car.f + car.m).toLocaleString("fr-FR") + " caractères</b> (Louise " + car.f.toLocaleString("fr-FR") + ", Gabriel " + car.m.toLocaleString("fr-FR") +
     "). Les voix Chirp 3 HD sont gratuites jusqu’à 1 million de caractères par mois.";
   $("lancer").disabled = !todo.length; $("essai_f").disabled = !todo.length; $("essai_m").disabled = !todo.length;
   if (!todo.length) $("analyse").innerHTML += ' <span class="ok">Tout est déjà couvert.</span>';

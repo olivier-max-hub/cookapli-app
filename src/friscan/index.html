@@ -1225,7 +1225,7 @@ function renderRecipe(id, silent, keepScroll) {
       }).join('')}</ul>
       ${k !== 1 ? `<p class="persnote">Quantités calculées pour ${n} personne${n > 1 ? 's' : ''}. Les quantités écrites dans les étapes restent celles de la recette d’origine (${r.pers} personne${r.pers > 1 ? 's' : ''}).</p>` : ''}
       <div class="fsech"><h3>Préparation</h3></div>
-      <button type="button" class="fchef" id="chefCard"><span class="fc-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="fc-t"><b>Cuisine avec Léa ou Hugo</b><small>Ils te lisent chaque étape à voix haute</small></span></button>
+      <button type="button" class="fchef" id="chefCard"><span class="fc-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="fc-t"><b>Cuisine avec Louise ou Gabriel</b><small>Ils te lisent chaque étape à voix haute</small></span></button>
       <div class="rsteps">${r.steps.map((s, n) => `<div class="rstep"><span class="rnum">${n + 1}</span><p>${esc(s)}</p></div>`).join('')}</div>
       <div id="batchInfo"></div>
       ${fromFridge.length || fromPl.length ? `<div class="card mzcard"><img class="mzgoute" src="${MZ}goute.webp" alt="" width="264" height="502"><h3>Bon appétit !</h3><p class="note">Une fois le plat préparé, retire de tes réserves les produits utilisés : ${esc(fromFridge.concat(fromPl).map(x => ING[x[0]].n.toLowerCase()).join(', '))}. Les quantités connues sont déduites.</p><div><button class="btn" id="cooked">🍽️ J’ai cuisiné ça</button></div></div>` : ''}
@@ -1237,7 +1237,7 @@ function renderRecipe(id, silent, keepScroll) {
   v.querySelectorAll('[data-pers]').forEach(bt => bt.onclick = () => { persSel[r.id] = Math.min(30, Math.max(1, n + +bt.dataset.pers)); renderRecipe(id, true, true); });
   const tc = $('#toCourses');
   if (tc) tc.onclick = () => { const x = missingOf('r:' + r.id); addToCourses(x.items, x.src); tc.disabled = true; tc.textContent = '✓ Ajouté'; };
-  /* 03/12/2026 — « Voir la recette avec un chef » : même lecteur que le Livre (Léa ou Hugo). Sans voix enregistrée, c'est la voix de l'appareil qui lit. */
+  /* 03/12/2026 — « Voir la recette avec un chef » : même lecteur que le Livre (Louise ou Gabriel). Sans voix enregistrée, c'est la voix de l'appareil qui lit. */
   const chb = $('#chefBtn'), chc = $('#chefCard');
   if (chc) chc.onclick = () => chb && chb.click();
   if (chb) chb.onclick = () => {

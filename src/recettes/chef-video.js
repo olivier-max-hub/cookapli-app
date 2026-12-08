@@ -1,4 +1,4 @@
-/* Mes recettes — vidéo pas à pas avec Chef Léa ou Chef Hugo.
+/* Mes recettes — vidéo pas à pas avec Chef Louise ou Chef Gabriel.
    Usage : ChefVideo.open(recette, indexEtape)
    recette = { name, cat, type, ingredients: [texte], steps: [texte], notes: [texte] }
    Une mini-vidéo par phrase : animation dessinée + voix de synthèse du navigateur + sous-titres. */
@@ -174,7 +174,7 @@ var CSS = `
 @media (prefers-reduced-motion:reduce){.cv-modal .scene *,.cv-modal .ch-head,.cv-modal .ch-body{animation-duration:.01s!important;animation-iteration-count:1!important}.cv-modal .fall,.cv-modal .drop,.cv-modal .steam,.cv-modal .bubble{display:none}}
 `;
 
-var CHEFS = { f: { name: "Léa", role: "Cuisinière", pitch: 1.12 }, m: { name: "Hugo", role: "Cuisinier", pitch: 0.82 } };
+var CHEFS = { f: { name: "Louise", role: "Cuisinière", pitch: 1.12 }, m: { name: "Gabriel", role: "Cuisinier", pitch: 0.82 } };
 
 /* ---------------- Texte → français parlé ---------------- */
 var IRREG = { jeter: "jette", rejeter: "rejette", prélever: "prélève", lever: "lève", soulever: "soulève", peler: "pèle", appeler: "appelle", acheter: "achète", ficeler: "ficelle", feuilleter: "feuillette", tenir: "tiens", maintenir: "maintiens", retenir: "retiens", venir: "viens", offrir: "offre", cueillir: "cueille", bouillir: "fais bouillir", frire: "fais frire", rôtir: "fais rôtir", mettre: "mets", faire: "fais", prendre: "prends", cuire: "fais cuire", battre: "bats", remettre: "remets", couvrir: "couvre", ouvrir: "ouvre", servir: "sers", répartir: "répartis", laisser: "laisse", rendre: "rends", sortir: "sors", recouvrir: "recouvre", plonger: "plonge", manger: "mange", dissoudre: "dissous", moudre: "mouds", peindre: "peins", étendre: "étends", fondre: "fais fondre", réduire: "réduis", attendre: "attends", reprendre: "reprends", rabattre: "rabats", étaler: "étale", répandre: "répands", tordre: "tords", plier: "plie", replier: "replie", déposer: "dépose" };
@@ -237,8 +237,12 @@ function estFeminin(mot) {
 var DOMAIN = /\b[\w-]+\.(?:com|net|fr|org|be|ch|ca|eu|info)\b\S*/gi;
 function sentences(t) {
   var clean = String(t).replace(DOMAIN, " ").replace(/\s+/g, " ").trim();
-  var out = clean.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g) || [];
-  return out.map(function (x) { return x.trim(); }).filter(function (x) { return x.replace(/[^a-zà-ÿ ]/gi, "").trim().split(/\s+/).length >= 2; });
+  /* 08/12/2026 — « 1 c. à s. d'épices » était coupé en trois phrases : le point des abréviations est masqué pendant le découpage */
+  clean = clean.replace(/\b(c|cuil|cuill|env|qq|th|ex|approx|cf)\.(?=\s|[a-zà-ÿ\d])/gi, "$1․")
+    .replace(/(^|[\s.․])(à ?[sc])\.(?=\s+[a-zà-ÿ\d(]|\s*[,;:)]|[a-zà-ÿ])/g, "$1$2․");
+  /* un point collé (« 1.5 kg », « c.à.s ») ne coupe plus la phrase et ne fait plus disparaître le début */
+  var out = clean.match(/(?:[^.!?]|[.!?](?!\s|$))+(?:[.!?]+(?=\s|$)|$)/g) || [];
+  return out.map(function (x) { return x.replace(/․/g, ".").trim(); }).filter(function (x) { return x.replace(/[^a-zà-ÿ ]/gi, "").trim().split(/\s+/).length >= 2; });
 }
 
 /* ---------------- Couleur de l'ingrédient principal ---------------- */

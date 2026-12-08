@@ -656,7 +656,7 @@ function persBase(p){var m=String(p||"").match(/\d+/);return m?+m[0]:0}
 function duree(v){v=vide(v);if(/^\d+$/.test(v))v+=" min";return v.replace(/\bmn\b\.?/gi,"min")}
 function cuis(v){v=duree(v);return /^0(\s*min)?$/i.test(v)?"Sans cuisson":v}
 function net(t,nom){var u=noLinks(t);return u?nettoyerLigne_(u,nom):""}
-/* Vidéo pas à pas avec Chef Léa ou Chef Hugo (chef-video.js, voix dans le dossier audio) */
+/* Vidéo pas à pas avec Chef Louise ou Chef Gabriel (chef-video.js, voix dans le dossier audio) */
 /* Vouvoiement -> tutoiement dans le texte lu par les chefs (impératif « -ez », votre/vos/vous) */
 var TU_IRREG = {pouvez:"peux",voulez:"veux",devez:"dois",savez:"sais",avez:"as",faites:"fais",dites:"dis",mettez:"mets",battez:"bats",prenez:"prends",
   attendez:"attends",rendez:"rends",servez:"sers",partez:"pars",sortez:"sors",teignez:"teins",joignez:"joins",éteignez:"éteins",tenez:"tiens",venez:"viens",
@@ -839,7 +839,7 @@ function showRecipe(r,silent){
     if(typeof ING==="undefined")ckLoadING(function(){if(current===r)drawIng()});
     var cbx=coursesBtn(r,f,kf);cbx.classList.add("fcourses");sh.appendChild(cbx);
     var h2=el("div","fsech");h2.appendChild(el("h3",null,"Préparation"));sh.appendChild(h2);
-    if((f.steps||[]).length){var fc=el("button","fchef");fc.type="button";fc.innerHTML='<span class="fc-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="fc-t"><b>Cuisine avec Léa ou Hugo</b><small>Ils te lisent chaque étape à voix haute</small></span>';fc.onclick=function(){chefOuvrir(r,f,0)};sh.appendChild(fc)}
+    if((f.steps||[]).length){var fc=el("button","fchef");fc.type="button";fc.innerHTML='<span class="fc-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="fc-t"><b>Cuisine avec Louise ou Gabriel</b><small>Ils te lisent chaque étape à voix haute</small></span>';fc.onclick=function(){chefOuvrir(r,f,0)};sh.appendChild(fc)}
     var st=el("div","rsteps"),k=0;
     (f.steps||[]).forEach(function(x){var t=net(x.t,r.name);if(!t)return;if(x.l){st.appendChild(el("p","rlabel",t))}else{k++;var d=el("div","rstep");d.appendChild(el("span","rnum",String(k)));d.appendChild(el("p",null,t));st.appendChild(d)}});
     var skipO=false;
@@ -995,7 +995,8 @@ function renderCats(box){
     var a=document.createElement("a");a.className="lcat";a.href=ga?ANTIGASPI_PAGE:"#categorie-"+slug(c.name);
     var ph=recipes.filter(function(r){return r.cat===c.name&&r.img&&r.slug===CAT_PHOTO[slug(c.name)]})[0]||recipes.filter(function(r){return r.cat===c.name&&r.img})[0],p=catPal(c.name,i);
     var v=document.createElement("span");v.className="ph";v.style.background=p[0];
-    if(ph&&!ga){var im=document.createElement("img");im.src=imgUrl(ph.img);im.alt="";im.loading="lazy";im.onerror=function(){im.remove()};v.appendChild(im)}
+    /* 08/12/2026 : la tuile « Anti gaspi » a sa propre miniature (anti-gaspi.jpg, à côté de cette page) */
+    if(ga||ph){var im=document.createElement("img");im.src=ga?"anti-gaspi.jpg":imgUrl(ph.img);im.alt="";im.loading="lazy";im.onerror=function(){im.remove()};v.appendChild(im)}
     var ic=document.createElement("span");ic.className="ic";ic.textContent=catIcon(c.name);ic.setAttribute("aria-hidden","true");v.appendChild(ic);
     var t=document.createElement("span");t.className="tx";var b=document.createElement("b");b.textContent=c.name;var sm=document.createElement("small");
     sm.textContent=ga?"Fiches pratiques":c.n?c.n+(c.n>1?" recettes":" recette"):"Bientôt";t.appendChild(b);t.appendChild(sm);
