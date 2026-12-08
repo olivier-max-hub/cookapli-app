@@ -70,6 +70,8 @@ main{padding-block:16px 40px}
 .add:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 /* 08/12/2026 : suggestions maison (le menu d'Android était noir et dans le désordre) */
 .addbox{position:relative}
+.add .micv{flex:none;align-self:center;width:40px;height:40px;border-radius:50%;border:0;background:#f08a24;display:grid;place-items:center;cursor:pointer}
+.add .micv[hidden]{display:none}
 .sugg{position:absolute;left:8px;right:8px;top:calc(100% + 6px);z-index:20;margin:0;padding:6px;list-style:none;max-height:min(55vh,420px);overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.18);overscroll-behavior:contain}
 .sugg[hidden]{display:none}
 .sugg li{padding:11px 14px;border-radius:12px;cursor:pointer;color:var(--ink);font-size:1.05rem}
@@ -202,6 +204,7 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
       <div class="addbox">
       <form class="add" id="add-form">
         <input id="add-input" aria-label="Ajouter un article" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg" autocomplete="off" placeholder="Ajouter un article : lait, 6 œufs, lessive…">
+        <button type="button" class="micv" id="micv" data-voix aria-label="Ajouter ou retirer des articles à la voix" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
         <button class="btn" type="submit">Ajouter</button>
       </form>
       <ul class="sugg" id="sugg" role="listbox" aria-label="Suggestions" hidden></ul>
@@ -676,6 +679,30 @@ sugg.addEventListener('mousedown', e => e.preventDefault());
 sugg.addEventListener('click', e => { const li = e.target.closest('[role=option]'); if (li) suggPick(li.dataset.v); });
 renderList(); route(); loadMine();
 </script>
+<script>
+/* 09/12/2026 : dicter sa liste de courses (même micro que les réserves, voix.js) ; « du lait, 6 œufs et de la lessive », « enlève le beurre » */
+window.VOIX_HOTE = {
+  toast: (m, u) => toast(m, u),
+  guessIng: n => guessIng(n),
+  appliquer(actions) {
+    const before = JSON.parse(JSON.stringify(list)), said = [];
+    for (const a of actions) {
+      if (a.op === 'add') {
+        const n0 = list.length, it = addEntry({ name: a.texte, ing: a.id, qty: a.qte && a.id ? a.texte : '', manual: true });
+        said.push(list.length > n0 ? `${a.texte.toLowerCase()} ajouté` : `${it.name.toLowerCase()} déjà dans ta liste`);
+      } else {
+        const i = list.findIndex(x => !x.done && ((a.id && x.ing === a.id) || norm(x.name) === norm(a.nom)));
+        if (i >= 0) { said.push(`${list[i].name.toLowerCase()} retiré`); list.splice(i, 1); }
+        else said.push(`pas de ${a.nom.toLowerCase()} dans ta liste`);
+      }
+    }
+    save(); renderList();
+    return { said, annuler: () => { list = before; save(); renderList(); } };
+  }
+};
+</script>
+<script src="../friscan/voix.js?v=8"></script>
+<script>if (document.documentElement.classList.contains('voix-mobile')) document.getElementById('micv').hidden = false;</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
 <script src="onglets.js?v=10"></script>
 </body>

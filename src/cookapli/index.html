@@ -301,14 +301,14 @@ window.cookMajReserves=function(){fridge=lg("friscan.fridge",[]);if(!Array.isArr
 window.VOIX_HOTE={ecrire:function(S){try{localStorage.setItem("friscan.fridge",JSON.stringify(S.fr));localStorage.setItem("friscan.placard",JSON.stringify(S.pl));localStorage.setItem("friscan.placardQte",JSON.stringify(S.plQ))}catch(e){}window.cookMajReserves()},
   toast:function(m){toast(m)},guessIng:function(n){return window.cookGuess?window.cookGuess(n):null}};
 window.cookGuess=window.cookGuess||function(t){if(!HAS)return null;var x=nrm(t),best=null,bi=1e9,bl=0;Object.keys(ING).forEach(function(id){if(ING[id].old)return;ING[id].k.forEach(function(k){var p=" "+nrm(k)+(/ $/.test(k)?" ":""),i=(" "+x+" ").indexOf(p);if(i>=0&&(i<bi||(i===bi&&p.length>bl))){best=id;bi=i;bl=p.length}})});return best};
-/* micro affiché seulement si le navigateur sait écouter, et masqué sur ordinateur quand aucun micro n'est détecté */
-function montrerMicro(){if(!document.documentElement.classList.contains("voix-ok"))return;var m=$("micv");
+/* micro affiché seulement si le navigateur sait écouter, sur téléphone ou tablette (09/12/2026 : jamais sur ordinateur) */
+function montrerMicro(){if(!document.documentElement.classList.contains("voix-mobile"))return;var m=$("micv");
   if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices)navigator.mediaDevices.enumerateDevices().then(function(d){m.hidden=!d.some(function(x){return x.kind==="audioinput"})}).catch(function(){m.hidden=false});else m.hidden=false}
 setTimeout(montrerMicro,300);
 if(window.CookBudget)CookBudget.charger().then(function(){dessinerPoss()}).catch(function(){});
 })();
 </script>
-<script src="../friscan/voix.js?v=7"></script>
+<script src="../friscan/voix.js?v=8"></script>
 <script src="commentaire.js?v=7" data-context="Cookapli · Accueil" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
 </body>

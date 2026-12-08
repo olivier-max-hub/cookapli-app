@@ -10,6 +10,9 @@
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR || typeof ING === 'undefined') return;  /* Firefox : pas de reconnaissance vocale, les boutons restent cachés */
   document.documentElement.classList.add('voix-ok');
+  /* 09/12/2026 : sur ordinateur (pas d'écran tactile), on tape plus vite qu'on ne parle : boutons micro cachés */
+  const TACTILE = !!(window.Capacitor || (window.matchMedia && matchMedia('(pointer:coarse)').matches));
+  if (TACTILE) document.documentElement.classList.add('voix-mobile');
 
   /* ---------- la page hôte ---------- */
   const norm = s => ' ' + String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
@@ -26,6 +29,8 @@
     track: () => {},
     guessIng: guessDefaut,
   }, window.VOIX_HOTE || {});
+  /* 09/12/2026 : liste de courses : la page fournit appliquer(actions), la phrase va dans la liste et pas dans les réserves */
+  const COURSES = typeof H.appliquer === 'function';
   const guessIng = n => H.guessIng(n), toast = (m, u) => H.toast(m, u), track = (a, b) => { try { H.track(a, b); } catch (e) {} };
 
   /* ---------- la fenêtre (créée ici si la page ne l'a pas déjà) ---------- */
@@ -61,7 +66,7 @@
   }
   /* bouton de Friscan (déjà dans la page) */
   const micb = document.getElementById('micb');
-  if (micb) { micb.hidden = false; micb.setAttribute('data-voix', ''); const hf = document.getElementById('hdrFrigo'); if (hf) hf.classList.add('hasmic'); }
+  if (micb && TACTILE) { micb.hidden = false; micb.setAttribute('data-voix', ''); const hf = document.getElementById('hdrFrigo'); if (hf) hf.classList.add('hasmic'); }
 
   /* ---------- comprendre la phrase ---------- */
   const NUM = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, quinze: 15, vingt: 20, trente: 30, quarante: 40, cinquante: 50, cent: 100, demi: 0.5, demie: 0.5 };
@@ -120,7 +125,7 @@
       if (qty === 1 && !unit && /^une?$/.test(w[0])) qty = null;          /* « un poulet » : article, pas une quantité */
       if (qty !== null && !unit) unit = 'p';
       const id = guessIng(name, []);
-      if (!op && !id) return;                                              /* ni verbe ni produit connu : bruit ou phrase hors sujet */
+      if (!op && !id && !COURSES) return;                                             /* ni verbe ni produit connu : bruit ou phrase hors sujet */
       /* 07/12/2026 : les réserves de base ne gardent que le produit, pas son nom ; un nom précisé (« vinaigre balsamique »)
          va donc dans les réserves, comme à la main */
       const canPl = enBase({ id, typed: name });
@@ -198,7 +203,7 @@
   function close() { try { rec && rec.abort(); } catch (e) {} listening = false; sheet.hidden = true; document.body.classList.remove('vopen'); pending = []; }
   function showListen() {
     $v('.vhead').textContent = 'Je t’écoute…';
-    $v('.vheard').textContent = 'Dis par exemple : « ajoute 250 g de beurre et 6 œufs »';
+    $v('.vheard').textContent = COURSES ? 'Dis par exemple : « du lait, 6 œufs et de la lessive »' : 'Dis par exemple : « ajoute 250 g de beurre et 6 œufs »';
     $v('.vacts').innerHTML = ''; $v('.vok').hidden = true; $v('.vagain').hidden = true;
     $v('.vmic').classList.add('on');
   }
@@ -208,13 +213,13 @@
     $v('.vagain').hidden = false;
     if (!pending.length) {
       $v('.vhead').textContent = heard ? 'Je n’ai pas compris' : 'Je n’ai rien entendu';
-      $v('.vacts').innerHTML = '<p class="note">Essaie « ajoute 250 g de beurre » ou « il n’y a plus de lait ».</p>';
+      $v('.vacts').innerHTML = COURSES ? '<p class="note">Essaie « du lait et 6 œufs » ou « enlève le beurre ».</p>' : '<p class="note">Essaie « ajoute 250 g de beurre » ou « il n’y a plus de lait ».</p>';
       $v('.vok').hidden = true; return;
     }
     $v('.vhead').textContent = 'Je fais ça ?';
     $v('.vacts').innerHTML = pending.map((a, i) => {
       const canPl = enBase(a), q = a.qty != null ? qTxt(a.qty, a.unit) : '';
-      const where = a.op !== 'add' ? '' : canPl
+      const where = COURSES ? '' : a.op !== 'add' ? '' : canPl
         ? `<select data-vi="${i}" aria-label="Où ranger ${esc(label(a))}"><option value="frigo"${a.place === 'frigo' ? ' selected' : ''}>Réserves</option><option value="placard"${a.place === 'placard' ? ' selected' : ''}>Réserves de base</option></select>`
         : '<span class="vwhere">Réserves</span>';
       return `<div class="vact"><span class="vtag${a.op === 'add' ? '' : ' rem'}">${a.op === 'add' ? 'Ajouter' : 'Retirer'}</span>
@@ -254,6 +259,16 @@
   }
 
   function apply() {
+    if (COURSES) {
+      const n = pending.length;
+      const res = H.appliquer(pending.map(a => ({ op: a.op, id: a.id, nom: label(a), texte: a.qty != null ? what(a.qty, a.unit, label(a)) : label(a), qte: a.qty != null }))) || {};
+      close();
+      const msg = cap((res.said || []).join(', '));
+      toast('🎤 ' + msg, res.annuler);
+      speak('C’est noté. ' + msg);
+      track('courses-voix', n + (n > 1 ? ' actions' : ' action'));
+      return;
+    }
     const S0 = H.lire(), before = JSON.parse(JSON.stringify(S0)), said = [];
     let fridge = JSON.parse(JSON.stringify(S0.fr)), placard = S0.pl.slice(); const plQte = JSON.parse(JSON.stringify(S0.plQ));
     for (const a of pending) {
