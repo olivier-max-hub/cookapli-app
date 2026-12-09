@@ -295,11 +295,14 @@ body.view-recipe header{display:none}
 .fing .t{flex:1;min-width:0}
 .fing .st{flex:none;font-size:.8rem;font-weight:800;text-align:right;max-width:40%}
 .fing li.ok .st{color:#1f6b3d}.fing li.ko .st{color:#c2410c}
-/* 09/12/2026 : chaque ingrédient a son panier, coché = part dans la liste de courses */
-.fing .buy{flex:none;width:36px;height:36px;border-radius:10px;border:2px solid #c9d7da;background:#fff;color:#9fb3b6;display:grid;place-items:center;cursor:pointer;padding:0}
-.fing .buy[aria-pressed="true"]{background:#f08a24;border-color:#f08a24;color:#fff}
-.buyhint{margin:-4px 0 6px;font-size:.88rem;font-weight:700;color:#3d5559}
-.fcourses>button{display:none}.fcourses{margin:0}
+/* 09/12/2026 : bouton des courses en orange (différent du bouton du chef), avec le nombre d'ingrédients à acheter */
+.fbar .btn.bcourses{background:#c2410c;border-color:#c2410c;color:#fff;line-height:1.1}
+.fbar .btn.bcourses.ok{background:#fff;color:#c2410c;border:2px solid #c2410c}
+.bcourses .nb{min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:12px;background:#fff;color:#c2410c;font-size:.85rem;display:inline-grid;place-items:center}
+/* ajout au planificateur depuis la fiche (option Cookapli+) */
+.fplan{display:flex;align-items:center;gap:8px;width:100%;margin:6px 0 4px;background:#fff;border:2px solid #0f6b78;border-radius:16px;padding:10px 14px;color:#0b4f59;font:800 1rem/1.2 Nunito,"Segoe UI",Arial,sans-serif;cursor:pointer;text-align:left}
+.fplan .cr{margin-left:auto}
+.fcourses{display:none}
 .fbar{position:fixed;left:0;right:0;bottom:calc(var(--bar,0px) + env(safe-area-inset-bottom,0px));z-index:30;background:#fff;border-top:1px solid #d3e6ea;padding:10px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;box-shadow:0 -4px 14px rgba(15,107,120,.08)}
 .fbar .btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;margin:0;font-weight:900}
 
@@ -342,7 +345,8 @@ header{border-radius:0 0 24px 24px}
 .eqt .ill{width:56px;height:56px;border-radius:50%;background:#e3f6f8;display:grid!important;place-items:center;font-size:1.8rem!important}
 .eqt{min-height:76px!important;padding:12px 16px!important}.eqt b{color:#0b4f59;font-size:1.25rem!important}.eqt .kc{font-size:.85rem}.eqt small{color:#3d5559;font-weight:700}
 </style>
-<script src="../cookapli/onglets.js?v=11"></script>
+<script src="../cookapli/onglets.js?v=12"></script>
+<script src="../cookapli/planif.js?v=1"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -746,9 +750,10 @@ function ckGuess(t){if(typeof ING==="undefined")return null;var txt=ckNorm(t),be
   Object.keys(ING).forEach(function(id){ING[id].k.forEach(function(k){var pat=" "+ckNorm(k).trim()+(k.slice(-1)===" "?" ":"");var i=txt.indexOf(pat);if(i>=0&&(i<bi||(i===bi&&pat.length>bl))){best=id;bi=i;bl=pat.length}})});
   return best}
 var CK_VERB=/^(pelez|coupez|versez|ajoutez|faites|dans|baissez|epluchez|mettre|mettez|laver|lavez|couper|emincer|emincez|ajouter|verifier|portez|laissez|servez|bout|passer|remettre|blanchir|verser|melanger|melangez|prechauffer|prechauffez|faire|cuire|reserver)( |$)/;
+var CART_SVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>';
 function coursesBtn(r,f,kf){var w=el("p","coursesline"),b=el("button","btn","🛒 Ajouter les ingrédients à ma liste de courses");b.type="button";
   b.onclick=function(){b.disabled=true;ckLoadING(function(){ckAddRecipe(r,f,w,kf?kf():1)})};w.appendChild(b);return w}
-function ckAddRecipe(r,f,w,k,sel){k=k||1;  /* sel (09/12/2026) : {index: true} = seulement les ingrédients cochés, même ceux en réserve */
+function ckAddRecipe(r,f,w,k){k=k||1;
   var has=typeof ING!=="undefined",fr=[],pl=null,l=[];
   try{fr=JSON.parse(localStorage.getItem("friscan.fridge")||"[]")}catch(e){}
   try{pl=JSON.parse(localStorage.getItem("friscan.placard")||"null")}catch(e){}
@@ -758,12 +763,12 @@ function ckAddRecipe(r,f,w,k,sel){k=k||1;  /* sel (09/12/2026) : {index: true} =
   var eq=has&&typeof SUBST!=="undefined"?SUBST:{};
   function have(id){return [id].concat(eq[id]||[]).some(function(x){return pl.indexOf(x)>=0||fr.some(function(p){return p.ing===x})})}
   var added=0,skipped=0,R=typeof qteReserves==="function"?qteReserves():null;
-  (f.ing||[]).forEach(function(it,i){
-    if(ingTitre(it)||(sel&&!sel[i]))return;var t=scaleLine(net(it.t,""),k);if(!t)return;var n=ckNorm(t).trim();
-    if(!n||n.split(" ").length>16||CK_VERB.test(n)||(!sel&&/facultati|optionnel|pour servir/.test(n)))return;
+  (f.ing||[]).forEach(function(it){
+    if(ingTitre(it))return;var t=scaleLine(net(it.t,""),k);if(!t)return;var n=ckNorm(t).trim();
+    if(!n||n.split(" ").length>16||CK_VERB.test(n)||/facultati|optionnel|pour servir/.test(n))return;
     var id=ckGuess(t);
     /* 29/11 : en réserve mais pas assez → seule la quantité qui manque part dans la liste */
-    if(id&&have(id)){var e=R?qteEtat(id,t,1,R):null;if(e&&e.etat==="manque")t=qteTxt({qty:e.q,unit:e.u});else if(!sel){skipped++;return}}
+    if(id&&have(id)){var e=R?qteEtat(id,t,1,R):null;if(!e||e.etat!=="manque"){skipped++;return}t=qteTxt({qty:e.q,unit:e.u})}
     var same=l.filter(function(x){return !x.done&&(id?x.ing===id:!x.ing&&ckNorm(x.name)===ckNorm(t))})[0];
     if(same){if(same.src.indexOf(r.name)<0){same.qty.push(t);same.src.push(r.name)}}  /* 2 recettes à « 200 g » : les 2 quantités sont gardées */
     else l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:id?ING[id].n:t,raw:t,ing:id||null,qty:[t],src:[r.name],done:false,added:Date.now()});
@@ -838,26 +843,21 @@ function showRecipe(r,silent){
     if(f.m&&persBase(f.m.pers))h1.appendChild(persStepper(persBase(f.m.pers),function(n){persN=n;drawIng();majBu()}));
     sh.appendChild(h1);
     var ib=el("div","fingbox"),pnote=el("p","persnote");pnote.hidden=true;
-    /* 09/12/2026 : paniers des ingrédients — cochés d'office : ceux à acheter ; ce que tu touches est gardé (même en changeant les portions) */
-    var choix={},coches={},majBc=function(){};
-    sh.appendChild(el("p","buyhint","🛒 Coche les ingrédients à mettre dans ta liste de courses."));
-    drawIng=function(){var k=kf(),ul=null;ib.textContent="";coches={};
-      (f.ing||[]).forEach(function(it,i){var t=net(it.t,"");if(!t)return;
+    var nAch=0,majBc=function(){};  /* nombre d'ingrédients à acheter, affiché sur le bouton orange des courses */
+    drawIng=function(){var k=kf(),ul=null;ib.textContent="";nAch=0;
+      (f.ing||[]).forEach(function(it){var t=net(it.t,"");if(!t)return;
         if(ingTitre(it)){ib.appendChild(el("p","rlabel",k===1?t:t.replace(/\d+\s*(personnes?)/i,persN+" personne"+(persN>1?"s":""))));ul=null;return}
         if(!ul){ul=el("ul","fing");ib.appendChild(ul)}
         var opt=/facultati|falcultati|optionnel|pour servir/i.test(t),h=opt?null:resvIng(t),li=el("li",opt?"opt":h===true?"ok":h===false?"ko":"nc");
         var m=el("span","m");m.setAttribute("aria-hidden","true");li.appendChild(m);li.appendChild(el("span","t",scaleLine(t,k)));
         li.appendChild(el("span","st",h===true?"en réserve":h===false?"à acheter":""));
-        var on=choix[i]!==undefined?choix[i]:(!opt&&h!==true);coches[i]=on;
-        var bb=el("button","buy");bb.type="button";bb.setAttribute("aria-pressed",String(on));bb.setAttribute("aria-label","Ajouter « "+scaleLine(t,k)+" » à la liste de courses");
-        bb.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>';
-        bb.onclick=function(){var v=!coches[i];choix[i]=coches[i]=v;bb.setAttribute("aria-pressed",String(v));majBc()};
-        li.appendChild(bb);ul.appendChild(li)});
+        if(!opt&&h!==true)nAch++;ul.appendChild(li)});
       majBc();
       pnote.hidden=k===1;pnote.textContent="Quantités calculées pour "+persN+" personne"+(persN>1?"s":"")+". Les quantités écrites dans les étapes restent celles de la recette d'origine ("+vide(f.m.pers)+" personnes)."};
     sh.appendChild(ib);sh.appendChild(pnote);drawIng();
     if(typeof ING==="undefined")ckLoadING(function(){if(current===r)drawIng()});
     var cbx=coursesBtn(r,f,kf);cbx.classList.add("fcourses");sh.appendChild(cbx);
+    if(window.CookPlanif){var bp=CookPlanif.bouton({k:"l",id:r.slug,n:r.name,cat:r.cat});if(bp)sh.appendChild(bp)}
     var h2=el("div","fsech");h2.appendChild(el("h3",null,"Préparation"));sh.appendChild(h2);
     if((f.steps||[]).length){var fc=el("button","fchef");fc.type="button";fc.innerHTML='<span class="fc-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="fc-t"><b>Cuisine avec Louise ou Gabriel</b><small>Ils te lisent chaque étape à voix haute</small></span>';fc.onclick=function(){chefOuvrir(r,f,0)};sh.appendChild(fc)}
     var st=el("div","rsteps"),k=0;
@@ -871,12 +871,11 @@ function showRecipe(r,silent){
     sh.appendChild(st);sh.appendChild(cookedBtn(r,f,kf));
     if(window.CookBatch){var bi=el("div");sh.appendChild(bi);CookBatch.monter(bi,r.name)}
     /* barre fixe : aux courses + mode cuisine */
-    var fbar=el("div","fbar"),bc=el("button","btn alt","+ Aux courses");bc.type="button";
-    var nbSel=function(){return Object.keys(coches).filter(function(x){return coches[x]}).length};
-    majBc=function(){var c=nbSel();bc.disabled=false;bc.textContent=c?"+ "+c+" aux courses":"Ma liste"};
-    bc.onclick=function(){if(!nbSel()){location.href="../cookapli/courses.html";return}
-      var s={};Object.keys(coches).forEach(function(x){if(coches[x])s[x]=true});bc.disabled=true;
-      ckLoadING(function(){ckAddRecipe(r,f,cbx,kf(),s);bc.textContent="✓ Ajouté"})};
+    /* 09/12/2026 : bouton orange, bien visible : ajoute d'un coup ce qui manque (sauf ce qui est en réserve) */
+    var fbar=el("div","fbar"),bc=el("button","btn bcourses");bc.type="button";var fait=false;
+    majBc=function(){if(fait)return;bc.innerHTML=nAch?CART_SVG+'<span>Ajouter à ma liste</span><span class="nb">'+nAch+'</span>':CART_SVG+'<span>Ma liste de courses</span>'};
+    bc.onclick=function(){if(fait||!nAch){location.href="../cookapli/courses.html";return}
+      bc.disabled=true;ckLoadING(function(){ckAddRecipe(r,f,cbx,kf());fait=true;bc.disabled=false;bc.classList.add("ok");bc.innerHTML='<span>✓ Voir ma liste</span>'})};
     fbar.appendChild(bc);majBc();
     if((f.steps||[]).length){var mc=el("button","btn");mc.type="button";mc.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Avec un chef';mc.onclick=function(){chefOuvrir(r,f,0)};fbar.appendChild(mc)}
     box.appendChild(fbar);

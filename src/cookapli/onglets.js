@@ -16,7 +16,10 @@
       '.cr-premium{background:#fff4cc;color:#5c4300;border:1px solid #ecc94b}.cr-premium .crs{fill:#f2c230;stroke:#a87600}';
     (document.head || document.documentElement).appendChild(st);
   }
-  window.CookFormules = { niveau: niveau, badge: badge, NOM: NOM };
+  /* option utilisable ? Pour l'instant tout est accessible (true). Au lancement des formules payantes,
+     c'est ici seulement qu'on vérifiera l'abonnement (ex. planificateur → Cookapli+). */
+  function actif(id) { return true; }
+  window.CookFormules = { niveau: niveau, badge: badge, actif: actif, NOM: NOM };
 })();
 (function () {
   var src = document.currentScript ? document.currentScript.src : location.href;

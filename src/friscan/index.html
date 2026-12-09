@@ -371,10 +371,13 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 .fing .t{flex:1;min-width:0}.fing .t em{color:#3d5559;font-size:.9rem}
 .fing .st{flex:none;font-size:.8rem;font-weight:800;text-align:right;max-width:40%}
 .fing li.ok .st{color:#1f6b3d}.fing li.ko .st{color:#c2410c}
-/* 09/12/2026 : chaque ingrédient a son panier, coché = part dans la liste de courses */
-.fing .buy{flex:none;width:36px;height:36px;border-radius:10px;border:2px solid #c9d7da;background:#fff;color:#9fb3b6;display:grid;place-items:center;cursor:pointer;padding:0}
-.fing .buy[aria-pressed="true"]{background:#f08a24;border-color:#f08a24;color:#fff}
-.buyhint{margin:-4px 0 6px;font-size:.88rem;font-weight:700;color:#3d5559}
+/* 09/12/2026 : bouton des courses en orange (différent du bouton du chef), avec le nombre d'ingrédients à acheter */
+.fbar .btn.bcourses{background:#c2410c;border-color:#c2410c;color:#fff;line-height:1.1;text-decoration:none}
+.fbar .btn.bcourses.ok{background:#fff;color:#c2410c;border:2px solid #c2410c}
+.bcourses .nb{min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:12px;background:#fff;color:#c2410c;font-size:.85rem;display:inline-grid;place-items:center}
+/* ajout au planificateur depuis la fiche (option Cookapli+) */
+.fplan{display:flex;align-items:center;gap:8px;width:100%;margin:6px 0 4px;background:#fff;border:2px solid #0f6b78;border-radius:16px;padding:10px 14px;color:#0b4f59;font:800 1rem/1.2 Nunito,"Segoe UI",Arial,sans-serif;cursor:pointer;text-align:left}
+.fplan .cr{margin-left:auto}
 .fbar{position:fixed;left:0;right:0;bottom:calc(var(--bar,0px) + env(safe-area-inset-bottom,0px));z-index:30;background:#fff;border-top:1px solid #d3e6ea;padding:10px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;box-shadow:0 -4px 14px rgba(15,107,120,.08)}
 .fbar .btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;margin:0;font-weight:900;text-align:center}
 #v-recette[hidden] .fbar{display:none}
@@ -382,7 +385,8 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 /* 06/12/2026 : plus de bouton commentaire en haut de page ni flottant (le lien est en bas de page) */
 #toqueH,#toqueF,.chefpop{display:none!important}
 </style>
-<script src="../cookapli/onglets.js?v=11"></script>
+<script src="../cookapli/onglets.js?v=12"></script>
+<script src="../cookapli/planif.js?v=1"></script>
 </head>
 <body>
 <header>
@@ -1196,12 +1200,10 @@ function budgetPill(r, n) {
 }
 if (window.CookBudget) CookBudget.charger().then(d => { if (!d) return; if (location.hash.startsWith('#r-')) renderRecipe(location.hash.slice(3), true, true); else if (location.hash === '#chrono') renderChrono(); });
 const persK = r => (persSel[r.id] || r.pers) / r.pers;
-/* 09/12/2026 : paniers des ingrédients de la fiche — ce que tu as touché, gardé tant que tu restes sur la même recette */
-let buyChoix = { rid: null, c: {} };
+const CART_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>';
 function renderRecipe(id, silent, keepScroll) {
   const r = RECETTES.find(x => x.id === id); const v = $('#v-recette');
   if (!r) { location.hash = lastRec; return; }
-  if (buyChoix.rid !== r.id) buyChoix = { rid: r.id, c: {} };
   const a = analyse(r); const [c1, c2] = CATS[r.cat];
   const n = persSel[r.id] || r.pers, k = n / r.pers;
   const fromFridge = r.ing.filter(x => inFridge(x[0]));
@@ -1231,12 +1233,11 @@ function renderRecipe(id, silent, keepScroll) {
       </div>
       ${bud ? `<p class="fbud">Pour ${n} personne${n > 1 ? 's' : ''} : ${CookBudget.fourchette(bud.pp * n)} · estimation à partir de prix moyens (Open Food Facts)</p>` : ''}
       <div class="fsech"><h3>Ingrédients</h3><div class="pers"><button type="button" class="persbtn" data-pers="-1" aria-label="Une personne de moins"${n <= 1 ? ' disabled' : ''}>−</button><b aria-live="polite">${n} pers.</b><button type="button" class="persbtn" data-pers="1" aria-label="Une personne de plus"${n >= 30 ? ' disabled' : ''}>+</button></div></div>
-      <p class="buyhint">🛒 Coche les ingrédients à mettre dans ta liste de courses.</p>
-      <ul class="fing">${r.ing.map(([i, qty, opt, lbl], j) => {
+      <ul class="fing">${r.ing.map(([i, qty, opt, lbl]) => {
         const mq = !opt && a.manque[i], h = have(i) && !mq, cls = h ? 'ok' : (opt ? 'opt' : 'ko');
-        const on = buyChoix.c[j] !== undefined ? buyChoix.c[j] : (!h && !opt);
-        return `<li class="${cls}"><span class="m" aria-hidden="true"></span><span class="t">${qty ? esc(qtyScale(qty, k)) + ' ' : ''}${esc(lbl || ING[i].n)}${opt ? ' <em>(facultatif)</em>' : ''}</span><span class="st">${h ? 'en réserve' : mq ? 'il en manque ' + esc(qteTxt(mq)) : opt ? '' : 'à acheter'}</span><button type="button" class="buy" data-buy="${j}" aria-pressed="${on}" aria-label="Ajouter ${esc(ING[i].n)} à la liste de courses"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg></button></li>`;
+        return `<li class="${cls}"><span class="m" aria-hidden="true"></span><span class="t">${qty ? esc(qtyScale(qty, k)) + ' ' : ''}${esc(lbl || ING[i].n)}${opt ? ' <em>(facultatif)</em>' : ''}</span><span class="st">${h ? 'en réserve' : mq ? 'il en manque ' + esc(qteTxt(mq)) : opt ? '' : 'à acheter'}</span></li>`;
       }).join('')}</ul>
+      <div id="planBox"></div>
       ${k !== 1 ? `<p class="persnote">Quantités calculées pour ${n} personne${n > 1 ? 's' : ''}. Les quantités écrites dans les étapes restent celles de la recette d’origine (${r.pers} personne${r.pers > 1 ? 's' : ''}).</p>` : ''}
       <div class="fsech"><h3>Préparation</h3></div>
       <button type="button" class="fchef" id="chefCard"><span class="fc-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="fc-t"><b>Cuisine avec Louise ou Gabriel</b><small>Ils te lisent chaque étape à voix haute</small></span></button>
@@ -1244,20 +1245,18 @@ function renderRecipe(id, silent, keepScroll) {
       <div id="batchInfo"></div>
       ${fromFridge.length || fromPl.length ? `<div class="card mzcard"><img class="mzgoute" src="${MZ}goute.webp" alt="" width="264" height="502"><h3>Bon appétit !</h3><p class="note">Une fois le plat préparé, retire de tes réserves les produits utilisés : ${esc(fromFridge.concat(fromPl).map(x => ING[x[0]].n.toLowerCase()).join(', '))}. Les quantités connues sont déduites.</p><div><button class="btn" id="cooked">🍽️ J’ai cuisiné ça</button></div></div>` : ''}
     </div>
-    <div class="fbar"><button class="btn alt" type="button" id="toCourses">Ma liste</button><button type="button" class="btn" id="chefBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Avec un chef</button></div>`;
+    <div class="fbar">${a.missing.length ? `<button class="btn bcourses" type="button" id="toCourses">${CART_SVG}<span>Ajouter à ma liste</span><span class="nb">${a.missing.length}</span></button>` : `<a class="btn bcourses" href="${COURSES_URL}">${CART_SVG}<span>Ma liste de courses</span></a>`}<button type="button" class="btn" id="chefBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Avec un chef</button></div>`;
   if (window.CookBatch) CookBatch.monter($('#batchInfo'), r.n);
   const iq = $('#iaq');
   if (iq) iq.onclick = e => { e.stopPropagation(); const b = $('#iab'); b.hidden = !b.hidden; iq.setAttribute('aria-expanded', !b.hidden); };
   v.querySelectorAll('[data-pers]').forEach(bt => bt.onclick = () => { persSel[r.id] = Math.min(30, Math.max(1, n + +bt.dataset.pers)); renderRecipe(id, true, true); });
+  /* bouton orange : ajoute d'un coup ce qui manque ; ensuite il mène à la liste */
   const tc = $('#toCourses');
-  /* seuls les ingrédients cochés partent ; s'il en manque une partie, seule la quantité qui manque */
-  const coches = () => [...v.querySelectorAll('.buy[aria-pressed="true"]')].map(b => +b.dataset.buy);
-  const majTc = () => { const c = coches().length; tc.disabled = false; tc.textContent = c ? `+ ${c} aux courses` : 'Ma liste'; };
-  v.querySelectorAll('.buy').forEach(b => b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); buyChoix.c[+b.dataset.buy] = on; majTc(); });
-  tc.onclick = () => { const s = coches(); if (!s.length) { location.href = COURSES_URL; return; }
-    addToCourses(s.map(j => { const [i, qty] = r.ing[j]; return { id: i, qty: a.manque[i] ? qteTxt(a.manque[i]) : qty ? qtyScale(qty, k) : '' }; }), r.n);
-    tc.disabled = true; tc.textContent = '✓ Ajouté'; };
-  majTc();
+  if (tc) tc.onclick = () => {
+    if (tc.classList.contains('ok')) { location.href = COURSES_URL; return; }
+    const x = missingOf('r:' + r.id); addToCourses(x.items, x.src); tc.classList.add('ok'); tc.innerHTML = '<span>✓ Voir ma liste</span>'; };
+  /* planificateur (option Cookapli+) */
+  if (window.CookPlanif) { const bp = CookPlanif.bouton({ k: 'r', id: r.id, n: r.n, cat: r.cat }); if (bp) $('#planBox').appendChild(bp); }
   /* 03/12/2026 — « Voir la recette avec un chef » : même lecteur que le Livre (Louise ou Gabriel). Sans voix enregistrée, c'est la voix de l'appareil qui lit. */
   const chb = $('#chefBtn'), chc = $('#chefCard');
   if (chc) chc.onclick = () => chb && chb.click();
