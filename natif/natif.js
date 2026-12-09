@@ -157,7 +157,13 @@
       return garde ? garde : copieAppli(g);
     }).then(function (secours) {
       if (!secours) return reseau;                       /* rien sur le téléphone : on attend le réseau */
-      if (g === 'fiches') return secours;                /* mise à jour en arrière-plan pour la prochaine fois */
+      if (g === 'fiches') {                              /* copie gardée tout de suite, puis mise à jour en arrière-plan */
+        /* 09/12/2026 : si les fiches ont changé, la page est prévenue (événement « cookapli-fiches ») et se met à jour sans rouvrir l'appli */
+        Promise.all([secours.clone().text(), reseau.then(function (r) { return r.text(); })]).then(function (x) {
+          if (x[0] !== x[1]) w.dispatchEvent(new CustomEvent('cookapli-fiches', { detail: x[1] }));
+        }).catch(function () {});
+        return secours;
+      }
       /* feuille : le réseau a 4 s pour répondre, sinon la copie */
       return new Promise(function (ok) {
         var fini = false, t = setTimeout(function () { if (!fini) { fini = true; ok(secours); } }, 4000);

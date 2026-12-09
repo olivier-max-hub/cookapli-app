@@ -729,6 +729,10 @@ function loadFiches(){
     try{localStorage.setItem("recettes-fiches",JSON.stringify({f:d.fiches,t:Date.now()}))}catch(e){}
     if(current)showRecipe(current,true)
   }).catch(function(){})
+  /* appli : la copie gardée sur le téléphone est affichée d'abord ; quand la version à jour arrive, on l'affiche aussitôt (09/12/2026) */
+  if(!loadFiches.ecoute){loadFiches.ecoute=1;addEventListener("cookapli-fiches",function(e){try{var d=JSON.parse(e.detail);if(!d||!d.fiches)return;
+    fiches=d.fiches;try{localStorage.setItem("recettes-fiches",JSON.stringify({f:d.fiches,t:Date.now()}))}catch(x){}
+    var y=scrollY;if(current){showRecipe(current,true);scrollTo(0,y)}else if(typeof recipes!=="undefined"&&recipes.length)renderList()}catch(x){}})}
 }
 /* ---------- liste de courses Cookapli (même site : stockage partagé avec Friscan et Cookapli) ---------- */
 var ckIngP=null;
