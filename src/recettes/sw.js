@@ -1,4 +1,4 @@
-const C="recettes-v82";
+const C="recettes-v83";
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","manifest.webmanifest","icon.svg","chef-video.js","calories.js"])))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n))))));
 self.addEventListener("fetch",e=>{
