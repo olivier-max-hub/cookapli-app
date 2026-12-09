@@ -378,7 +378,7 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 /* 06/12/2026 : plus de bouton commentaire en haut de page ni flottant (le lien est en bas de page) */
 #toqueH,#toqueF,.chefpop{display:none!important}
 </style>
-<script src="../cookapli/onglets.js?v=10"></script>
+<script src="../cookapli/onglets.js?v=11"></script>
 </head>
 <body>
 <header>
@@ -506,6 +506,8 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 'use strict';
 /* ---------- utilitaires ---------- */
 const $ = s => document.querySelector(s);
+/* 09/12/2026 : pas de scanner sur ordinateur (même règle que le micro) */
+const SCAN_OK = !!(window.Capacitor || (window.matchMedia && matchMedia('(pointer:coarse)').matches));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => ' ' + String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
 const store = {
@@ -682,7 +684,7 @@ function renderFridge() {
     const plList = pl.length ? Object.keys(GROUPS).filter(g => byP[g]).map(g => `
       <h2 style="--cat:${GROUPS[g].c}">${GROUPS[g].n} · ${byP[g].length}</h2>
       <div class="items">${byP[g].map(placardRow).join('')}</div>`).join('') : '';
-    box.innerHTML = `<div class="cats"><a class="catb" href="#scan" style="--c1:#bfe8ee;--c2:#8fd3dd"><span><b>Tes réserves sont vides</b><small>Scanne ton premier produit ou ajoute-le à la main.</small></span><img class="mzill" src="../cookapli/mascotte/frigo.webp" alt="" width="477" height="500"></a></div>
+    box.innerHTML = `<div class="cats">${SCAN_OK ? '<a class="catb" href="#scan"' : '<div class="catb"'} style="--c1:#bfe8ee;--c2:#8fd3dd"><span><b>Tes réserves sont vides</b><small>${SCAN_OK ? 'Scanne ton premier produit ou ajoute-le à la main.' : 'Ajoute ton premier produit avec le champ ci-dessus.'}</small></span><img class="mzill" src="../cookapli/mascotte/frigo.webp" alt="" width="477" height="500">${SCAN_OK ? '</a>' : '</div>'}</div>
       <div class="bases"><b>Démarre en un geste</b><small>Coche les produits de base que tu as presque toujours. Tu pourras en ajouter d'autres ensuite.</small>
       <div class="bases-l">${BASES.filter(id => ING[id]).map(id => `<button type="button" class="pill" data-base="${id}" aria-pressed="${basesSel.includes(id)}">${ING[id].e} ${esc(ING[id].n)}</button>`).join('')}</div>
       <button type="button" class="btn" id="basesOk"${basesSel.length ? '' : ' disabled'}>${basesSel.length ? `Ajouter ${basesSel.length > 1 ? `ces ${basesSel.length} produits` : 'ce produit'} à mes réserves` : 'Coche au moins un produit'}</button></div>` + plList;
@@ -1427,7 +1429,7 @@ function cocherCourses(name, ing) {
 function route() {
   if (location.hash === '#commentaire') return;
   const h = location.hash || '#frigo';
-  const v = h.startsWith('#r-') ? 'recette' : h === '#scan' ? 'scan' : (h === '#recettes' || h === '#possibles' || h === '#presque') ? 'rec' : h === '#chrono' ? 'chrono' : 'frigo';
+  const v = h.startsWith('#r-') ? 'recette' : h === '#scan' && SCAN_OK ? 'scan' : (h === '#recettes' || h === '#possibles' || h === '#presque') ? 'rec' : h === '#chrono' ? 'chrono' : 'frigo';
   if (h === '#possibles' || h === '#presque') { filter = h === '#presque' ? 'presque' : 'ok'; document.querySelectorAll('#filters .chip[data-f]').forEach(c => c.setAttribute('aria-pressed', c.dataset.f === filter)); }
   if (v === 'rec') lastRec = h;
   if (v === 'chrono') fromChrono = true; else if (v === 'rec' || v === 'frigo') fromChrono = false;

@@ -246,6 +246,8 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
+/* 09/12/2026 : pas de scanner sur ordinateur (même règle que le micro) */
+const SCAN_OK = !!(window.Capacitor || (window.matchMedia && matchMedia('(pointer:coarse)').matches));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -557,7 +559,7 @@ function renderPresque() {
   const f = fridge();
   const note = $('#p-note');
   if (!HAS) { note.innerHTML = '<p class="note">Tes réserves ne sont pas disponibles sur cette page.</p>'; $('#p-list').innerHTML = ''; return; }
-  note.innerHTML = f.length ? '' : `<p class="note">Tes réserves sont vides sur cet appareil. Le calcul se base seulement sur tes réserves de base. <a href="../friscan/#scan">Scanner mon frigo</a></p>`;
+  note.innerHTML = f.length ? '' : `<p class="note">Tes réserves sont vides sur cet appareil. Le calcul se base seulement sur tes réserves de base. ${SCAN_OK ? '<a href="../friscan/#scan">Scanner mon frigo</a>' : '<a href="../friscan/#frigo">Remplir mes réserves</a>'}</p>`;
   /* 29/11 : un ingrédient en quantité insuffisante compte comme manquant, pour la quantité qui manque */
   const R = typeof qteReserves === 'function' ? qteReserves() : null;
   const res = allRecipes().map(r => {
@@ -571,7 +573,7 @@ function renderPresque() {
   const nb = $('#n-presque'); nb.hidden = !res.length; nb.textContent = res.length;
   $('#p-list').innerHTML = res.map((x, i) => `<div class="cwrap"><a class="ccard" href="${esc(x.r.href)}">${x.r.carte(`<small>${x.used ? `Utilise ${x.used} produit${x.used > 1 ? 's' : ''} de tes réserves` : 'D’après tes réserves de base'}</small><div class="miss">${x.miss.map(id => `<span>${IG[id].e} ${esc(IG[id].n)}${x.mq[id] ? ` (${esc(qteTxt(x.mq[id]))})` : ''}</span>`).join('')}</div>`)}</a>
       <button class="addmiss" type="button" data-p="${i}">🛒 Ajouter ${x.miss.length > 1 ? 'les 2 manquants' : 'le manquant'} à ma liste</button></div>`).join('')
-    || '<div class="empty"><b>Aucune recette à 1 ou 2 ingrédients près</b>Scanne ou ajoute des produits dans tes réserves, la liste se mettra à jour.</div>';
+    || '<div class="empty"><b>Aucune recette à 1 ou 2 ingrédients près</b>' + (SCAN_OK ? 'Scanne ou ajoute' : 'Ajoute') + ' des produits dans tes réserves, la liste se mettra à jour.</div>';
   $('#p-list').onclick = e => {
     const b = e.target.closest('[data-p]'); if (!b) return;
     const x = res[+b.dataset.p];
@@ -704,6 +706,6 @@ window.VOIX_HOTE = {
 <script src="../friscan/voix.js?v=8"></script>
 <script>if (document.documentElement.classList.contains('voix-mobile')) document.getElementById('micv').hidden = false;</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
-<script src="onglets.js?v=10"></script>
+<script src="onglets.js?v=11"></script>
 </body>
 </html>

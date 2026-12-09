@@ -161,7 +161,7 @@ footer a{font-weight:800}
 <script src="filtres.js?v=3"></script>
 <script src="accueil.js?v=18"></script>
 <script src="saison.js?v=2"></script>
-<script src="onglets.js?v=10"></script>
+<script src="onglets.js?v=11"></script>
 <script src="../friscan/qte.js?v=2"></script>
 <script>
 (function(){
@@ -236,7 +236,7 @@ function dessinerSoir(){var s=ceSoir(),el=$("soir");
 /* ---------- tu peux cuisiner maintenant (recettes rapides) ---------- */
 function dessinerPoss(){var el=$("poss");if(!HAS){el.innerHTML="";return}
   if(!fridge.length){$("voirPoss").href="../friscan/#frigo";$("voirPoss").textContent="Mes réserves";
-    el.innerHTML='<div class="card vide2">Ajoute ce que tu as dans le champ « J\'ai… » ou scanne tes produits : Cookapli te montre aussitôt ce que tu peux cuisiner.</div>';return}
+    el.innerHTML='<div class="card vide2">Ajoute ce que tu as dans le champ « J\'ai… »'+(window.COOK_TACTILE===false?'':' ou scanne tes produits')+' : Cookapli te montre aussitôt ce que tu peux cuisiner.</div>';return}
   var R=RECETTES.filter(function(r){return r.img&&okR(r)}).map(function(r){var req=r.ing.filter(function(x){return !x[2]}),miss=req.filter(function(x){return !have(x[0])});
     return{r:r,miss:miss.length,urg:r.ing.some(function(x){return urgents.indexOf(x[0])>=0}),used:r.ing.filter(function(x){return inFridge(x[0])}).length}});
   var poss=R.filter(function(x){return !x.miss&&x.used}),presque=R.filter(function(x){return x.miss===1&&x.used});

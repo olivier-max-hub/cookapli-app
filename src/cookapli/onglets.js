@@ -38,9 +38,12 @@
     courses: '<path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>'
   };
   function ic(k) { return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[k] + '</svg>'; }
+  /* 09/12/2026 : pas de scanner sur ordinateur (comme le micro) — seulement sur téléphone/tablette ou dans l'appli */
+  var TACT = window.COOK_TACTILE = !!(window.Capacitor || (window.matchMedia && matchMedia('(pointer:coarse)').matches));
   /* le gros bouton du milieu : Mes réserves, ou le scanner quand on y est déjà (ou depuis la liste de courses) */
-  var milieu = page === 'reserves' && !/#scan/.test(hash) ? { href: u('../friscan/#scan'), t: 'Scanner' }
-    : page === 'courses' ? { href: u('../friscan/?depuis=courses#scan'), t: 'Scanner' }
+  var milieu = !TACT ? { href: u('../friscan/#frigo'), t: 'Réserves' }
+    : page === 'reserves' && !/#scan/.test(hash) ? { href: u('../friscan/#scan'), t: 'Scanner' }
+    : page === 'courses' ?{ href: u('../friscan/?depuis=courses#scan'), t: 'Scanner' }
     : { href: u('../friscan/#frigo'), t: 'Réserves' };
   var police = 'Nunito,"Segoe UI",Arial,sans-serif';
   var css = 'html.ckth{font-size:15px!important}body.cko,body.cko button,body.cko input,body.cko select,body.cko textarea,body.cko h1,body.cko h2,body.cko h3,body.cko h4{font-family:' + police + '!important}' +
@@ -99,7 +102,7 @@
     }).join('') + '</div>';
     document.body.appendChild(n);
     /* Mes réserves est une seule page à plusieurs vues : le bouton du milieu suit la vue */
-    if (page === 'reserves') addEventListener('hashchange', function () {
+    if (page === 'reserves' && TACT) addEventListener('hashchange', function () {
       var a = n.querySelector('a.mid'), sc = /#scan/.test(location.hash);
       a.href = sc ? u('../friscan/#frigo') : u('../friscan/#scan'); a.lastChild.textContent = sc ? 'Réserves' : 'Scanner';
     });
