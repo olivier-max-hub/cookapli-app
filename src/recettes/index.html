@@ -432,6 +432,9 @@ var PETIT_BUDGET=(function(){try{var a=JSON.parse(localStorage.getItem("cookapli
 /* option « Équilibre alimentaire » : de la moins calorique à la plus calorique */
 var EQUILIBRE=(function(){try{var a=JSON.parse(localStorage.getItem("cookapli.accueil")||"null");return!!(a&&((a.options&&a.options.equilibre)||a.profil==="equilibre"))}catch(e){return false}})();
 function kcLivre(r){var k=kcalRecette(r);return k&&k.pp?k.pp:Infinity}
+/* 09/12/2026 : ordre d'un repas (apéritif, entrée, plat, accompagnement, dessert, biscuits, puis les préparations de base) ; tri stable, l'ordre précédent est gardé dans chaque groupe */
+function rangRepas(c){c=slug(c||"");return/aper[oi]/.test(c)?0:/entree/.test(c)?1:/^plat/.test(c)?2:/accompagn/.test(c)?3:/dessert/.test(c)?4:/biscuit/.test(c)?5:/salee/.test(c)?6:/sucree/.test(c)?7:8}
+function ordreRepas(L,cat){return L.slice().sort(function(a,b){return rangRepas(cat(a))-rangRepas(cat(b))})}
 function saisonDabord(L,txt){if(!window.CookSaison)return L;L.forEach(function(x){var s=CookSaison.ok(txt(x));x._s=s;if(x.l)x.l._s=s});return L.filter(function(x){return x._s}).concat(L.filter(function(x){return !x._s}))}
 function ppLivre(r){var b=budgetRecette(r);return b&&b.pp?b.pp:Infinity}
 function budgetRecette(r){if(typeof CookBudget==="undefined"||!CookBudget.pret()||typeof ING==="undefined")return null;
@@ -555,7 +558,7 @@ function renderList(){var box=$("list");box.textContent="";setStatus(null);
     box.appendChild(el("p","picksort","De saison d’abord, puis de la moins à la plus calorique"))}
   else if(PETIT_BUDGET){items=items.slice().sort(function(a,b){return ppLivre(a)-ppLivre(b)});box.appendChild(el("p","picksort","Petit budget : de la moins chère à la plus chère"))}
   /* recettes de saison d'abord (l'ordre ci-dessus est gardé dans chaque groupe) */
-  items=saisonDabord(items,function(r){return CookSaison.texteFiche(r.name,fiches[r.slug])});
+  items=saisonDabord(items,function(r){return CookSaison.texteFiche(r.name,fiches[r.slug])});items=ordreRepas(items,function(r){return r.cat});
   var groups={},order=[];items.forEach(function(r){var k=cat==="Tout"?"":r.cat;if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(r)});
   order.forEach(function(c){
     var g=document.createElement("div");g.className="grid";
@@ -975,7 +978,7 @@ function renderChrono(box){
     items.forEach(function(it){it.pp=ppR(it)});items.sort(function(a,b){return a.pp-b.pp||a.min-b.min})}
   else if(EQUILIBRE){var kcR=function(it){if(it.l)return kcLivre(it.l);var k=it.f.ing&&typeof ING!=="undefined"&&typeof CookBudget!=="undefined"&&CookBudget.kcalFriscan?CookBudget.kcalFriscan(it.f,ING):null;return k||Infinity};
     items.forEach(function(it){it.kc=kcR(it)});items.sort(function(a,b){return a.kc-b.kc||a.min-b.min})}
-  items=saisonDabord(items,function(it){return it.l?CookSaison.texteFiche(it.l.name,fiches[it.l.slug]):CookSaison.texteRapide(it.f,typeof ING!=="undefined"?ING:null)});
+  items=saisonDabord(items,function(it){return it.l?CookSaison.texteFiche(it.l.name,fiches[it.l.slug]):CookSaison.texteRapide(it.f,typeof ING!=="undefined"?ING:null)});items=ordreRepas(items,function(it){return it.l?it.l.cat:it.f.cat});
   if(rapides||items.length)setStatus(items.length);
   box.appendChild(el("p","picksort",(PETIT_BUDGET?"Petit budget : de la moins chère à la plus chère. ":EQUILIBRE?"De saison d’abord, puis de la moins à la plus calorique. ":"")+"Des recettes prêtes en 30 minutes au maximum, préparation et cuisson comprises : celles du Livre et les recettes rapides de Cookapli, qui s’ouvrent dans « Mes réserves »."));
   if(!rapides&&!items.length){box.appendChild(el("p","msg","Chargement des recettes rapides…"));return}

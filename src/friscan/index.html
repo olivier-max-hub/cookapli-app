@@ -930,6 +930,8 @@ function dureeMin(v) {
   });
   return ok ? tot : null;
 }
+/* 09/12/2026 : ordre d'un repas (apéritif, entrée, plat, accompagnement, dessert, biscuits, préparations) ; tri stable */
+const rangRepas = c => { c = norm(c || ''); return /aper[oi]/.test(c) ? 0 : /entree/.test(c) ? 1 : /plat/.test(c) ? 2 : /accompagn/.test(c) ? 3 : /dessert/.test(c) ? 4 : /biscuit/.test(c) ? 5 : /salee/.test(c) ? 6 : /sucree/.test(c) ? 7 : 8; };
 const mineChrono = m => m.tot != null && m.tot <= 30 && !/preparation/.test(norm(m.cat));
 const IA_TXT = 'Photo d’illustration créée avec l’aide de l’IA, en attendant une vraie photo du plat. La recette, elle, est bien réelle.';
 /* préférences alimentaires choisies dans Cookapli (végétarien, sans gluten…) */
@@ -952,6 +954,7 @@ function renderChrono() {
   if (PETIT_BUDGET) { list.forEach(x => { x.pp = x.m ? ppM(x.m) : ppR(x.r); }); list.sort((x, y) => x.pp - y.pp || x.min - y.min); }
   /* recettes de saison d'abord */
   if (window.CookSaison) { list.forEach(x => { x.s = CookSaison.ok(x.r ? CookSaison.texteRapide(x.r, ING) : x.m.n + ' ' + (x.m.ings || []).map(i => i + ' ' + (ING[i] ? ING[i].n : '')).join(' ')); }); list.splice(0, list.length, ...list.filter(x => x.s), ...list.filter(x => !x.s)); }
+  list.sort((x, y) => rangRepas(x.r ? x.r.cat : x.m.cat) - rangRepas(y.r ? y.r.cat : y.m.cat));
   nbPage = list.length; updateSub();
   if (!list.length) { $('#chronoList').innerHTML = noteFiltres() + '<p class="note">Aucune recette ne correspond à cette recherche.</p>'; return; }
   $('#chronoList').innerHTML = noteFiltres() + noteBudget() + list.map(({ r, m, s: sa }) => { const b = sa ? ' ' + CookSaison.BADGE : ''; return m ? carteLivre(m, tagCompte(analyseMine(m)) + b) : carteRapide(r, tagCompte(analyse(r)) + b); }).join('');
@@ -969,8 +972,8 @@ let onlyMine = false;
 function renderRecipes() {
   const q = norm($('#q').value).trim();
   let list = [];
-  if (!onlyMine) list = RECETTES.filter(okR).map(r => ({ a: analyse(r), min: r.min, pp: PETIT_BUDGET ? ppR(r) : 0, txt: r.n + ' ' + r.ing.map(i => ING[i[0]].n).join(' '), html: a => `<div class="cwrap">${carteRapide(r, tags(a))}${missBtn(a, 'r:' + r.id)}</div>` }));
-  list = list.concat(mine.list.filter(okM).map(m => ({ a: analyseMine(m), min: m.min || 45, pp: PETIT_BUDGET ? ppM(m) : 0, txt: m.n + ' ' + m.cat + ' ' + m.ings.map(i => ING[i].n).join(' '), html: a => `<div class="cwrap">${carteLivre(m, tags(a, true) + (a.unk ? `<small class="unk">${a.unk} ingrédient${a.unk > 1 ? 's' : ''} non reconnu${a.unk > 1 ? 's' : ''} : vérifie la fiche</small>` : ''))}${missBtn(a, 'm:' + m.slug)}</div>`, mine: 1 })));
+  if (!onlyMine) list = RECETTES.filter(okR).map(r => ({ cat: r.cat, a: analyse(r), min: r.min, pp: PETIT_BUDGET ? ppR(r) : 0, txt: r.n + ' ' + r.ing.map(i => ING[i[0]].n).join(' '), html: a => `<div class="cwrap">${carteRapide(r, tags(a))}${missBtn(a, 'r:' + r.id)}</div>` }));
+  list = list.concat(mine.list.filter(okM).map(m => ({ cat: m.cat, a: analyseMine(m), min: m.min || 45, pp: PETIT_BUDGET ? ppM(m) : 0, txt: m.n + ' ' + m.cat + ' ' + m.ings.map(i => ING[i].n).join(' '), html: a => `<div class="cwrap">${carteLivre(m, tags(a, true) + (a.unk ? `<small class="unk">${a.unk} ingrédient${a.unk > 1 ? 's' : ''} non reconnu${a.unk > 1 ? 's' : ''} : vérifie la fiche</small>` : ''))}${missBtn(a, 'm:' + m.slug)}</div>`, mine: 1 })));
   if (q) list = list.filter(x => norm(x.txt).includes(q));
   const gap = x => x.a.missing.length + x.a.unk;
   if (filter === 'ok') list = list.filter(x => gap(x) === 0 && x.a.used > 0);
@@ -981,6 +984,7 @@ function renderRecipes() {
     ? (x, y) => urg(y) - urg(x) || gap(x) - gap(y) || x.min - y.min
     : PETIT_BUDGET ? (x, y) => x.pp - y.pp || gap(x) - gap(y) || x.min - y.min
     : (x, y) => gap(x) - gap(y) || urg(y) - urg(x) || y.a.used - x.a.used || x.min - y.min);
+  if (filter !== 'gaspi') list.sort((x, y) => rangRepas(x.cat) - rangRepas(y.cat));
   const box = $('#recList');
   const status = noteFiltres() + (mine.state ? `<p class="note src">${mine.state}</p>` : '');
   if (!list.length) {
