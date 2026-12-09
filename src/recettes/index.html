@@ -704,9 +704,12 @@ function tuForm(texte) {
   return s;
 }
 /* texte transmis au chef : exactement ce qui est affiché sur la page (sans noms, sources, sous-titres ni lignes de temps) */
+/* 09/12/2026 : certaines fiches marquent des ingrédients comme titres (gras dans le Doc) — un vrai titre finit par « : »
+   ou ne commence pas par une quantité (même règle que les calories) */
+function ingTitre(it){if(!it.l)return false;var t=net(it.t,"");return /:\s*$/.test(t)||!/^\s*(?:\d|[½¼¾⅓⅔]|une?\s|environ\s)/i.test(t)}
 function chefRecette(r,f){
   var R={name:r.name,cat:r.cat,type:r.type,img:r.img?imgUrl(r.img):"",ingredients:[],steps:[],notes:[]}; /* img : photo en haut du lecteur du chef (09/12/2026) */
-  (f.ing||[]).forEach(function(it){if(it.l)return;var t=net(it.t,"");if(t)R.ingredients.push(tuForm(t))});
+  (f.ing||[]).forEach(function(it){if(ingTitre(it))return;var t=net(it.t,"");if(t)R.ingredients.push(tuForm(t))});
   (f.steps||[]).forEach(function(x){if(x.l)return;var t=net(x.t,r.name);if(t)R.steps.push(tuForm(t))});
   (f.notes||[]).forEach(function(x){if(typeof x==="string")x={t:x};var t=net(x.t,r.name);if(t&&!/^temps\b/i.test(t))R.notes.push(tuForm(t))});
   return R}
@@ -752,7 +755,7 @@ function ckAddRecipe(r,f,w,k,sel){k=k||1;  /* sel (09/12/2026) : {index: true} =
   function have(id){return [id].concat(eq[id]||[]).some(function(x){return pl.indexOf(x)>=0||fr.some(function(p){return p.ing===x})})}
   var added=0,skipped=0,R=typeof qteReserves==="function"?qteReserves():null;
   (f.ing||[]).forEach(function(it,i){
-    if(it.l||(sel&&!sel[i]))return;var t=scaleLine(net(it.t,""),k);if(!t)return;var n=ckNorm(t).trim();
+    if(ingTitre(it)||(sel&&!sel[i]))return;var t=scaleLine(net(it.t,""),k);if(!t)return;var n=ckNorm(t).trim();
     if(!n||n.split(" ").length>16||CK_VERB.test(n)||(!sel&&/facultati|optionnel|pour servir/.test(n)))return;
     var id=ckGuess(t);
     /* 29/11 : en réserve mais pas assez → seule la quantité qui manque part dans la liste */
@@ -772,7 +775,7 @@ function cookedBtn(r,f,kf){var w=el("p","coursesline"),b=el("button","btn","🍽
   b.onclick=function(){b.disabled=true;ckLoadING(function(){
     if(typeof qteCuisiner!=="function"){b.disabled=false;toast("Mes réserves ne sont pas disponibles pour le moment, réessaie.");return}
     var k=kf?kf():1,lignes=[];
-    (f.ing||[]).forEach(function(it){if(it.l)return;var t=scaleLine(net(it.t,""),k);if(!t)return;var n=ckNorm(t).trim();
+    (f.ing||[]).forEach(function(it){if(ingTitre(it))return;var t=scaleLine(net(it.t,""),k);if(!t)return;var n=ckNorm(t).trim();
       if(!n||n.split(" ").length>16||CK_VERB.test(n)||/facultati|optionnel|pour servir/.test(n))return;
       var id=ckGuess(t);if(id)lignes.push({id:id,t:t})});
     var res=qteCuisiner(lignes,1);
@@ -836,7 +839,7 @@ function showRecipe(r,silent){
     sh.appendChild(el("p","buyhint","🛒 Coche les ingrédients à mettre dans ta liste de courses."));
     drawIng=function(){var k=kf(),ul=null;ib.textContent="";coches={};
       (f.ing||[]).forEach(function(it,i){var t=net(it.t,"");if(!t)return;
-        if(it.l){ib.appendChild(el("p","rlabel",k===1?t:t.replace(/\d+\s*(personnes?)/i,persN+" personne"+(persN>1?"s":""))));ul=null;return}
+        if(ingTitre(it)){ib.appendChild(el("p","rlabel",k===1?t:t.replace(/\d+\s*(personnes?)/i,persN+" personne"+(persN>1?"s":""))));ul=null;return}
         if(!ul){ul=el("ul","fing");ib.appendChild(ul)}
         var opt=/facultati|falcultati|optionnel|pour servir/i.test(t),h=opt?null:resvIng(t),li=el("li",opt?"opt":h===true?"ok":h===false?"ko":"nc");
         var m=el("span","m");m.setAttribute("aria-hidden","true");li.appendChild(m);li.appendChild(el("span","t",scaleLine(t,k)));

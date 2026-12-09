@@ -897,7 +897,8 @@ Player.prototype.play = function (i) {
   if (S.mode === "voice") this.speak(c.text, tok);
 };
 Player.prototype.speak = function (text, tok) {
-  var self = this, S = this.S, u = new SpeechSynthesisUtterance(text), pv = this.pickVoice();
+  /* voix de l'appareil : même correction de prononciation que les voix enregistrées (09/12/2026) */
+  var self = this, S = this.S, u = new SpeechSynthesisUtterance(String(text).replace(/\btirami ?sus?\b/gi, "tiramisou").replace(/\bk(?:o?u)gel?h?opf\b/gi, "kouglof")), pv = this.pickVoice();
   if (pv.v) { u.voice = pv.v; u.lang = pv.v.lang; } else u.lang = "fr-FR";
   u.rate = pv.v && /natural|neural|online|premium|enhanced/i.test(pv.v.name) ? 1 : 0.95; u.pitch = pv.adjust ? CHEFS[S.chef].pitch : 1;
   u.onboundary = function (e) { if (tok !== S.token) return; if (typeof e.charIndex === "number") self.setFrac(e.charIndex / text.length); self.setMouth(2); };
