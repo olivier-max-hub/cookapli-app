@@ -274,6 +274,18 @@ const SUBST = {
   noix_coco: ['fruits_secs']
 };
 
+/* 10/12/2026 : l'eau du robinet est toujours là. Une ligne de recette qui ne parle que d'eau (« 50 cl d'eau tiède »,
+   « 1 filet d'eau froide salée ») n'est jamais à acheter, ni à ranger, ni comptée comme manquante.
+   Restent de vrais produits : eau de fleur d'oranger, de rose, eau-de-vie, eau gazeuse/pétillante, eau de coco,
+   et toute ligne qui cite autre chose (« 1 cube de bouillon dans 50 cl d'eau »). */
+function estEau(t) {
+  const n = ' ' + String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe')
+    .replace(/(cuill?eres?|c)\s*(a|de)\s*(cafe|the|soupe|s|c)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ') + ' ';
+  if (!/ eau /.test(n) || /eau (de )?(vie|fleur|rose|coco|mer)|fleur d oranger|gazeuse|petillante/.test(n)) return false;
+  const reste = n.replace(/ (\d+|[a-z]|cl|ml|dl|l|g|gr|kg|litres?|de|du|des|la|le|les|un|une|eau|eaux|froide|chaude|tiede|bouillante|glacee|glacees?|fraiche|salee|temperee|ambiante|temperature|robinet|filtree|minerale|plate|cuisson|pour|peu|filet|verres?|bols?|tasses?|cs|cc|cas|cac|environ|ou|plus|et|si|besoin|necessaire|selon|a|au|volume|quantite|suffisante|qs|tres|bien)(?= )/g, ' ').trim();
+  return !reste;
+}
+
 /* Placard coché par défaut au premier lancement */
 const PLACARD_DEFAUT = ['sel', 'poivre', 'huile', 'oignon', 'ail', 'farine', 'sucre', 'epices'];
 

@@ -190,7 +190,7 @@ p{margin:0}
 </div></main>
 <div id="toast" role="status" aria-live="polite"><span></span></div>
 
-<script src="../friscan/data.js?v=26"></script>
+<script src="../friscan/data.js?v=27"></script>
 <script src="budget.js?v=3"></script>
 <script src="filtres.js?v=3"></script>
 <script src="accueil.js?v=18"></script>
@@ -398,7 +398,8 @@ $("go3").onclick=function(){aller(3)};
 var LIGNES=[];
 function courses(){var P=PLAN.plats.concat(PLAN.soupe?[PLAN.soupe]:[]),M={},ord=[];
   P.forEach(function(p){var c=p.c,k=(S.pers*p.sl.length)/(c.pers||S.pers);
-    c.ing.forEach(function(x){var cle=x.id||"t:"+norm(x.t),q=c.r?(x.q?echelle(x.q,k):""):echelle(x.t,k);
+    c.ing.forEach(function(x){if(!x.id&&typeof estEau==="function"&&estEau(x.t))return;  /* 10/12/2026 : eau du robinet jamais à acheter */
+      var cle=x.id||"t:"+norm(x.t),q=c.r?(x.q?echelle(x.q,k):""):echelle(x.t,k);
       if(!M[cle]){M[cle]={id:x.id,nom:x.id?ING[x.id].n:x.t,q:[],src:[],res:enReserve(x.id),r:x.id&&ING[x.id].r||"autre"};ord.push(cle)}
       if(q&&M[cle].q.indexOf(q)<0)M[cle].q.push(q);if(M[cle].src.indexOf(c.n)<0)M[cle].src.push(c.n)})});
   return ord.map(function(k){var o=M[k];o.k=k;o.on=!o.res;return o})}
