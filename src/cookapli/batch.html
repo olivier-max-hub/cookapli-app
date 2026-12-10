@@ -179,12 +179,13 @@ p{margin:0}
       <div id="sCorps" class="stack" aria-live="polite"></div>
       <div class="stimers" id="sTimers"></div>
       <div class="snav"><button type="button" class="btn alt" id="sPrec">← Retour</button><button type="button" class="btn" id="sSuiv">Suivant ➜</button></div>
-      <div class="sopt"><button type="button" class="btn alt small" id="sLire">🔊 Lire l'étape</button><button type="button" class="chip" id="sAuto" aria-pressed="false">Lecture automatique</button></div>
+      <div class="sopt"><button type="button" class="btn alt small" id="sLire">▶ Écouter</button><button type="button" class="chip" id="sAuto" aria-pressed="false">Lecture automatique</button></div>
+      <div class="sopt" id="sChef" role="group" aria-label="Chef"><button type="button" class="chip" data-chef="f">👩‍🍳 Louise</button><button type="button" class="chip" data-chef="m">👨‍🍳 Gabriel</button></div>
     </div>
     <div id="minut" aria-live="polite"></div>
   </section>
 
-<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 6</p>
+<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 7</p>
 </div></main>
 <div id="toast" role="status" aria-live="polite"><span></span></div>
 
@@ -194,6 +195,9 @@ p{margin:0}
 <script src="accueil.js?v=18"></script>
 <script src="saison.js?v=2"></script>
 <script src="../recettes/calories.js?v=11"></script>
+<script src="../recettes/chef-texte.js?v=1"></script>
+<script src="../recettes/chef-video.js?v=2"></script>
+<script src="batch-voix.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -418,18 +422,26 @@ $("ajout").onclick=function(){var l=lsGet("cookapli.courses",[]);if(!Array.isArr
 
 /* ---------- écran 4 : séance guidée en cuisine (10/12/2026) ----------
    Version simple ordonnée : préparer la cuisine, mise en place groupée des légumes, puis les plats l'un après l'autre
-   (four d'abord, les cuissons longues en tête, le cru à la fin), minuteurs repérés dans le texte, voix, rangement final. */
-var SKEY="cookapli.batch.seance",MKEY="cookapli.batch.minuteurs",SE=[],SI=0;
-var REFS=/(?:oph[eé]lie|popott?e|mariotte|julie andrieu|cooking with morgane|marmiton|you ?tube|[a-z0-9-]+\.(?:com|net|fr|org|be|ch)\b)/i;
-function propre(t){var s=String(t||"").replace(/(?:\b(?:sur|via|ici)\s+)?\(?\b(?:https?:\/\/|www\.)[^\s)]+\)?/gi,"").replace(/\s{2,}/g," ").trim();
-  if(/^(sources?|r[eé]f[eé]rences?|cr[eé]dits?|origine|ins[eé]rez votre texte)\b/i.test(s))return"";
-  if(REFS.test(s)&&s.split(/\s+/).length<=8)return"";return s}
+   (four d'abord, les cuissons longues en tête, le cru à la fin), minuteurs repérés dans le texte, rangement final.
+   Voix : uniquement Louise ou Gabriel. Les étapes reprennent le texte exact du Livre (recettes/chef-texte.js + chef-video.js),
+   donc leurs fichiers audio existants ; les phrases fixes sont dans batch-voix.js. Phrase sans fichier = silence, texte à l'écran.
+   Jamais la voix du téléphone. */
+var SKEY="cookapli.batch.seance",MKEY="cookapli.batch.minuteurs",SE=[],SI=0,BV=window.BATCH_VOIX||{};
 function minutes(v){v=String(v||"");var h=v.match(/(\d+)\s*h\s*(\d+)?/i);if(h)return +h[1]*60+(+h[2]||0);var m=v.match(/\d+/);return m?+m[0]:0}
-function ordreCuisine(c){return{four:0,plaque:1,friture:1,cru:2}[c.e.cuisson]!=null?{four:0,plaque:1,friture:1,cru:2}[c.e.cuisson]:1}
+var ORDRE_C={four:0,plaque:1,friture:1,cru:2};
+function ordreCuisine(c){return ORDRE_C[c.e.cuisson]!=null?ORDRE_C[c.e.cuisson]:1}
 function dureeCuisson(c){return c.r?(c.r.min||0):minutes(c.f&&c.f.m&&c.f.m.cuisson)}
-function etapesPlat(c){var L=[],sous="";
-  if(c.r)(c.r.steps||[]).forEach(function(t){t=propre(t);if(t)L.push({t:t})});
-  else ((c.f&&c.f.steps)||[]).forEach(function(x){if(typeof x==="string")x={t:x};var t=propre(x.t);if(!t)return;if(x.l){sous=t.replace(/\s*:\s*$/,"");return}L.push({t:t,sous:sous});sous=""});
+/* même recette que celle donnée au chef par le Livre (chefRecette) ou par Mes réserves (recette rapide) : mêmes phrases, mêmes fichiers audio */
+function recetteChef(c){
+  if(c.r)return{name:c.r.n,cat:c.r.cat,type:"",notes:[],steps:c.r.steps.slice(),ingredients:[]};
+  if(!c.f||typeof chefRecette!=="function")return null;var L=LIVRE[norm(c.n)];
+  return chefRecette({name:L?L.n:c.n,cat:L?L.c:"",type:L?L.t:""},c.f)}
+function etapesPlat(c){var R=recetteChef(c),L=[],sous="",clips=[];if(!R)return L;
+  try{clips=window.ChefVideo?ChefVideo._buildClips(R):[]}catch(e){}
+  function voix(i){return clips.filter(function(k){return k.step===i}).map(function(k){return k.text})}
+  if(c.r)R.steps.forEach(function(t,i){L.push({t:t,voix:voix(i)})});
+  else{var nom=R.name;(c.f.steps||[]).forEach(function(x){if(x.l){var s=net(x.t,nom);if(s)sous=s.replace(/\s*:\s*$/,"");return}var t=net(x.t,nom);if(!t)return;
+    var i=L.length;L.push({t:R.steps[i]||tuForm(t),sous:sous,voix:voix(i)});sous=""})}
   return L}
 /* minuteurs : « 20 min », « 1 h 30 », « 10 à 15 minutes » (on garde le plus court : on vérifie, puis on relance) */
 function reperer(t){var R=[],vus={},re=/(\d+)\s*(?:h|heures?)\s*(\d+)?(?:\s*(?:min|mn))?|(\d+(?:[.,]5)?)\s*(?:(?:à|-|–|ou)\s*\d+\s*)?(?:min(?:utes?)?|mn)\b/gi,m;
@@ -437,30 +449,32 @@ function reperer(t){var R=[],vus={},re=/(\d+)\s*(?:h|heures?)\s*(\d+)?(?:\s*(?:m
 function four(t){var m=String(t).match(/(\d{3})\s*°|th(?:ermostat|\.)?\s*(\d{1,2})\b/i);return m?(m[1]?m[1]+" °C":"thermostat "+m[2]):""}
 function joliDuree(v){if(v<60)return v+" min";var h=Math.floor(v/60),r=Math.round(v%60);return h+" h"+(r?" "+(r<10?"0":"")+r:"")}
 function cleSeance(){return PLAN?PLAN.plats.map(function(p){return p.c.k}).concat(PLAN.soupe?[PLAN.soupe.c.k]:[]).join("|")+"|"+S.pers:""}
+function vx(){var a=[];for(var i=0;i<arguments.length;i++)if(arguments[i])a.push(arguments[i]);return a}
 function construire(){var P=PLAN.plats.concat(PLAN.soupe?[PLAN.soupe]:[]).slice().sort(function(a,b){return ordreCuisine(a.c)-ordreCuisine(b.c)||dureeCuisson(b.c)-dureeCuisson(a.c)}),E=[];
-  var fours=P.filter(function(p){return p.c.e.cuisson==="four"}),temp="";
-  fours.some(function(p){return etapesPlat(p.c).some(function(x){temp=four(x.t);return !!temp})});
+  var fours=P.filter(function(p){return p.c.e.cuisson==="four"}),temp="",ET={};
+  P.forEach(function(p){ET[p.c.k]=etapesPlat(p.c)});
+  fours.some(function(p){return ET[p.c.k].some(function(x){temp=four(x.t);return !!temp})});
   var boites=P.reduce(function(a,p){return a+p.sl.length},0);
   E.push({titre:"On prépare la cuisine",chk:[
     {t:"Sors tous les ingrédients de la séance",s:"Tout à portée de main : tu gagnes un temps fou."},
     {t:boites+" boîte"+(boites>1?"s":"")+" de conservation",s:"Une par repas, avec couvercle. Celles du congélateur doivent pouvoir y aller."},
     {t:"Planche, couteaux, casseroles, plats à four",s:"Et un grand bol pour les épluchures."}].concat(fours.length?[{t:"Préchauffe le four"+(temp?" à "+temp:""),s:fours.length+" plat"+(fours.length>1?"s vont":" va")+" au four : on commence par "+(fours.length>1?"eux":"lui")+"."}]:[]),
-    dire:"On prépare la cuisine. Sors tous les ingrédients, "+boites+" boîtes de conservation et tes ustensiles."+(fours.length?" Préchauffe le four"+(temp?" à "+temp:"")+".":"")});
+    voix:vx(BV.debut,fours.length&&BV.four)});
   var fl=courses().filter(function(l){return l.r==="fl"});
   if(fl.length)E.push({titre:"Mise en place : tous les légumes d'un coup",lead:"Lave, épluche et coupe maintenant tout ce qui suit. Range chaque tas dans un bol, avec le nom du plat.",
-    chk:fl.map(function(l){return{t:l.nom+(l.q.length?" · "+l.q.join(" + "):""),s:l.src.join(", ")}}),dire:"Mise en place. Lave, épluche et coupe tous les légumes et les fruits de la séance, puis range-les par plat."});
-  P.forEach(function(p,ip){var c=p.c,k=(S.pers*p.sl.length)/(c.pers||S.pers),port=S.pers*p.sl.length,L=etapesPlat(c),nom=(ip+1)+"/"+P.length+" · "+c.n;
+    chk:fl.map(function(l){return{t:l.nom+(l.q.length?" · "+l.q.join(" + "):""),s:l.src.join(", ")}}),voix:vx(BV.miseEnPlace)});
+  P.forEach(function(p,ip){var c=p.c,k=(S.pers*p.sl.length)/(c.pers||S.pers),port=S.pers*p.sl.length,L=ET[c.k],nom=(ip+1)+"/"+P.length+" · "+c.n;
     var ing=c.ing.map(function(x){return c.r?(x.q?echelle(x.q,k)+" ":"")+x.nom:echelle(x.t,k)});
     E.push({plat:nom,titre:c.n,lead:port+" portion"+(port>1?"s":"")+(Math.abs(k-1)>.05?" : la fiche est prévue pour "+(c.pers||S.pers)+", les quantités ci-dessous sont déjà calculées pour toi.":"."),ing:ing,url:c.url,
-      dire:"Plat "+(ip+1)+" sur "+P.length+" : "+c.n+". "+port+" portions."});
-    if(!L.length)E.push({plat:nom,titre:"Suis la fiche",texte:"Les étapes de ce plat ne sont pas encore chargées. Ouvre la fiche, puis reviens ici.",url:c.url});
-    L.forEach(function(x,i){var m=reperer(x.t);E.push({plat:nom,titre:"Étape "+(i+1)+" sur "+L.length,sous:x.sous,texte:x.t,minut:m.map(function(v){return{v:v,nom:c.n}}),
-      astuce:m.some(function(v){return v>=15})&&ip<P.length-1?"Pendant cette cuisson, lance le minuteur puis avance sur le plat suivant : il te préviendra.":""})});
-    if(c.e.fin)E.push({plat:nom,titre:"À garder pour le jour même",texte:c.e.fin})});
+      voix:vx(ip===0?BV.premier:ip===P.length-1?BV.dernier:BV.suivant)});
+    if(!L.length)E.push({plat:nom,titre:"Suis la fiche",texte:"Les étapes de ce plat ne sont pas encore chargées. Ouvre la fiche, puis reviens ici.",url:c.url,voix:vx(BV.sansFiche)});
+    L.forEach(function(x,i){var m=reperer(x.t),ast=m.some(function(v){return v>=15})&&ip<P.length-1;
+      E.push({plat:nom,titre:"Étape "+(i+1)+" sur "+L.length,sous:x.sous,texte:x.t,minut:m.map(function(v){return{v:v,nom:c.n}}),
+      astuce:ast?BV.astuce||"":"",voix:(x.voix||[]).concat(ast?vx(BV.astuce):[])})});
+    if(c.e.fin)E.push({plat:nom,titre:"À garder pour le jour même",texte:c.e.fin,voix:vx(BV.jourMeme,c.e.fin)})});
   E.push({titre:"On range",lead:"Laisse refroidir (2 h au plus à température ambiante), ferme les boîtes et note dessus le nom du plat et la date du jour.",
-    chk:P.reduce(function(a,p){p.sl.forEach(function(x){var st=stock(p.c,x);a.push({t:p.c.n+" · "+nomCr(x),s:st==="cong"?"❄️ Congélateur : à sortir la veille au frigo":"🧊 Frigo"})});return a},[]),
-    dire:"On range. Laisse refroidir, ferme les boîtes, note le nom et la date, puis range-les au frigo ou au congélateur comme indiqué."});
-  E.push({titre:"Bravo, ta semaine est prête ! 🎉",texte:"Tes repas t'attendent au frigo et au congélateur. Pense à sortir les boîtes du congélateur la veille.",fin:true,dire:"Bravo, ta semaine est prête !"});
+    chk:P.reduce(function(a,p){p.sl.forEach(function(x){var st=stock(p.c,x);a.push({t:p.c.n+" · "+nomCr(x),s:st==="cong"?"❄️ Congélateur : à sortir la veille au frigo":"🧊 Frigo"})});return a},[]),voix:vx(BV.range)});
+  E.push({titre:"Bravo, ta semaine est prête ! 🎉",texte:"Tes repas t'attendent au frigo et au congélateur. Pense à sortir les boîtes du congélateur la veille.",fin:true,voix:vx(BV.bravo)});
   return E}
 function seance(){return lsGet(SKEY,{})||{}}
 function dessiner4(){if(!PLAN)return;var sv=seance(),cle=cleSeance();SE=construire();
@@ -477,18 +491,25 @@ function montrer(lire){var e=SE[SI],sv=seance(),co=sv.coche||{};
   $("sCorps").innerHTML=h;
   $("sTimers").innerHTML=(e.minut||[]).map(function(m,j){return'<button type="button" class="btn small" data-m="'+j+'">⏱ Lancer '+joliDuree(m.v)+'</button>'}).join("");
   $("sPrec").disabled=SI===0;$("sSuiv").textContent=e.fin?"Terminer ✓":SI===SE.length-2?"J'ai fini ➜":"Suivant ➜";
-  if(lire&&lsGet("cookapli.batch.lecture",false))parler(e);else taire()}
+  if(lire&&lsGet("cookapli.batch.lecture",false))ecouter(e.voix);else taire()}
 function aller4(d){var sv=seance();SI=Math.max(0,Math.min(SE.length-1,SI+d));sv.i=SI;lsSet(SKEY,sv);montrer(true);window.scrollTo(0,0);try{$("h4s").focus({preventScroll:true})}catch(x){}}
-function texteLu(e){return e.dire||((e.sous?e.sous+". ":"")+(e.texte||e.titre))}
-var VX=null;function voixFr(){if(VX)return VX;try{var v=speechSynthesis.getVoices().filter(function(v){return /^fr/i.test(v.lang)});VX=v.filter(function(x){return /fr-FR/i.test(x.lang)})[0]||v[0]||null}catch(e){}return VX}
-function parler(e){try{if(!window.speechSynthesis)return toast("La voix n'est pas disponible sur cet appareil");speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(typeof e==="string"?e:texteLu(e));u.lang="fr-FR";var v=voixFr();if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(x){}}
-function taire(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}}
+/* lecture : fichiers audio du chef choisi, phrase après phrase ; une phrase sans fichier est sautée (silence) */
+var CHEFS={f:"Louise",m:"Gabriel"},AUD=new Audio(),JETON=0;
+function chef(){var c=null;try{c=localStorage.getItem("mr-chef")}catch(x){}return c==="m"?"m":"f"}
+function ecouter(L){taire();var j=++JETON,i=0;L=(L||[]).slice();if(!L.length||!window.ChefVideo||!ChefVideo._audio)return;
+  (function suite(){if(j!==JETON||i>=L.length)return;var t=L[i++];
+    ChefVideo._audio(chef(),t).then(function(u){if(j!==JETON)return;if(!u)return suite();
+      AUD.onended=AUD.onerror=function(){AUD.onended=AUD.onerror=null;suite()};AUD.src=u;var p=AUD.play();if(p&&p.catch)p.catch(function(){if(j===JETON)suite()})},function(){suite()})})()}
+function taire(){JETON++;try{AUD.onended=AUD.onerror=null;AUD.pause()}catch(x){}}
+function majChef(){var c=chef();[].forEach.call(document.querySelectorAll("[data-chef]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.chef===c))});$("sLire").textContent="▶ Écouter "+CHEFS[c]}
 $("go4").onclick=function(){aller(4)};
 $("sPrec").onclick=function(){aller4(-1)};
 $("sSuiv").onclick=function(){if(SE[SI].fin){var sv=seance();sv.i=0;sv.coche={};lsSet(SKEY,sv);taire();toast("Bonne semaine !");aller(2);return}aller4(1)};
-$("sLire").onclick=function(){parler(SE[SI])};
-$("sAuto").onclick=function(){var on=!lsGet("cookapli.batch.lecture",false);lsSet("cookapli.batch.lecture",on);this.setAttribute("aria-pressed",String(on));if(on)parler(SE[SI]);else taire()};
+$("sLire").onclick=function(){ecouter(SE[SI].voix)};
+$("sAuto").onclick=function(){var on=!lsGet("cookapli.batch.lecture",false);lsSet("cookapli.batch.lecture",on);this.setAttribute("aria-pressed",String(on));if(on)ecouter(SE[SI].voix);else taire()};
 $("sAuto").setAttribute("aria-pressed",String(!!lsGet("cookapli.batch.lecture",false)));
+$("sChef").onclick=function(e){var b=e.target.closest("[data-chef]");if(!b)return;try{localStorage.setItem("mr-chef",b.dataset.chef)}catch(x){}majChef()};
+majChef();
 $("sCorps").onchange=function(e){var c=e.target.closest("[data-c]");if(!c)return;var sv=seance();sv.coche=sv.coche||{};sv.coche[c.dataset.c]=c.checked;lsSet(SKEY,sv)};
 /* minuteurs : gardés avec leur heure de fin, ils continuent si on change d'étape ou d'écran */
 function mins(){var m=lsGet(MKEY,[]);return Array.isArray(m)?m:[]}
@@ -498,7 +519,7 @@ $("minut").onclick=function(e){var b=e.target.closest("[data-x]");if(!b)return;l
 var ACX=null;function bip(amorce){try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();if(amorce)return;[0,.35,.7].forEach(function(t){var o=ACX.createOscillator(),g=ACX.createGain();o.frequency.value=880;g.gain.setValueAtTime(.25,ACX.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ACX.currentTime+t+.3);o.connect(g);g.connect(ACX.destination);o.start(ACX.currentTime+t);o.stop(ACX.currentTime+t+.3)})}catch(x){}}
 var TIC=null;
 function tic(){var L=mins(),now=Date.now(),ch=false;
-  L.forEach(function(m){if(m.fin<=now&&!m.sonne){m.sonne=1;ch=true;bip();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(x){}parler("Minuteur terminé : "+m.nom)}});
+  L.forEach(function(m){if(m.fin<=now&&!m.sonne){m.sonne=1;ch=true;bip();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(x){}ecouter([BV.minuteur])}});
   if(ch)lsSet(MKEY,L);
   $("minut").innerHTML=L.map(function(m){var r=Math.max(0,Math.round((m.fin-now)/1000)),mm=Math.floor(r/60),ss=r%60;
     return'<div class="mn'+(r?"":" fini")+'"><b>'+(r?(mm>=60?Math.floor(mm/60)+":"+String(mm%60).padStart(2,"0"):mm)+":"+String(ss).padStart(2,"0"):"⏰ Fini")+'</b><span>'+esc(m.nom)+' · '+joliDuree(m.v)+'</span><button type="button" data-x="'+m.id+'" aria-label="'+(r?"Arrêter":"OK")+' le minuteur">'+(r?"✕":"OK")+'</button></div>'}).join("");

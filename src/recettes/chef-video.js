@@ -1003,6 +1003,8 @@ window.ChefVideo = {
   close: function () { if (P) P.close(); },
   _buildClips: buildClips,
   _hash: hashText,
+  /* Batch cooking (10/12/2026) : adresse du fichier audio d'une phrase exacte, ou null s'il n'existe pas */
+  _audio: function (chef, text) { return loadManifest().then(function () { return audioUrl(chef, text); }); },
   CHEFS: CHEFS
 };
 })();
