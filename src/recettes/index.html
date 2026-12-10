@@ -295,6 +295,8 @@ body.view-recipe header{display:none}
 .fing .t{flex:1;min-width:0}
 .fing .st{flex:none;font-size:.8rem;font-weight:800;text-align:right;max-width:40%}
 .fing li.ok .st{color:#1f6b3d}.fing li.ko .st{color:#c2410c}
+.jenai{flex:none;font:inherit;font-size:.8rem;font-weight:800;color:#1f6b3d;background:#e3f4ea;border:1.5px solid #9fd6b3;border-radius:999px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.jenai:active{transform:scale(.96)}.jenai.an{color:#5b6b70;background:#f1f5f6;border-color:#d3e0e3}
 /* 09/12/2026 : bouton des courses en orange (différent du bouton du chef), avec le nombre d'ingrédients à acheter */
 .fbar .btn.bcourses{background:#c2410c;border-color:#c2410c;color:#fff;line-height:1.1}
 .fbar .btn.bcourses.ok{background:#fff;color:#c2410c;border:2px solid #c2410c}
@@ -703,7 +705,7 @@ function cookedBtn(r,f,kf){var w=el("p","coursesline"),b=el("button","btn","🍽
     w.textContent="";w.appendChild(el("span","cookdone","✓ "+msg+". "));
     if(res.pris.length){var u=el("button","btn alt","Annuler");u.type="button";u.onclick=function(){res.annuler();w.textContent="";w.appendChild(el("span","cookdone","Réserves remises comme avant."))};w.appendChild(u)}
   })};w.appendChild(b);return w}
-var persN=0,drawIng=function(){};
+var persN=0,drawIng=function(){},ajoutResv=[];  /* produits ajoutés aux réserves depuis la fiche ouverte (annulables) */
 function persStepper(base,onChange){var w=el("div","pers"),n=base,v=el("b",null,String(n));
   function btn(txt,lab,dn){var b=el("button","persbtn",txt);b.type="button";b.setAttribute("aria-label",lab);
     b.onclick=function(){var m=Math.min(30,Math.max(1,n+dn));if(m===n)return;n=m;v.textContent=String(n);mo.disabled=n<=1;pl.disabled=n>=30;onChange(n)};return b}
@@ -718,7 +720,7 @@ function resvIng(t){if(typeof ING==="undefined")return null;var id=ckGuess(t);if
 function showRecipe(r,silent){
   if(!silent){track("recette",r.name);window.scrollTo(0,0)}
   current=r;var f=fiches[r.slug],box=$("rp");box.textContent="";
-  persN=f&&f.m?persBase(f.m.pers):0;drawIng=function(){};var majBu=function(){};
+  persN=f&&f.m?persBase(f.m.pers):0;drawIng=function(){};ajoutResv=[];var majBu=function(){};
   document.body.classList.add("view-recipe");$("recipe").hidden=false;
   var img=imgUrl(r.img),hero=el("div","fhero"+(img?"":" ill"));
   if(img){var im=document.createElement("img");im.className="rphoto";im.alt=r.name;im.src=img;im.onerror=function(){im.remove();hero.classList.add("ill")};hero.appendChild(im)}
@@ -759,6 +761,18 @@ function showRecipe(r,silent){
         var opt=/facultati|falcultati|optionnel|pour servir/i.test(t),h=opt?null:resvIng(t),li=el("li",opt?"opt":h===true?"ok":h===false?"ko":"nc");
         var m=el("span","m");m.setAttribute("aria-hidden","true");li.appendChild(m);li.appendChild(el("span","t",scaleLine(t,k)));
         li.appendChild(el("span","st",h===true?"en réserve":h===false?"à acheter":""));
+        /* 10/12/2026 : « J'en ai » : oublié dans Mes réserves → ajouté en un geste (sans quantité, réglable dans Mes réserves) */
+        if(h===false){var ja=el("button","jenai","+ J'en ai");ja.type="button";ja.setAttribute("aria-label","J'en ai déjà : ajouter "+t+" à mes réserves");
+          ja.onclick=function(){var id=ckGuess(t);if(!id)return;var fr=[];try{fr=JSON.parse(localStorage.getItem("friscan.fridge")||"[]")}catch(e){}if(!Array.isArray(fr))fr=[];
+            var it={uid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:ING[id].n,ing:id,added:Date.now()};fr.unshift(it);
+            try{localStorage.setItem("friscan.fridge",JSON.stringify(fr))}catch(e){toast("L’ajout à tes réserves n’a pas pu se faire.");return}
+            ajoutResv.push(it.uid);toast(ING[id].n+" ajouté à tes réserves");track("reserve-recette",ING[id].n);drawIng()};li.appendChild(ja)}
+        if(h===true&&ajoutResv.length){var idA=ckGuess(t),fA=[];try{fA=JSON.parse(localStorage.getItem("friscan.fridge")||"[]")}catch(e){}
+          var mien=(Array.isArray(fA)?fA:[]).filter(function(p){return p.ing===idA&&ajoutResv.indexOf(p.uid)>=0})[0];
+          if(mien){var an=el("button","jenai an","Annuler");an.type="button";an.setAttribute("aria-label","Retirer "+mien.name+" de mes réserves");
+            an.onclick=function(){var fr=[];try{fr=JSON.parse(localStorage.getItem("friscan.fridge")||"[]")}catch(e){}
+              fr=(Array.isArray(fr)?fr:[]).filter(function(p){return p.uid!==mien.uid});try{localStorage.setItem("friscan.fridge",JSON.stringify(fr))}catch(e){}
+              ajoutResv=ajoutResv.filter(function(u){return u!==mien.uid});toast(mien.name+" retiré de tes réserves");drawIng()};li.appendChild(an)}}
         if(!opt&&h!==true)nAch++;ul.appendChild(li)});
       majBc();
       pnote.hidden=k===1;pnote.textContent="Quantités calculées pour "+persN+" personne"+(persN>1?"s":"")+". Les quantités écrites dans les étapes restent celles de la recette d'origine ("+vide(f.m.pers)+" personnes)."};
