@@ -165,7 +165,9 @@ $("tout").onchange = analyser;
 /* ---------- Prononciation : le texte affiché ne change pas, seul ce que disent les chefs est corrigé ----------
    Ajouter une ligne [mot écrit, mot prononcé] puis augmenter PRON_V : les phrases concernées seront réenregistrées. */
 var PRON = [[/\btirami ?sus?\b/gi, "tiramisou"],
-  [/\bk(?:o?u)gel?h?opf\b/gi, "kouglof"]], PRON_V = "2";  /* 2 : kougelhopf se dit « kou-glof » (09/12/2026) */
+  [/\bk(?:o?u)gel?h?opf\b/gi, "kouglof"],
+  /* 3 : majuscules sans accent des fiches (Echalote, Epices, Emincer, Egoutter) lues « ékalote », « épicès », « en mince » (10/12/2026) */
+  [/\bE(chalot|pic|minc|gout)/g, "É$1"]], PRON_V = "3";
 function prononce(t) { PRON.forEach(function (p) { t = t.replace(p[0], p[1]); }); return t; }
 function aCorriger(t) { return PRON.some(function (p) { p[0].lastIndex = 0; return p[0].test(t); }); }
 /* ---------- Appel Google Cloud Text-to-Speech ---------- */
