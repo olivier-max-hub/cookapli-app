@@ -14,7 +14,7 @@
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
   --bg:#eef8fb;--wash1:#f1fafc;--wash2:#e6f6f7;--wash3:#eaf5fb;--card:#fff;--line:#d3e6ea;--ink:#1f2a24;
   --acc:#0f6b78;--acc-deep:#0b4f59;--acc-pale:#e3f6f8;--on:#fff;--sh-card:0 2px 8px rgba(0,0,0,.1);--sh-header:0 2px 10px rgba(0,0,0,.15);
-  --midi:#fff1c9;--midi-b:#e9b949;--midi-t:#6b4a00;--soir:#e4e2fb;--soir-b:#8f86e0;--soir-t:#352d86;
+  --midi:#fff6dc;--midi-b:#e9b949;--midi-t:#6b4a00;--soir:#efedfd;--soir-b:#8f86e0;--soir-t:#352d86;
   --font:Nunito,"Segoe UI",Arial,sans-serif;color-scheme:light;
 }
 html{font-size:14px}
@@ -43,39 +43,46 @@ p{margin:0}
 .btn.alt{background:#fff;color:var(--acc)}
 .btn.small{min-height:40px;font-size:.95rem;padding:4px 14px}
 .btn.danger{border-color:#b3261e;color:#b3261e;background:#fff}
-/* un jour = une carte ; midi et soir bien séparés */
-.jour{padding:0;overflow:hidden}
-.jour h2{margin:0;padding:10px 14px;font-size:1.25rem;font-weight:800;color:#fff;background:var(--acc);display:flex;align-items:center;gap:8px}
-.jour.auj h2{background:var(--acc-deep)}
-.jour h2 .auj{margin-left:auto;background:#fff;color:var(--acc-deep);border-radius:99px;padding:2px 10px;font-size:.8rem}
-.repas{display:grid;grid-template-columns:76px 1fr;align-items:stretch;border-top:1px solid var(--line)}
-.repas:first-of-type{border-top:0}
-.repas .lab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:.95rem;padding:8px 4px}
-.repas .lab span{font-size:1.4rem;line-height:1}
-.repas.midi .lab{background:var(--midi);color:var(--midi-t);border-right:4px solid var(--midi-b)}
-.repas.soir .lab{background:var(--soir);color:var(--soir-t);border-right:4px solid var(--soir-b)}
-.items{display:flex;flex-direction:column;min-width:0}
-.items .slot+.slot{border-top:1px dashed var(--line)}
-.slot .crs{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#000}
-.ajouts{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px}
-.items .slot+.ajouts{border-top:1px dashed var(--line)}
-.ajout{border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:99px;padding:4px 11px;font:inherit;font-weight:800;font-size:.88rem;cursor:pointer;min-height:38px}
-.ajout.pl{background:var(--acc);color:#fff}
-.slot{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:10px 12px;border:0;background:#fff;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
-.slot:hover{background:#f6fbfc}
-.slot.rec{cursor:default;padding:0;gap:0}.slot.rec:hover{background:#fff}
-.slot .go{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 4px 10px 12px;color:inherit;text-decoration:none;min-height:72px}
-.slot .go:hover{background:#f6fbfc}
-.slot .voir{font-size:.85rem;font-weight:800;color:var(--acc-deep);text-decoration:underline;text-underline-offset:3px}
-.slot .mod{flex:none;align-self:center;margin-right:10px;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:14px;padding:6px 8px;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;min-width:64px}
-.slot .mod span{font-size:.78rem}
-.slot .ph{flex:none;width:54px;height:54px;border-radius:12px;overflow:hidden;display:grid;place-items:center;font-size:1.6rem;background:linear-gradient(135deg,#cdeccb,#bfe8ee);position:relative}
-.slot .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.slot .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.slot .tx b{text-align:left;font-size:1.05rem;line-height:1.2;font-weight:800;overflow-wrap:anywhere}
-.slot .chev{flex:none;color:var(--acc);font-weight:800;font-size:.9rem;display:flex;align-items:center;gap:4px}
-.slot.vide .ph{background:#f0f6f7;border:2px dashed #9cc3c9;color:var(--acc);font-size:1.5rem}
-.slot.vide .tx b{color:var(--acc);font-weight:800}
+/* 10/12/2026 : nouvelle présentation : un jour à la fois, midi et soir en deux blocs, 4 cartes au style du Livre */
+.days{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;gap:6px;padding:10px 0;background:rgba(238,248,251,.96);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin:-16px 0 0}
+.day{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:6px 0 5px;font:inherit;font-weight:800;color:var(--acc-deep);position:relative;cursor:pointer}
+.day b{font-size:.95rem;line-height:1.1}.day small{font-size:.72rem;font-weight:800;color:#5d7478}
+.day .dots{display:flex;gap:3px}.day .dots i{width:6px;height:6px;border-radius:50%;background:#d3e6ea}.day .dots i.on{background:var(--acc)}
+.day[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}.day[aria-pressed="true"] small{color:#d9f1f4}
+.day[aria-pressed="true"] .dots i{background:rgba(255,255,255,.35)}.day[aria-pressed="true"] .dots i.on{background:#fff}
+.day.auj::after{content:"";position:absolute;top:-4px;right:-3px;width:11px;height:11px;border-radius:50%;background:#f28c38;border:2px solid #fff}
+.jt{display:flex;align-items:center;gap:8px}
+.jt h2{margin:0;font-size:1.45rem;font-weight:900;color:var(--acc-deep);flex:1;min-width:0}
+.jt .badge{background:#fff3e6;color:#9a4a00;border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:800;white-space:nowrap}
+.nav{flex:none;width:42px;height:42px;border-radius:50%;border:2px solid var(--acc);background:#fff;color:var(--acc);font:800 1.3rem/1 var(--font);display:grid;place-items:center;cursor:pointer}
+.nav:disabled{opacity:.35;cursor:default}
+.bloc{border-radius:20px;padding:10px 10px 12px;box-shadow:0 2px 8px rgba(15,107,120,.10)}
+.bloc.midi{background:var(--midi);border:1px solid #f3dc9a}.bloc.soir{background:var(--soir);border:1px solid #d6d2f6}
+.bh{display:flex;align-items:center;gap:8px;margin:0 2px 10px}
+.bh h3{margin:0;font-size:1.2rem;font-weight:900;flex:1}.midi .bh h3{color:var(--midi-t)}.soir .bh h3{color:var(--soir-t)}
+.bh .ico{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.2rem;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.bh .n{font-size:.85rem;font-weight:800;background:#fff;border-radius:99px;padding:2px 10px}.midi .bh .n{color:var(--midi-t)}.soir .bh .n{color:var(--soir-t)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(15,107,120,.12);display:flex;flex-direction:column;position:relative;min-width:0}
+.c .go{flex:1;display:flex;flex-direction:column;color:inherit;text-decoration:none;border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;width:100%}
+.c .th{height:96px;position:relative;background:#e3f6f8;display:grid;place-items:center;font-size:2.2rem;overflow:hidden}
+.c .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.c .crs{position:absolute;left:6px;top:6px;z-index:2;font-size:.68rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase;border-radius:8px;padding:3px 7px;background:#fff;color:var(--acc-deep);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.c .mod{position:absolute;right:6px;top:6px;z-index:3;width:36px;height:36px;border-radius:50%;background:#fff;border:0;display:grid;place-items:center;font-size:1rem;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
+.c.vg .mod{top:36px}
+.c .t{padding:7px 9px 9px;display:flex;flex-direction:column;gap:5px}
+.c .t b{font-weight:800;font-size:.95rem;line-height:1.2;overflow-wrap:anywhere}
+.vegrow{display:flex;justify-content:center;align-items:center;height:30px;background:#fff}
+.vegtag{background:#1f7a43;color:#fff;font-weight:700;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;line-height:1;padding:5px 12px;border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.vegtag.vegan{background:#4d7c0f}
+.pills{display:flex;gap:4px;flex-wrap:wrap}
+.pill{font-size:.74rem;font-weight:800;border-radius:8px;padding:2px 6px;background:#e3f6f8;color:#0b4f59;white-space:nowrap}
+.pill.kc{background:#e9f6e2;color:#2b5a1f}.pill.bu{background:#e3f0ff;color:#1d4f8f}.pill.df{background:#f0f3f4;color:#29383b}.pill.df.moyen{color:#8a4500}.pill.df.difficile{color:#b3261e}.pill.pe{background:#ffe9d6;color:#7a3a00}
+.c.vide{background:rgba(255,255,255,.6);border:2px dashed #9cc3c9;box-shadow:none;align-items:center;justify-content:center;gap:6px;min-height:166px;color:var(--acc);font:inherit;font-weight:800;text-align:center;padding:10px;cursor:pointer}
+.c.vide .plus{width:46px;height:46px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:1.6rem;font-weight:900}
+.c.vide small{font-size:.78rem;color:#3d5559;font-weight:700}
+.legend{font-size:.85rem;color:#3d5559;font-weight:700;text-align:center}
+@media (max-width:360px){.day b{font-size:.85rem}.c .th{height:84px}}
 .tag{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;border-radius:99px;padding:1px 9px;font-size:.8rem;font-weight:800;background:#f0f3f4;color:#000}
 .tag.perso{background:#ffe9d6;color:#7a3a00}
 .tag.livre{background:var(--acc-pale);color:var(--acc-deep)}
@@ -118,15 +125,7 @@ p{margin:0}
 #toast span{flex:1}
 #toast button{flex:none;border:1px solid #0f6b78;background:#e3f6f8;color:#0b4f59;border-radius:99px;padding:6px 14px;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
-@media (max-width:380px){.repas{grid-template-columns:62px 1fr}.slot .ph{width:46px;height:46px}}
 .crf{margin:6px 0 0;font-size:.85rem;color:#fff}.crf .cr{margin-right:4px}
-/* 06/12/2026 : couleurs alternées à chaque plat du repas : entrée blanc, plat vert, accompagnement blanc, dessert vert */
-.ajout[data-c="e"],.ajout[data-c="a"]{background:#fff;border-color:var(--acc);color:var(--acc)}
-.ajout[data-c="p"],.ajout[data-c="d"]{background:#1f7a43;border-color:#1f7a43;color:#fff}
-.slot.c-e,.slot.c-a{background:#fff}
-.slot.c-p,.slot.c-d{background:#e6f5ea}
-.slot.c-p .go:hover,.slot.c-d .go:hover{background:#d8efdf}
-.repas.soir{border-top:2px solid var(--soir-b)}
 /* l'en-tête remonte avec la page, comme sur l'accueil */
 .hdr{position:relative!important;top:auto!important}
 </style>
@@ -140,13 +139,12 @@ p{margin:0}
   </div>
 </header>
 <main class="gut"><div class="wrap stack">
-  <div class="card stack">
-    <p class="lead">Pour chaque repas, ajoute une entrée, un plat, un accompagnement et un dessert : une recette Cookapli ou ton propre plat. Touche une recette pour l’ouvrir, «&nbsp;Modifier&nbsp;» pour la changer.</p>
-    <p class="note" id="filtres" hidden></p>
-    <div class="top"><span class="compte" id="compte"></span><button type="button" class="btn danger small" id="vider">Vider la semaine</button></div>
-  </div>
-  <div id="semaine" class="stack" aria-live="polite"></div>
-  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 3</p>
+  <div class="days" id="days" role="group" aria-label="Jour de la semaine"></div>
+  <p class="note" id="filtres" hidden></p>
+  <div id="jour" class="stack" aria-live="polite"></div>
+  <p class="legend">Touche une recette pour l’ouvrir · ✏️ pour la changer</p>
+  <div class="card top"><span class="compte" id="compte"></span><button type="button" class="btn danger small" id="vider">Vider la semaine</button></div>
+  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 4</p>
 </div></main>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
@@ -230,26 +228,45 @@ function toutes(){var L=LIVRE.map(infosLivre).filter(okLivre),R=RAPIDES.filter(o
   return T}
 function trouver(v){if(!v||v.k==="p")return null;var L=v.k==="l"?LIVRE:RAPIDES;for(var i=0;i<L.length;i++)if(L[i].id===v.id)return L[i];return null}
 
-/* ---------- affichage de la semaine ---------- */
-var auj=(new Date().getDay()+6)%7;
 function vignette(x,emo){var h='<span class="ph" aria-hidden="true">';if(x&&x.img)h+='<img src="'+esc(x.img)+'" alt="" loading="lazy" onerror="this.remove()">'+(x.ia?'<span class="iamini">image IA?</span>':"");else h+=emo||(x&&x.e)||"🍽️";return h+"</span>"}
-function tagsDe(v,x){if(v.k==="p")return'<span class="tag perso">✏️ Plat perso</span>';var t=v.k==="l"?'<span class="tag livre">📖 Livre de recettes</span>':'<span class="tag rapide">⏱️ Recette rapide</span>';
-  if(x&&x.vg)t+=' <span class="tag vg'+(x.vg===2?" vegan":"")+'">'+(x.vg===2?"Vegan":"Végétarien")+"</span>";return'<span style="display:flex;flex-wrap:wrap;gap:4px">'+t+"</span>"}
-function dessiner(){var box=$("semaine"),h="",n=0;
-  JOURS.forEach(function(j,d){h+='<section class="card jour'+(d===auj?" auj":"")+'" aria-label="'+j+'"><h2>'+j+(d===auj?'<span class="auj">Aujourd’hui</span>':"")+"</h2>";
-    REPAS.forEach(function(R){if(!repasVide(d,R[0]))n++;var ajouts="";
-      h+='<div class="repas '+R[0]+'"><div class="lab"><span aria-hidden="true">'+R[1]+"</span>"+R[2]+'</div><div class="items">';
-      PLATS.forEach(function(C){var v=slotDe(d,R[0],C[0]);
-        if(!v){ajouts+='<button type="button" class="ajout'+(C[0]==="p"?" pl":"")+'" data-d="'+d+'" data-m="'+R[0]+'" data-c="'+C[0]+'">+ Ajouter '+C[2]+"</button>";return}
-        var x=trouver(v),dm=' data-d="'+d+'" data-m="'+R[0]+'" data-c="'+C[0]+'"',lib=j+" "+R[2].toLowerCase()+", "+C[1].toLowerCase()+" : "+esc(v.n);
-        /* recette Cookapli : on touche le plat pour ouvrir la recette ; « Modifier » à droite pour en choisir une autre */
-        if(x)h+='<div class="slot rec c-'+C[0]+'"><a class="go" href="'+esc(x.url)+'" aria-label="'+lib+', voir la recette">'+vignette(x)+'<span class="tx"><span class="crs">'+C[1]+"</span><b>"+esc(v.n)+"</b>"+tagsDe(v,x)+'<span class="voir">📖 Voir la recette ›</span></span></a><button type="button" class="mod"'+dm+' aria-label="'+lib+', modifier">✏️<span>Modifier</span></button></div>';
-        else h+='<button type="button" class="slot c-'+C[0]+'"'+dm+' aria-label="'+lib+', modifier">'+vignette(x,v.k==="p"?"✏️":null)+'<span class="tx"><span class="crs">'+C[1]+"</span><b>"+esc(v.n)+"</b>"+tagsDe(v,x)+'</span><span class="mod">✏️<span>Modifier</span></span></button>'});
-      h+=(ajouts?'<div class="ajouts">'+ajouts+"</div>":"")+"</div></div>"});
-    h+="</section>"});
-  box.innerHTML=h;$("compte").textContent=n+" repas planifié"+(n>1?"s":"")+" sur 14";$("vider").hidden=!n}
-$("semaine").addEventListener("click",function(e){var b=e.target.closest("button.slot,.ajout,.mod");if(b)ouvrir(+b.dataset.d,b.dataset.m,b.dataset.c)});
-$("vider").onclick=function(){var avant=JSON.stringify(P);P={v:1,j:{}};sauver();dessiner();toast("La semaine est vidée",function(){P=JSON.parse(avant);sauver();dessiner()})};
+/* ---------- affichage : un jour à la fois (10/12/2026) ---------- */
+var auj=(new Date().getDay()+6)%7,JC=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
+var SEL=auj;try{var s0=sessionStorage.getItem("cookapli.planning.jour");if(s0!==null&&s0!==""&&+s0>=0&&+s0<7)SEL=+s0}catch(e){}
+function dateDu(d){var t=new Date();t.setDate(t.getDate()+d-auj);return t.getDate()}
+function duree(m){return m>=60?Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padStart(2,"0"):""):m+" min"}
+function infos(x){if(x.k==="l")infosLivre(x);if(x.bu===undefined)x.bu=budgetDe(x);
+  if(x.sais===undefined&&window.CookSaison)try{x.sais=CookSaison.ok(x.k==="r"?CookSaison.texteRapide(x.src,ING):CookSaison.texteFiche(x.n,x.f))}catch(e){x.sais=false}return x}
+function pastilles(x){var h="",df=x.f&&x.f.m&&String(x.f.m.diff||"").trim();
+  if(x.min)h+='<span class="pill">⏱ '+duree(x.min)+"</span>";
+  if(x.kc)h+='<span class="pill kc">≈ '+x.kc+" kcal</span>";
+  if(x.bu&&x.bu.niv)h+='<span class="pill bu" title="'+esc(x.bu.niv.t)+'">'+esc(x.bu.niv.s)+"</span>";
+  if(df&&!/^[-–—]?$/.test(df))h+='<span class="pill df '+slug(df)+'">'+esc(df)+"</span>";
+  if(x.k==="r")h+='<span class="pill">Recette rapide</span>';
+  return(h?'<span class="pills">'+h+"</span>":"")+(x.sais&&window.CookSaison?CookSaison.BADGE:"")}
+function carte(d,m,C){var v=slotDe(d,m,C[0]),dm=' data-d="'+d+'" data-m="'+m+'" data-c="'+C[0]+'"',crs='<span class="crs">'+C[1]+"</span>";
+  if(!v)return'<button type="button" class="c vide"'+dm+' aria-label="'+JOURS[d]+" "+m+", ajouter "+C[2]+'"><span class="plus" aria-hidden="true">+</span>'+C[1]+"<small>Toucher pour choisir</small></button>";
+  var x=trouver(v),lib=esc(JOURS[d]+" "+m+", "+C[1].toLowerCase()+" : "+v.n);
+  /* recette pas encore chargée : carte simple qui ouvre quand même la recette */
+  if(!x&&v.k!=="p")x={k:v.k,n:v.n,url:v.k==="l"?"../recettes/#"+v.id:"../friscan/#r-"+v.id,img:"",e:"🍽️",bu:null,sais:false};
+  if(!x)return'<div class="c"><button type="button" class="go"'+dm+' aria-label="'+lib+', modifier"><span class="th" aria-hidden="true">✏️'+crs+'</span><span class="t"><b>'+esc(v.n)+'</b><span class="pills"><span class="pill pe">Plat perso</span></span></span></button></div>';
+  if(x.id)infos(x);var vg=x.vg?'<span class="vegrow"><span class="vegtag'+(x.vg===2?" vegan":"")+'">'+(x.vg===2?"Vegan":"Végétarien")+"</span></span>":"";
+  return'<div class="c'+(vg?" vg":"")+'">'+vg+'<a class="go" href="'+esc(x.url)+'" aria-label="'+lib+', voir la recette"><span class="th" aria-hidden="true">'+(x.e||"🍽️")+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy" onerror="this.remove()">':"")+crs+(x.img&&x.ia?'<span class="iamini">image IA?</span>':"")+'</span><span class="t"><b>'+esc(v.n)+"</b>"+pastilles(x)+'</span></a><button type="button" class="mod"'+dm+' aria-label="'+lib+', modifier">✏️</button></div>'}
+function nbPlats(d,m){return PLATS.filter(function(C){return slotDe(d,m,C[0])}).length}
+function dessiner(){var n=0,h="";
+  $("days").innerHTML=JOURS.map(function(j,d){var a=!repasVide(d,"midi"),b=!repasVide(d,"soir");n+=(a?1:0)+(b?1:0);
+    return'<button type="button" class="day'+(d===auj?" auj":"")+'" data-j="'+d+'" aria-pressed="'+(d===SEL)+'" aria-label="'+j+(d===auj?", aujourd’hui":"")+'"><b>'+JC[d]+"</b><small>"+dateDu(d)+'</small><span class="dots" aria-hidden="true"><i'+(a?' class="on"':"")+"></i><i"+(b?' class="on"':"")+"></i></span></button>"}).join("");
+  var d=SEL;h+='<div class="jt"><button type="button" class="nav" data-nav="-1" aria-label="Jour précédent"'+(d===0?" disabled":"")+'>‹</button><h2>'+JOURS[d]+"</h2>"+(d===auj?'<span class="badge">Aujourd’hui</span>':"")+'<button type="button" class="nav" data-nav="1" aria-label="Jour suivant"'+(d===6?" disabled":"")+">›</button></div>";
+  REPAS.forEach(function(R){h+='<section class="bloc '+R[0]+'" aria-label="'+JOURS[d]+" "+R[2].toLowerCase()+'"><div class="bh"><span class="ico" aria-hidden="true">'+R[1]+"</span><h3>"+R[2]+'</h3><span class="n">'+nbPlats(d,R[0])+' / 4</span></div><div class="g">'+PLATS.map(function(C){return carte(d,R[0],C)}).join("")+"</div></section>"});
+  $("jour").innerHTML=h;$("compte").textContent=n+" repas planifié"+(n>1?"s":"")+" sur 14";$("vider").hidden=!n}
+function choisirJour(d,haut){if(d<0||d>6)return;SEL=d;try{sessionStorage.setItem("cookapli.planning.jour",d)}catch(e){}dessiner();
+  if(haut){var y=$("days").getBoundingClientRect().top;if(y<0||y>innerHeight/2)scrollTo({top:scrollY+$("jour").getBoundingClientRect().top-$("days").offsetHeight-12})}}
+$("days").addEventListener("click",function(e){var b=e.target.closest("[data-j]");if(b)choisirJour(+b.dataset.j,true)});
+$("jour").addEventListener("click",function(e){var n=e.target.closest("[data-nav]");if(n){choisirJour(SEL+ +n.dataset.nav,true);return}
+  var b=e.target.closest("button[data-d]");if(b)ouvrir(+b.dataset.d,b.dataset.m,b.dataset.c)});
+/* glisser à gauche / à droite pour changer de jour */
+(function(){var x0=null,y0=0;$("jour").addEventListener("touchstart",function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+  $("jour").addEventListener("touchend",function(e){if(x0===null)return;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))choisirJour(SEL+(dx<0?1:-1),true)},{passive:true})})();
+$("vider").onclick=function(){var avant=JSON.stringify(P);P={v:2,j:{}};sauver();dessiner();toast("La semaine est vidée",function(){P=JSON.parse(avant);sauver();dessiner()})};
 
 /* ---------- fenêtre de choix d'un plat ---------- */
 var CATS=[["plat","Plats"],["entree","Entrées"],["accomp","Accompagnements"],["dessert","Desserts"],["tout","Tout"]];
