@@ -157,6 +157,7 @@ p{margin:0}
     <div id="plats" class="stack" aria-live="polite"></div>
     <div class="pact" style="margin:0"><button type="button" class="btn alt small" id="soupe">+ Ajouter une soupe ou une entrée</button><button type="button" class="btn alt small" id="refaire">↻ Proposer une autre semaine</button></div>
     <div class="card"><h2>Ma semaine en un coup d'œil</h2><ul class="semaine" id="semaine"></ul></div>
+    <div class="card stack" id="planifBox"><button type="button" class="btn alt" id="planif">📅 Mettre ma semaine dans le planificateur</button><a class="btn alt small" href="planning.html" id="voirPlanif" hidden>Voir ma semaine dans le planificateur</a></div>
     <button type="button" class="btn" id="go3">Voir mes courses ➜</button>
   </section>
 
@@ -185,7 +186,7 @@ p{margin:0}
     <div id="minut" aria-live="polite"></div>
   </section>
 
-<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 8</p>
+<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 9</p>
 </div></main>
 <div id="toast" role="status" aria-live="polite"><span></span></div>
 
@@ -374,7 +375,7 @@ function carte(p,i,estSoupe){var c=p.c,e=c.e,port=S.pers*p.sl.length,kc=kcal(c),
     (c.sansFiche?'<p class="fin" style="background:#fff6e0">Fiche pas encore chargée : ouvre le Livre de recettes une fois, puis reviens.</p>':'')+
     '<div class="pact">'+(estSoupe?'<button type="button" class="btn alt small" data-soupe>Retirer</button>':'<button type="button" class="btn alt small" data-ch="'+i+'">↻ Changer</button>')+'<a class="btn alt small" href="'+esc(c.url)+'">Voir la fiche</a></div></div></article>';
   return h}
-function dessiner2(){if(!PLAN)return;var P=PLAN.plats,n=creneaux().length,couv=P.reduce(function(a,p){return a+p.sl.length},0);
+function dessiner2(){if(!PLAN)return;var fait=PLANIF_CLE===cleSeance();$("planif").textContent=fait?"✓ Semaine ajoutée au planificateur":"📅 Mettre ma semaine dans le planificateur";$("voirPlanif").hidden=!fait;var P=PLAN.plats,n=creneaux().length,couv=P.reduce(function(a,p){return a+p.sl.length},0);
   $("recap2").textContent=couv+" repas · "+S.pers+" personne"+(S.pers>1?"s":"")+" · "+P.length+" plats";
   var m=$("manque");
   if(!P.length){m.hidden=false;m.textContent="Aucun plat de saison ne correspond encore à ton profil. De nouvelles recettes arrivent bientôt.";}
@@ -488,6 +489,7 @@ function montrer(lire){var e=SE[SI],sv=seance(),co=sv.coche||{};
   if(e.chk)h+='<ul class="schk">'+e.chk.map(function(x,j){var id=SI+"."+j;return'<li><label><input type="checkbox" data-c="'+id+'"'+(co[id]?" checked":"")+'><span><b>'+esc(x.t)+'</b>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span></label></li>'}).join("")+'</ul>';
   if(e.astuce)h+='<p class="fin">💡 '+esc(e.astuce)+'</p>';
   if(e.url)h+='<a class="btn alt small" href="'+esc(e.url)+'">Voir la fiche complète</a>';
+  if(e.fin&&planifActif())h+='<button type="button" class="btn alt" data-planif>📅 Mettre ma semaine dans le planificateur</button>';
   $("sCorps").innerHTML=h;
   $("sTimers").innerHTML=(e.minut||[]).map(function(m,j){return'<button type="button" class="btn small" data-m="'+j+'">⏱ Lancer '+joliDuree(m.v)+'</button>'}).join("");
   $("sPrec").disabled=SI===0;$("sSuiv").textContent=e.fin?"Terminer ✓":SI===SE.length-2?"J'ai fini ➜":"Suivant ➜";
@@ -527,6 +529,23 @@ function tic(){var L=mins(),now=Date.now(),ch=false;
 /* écran allumé pendant la séance */
 var WL=null;function eveil(on){try{if(on&&!WL&&navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){WL=w;w.addEventListener("release",function(){WL=null})}).catch(function(){});else if(!on&&WL){WL.release();WL=null}}catch(x){}}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){if(etape===4)eveil(true);tic()}});
+
+/* ---------- planificateur en 1 clic (10/12/2026) : chaque plat va sur ses jours (lundi = 0), en « plat » ; la soupe en « entrée ».
+   Même format que planif.js / planning.html (cookapli.planning : P.j[jour][midi|soir][e|p|a|d] = {k, id, n}). Batch et planificateur : même offre Premium. */
+function planifActif(){return !window.CookFormules||!CookFormules.actif||CookFormules.actif("planif")}
+function idPlanif(c){return c.r?{k:"r",id:c.r.id,n:c.r.n}:{k:"l",id:slug((LIVRE[norm(c.n)]||{}).n||c.n),n:(LIVRE[norm(c.n)]||{}).n||c.n}}
+var PLANIF_CLE="";
+function versPlanif(){if(!PLAN)return;PLANIF_CLE=cleSeance();var P=lsGet("cookapli.planning",null);if(!P||!P.j)P={v:2,j:{}};var n=0,rem=0;
+  function mettre(p,c){p.sl.forEach(function(x){var d=x.d,m=S.repas==="dejdin"?x.m:"soir";P.j[d]=P.j[d]||{};P.j[d][m]=P.j[d][m]||{};var v=idPlanif(p.c);
+    if(P.j[d][m][c]&&P.j[d][m][c].id!==v.id)rem++;P.j[d][m][c]=v;n++})}
+  PLAN.plats.forEach(function(p){mettre(p,"p")});if(PLAN.soupe)mettre(PLAN.soupe,"e");
+  lsSet("cookapli.planning",P);
+  toast(n+" repas ajouté"+(n>1?"s":"")+" au planificateur"+(rem?" ("+rem+" remplacé"+(rem>1?"s":"")+")":""));
+  $("voirPlanif").hidden=false;$("planif").textContent="✓ Semaine ajoutée au planificateur";
+  [].forEach.call(document.querySelectorAll("[data-planif]"),function(b){b.outerHTML='<a class="btn alt" href="planning.html">✓ Ajouté · Voir le planificateur</a>'})}
+$("planif").onclick=versPlanif;
+$("sCorps").addEventListener("click",function(e){if(e.target.closest("[data-planif]"))versPlanif()});
+$("planifBox").hidden=!planifActif();
 
 /* ---------- navigation ---------- */
 var etape=1;
