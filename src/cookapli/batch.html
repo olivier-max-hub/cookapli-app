@@ -185,7 +185,7 @@ p{margin:0}
     <div id="minut" aria-live="polite"></div>
   </section>
 
-<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 7</p>
+<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 8</p>
 </div></main>
 <div id="toast" role="status" aria-live="polite"><span></span></div>
 
@@ -491,7 +491,7 @@ function montrer(lire){var e=SE[SI],sv=seance(),co=sv.coche||{};
   $("sCorps").innerHTML=h;
   $("sTimers").innerHTML=(e.minut||[]).map(function(m,j){return'<button type="button" class="btn small" data-m="'+j+'">⏱ Lancer '+joliDuree(m.v)+'</button>'}).join("");
   $("sPrec").disabled=SI===0;$("sSuiv").textContent=e.fin?"Terminer ✓":SI===SE.length-2?"J'ai fini ➜":"Suivant ➜";
-  if(lire&&lsGet("cookapli.batch.lecture",false))ecouter(e.voix);else taire()}
+  if(lire&&lsGet("cookapli.batch.lecture",true))ecouter(e.voix);else taire()}
 function aller4(d){var sv=seance();SI=Math.max(0,Math.min(SE.length-1,SI+d));sv.i=SI;lsSet(SKEY,sv);montrer(true);window.scrollTo(0,0);try{$("h4s").focus({preventScroll:true})}catch(x){}}
 /* lecture : fichiers audio du chef choisi, phrase après phrase ; une phrase sans fichier est sautée (silence) */
 var CHEFS={f:"Louise",m:"Gabriel"},AUD=new Audio(),JETON=0;
@@ -506,8 +506,8 @@ $("go4").onclick=function(){aller(4)};
 $("sPrec").onclick=function(){aller4(-1)};
 $("sSuiv").onclick=function(){if(SE[SI].fin){var sv=seance();sv.i=0;sv.coche={};lsSet(SKEY,sv);taire();toast("Bonne semaine !");aller(2);return}aller4(1)};
 $("sLire").onclick=function(){ecouter(SE[SI].voix)};
-$("sAuto").onclick=function(){var on=!lsGet("cookapli.batch.lecture",false);lsSet("cookapli.batch.lecture",on);this.setAttribute("aria-pressed",String(on));if(on)ecouter(SE[SI].voix);else taire()};
-$("sAuto").setAttribute("aria-pressed",String(!!lsGet("cookapli.batch.lecture",false)));
+$("sAuto").onclick=function(){var on=!lsGet("cookapli.batch.lecture",true);lsSet("cookapli.batch.lecture",on);this.setAttribute("aria-pressed",String(on));if(on)ecouter(SE[SI].voix);else taire()};
+$("sAuto").setAttribute("aria-pressed",String(!!lsGet("cookapli.batch.lecture",true)));
 $("sChef").onclick=function(e){var b=e.target.closest("[data-chef]");if(!b)return;try{localStorage.setItem("mr-chef",b.dataset.chef)}catch(x){}majChef()};
 majChef();
 $("sCorps").onchange=function(e){var c=e.target.closest("[data-c]");if(!c)return;var sv=seance();sv.coche=sv.coche||{};sv.coche[c.dataset.c]=c.checked;lsSet(SKEY,sv)};
