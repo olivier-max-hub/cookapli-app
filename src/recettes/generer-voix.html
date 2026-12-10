@@ -93,6 +93,7 @@ iframe{display:none}
 <iframe id="site" title="site" src="index.html?nostats=1"></iframe>
 <script src="chef-video.js"></script>
 <script src="../friscan/data.js"></script>
+<script src="../cookapli/batch-voix.js"></script>
 <script>
 (function () {
 "use strict";
@@ -135,6 +136,11 @@ async function analyser() {
   function ajoute(R) { window.ChefVideo._buildClips(R).forEach(function (c) { phrases[window.ChefVideo._hash(c.text)] = c.text; }); }
   W.recipes.forEach(function (r) { var f = W.fiches[r.slug]; if (!f) return; var R = W.chefRecette(r, f); if (!R.steps.length) return; nbL++; ajoute(R); });
   if (typeof RECETTES !== "undefined") RECETTES.forEach(function (r) { if (r.steps && r.steps.length) { nbR++; ajoute(recetteRapide(r)); } });
+  /* Batch cooking (10/12/2026) : phrases fixes de la séance (cookapli/batch-voix.js) et « jour même » de chaque plat (batch.json) */
+  var nbB = 0;
+  if (window.BATCH_VOIX) Object.keys(BATCH_VOIX).forEach(function (k) { phrases[window.ChefVideo._hash(BATCH_VOIX[k])] = BATCH_VOIX[k]; nbB++; });
+  try { var bj = await fetch("../cookapli/batch.json", { cache: "no-store" }).then(function (r) { return r.json(); });
+    (bj.recettes || []).forEach(function (e) { if (e.fin) { phrases[window.ChefVideo._hash(e.fin)] = e.fin; nbB++; } }); } catch (e) { log("batch.json introuvable : phrases « jour même » du batch non comptées."); }
   var tout = $("tout").checked, google = { f: /Chirp3/i.test(((man.voices || {}).f || {}).id || ""), m: /Chirp3/i.test(((man.voices || {}).m || {}).id || "") };
   todo = [];
   ["f", "m"].forEach(function (ch) {
@@ -145,7 +151,7 @@ async function analyser() {
   });
   var total = Object.keys(phrases).length;
   var car = { f: 0, m: 0 }; todo.forEach(function (x) { car[x.ch] += x.t.length; });
-  $("analyse").innerHTML = nbL + " recettes du Livre et " + nbR + " recettes rapides, " + total.toLocaleString("fr-FR") + " phrases distinctes. <b>" +
+  $("analyse").innerHTML = nbL + " recettes du Livre, " + nbR + " recettes rapides et " + nbB + " phrases du batch, " + total.toLocaleString("fr-FR") + " phrases distinctes. <b>" +
     todo.filter(function (x) { return x.ch === "f"; }).length.toLocaleString("fr-FR") + "</b> à enregistrer pour Louise et <b>" +
     todo.filter(function (x) { return x.ch === "m"; }).length.toLocaleString("fr-FR") + "</b> pour Gabriel, soit <b>" +
     (car.f + car.m).toLocaleString("fr-FR") + " caractères</b> (Louise " + car.f.toLocaleString("fr-FR") + ", Gabriel " + car.m.toLocaleString("fr-FR") +
