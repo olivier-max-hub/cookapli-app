@@ -370,6 +370,8 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 .fing li.ko .m{border:2px solid #c2410c}.fing li.opt .m{border:2px dashed #9fb3b6}
 .fing .t{flex:1;min-width:0}.fing .t em{color:#3d5559;font-size:.9rem}
 .fing .st{flex:none;font-size:.8rem;font-weight:800;text-align:right;max-width:40%}
+.jenai{flex:none;font:inherit;font-size:.8rem;font-weight:800;color:#1f6b3d;background:#e3f4ea;border:1.5px solid #9fd6b3;border-radius:999px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.jenai:active{transform:scale(.96)}.jenai.an{color:#5b6b70;background:#f1f5f6;border-color:#d3e0e3}.jenai.liste{color:#9a4a1c;background:#fff1e8;border-color:#f6c9a8}
 .fing li.ok .st{color:#1f6b3d}.fing li.ko .st{color:#c2410c}
 /* 09/12/2026 : bouton des courses en orange (différent du bouton du chef), avec le nombre d'ingrédients à acheter */
 .fbar .btn.bcourses{background:#c2410c;border-color:#c2410c;color:#fff;line-height:1.1;text-decoration:none}
@@ -866,6 +868,8 @@ function analyseMine(m) {
 /* ---------- liste de courses Cookapli (même site : olivier-max-hub.github.io) ---------- */
 const COURSES_URL = '../cookapli/courses.html';
 const MZ = '../cookapli/mascotte/';
+function surListe(id, src) { let l; try { l = JSON.parse(localStorage.getItem('cookapli.courses') || '[]'); } catch (e) { l = []; }
+  return Array.isArray(l) && l.some(x => !x.done && x.ing === id && (x.src || []).includes(src)); }
 function addToCourses(items, src) {
   let l; try { l = JSON.parse(localStorage.getItem('cookapli.courses') || '[]'); } catch (e) { l = []; }
   if (!Array.isArray(l)) l = [];
