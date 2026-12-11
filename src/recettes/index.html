@@ -278,7 +278,7 @@ body.view-recipe header{display:none}
 .finfo>div{border-radius:14px;padding:8px 4px;text-align:center;background:#e3f6f8;display:flex;flex-direction:column;justify-content:center;min-height:60px}
 .finfo b{font-size:1rem;line-height:1.15;color:#0b4f59;font-weight:900}
 .finfo small{font-size:.75rem;color:#3d5559;font-weight:700;line-height:1.2}
-.finfo .kc{background:#e9f6e2}.finfo .kc b{color:#2b5a1f}.finfo .bu{background:#e3f0ff}.finfo .bu b{color:#1d4f8f}.finfo .niv{background:#f0f3f4}.finfo .niv b{color:#29383b}
+.finfo .kc{background:#e9f6e2}.finfo .kc b{color:#2b5a1f}.finfo .bu{background:#1c5d99}.finfo .bu b,.finfo .bu small{color:#fff}.finfo .niv{background:#f0f3f4}.finfo .niv b{color:#29383b}
 .fbud{margin:-4px 0 0;font-size:.85rem;color:#3d5559;font-weight:600}
 .fdets{display:flex;flex-direction:column;gap:2px}.fdets details{margin:0!important;border:0!important;box-shadow:none!important;background:none!important;padding:0!important}.fdets summary{font-size:.9rem;padding:4px 0;cursor:pointer}
 .fsech{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
@@ -342,7 +342,7 @@ header{border-radius:0 0 24px 24px}
 .grid .card small{font-weight:700;font-size:.82rem}
 .pills{display:flex;gap:4px;flex-wrap:wrap}
 .pill{font-size:.78rem;font-weight:800;border-radius:8px;padding:2px 7px;background:#e3f6f8;color:#0b4f59;white-space:nowrap}
-.pill.kc{background:#e9f6e2;color:#2b5a1f}.pill.bu{background:#e3f0ff;color:#1d4f8f}.pill.df{background:#f0f3f4;color:#29383b}.pill.df.moyen{color:#8a4500}.pill.df.difficile{color:#b3261e}
+.pill.kc{background:#e9f6e2;color:#2b5a1f}.pill.bu{background:#8a5200;color:#fff}.pill.bu1{background:#1c5d99}.pill.bu2{background:#8a5200}.pill.bu3{background:#a3261e}.pill.df{background:#f0f3f4;color:#29383b}.pill.df.moyen{color:#8a4500}.pill.df.difficile{color:#b3261e}
 .picksort,.fnote{font-weight:700;color:#3d5559}
 .eqt{background:#fff!important;border-radius:18px!important;box-shadow:0 2px 8px rgba(15,107,120,.12);color:#1f2a24!important}
 .eqt .ill{width:56px;height:56px;border-radius:50%;background:#e3f6f8;display:grid!important;place-items:center;font-size:1.8rem!important}
@@ -931,7 +931,7 @@ function renderChrono(box){
     var inf=el("div","pills");inf.appendChild(el("span","pill","⏱ "+r.min+" min"));
     if(r.ing&&typeof ING!=="undefined"&&typeof CookBudget!=="undefined"&&CookBudget.kcalFriscan){
       var kf=CookBudget.kcalFriscan(r,ING);if(kf){var dk=el("span","pill kc","≈ "+kf+" kcal");dk.title=AVERT_KCAL;inf.appendChild(dk)}
-      var bf=CookBudget.pret()?CookBudget.recetteFriscan(r,ING):null;if(bf){var db=el("span","pill bu",bf.niv.s);db.title=CookBudget.AVERT;inf.appendChild(db)}}
+      var bf=CookBudget.pret()?CookBudget.recetteFriscan(r,ING):null;if(bf){var db=el("span","pill bu bu"+bf.niv.n,bf.niv.s);db.title=CookBudget.AVERT;inf.appendChild(db)}}
     t.appendChild(inf);a.appendChild(t);g.appendChild(a)});
   box.appendChild(g)}
 function catList(){var list=[],n={};recipes.forEach(function(r){if(!r.cat)return;if(!n[r.cat]){n[r.cat]=0;list.push(r.cat)}n[r.cat]++});

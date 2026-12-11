@@ -57,7 +57,7 @@ h2{margin:0;font-size:1.3rem;font-weight:900;color:var(--deep)}
 .rc b{font-size:1.05rem;line-height:1.2}
 .pills{display:flex;gap:4px;flex-wrap:wrap}
 .pill{font-size:.8rem;font-weight:800;border-radius:8px;padding:2px 7px;background:var(--pale);color:var(--deep)}
-.pill.kc{background:#e9f6e2;color:#2b5a1f}.pill.bu{background:#e3f0ff;color:#1d4f8f}
+.pill.kc{background:#e9f6e2;color:#2b5a1f}.pill.bu{background:#8a5200;color:#fff}.pill.bu1{background:#1c5d99}.pill.bu2{background:#8a5200}.pill.bu3{background:#a3261e}
 .rc .ok{font-size:.85rem;font-weight:800;color:#1f6b3d}
 .rc .ko{font-size:.85rem;font-weight:800;color:#8a4500}
 .vite{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:#fdf3c9;color:#4a3a00;text-decoration:none}
@@ -219,7 +219,7 @@ var FA=window.CookFiltres?CookFiltres.lire():[];
 function okFiltre(r){return !FA.length||!window.CookFiltres||CookFiltres.ok(r,ING,FA)!==false}
 function okR(r){try{return !FA.length||CookFiltres.okTexte(CookFiltres.texteFriscan(r,ING),FA)}catch(e){return true}}
 function pills(r){var kc=0,bu=null;try{kc=CookBudget.kcalFriscan(r,ING)}catch(e){}try{if(CookBudget.pret())bu=CookBudget.recetteFriscan(r,ING)}catch(e){}
-  return (r.min?'<span class="pill">'+r.min+' min</span>':'')+(kc?'<span class="pill kc">≈ '+kc+' kcal</span>':'')+(bu?'<span class="pill bu">'+esc(bu.niv.s)+'</span>':'')+(r.diff?'<span class="pill">'+esc(r.diff)+'</span>':'')}
+  return (r.min?'<span class="pill">'+r.min+' min</span>':'')+(kc?'<span class="pill kc">≈ '+kc+' kcal</span>':'')+(bu?'<span class="pill bu bu'+bu.niv.n+'">'+esc(bu.niv.s)+'</span>':'')+(r.diff?'<span class="pill">'+esc(r.diff)+'</span>':'')}
 function img(r){return r.img?'<img src="'+esc(r.img)+'" alt="" loading="lazy">':'<span class="ph" aria-hidden="true">'+esc(r.e||"🍽️")+'</span>'}
 
 /* ---------- ce soir : planificateur, sinon semaine batch ---------- */

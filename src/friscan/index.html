@@ -352,8 +352,9 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 .finfo>div{border-radius:14px;padding:8px 4px;text-align:center;background:#e3f6f8;display:flex;flex-direction:column;justify-content:center;min-height:60px}
 .finfo b{font-size:1.05rem;line-height:1.15;color:#0b4f59;font-weight:900}
 .finfo small{font-size:.75rem;color:#3d5559;font-weight:700;line-height:1.2}
+.finfo .bu{background:#1c5d99}.finfo .bu b,.finfo .bu small{color:#fff} /* budget sur fond foncé partout (11/12/2026) */
 .finfo .kc{background:#e9f6e2}.finfo .kc b{color:#2b5a1f}
-.finfo .bu{background:#e3f0ff}.finfo .bu b{color:#1d4f8f}
+
 .finfo .ok{background:#e6f5ea}.finfo .ok b{color:#1f6b3d}.finfo .ko{background:#fff1e2}.finfo .ko b{color:#8a4500}
 .fbud{margin:-4px 0 0;font-size:.85rem;color:#3d5559;font-weight:600}
 .fsech{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
@@ -1078,12 +1079,13 @@ function pastillesLivre(m) {
   return h ? `<span class="cinfo">${h}</span>` : '';
 }
 /* pastilles « légères » des miniatures (mêmes que le carrousel de l'accueil) */
-function lite(min, pers, kc, bu) {
+function lite(min, pers, kc, bu, diff) {
   let h = '';
   if (min) h += `<span title="Préparation et cuisson">⏱️ ${min >= 60 ? Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + String(min % 60).padStart(2, '0') : '') : min + ' min'}</span>`;
   if (kc) h += `<span class="kc" title="Calories par personne, estimation indicative sans valeur médicale">≈ ${kc} kcal</span>`;
   if (bu) h += `<span class="bu${bu.niv.n}" title="Budget par personne : ${esc(bu.niv.t)} (estimation à partir de prix moyens)">${bu.niv.s}</span>`;
   if (pers) h += `<span title="Personnes">👤 ${esc(pers)}</span>`;
+  if (diff) h += `<span class="df" title="Difficulté">${esc(diff)}</span>`; /* 11/12/2026 */
   return h ? `<span class="cinfo lite">${h}</span>` : '';
 }
 function liteRapide(r) {
@@ -1092,7 +1094,7 @@ function liteRapide(r) {
 }
 function liteLivre(m) {
   const kc = m.f && window.CookCalc ? CookCalc.kcal(m.f) : null, bu = m.f && window.CookCalc ? CookCalc.budget(m.f, t => guessIng(t)) : null;
-  return lite(m.tot, vide(m.pers), kc, bu);
+  return lite(m.tot, vide(m.pers), kc, bu, (m.diff || '').trim());
 }
 const tagCompte = a => a.missing.length ? `<span class="tag ko">Il manque ${a.missing.length} ingrédient${a.missing.length > 1 ? 's' : ''}</span>` : '<span class="tag ok">✓ Tu as tout</span>';
 /* miniature d'une recette rapide ou d'une recette du Livre : même présentation partout (Max 30 min, Recettes) */
@@ -1120,7 +1122,7 @@ function budgetPill(r, n) {
   if (!b) return '';
   return `<div class="rpill bu bu${b.niv.n}" title="${esc(CookBudget.AVERT)}"><small>Budget / personne</small><b>${b.niv.s} · ${b.niv.t}</b><span class="butot">Pour ${n} personne${n > 1 ? 's' : ''} : ${CookBudget.fourchette(b.pp * n)}</span><span class="busrc">Estimation indicative · prix moyens Open Prices (Open Food Facts)</span></div>`;
 }
-if (window.CookBudget) CookBudget.charger().then(d => { if (!d) return; if (location.hash === '#chrono') renderChrono(); });
+if (window.CookBudget) CookBudget.charger().then(d => { if (!d) return; if (location.hash === '#chrono') renderChrono(); else if (!$('#v-rec').hidden) renderRecipes(); }); /* budget aussi sur Possibles / Presque prêtes (11/12/2026) */
 const persK = r => (persSel[r.id] || r.pers) / r.pers;
 const CART_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>';
 
