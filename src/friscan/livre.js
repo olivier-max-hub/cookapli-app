@@ -74,7 +74,7 @@ function lineIng(t) {
   return id ? { id } : { unk: 1 };
 }
 /* à changer quand le référentiel change : les recettes du Livre sont alors relues */
-const MINE_V = 48; /* 48 : ingrédients écrits en gras dans le Doc comptés (09/12/2026) */ /* 47 : pâte sablée séparée de la brisée (07/12/2026) */ /* 46 : titres de partie ignorés, darnes de saumon (07/12/2026) */ /* 45 : vin rouge séparé de l'alcool (07/12/2026) */ /* 44 : châtaigne, coing, kaki, physalis, crosnes, salsifis (05/12/2026) */ /* 38 : préparation, cuisson, difficulté et lignes d’ingrédients gardées pour les pastilles */
+const MINE_V = 49; /* 49 : ligne de chaque ingrédient gardée (calories et budget de l'accueil, 11/12/2026) */ /* 48 : ingrédients écrits en gras dans le Doc comptés (09/12/2026) */ /* 47 : pâte sablée séparée de la brisée (07/12/2026) */ /* 46 : titres de partie ignorés, darnes de saumon (07/12/2026) */ /* 45 : vin rouge séparé de l'alcool (07/12/2026) */ /* 44 : châtaigne, coing, kaki, physalis, crosnes, salsifis (05/12/2026) */ /* 38 : préparation, cuisson, difficulté et lignes d’ingrédients gardées pour les pastilles */
 
 /* lit le Livre (Sheet + fiches) ; garde la liste sur le téléphone ; prévient les pages (événement « cookapli-livre ») */
 let enCours = null;
@@ -93,13 +93,13 @@ function charger(force) {
       cur = (row[1] || '').trim() || cur;
       const slug = slugify(name), fi = fiches[slug];
       if (!fi || !fi.ing) continue;
-      const ings = new Set(); let unk = 0;
+      const ings = new Set(), iq = {}; let unk = 0;
       /* une ligne « titre » qui commence par une quantité est en fait un ingrédient (gras dans le Doc) — 09/12/2026 */
-      for (const l of fi.ing) { if (l.l && (/:\s*$/.test(l.t || '') || !/^\s*(?:\d|[½¼¾⅓⅔]|une?\s|environ\s)/i.test(l.t || ''))) continue; const r = lineIng(l.t || ''); if (r.id) ings.add(r.id); else if (r.unk) unk++; }
+      for (const l of fi.ing) { if (l.l && (/:\s*$/.test(l.t || '') || !/^\s*(?:\d|[½¼¾⅓⅔]|une?\s|environ\s)/i.test(l.t || ''))) continue; const r = lineIng(l.t || ''); if (r.id) { ings.add(r.id); if (!(r.id in iq)) iq[r.id] = l.t || ''; } else if (r.unk) unk++; }
       if (!ings.size) continue;
       const min = parseInt((fi.cuisson || '').replace(/h/, '*60+'), 10);
       const fm = fi.m || {}, tp = /^[\s\-–—]*$/.test(fm.prep || '') ? null : dureeMin(fm.prep), tc = dureeMin(fm.cuisson);
-      out.push({ n: name, cat: cur, veg: /vegetarien|vegan/.test(slugify(cur + ' ' + (row[3] || '') + ' ' + name)), vegan: /(^|-)vegan(-|$)/.test(slugify((row[3] || '') + ' ' + name)), type: (row[3] || '').trim(), slug, img: imgCol(row), ia: iaCol(row), cuisson: fi.cuisson || '', min: isNaN(min) ? 0 : min, tot: tp == null || tc == null ? null : tp + tc, pers: (fm.pers || '').trim(), ings: [...ings], unk, prep: fm.prep || '', cuis: fm.cuisson || '', diff: (fm.diff || '').trim(), f: { ing: fi.ing.map(x => ({ t: x.t, l: x.l })), m: { pers: fm.pers }, pers: fi.pers, r: fi.r } });
+      out.push({ n: name, cat: cur, veg: /vegetarien|vegan/.test(slugify(cur + ' ' + (row[3] || '') + ' ' + name)), vegan: /(^|-)vegan(-|$)/.test(slugify((row[3] || '') + ' ' + name)), type: (row[3] || '').trim(), slug, img: imgCol(row), ia: iaCol(row), cuisson: fi.cuisson || '', min: isNaN(min) ? 0 : min, tot: tp == null || tc == null ? null : tp + tc, pers: (fm.pers || '').trim(), ings: [...ings], iq, unk, prep: fm.prep || '', cuis: fm.cuisson || '', diff: (fm.diff || '').trim(), f: { ing: fi.ing.map(x => ({ t: x.t, l: x.l })), m: { pers: fm.pers }, pers: fi.pers, r: fi.r } });
     }
     if (!out.length) throw new Error('Livre vide');
     const avant = old ? JSON.stringify(old.list) : '';
@@ -117,7 +117,7 @@ function liste() { const o = lire(); return o && Array.isArray(o.list) ? o.list 
 const estPrep = m => /preparation/.test(norm(m.cat || ''));
 function recette(m) {
   return { id: m.slug, n: m.n, e: '🍽️', cat: m.cat, min: m.tot, pers: parseInt(m.pers, 10) || 0, ok: 1, ia: m.ia ? 1 : 0, livre: 1,
-    img: m.img ? '../recettes/' + encodeURI(m.img) : '', url: '../recettes/#' + m.slug, veg: m.veg, ing: (m.ings || []).map(i => [i, '']), unk: m.unk || 0 }; /* unk : ingrédients non reconnus, comptés comme manquants (11/12/2026) */
+    img: m.img ? '../recettes/' + encodeURI(m.img) : '', url: '../recettes/#' + m.slug, veg: m.veg, ing: (m.ings || []).map(i => [i, (m.iq || {})[i] || '']), unk: m.unk || 0, diff: m.diff || '' }; /* iq : ligne de la fiche, pour les calories et le budget (11/12/2026) */ /* unk : ingrédients non reconnus, comptés comme manquants (11/12/2026) */
 }
 function recettes() { return liste().filter(m => !estPrep(m)).map(recette); }
 /* une ancienne recette intégrée (id de data.js) ou une fiche (slug) -> adresse de la fiche du Livre */

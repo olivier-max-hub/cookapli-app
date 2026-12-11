@@ -71,6 +71,7 @@ h2{margin:0;font-size:1.3rem;font-weight:900;color:var(--deep)}
 /* 11/12/2026 : titres du Livre plus longs -> titre sous la photo (plus de bandeau sur l'image), 2 lignes max */
 .sais{display:block;border-radius:18px;overflow:hidden;text-decoration:none;background:#fff;box-shadow:var(--sh)}
 .sais img{width:100%;height:96px;object-fit:cover;display:block;background:var(--pale)}
+.sais .pills{margin:-4px 10px 10px}
 .sais b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink);font-size:.9rem;line-height:1.25;margin:8px 10px 10px}
 .vide2{padding:14px;color:var(--mute);font-weight:700}
 .bienv{padding:16px;display:flex;flex-direction:column;gap:10px;border:2px solid var(--acc)}
@@ -158,7 +159,7 @@ footer a{font-weight:800}
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="../friscan/data.js?v=28"></script>
-<script src="../friscan/livre.js?v=2"></script>
+<script src="../friscan/livre.js?v=3"></script>
 <script src="budget.js?v=3"></script>
 <script src="filtres.js?v=3"></script>
 <script src="accueil.js?v=18"></script>
@@ -218,7 +219,7 @@ var FA=window.CookFiltres?CookFiltres.lire():[];
 function okFiltre(r){return !FA.length||!window.CookFiltres||CookFiltres.ok(r,ING,FA)!==false}
 function okR(r){try{return !FA.length||CookFiltres.okTexte(CookFiltres.texteFriscan(r,ING),FA)}catch(e){return true}}
 function pills(r){var kc=0,bu=null;try{kc=CookBudget.kcalFriscan(r,ING)}catch(e){}try{if(CookBudget.pret())bu=CookBudget.recetteFriscan(r,ING)}catch(e){}
-  return (r.min?'<span class="pill">'+r.min+' min</span>':'')+(kc?'<span class="pill kc">≈ '+kc+' kcal</span>':'')+(bu?'<span class="pill bu">'+esc(bu.niv.s)+'</span>':'')}
+  return (r.min?'<span class="pill">'+r.min+' min</span>':'')+(kc?'<span class="pill kc">≈ '+kc+' kcal</span>':'')+(bu?'<span class="pill bu">'+esc(bu.niv.s)+'</span>':'')+(r.diff?'<span class="pill">'+esc(r.diff)+'</span>':'')}
 function img(r){return r.img?'<img src="'+esc(r.img)+'" alt="" loading="lazy">':'<span class="ph" aria-hidden="true">'+esc(r.e||"🍽️")+'</span>'}
 
 /* ---------- ce soir : planificateur, sinon semaine batch ---------- */
@@ -284,7 +285,7 @@ function dessinerSaison(){if(!HAS)return;var S=window.CookSaison;
   var KEY="cookapli.onglets.saison",mem=lg(KEY,null),jourCle=now.toDateString(),choix;
   if(mem&&mem.d===jourCle)choix=mem.ids.map(function(id){return L.filter(function(r){return r.id===id})[0]}).filter(Boolean);
   if(!choix||choix.length<2){choix=melange(L.slice()).slice(0,2);ls(KEY,{d:jourCle,ids:choix.map(function(r){return r.id})})}
-  $("sais").innerHTML=choix.map(function(r){return '<a class="sais" href="'+esc(r.url)+'"><img src="'+esc(r.img)+'" alt="" loading="lazy"><b>'+esc(r.n)+'</b></a>'}).join("")||'<p class="vide2">Les idées de saison arrivent bientôt.</p>'}
+  $("sais").innerHTML=choix.map(function(r){return '<a class="sais" href="'+esc(r.url)+'"><img src="'+esc(r.img)+'" alt="" loading="lazy"><b>'+esc(r.n)+'</b><span class="pills">'+pills(r)+'</span></a>'}).join("")||'<p class="vide2">Les idées de saison arrivent bientôt.</p>'}
 
 
 dessinerSoir();dessinerPoss();dessinerSaison();dessinerRacc();
@@ -310,7 +311,7 @@ window.cookGuess=window.cookGuess||function(t){if(!HAS)return null;var x=nrm(t),
 function montrerMicro(){if(!document.documentElement.classList.contains("voix-mobile"))return;var m=$("micv");
   if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices)navigator.mediaDevices.enumerateDevices().then(function(d){m.hidden=!d.some(function(x){return x.kind==="audioinput"})}).catch(function(){m.hidden=false});else m.hidden=false}
 setTimeout(montrerMicro,300);
-if(window.CookBudget)CookBudget.charger().then(function(){dessinerPoss()}).catch(function(){});
+if(window.CookBudget)CookBudget.charger().then(function(){dessinerPoss();dessinerSaison()}).catch(function(){});
 })();
 </script>
 <script src="../friscan/voix.js?v=8"></script>
