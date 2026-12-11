@@ -503,7 +503,8 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 </div>
 <div id="toast" role="status" aria-live="polite"><span id="toastTxt"></span><button id="toastUndo" hidden>Annuler</button></div>
 
-<script src="data.js?v=27"></script>
+<script src="data.js?v=28"></script>
+<script src="livre.js?v=1"></script>
 <script src="qte.js?v=2"></script>
 <script src="../cookapli/budget.js?v=3"></script>
 <script src="../cookapli/filtres.js?v=3"></script>
@@ -586,23 +587,8 @@ function icsFor(list) {
 }
 
 /* ---------- reconnaissance d'un produit -> ingrédient ---------- */
-function guessIng(name, tags) {
-  const txt = norm(name);
-  /* début de mot ; un mot-clé terminé par une espace doit être un mot entier */
-  const hit = k => txt.includes(' ' + norm(k).trim() + (k.endsWith(' ') ? ' ' : ''));
-  let best = null, bi = 1e9, bl = 0;
-  for (const [id, d] of Object.entries(ING))
-    for (const k of d.k) {
-      const pat = ' ' + norm(k).trim() + (k.endsWith(' ') ? ' ' : '');
-      const i = txt.indexOf(pat);
-      if (i >= 0 && (i < bi || (i === bi && pat.length > bl))) { best = id; bi = i; bl = pat.length; }
-    }
-  if (best) return best;
-  const t = (tags || []).map(x => x.toLowerCase());
-  for (const [id, d] of Object.entries(ING))
-    if (d.t.some(x => t.includes(x))) return id;
-  return null;
-}
+/* reconnaissance d'un produit -> ingrédient : livre.js (même règle pour les produits scannés et les fiches du Livre) */
+const guessIng = (name, tags) => CookLivre.guessIng(name, tags);
 function addItem(o) {
   fridge.unshift({ uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...o, added: Date.now() });
   save(); renderAll();
@@ -918,18 +904,7 @@ function recCard(r, a) {
 }
 /* ---------- Max 30 min : recettes rapides validées + recettes du Livre prêtes en 30 min (préparation + cuisson) ---------- */
 /* « 1 h 20 » → 80, « 20 à 25 min » → 25 (la plus longue), « 1 h 15 + 10 min » → 85, « 0 » ou « Sans cuisson » → 0, illisible → null */
-function dureeMin(v) {
-  const n = norm(v).trim();
-  if (!n || /^(sans cuisson|0( min| mn)?)$/.test(n)) return 0;
-  let tot = 0, ok = false;
-  String(v).split('+').forEach(p => {
-    p = norm(p).replace(/(\d+) (?:a|ou) (\d+)/g, '$2');
-    let m = p.match(/(\d+) h(?:eures?)?(?: (\d+))?/);
-    if (m) { tot += m[1] * 60 + (+m[2] || 0); ok = true; return; }
-    m = p.match(/(\d+)/); if (m) { tot += +m[1]; ok = true; }
-  });
-  return ok ? tot : null;
-}
+const dureeMin = CookLivre.dureeMin;
 /* 09/12/2026 : ordre d'un repas (apéritif, entrée, plat, accompagnement, dessert, biscuits, préparations) ; tri stable */
 const rangRepas = c => { c = norm(c || ''); return /aper[oi]/.test(c) ? 0 : /entree/.test(c) ? 1 : /plat/.test(c) ? 2 : /accompagn/.test(c) ? 3 : /dessert/.test(c) ? 4 : /biscuit/.test(c) ? 5 : /salee/.test(c) ? 6 : /sucree/.test(c) ? 7 : 8; };
 const mineChrono = m => m.tot != null && m.tot <= 30 && !/preparation/.test(norm(m.cat));
@@ -948,8 +923,7 @@ const noteBudget = () => PETIT_BUDGET ? '<p class="note">💶 Petit budget : de 
 const noteFiltres = () => FA.length ? `<p class="note fnote">🥗 Recettes ${esc(CookFiltres.libelle(FA))} · <a href="../cookapli/perso.html">modifier</a></p>` : '';
 function renderChrono() {
   const qc = norm($('#qc').value).trim();
-  const list = RECETTES.filter(r => r.ok && r.min <= 30 && okR(r) && (!qc || norm(r.n).includes(qc))).map(r => ({ r, min: r.min, n: r.n }))
-    .concat(mine.list.filter(m => mineChrono(m) && okM(m) && (!qc || norm(m.n).includes(qc))).map(m => ({ m, min: m.tot, n: m.n })))
+  const list = mine.list.filter(m => mineChrono(m) && okM(m) && (!qc || norm(m.n).includes(qc))).map(m => ({ m, min: m.tot, n: m.n }))
     .sort((x, y) => x.min - y.min || x.n.localeCompare(y.n, 'fr'));
   if (PETIT_BUDGET) { list.forEach(x => { x.pp = x.m ? ppM(x.m) : ppR(x.r); }); list.sort((x, y) => x.pp - y.pp || x.min - y.min); }
   /* recettes de saison d'abord */
@@ -972,7 +946,6 @@ let onlyMine = false;
 function renderRecipes() {
   const q = norm($('#q').value).trim();
   let list = [];
-  if (!onlyMine) list = RECETTES.filter(okR).map(r => ({ cat: r.cat, a: analyse(r), min: r.min, pp: PETIT_BUDGET ? ppR(r) : 0, txt: r.n + ' ' + r.ing.map(i => ING[i[0]].n).join(' '), html: a => `<div class="cwrap">${carteRapide(r, tags(a))}${missBtn(a, 'r:' + r.id)}</div>` }));
   list = list.concat(mine.list.filter(okM).map(m => ({ cat: m.cat, a: analyseMine(m), min: m.min || 45, pp: PETIT_BUDGET ? ppM(m) : 0, txt: m.n + ' ' + m.cat + ' ' + m.ings.map(i => ING[i].n).join(' '), html: a => `<div class="cwrap">${carteLivre(m, tags(a, true) + (a.unk ? `<small class="unk">${a.unk} ingrédient${a.unk > 1 ? 's' : ''} non reconnu${a.unk > 1 ? 's' : ''} : vérifie la fiche</small>` : ''))}${missBtn(a, 'm:' + m.slug)}</div>`, mine: 1 })));
   if (q) list = list.filter(x => norm(x.txt).includes(q));
   const gap = x => x.a.missing.length + x.a.unk;
@@ -1004,9 +977,6 @@ function renderRecipes() {
   nbPage = list.length; updateSub();
 }
 function missingOf(key) {
-  if (key.startsWith('r:')) { const r = RECETTES.find(x => x.id === key.slice(2)); if (!r) return null; const a = analyse(r);
-    /* en quantité insuffisante : seulement ce qui manque part dans la liste de courses */
-    return { src: r.n, items: a.missing.map(id => { const x = r.ing.find(y => y[0] === id); return { id, qty: a.manque[id] ? qteTxt(a.manque[id]) : x && x[1] ? qtyScale(x[1], persK(r)) : '' }; }) }; }
   const m = mine.list.find(x => x.slug === key.slice(2)); if (!m) return null;
   return { src: m.n, items: analyseMine(m).missing.map(id => ({ id, qty: '' })) };
 }
@@ -1029,72 +999,17 @@ $('#filters').addEventListener('click', e => {
 
 /* ---------- « Mes recettes » : liste Google Sheets + fiches ---------- */
 /* la photo est la cellule « images/… .jpg » (sa colonne peut bouger) ; la mention IA est « IA » ou « RL / IA » */
-const imgCol = r => (r.slice(5).find(x => /\.(jpe?g|png|webp|gif)\s*$/i.test(x || '')) || '').trim();
-const iaCol = r => { const x = r.slice(5).find(v => /^\s*(rl\s*\/\s*ia|ia)\s*$/i.test(v || '')); return x ? (/rl/i.test(x) ? 'rl' : 'ia') : ''; };
-
+/* lecture du Livre (CSV + fiches, ingrédients reconnus) : ../friscan/livre.js, partagé avec l'accueil (11/12/2026) */
+const slugify = CookLivre.slugify;
 let mine = { list: store.get('mine', { list: [] }).list || [], state: '' };
-function csvRows(t) {
-  const rows = []; let r = [], f = '', q = false;
-  for (let i = 0; i < t.length; i++) {
-    const c = t[i];
-    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
-    else if (c === '"') q = true;
-    else if (c === ',') { r.push(f); f = ''; }
-    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; r.push(f); f = ''; rows.push(r); r = []; }
-    else f += c;
-  }
-  if (f !== '' || r.length) { r.push(f); rows.push(r); }
-  return rows;
-}
-const slugify = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-/* une ligne d'ingrédient -> identifiant Friscan (ou null) */
-const VERBES = /^(pelez|pelez|coupez|versez|ajoutez|faites|dans|baissez|epluchez|mettre|mettez|laver|lavez|couper|emincer|emincez|ajouter|verifier|portez|laissez|servez|bout|passer|remettre|blanchir|verser|melanger|melangez|prechauffer|prechauffez|faire|cuire|reserver)( |$)/;
-const EAU = /^(\d+|cl|ml|l|g|gr|litre|litres|de|d|du|eau|froide|chaude|tiede|bouillante|un|une|peu|verre|verres|bol)$/;
-function lineIng(t) {
-  const n = norm(t).trim();
-  if (!n || /inserez/.test(n)) return { skip: 1 };
-  /* 07/12/2026 : titres de partie (« Pour la sauce : ») et ustensiles ne sont pas des ingrédients manquants */
-  if (/:\s*$/.test(t) || /(^| )(ficelle|cure dents?|glacons?|colorant)( |$)/.test(n)) return { skip: 1 };
-  const w = n.split(' ');
-  if (w.length > 16 || VERBES.test(n)) return { skip: 1 };          /* phrase d'explication */
-  if (/^moule (a|de|en) /.test(n) || /facultati|falcultati|optionnel|pour servir/.test(n) || /( |^)deco(ration)?( |$)/.test(n)) return { skip: 1 };
-  /* bouquet garni et eau du robinet : jamais comptés comme ingrédients manquants (10/12/2026 : règle de l'eau commune, estEau dans data.js) */
-  if (/bouquet garni/.test(n) || estEau(t)) return { skip: 1 };
-  /* « 1 c. à café de cannelle » : la cuillère à café ne doit pas être prise pour du café */
-  const id = guessIng(t.replace(/(cuill?[eè]res?|c\.)\s*(à|a|de)\s*(caf[eé]|th[eé]|c\b\.?)/gi, ' '), []);
-  return id ? { id } : { unk: 1 };
-}
-/* à changer quand le référentiel change : les recettes du Livre sont alors relues */
-const MINE_V = 48; /* 48 : ingrédients écrits en gras dans le Doc comptés (09/12/2026) */ /* 47 : pâte sablée séparée de la brisée (07/12/2026) */ /* 46 : titres de partie ignorés, darnes de saumon (07/12/2026) */ /* 45 : vin rouge séparé de l'alcool (07/12/2026) */ /* 44 : châtaigne, coing, kaki, physalis, crosnes, salsifis (05/12/2026) */ /* 38 : préparation, cuisson, difficulté et lignes d’ingrédients gardées pour les pastilles */
-/* appli : fiches à jour arrivées après la copie gardée sur le téléphone → recettes du Livre relues (09/12/2026) */
-addEventListener('cookapli-fiches', () => { loadMine(true); });
+/* 11/12/2026 : lecture du Livre partagée avec l'accueil (livre.js) ; les fiches mises à jour relisent le Livre */
+addEventListener('cookapli-livre', () => { mine = { list: CookLivre.liste(), state: '' }; if (!$('#v-rec').hidden) renderRecipes(); if (!$('#v-chrono').hidden) renderChrono(); updateSub(); });
 async function loadMine(force) {
   const old = store.get('mine', null);
-  if (!force && old && old.v === MINE_V && Date.now() - old.t < 6 * 3600e3) return;
-  if (!MES_RECETTES.csv) return;
+  if (!force && old && old.v === CookLivre.MINE_V && Date.now() - old.t < 6 * 3600e3) return;
   mine.state = mine.list.length ? '' : '📖 Chargement du « Livre de recettes »…'; if (!$('#v-rec').hidden) renderRecipes();
-  try {
-    const [csvT, fj] = await Promise.all([
-      fetch(MES_RECETTES.csv + '&t=' + Date.now()).then(r => { if (!r.ok) throw 0; return r.text(); }),
-      fetch(MES_RECETTES.fiches + '?all=1').then(r => { if (!r.ok) throw 0; return r.json(); })
-    ]);
-    const fiches = (fj && fj.fiches) || {}; const out = []; let cur = '';
-    for (const row of csvRows(csvT).slice(5)) {
-      const name = (row[2] || '').trim(); if (!name) continue;
-      cur = (row[1] || '').trim() || cur;
-      const slug = slugify(name), fi = fiches[slug];
-      if (!fi || !fi.ing) continue;
-      const ings = new Set(); let unk = 0;
-      /* une ligne « titre » qui commence par une quantité est en fait un ingrédient (gras dans le Doc) — 09/12/2026 */
-      for (const l of fi.ing) { if (l.l && (/:\s*$/.test(l.t || '') || !/^\s*(?:\d|[½¼¾⅓⅔]|une?\s|environ\s)/i.test(l.t || ''))) continue; const r = lineIng(l.t || ''); if (r.id) ings.add(r.id); else if (r.unk) unk++; }
-      if (!ings.size) continue;
-      const min = parseInt((fi.cuisson || '').replace(/h/, '*60+'), 10);
-      const fm = fi.m || {}, tp = /^[\s\-–—]*$/.test(fm.prep || '') ? null : dureeMin(fm.prep), tc = dureeMin(fm.cuisson);
-      out.push({ n: name, cat: cur, veg: /vegetarien|vegan/.test(slugify(cur + ' ' + (row[3] || '') + ' ' + name)), vegan: /(^|-)vegan(-|$)/.test(slugify((row[3] || '') + ' ' + name)), type: (row[3] || '').trim(), slug, img: imgCol(row), ia: iaCol(row), cuisson: fi.cuisson || '', min: isNaN(min) ? 0 : min, tot: tp == null || tc == null ? null : tp + tc, pers: (fm.pers || '').trim(), ings: [...ings], unk, prep: fm.prep || '', cuis: fm.cuisson || '', diff: (fm.diff || '').trim(), f: { ing: fi.ing.map(x => ({ t: x.t, l: x.l })), m: { pers: fm.pers }, pers: fi.pers, r: fi.r } });
-    }
-    if (!out.length) throw 0;
-    mine = { list: out, state: '' }; store.set('mine', { list: out, t: Date.now(), v: MINE_V });
-  } catch (e) {
+  try { mine = { list: await CookLivre.charger(force), state: '' }; }
+  catch (e) {
     mine.state = mine.list.length ? '📖 « Livre de recettes » : hors connexion, dernière version enregistrée.' : '📖 « Mes recettes » n’a pas pu être chargé (connexion ?).';
   }
   if (!$('#v-rec').hidden) renderRecipes();
@@ -1201,106 +1116,10 @@ function budgetPill(r, n) {
   if (!b) return '';
   return `<div class="rpill bu bu${b.niv.n}" title="${esc(CookBudget.AVERT)}"><small>Budget / personne</small><b>${b.niv.s} · ${b.niv.t}</b><span class="butot">Pour ${n} personne${n > 1 ? 's' : ''} : ${CookBudget.fourchette(b.pp * n)}</span><span class="busrc">Estimation indicative · prix moyens Open Prices (Open Food Facts)</span></div>`;
 }
-if (window.CookBudget) CookBudget.charger().then(d => { if (!d) return; if (location.hash.startsWith('#r-')) renderRecipe(location.hash.slice(3), true, true); else if (location.hash === '#chrono') renderChrono(); });
+if (window.CookBudget) CookBudget.charger().then(d => { if (!d) return; if (location.hash === '#chrono') renderChrono(); });
 const persK = r => (persSel[r.id] || r.pers) / r.pers;
 const CART_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>';
-function renderRecipe(id, silent, keepScroll) {
-  const r = RECETTES.find(x => x.id === id); const v = $('#v-recette');
-  if (!r) { location.hash = lastRec; return; }
-  const a = analyse(r); const [c1, c2] = CATS[r.cat];
-  const n = persSel[r.id] || r.pers, k = n / r.pers;
-  const fromFridge = r.ing.filter(x => inFridge(x[0]));
-  /* placard avec une quantité connue : on la déduit aussi (29/11) */
-  const fromPl = r.ing.filter(x => !inFridge(x[0]) && placard.includes(x[0]) && plQte[x[0]] && qteBesoin(x[1], x[0], 1));
-  /* 06/12/2026 — fiche recette « piste 3 » : grande photo, infos clés en tuiles, portions à côté des ingrédients,
-     chaque ingrédient marqué « en réserve » ou « à acheter », barre fixe « aux courses » + « Mode cuisine ». */
-  const kcal = window.CookBudget && CookBudget.kcalFriscan ? CookBudget.kcalFriscan(r, ING) : 0;
-  const bud = window.CookBudget && CookBudget.pret() ? CookBudget.recetteFriscan(r, ING) : null;
-  const backHref = fromChrono ? '#chrono' : lastRec, backTxt = fromChrono ? 'Max 30 min' : ({ '#presque': 'Presque prêtes', '#recettes': 'Recettes' }[lastRec] || 'Recettes possibles');
-  v.innerHTML = `
-    <div class="fhero${r.img ? '' : ' ill'}"${r.img ? '' : ` style="background:linear-gradient(135deg,${c1},${c2})"`}>
-      ${r.img ? `<img class="rphoto" src="${esc(r.img)}" alt="${esc(r.n)}" width="720" height="720">` : `<span class="fill" aria-hidden="true">${r.e}</span>`}
-      <a class="fback" href="${backHref}" aria-label="Retour : ${esc(backTxt)}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
-      ${isVeg(r) ? (isVegan(r) ? '<span class="vegstamp vegan">Vegan</span>' : '<span class="vegstamp">Végétarien</span>') : ''}${r.ia ? `<button type="button" class="iaq" id="iaq" aria-expanded="false" aria-controls="iab">image IA?</button><p class="iabulle" id="iab" hidden>${IA_TXT}</p>` : ''}
-    </div>
-    <div class="fsheet">
-      <h2 class="ftitle">${esc(r.n)}</h2>
-      <div class="ftags"><span class="ftag">${esc(r.cat)}</span>${r.min <= 30 ? '<span class="ftag o">Max 30 min</span>' : ''}</div>
-      ${window.CookFiltres && CookFiltres.oeufsCrus(r.n, r.crus) ? `<p class="note fcrus">${esc(CookFiltres.AVERT_CRUS)}</p>` : ''}
-      ${FA.length && !okR(r) ? `<p class="note fwarn">⚠️ Cette recette ne respecte pas tes préférences : ${esc(CookFiltres.libelle(CookFiltres.raisons(CookFiltres.texteFriscan(r, ING), FA)))}.</p>` : ''}
-      <div class="finfo">
-        <div><b>${r.min} min</b><small>temps</small></div>
-        <div class="kc" title="Estimation indicative, sans valeur médicale"><b>${kcal ? '≈ ' + kcal : '—'}</b><small>kcal / pers.</small></div>
-        <div class="bu"${bud ? ` title="${esc(CookBudget.AVERT)}"` : ''}><b>${bud ? CookBudget.euros(bud.pp) : '—'}</b><small>${bud ? esc(bud.niv.s) + ' · par pers.' : 'par pers.'}</small></div>
-        <div class="${a.missing.length ? 'ko' : 'ok'}"><b>${a.okCount} / ${a.total}</b><small>en réserve</small></div>
-      </div>
-      ${bud ? `<p class="fbud">Pour ${n} personne${n > 1 ? 's' : ''} : ${CookBudget.fourchette(bud.pp * n)} · estimation à partir de prix moyens (Open Food Facts)</p>` : ''}
-      <div class="fsech"><h3>Ingrédients</h3><div class="pers"><button type="button" class="persbtn" data-pers="-1" aria-label="Une personne de moins"${n <= 1 ? ' disabled' : ''}>−</button><b aria-live="polite">${n} pers.</b><button type="button" class="persbtn" data-pers="1" aria-label="Une personne de plus"${n >= 30 ? ' disabled' : ''}>+</button></div></div>
-      <ul class="fing">${r.ing.map(([i, qty, opt, lbl]) => {
-        const mq = !opt && a.manque[i], h = have(i) && !mq, cls = h ? 'ok' : (opt ? 'opt' : 'ko');
-        return `<li class="${cls}"><span class="m" aria-hidden="true"></span><span class="t">${qty ? esc(qtyScale(qty, k)) + ' ' : ''}${esc(lbl || ING[i].n)}${opt ? ' <em>(facultatif)</em>' : ''}</span><span class="st">${h ? 'en réserve' : mq ? 'il en manque ' + esc(qteTxt(mq)) : opt ? '' : 'à acheter'}</span></li>`;
-      }).join('')}</ul>
-      <div id="planBox"></div>
-      ${k !== 1 ? `<p class="persnote">Quantités calculées pour ${n} personne${n > 1 ? 's' : ''}. Les quantités écrites dans les étapes restent celles de la recette d’origine (${r.pers} personne${r.pers > 1 ? 's' : ''}).</p>` : ''}
-      <div class="fsech"><h3>Préparation</h3></div>
-      <button type="button" class="fchef" id="chefCard"><span class="fc-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="fc-t"><b>Cuisine avec Louise ou Gabriel</b><small>Ils te lisent chaque étape à voix haute</small></span></button>
-      <div class="rsteps">${r.steps.map((s, n) => `<div class="rstep"><span class="rnum">${n + 1}</span><p>${esc(s)}</p></div>`).join('')}</div>
-      <div id="batchInfo"></div>
-      ${fromFridge.length || fromPl.length ? `<div class="card mzcard"><img class="mzgoute" src="${MZ}goute.webp" alt="" width="264" height="502"><h3>Bon appétit !</h3><p class="note">Une fois le plat préparé, retire de tes réserves les produits utilisés : ${esc(fromFridge.concat(fromPl).map(x => ING[x[0]].n.toLowerCase()).join(', '))}. Les quantités connues sont déduites.</p><div><button class="btn" id="cooked">🍽️ J’ai cuisiné ça</button></div></div>` : ''}
-    </div>
-    <div class="fbar">${a.missing.length ? `<button class="btn bcourses" type="button" id="toCourses">${CART_SVG}<span>Ajouter à ma liste</span><span class="nb">${a.missing.length}</span></button>` : `<a class="btn bcourses" href="${COURSES_URL}">${CART_SVG}<span>Ma liste de courses</span></a>`}<button type="button" class="btn" id="chefBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Avec un chef</button></div>`;
-  if (window.CookBatch) CookBatch.monter($('#batchInfo'), r.n);
-  const iq = $('#iaq');
-  if (iq) iq.onclick = e => { e.stopPropagation(); const b = $('#iab'); b.hidden = !b.hidden; iq.setAttribute('aria-expanded', !b.hidden); };
-  v.querySelectorAll('[data-pers]').forEach(bt => bt.onclick = () => { persSel[r.id] = Math.min(30, Math.max(1, n + +bt.dataset.pers)); renderRecipe(id, true, true); });
-  /* bouton orange : ajoute d'un coup ce qui manque ; ensuite il mène à la liste */
-  const tc = $('#toCourses');
-  if (tc) tc.onclick = () => {
-    if (tc.classList.contains('ok')) { location.href = COURSES_URL; return; }
-    const x = missingOf('r:' + r.id); addToCourses(x.items, x.src); tc.classList.add('ok'); tc.innerHTML = '<span>✓ Voir ma liste</span>'; };
-  /* planificateur (option Cookapli+) */
-  if (window.CookPlanif) { const bp = CookPlanif.bouton({ k: 'r', id: r.id, n: r.n, cat: r.cat }); if (bp) $('#planBox').appendChild(bp); }
-  /* 03/12/2026 — « Voir la recette avec un chef » : même lecteur que le Livre (Louise ou Gabriel). Sans voix enregistrée, c'est la voix de l'appareil qui lit. */
-  const chb = $('#chefBtn'), chc = $('#chefCard');
-  if (chc) chc.onclick = () => chb && chb.click();
-  if (chb) chb.onclick = () => {
-    const R = { name: r.n, cat: r.cat, type: '', notes: [], steps: r.steps.slice(), img: r.img || '', emoji: r.e || '',
-      ingredients: r.ing.map(([i, qty, opt, lbl]) => (qty ? qtyScale(qty, k) + ' ' : '') + String(lbl || ING[i].n).toLowerCase() + (opt ? ' (facultatif)' : '')) };
-    const go = () => window.ChefVideo.open(R, 0);
-    if (window.ChefVideo) return go();
-    const sc = document.createElement('script'); sc.src = '../recettes/chef-video.js'; sc.onload = go;
-    sc.onerror = () => toast('La vidéo du chef n’est pas disponible pour le moment.'); document.head.appendChild(sc);
-  };
-  const b = $('#cooked');
-  if (b) b.onclick = () => {
-    const before = JSON.parse(JSON.stringify(fridge)), beforeP = placard.slice(), beforeQ = JSON.parse(JSON.stringify(plQte));
-    /* 29/11 : on retire seulement la quantité de la recette (pour le nombre de personnes choisi), en commençant par
-       les produits qui périment le plus tôt ; ce qui reste en stock est gardé. Sans quantité connue, le produit est gardé. */
-    const done = new Set(), gardes = [];
-    for (const x of fromFridge) {
-      const i = x[0]; if (done.has(i)) continue; done.add(i);
-      const items = fridge.filter(f => alts(i).includes(f.ing)).sort((p, q) => (daysLeft(p) ?? 1e6) - (daysLeft(q) ?? 1e6));
-      let besoin = qteBesoin(x[1], i, k);
-      if (!besoin) continue;                                                     /* la recette ne donne pas de quantité */
-      if (!items.some(f => f.qty != null)) { gardes.push(ING[i].n.toLowerCase()); continue; }
-      for (const f of items) {
-        if (besoin.q <= 0.0005) break;
-        if (f.qty == null) continue;
-        const reste = qtePrendre(f, besoin, f.ing);
-        if (reste) besoin = reste;
-      }
-    }
-    fridge = fridge.filter(f => f.qty == null || f.qty > 0);
-    for (const x of fromPl) {
-      const o = plQte[x[0]], b = qteBesoin(x[1], x[0], k);
-      if (b && qtePrendre(o, b, x[0]) && o.qty <= 0) { delete plQte[x[0]]; placard = placard.filter(p => p !== x[0]); }
-    }
-    save(); renderAll(); location.hash = lastRec;
-    toast(gardes.length ? `Réserves mises à jour. Gardé faute de quantité : ${gardes.join(', ')}` : 'Réserves mises à jour',
-      () => { fridge = before; placard = beforeP; plQte = beforeQ; save(); renderAll(); }); track('friscan-cuisine', r.n);
-  };
-  if (!keepScroll) window.scrollTo(0, 0);
-}
+
 
 /* ---------- SCANNER ---------- */
 let stream = null, scanning = false, detector = null, zx = null, zxHints = null, lastCode = '';
@@ -1464,7 +1283,8 @@ function route() {
   $('#recIntro').textContent = { ok: 'Les recettes que tu peux faire avec ce que tu as dans tes réserves.', presque: 'Les recettes où il ne te manque qu’un ou deux ingrédients.', gaspi: 'Les recettes qui utilisent d’abord ce qui doit être consommé vite.' }[filter] || '';
   if (v !== 'scan') { stopCam(); resetScan(); }
   else if (autoCam) { autoCam = false; startCam(); }
-  if (v === 'recette') { renderRecipe(h.slice(3)); const r = RECETTES.find(x => x.id === h.slice(3)); if (r) track('friscan-recette', r.n); }
+  /* 11/12/2026 : plus de page recette ici, toutes les recettes s'ouvrent dans le Livre (anciens liens #r-… redirigés) */
+  if (v === 'recette') { location.replace(CookLivre.url(decodeURIComponent(h.slice(3)))); return; }
   if (v === 'rec') { renderRecipes(); loadMine(); }
   if (v === 'chrono') { renderChrono(); window.scrollTo(0, 0); track('friscan-chrono'); }
   updateSub();
@@ -1476,8 +1296,7 @@ function updateSub() {
   let cv; try { cv = currentView; } catch (e) { cv = 'frigo'; }
   if ((cv === 'rec' && filter !== 'ok' || cv === 'chrono') && nbPage !== null) {
     $('#sub').innerHTML = `<span class="nw">${nbPage} recette${nbPage > 1 ? 's' : ''} proposée${nbPage > 1 ? 's' : ''}</span>`; return; }
-  const ok = RECETTES.filter(r => { if (!okR(r)) return false; const a = analyse(r); return !a.missing.length && a.used; }).length
-    + mine.list.filter(m => { if (!okM(m)) return false; const a = analyseMine(m); return !a.missing.length && !a.unk && a.used; }).length;
+  const ok = mine.list.filter(m => { if (!okM(m)) return false; const a = analyseMine(m); return !a.missing.length && !a.unk && a.used; }).length;
   $('#sub').innerHTML = `<span class="nw">${n} produit${n > 1 ? 's' : ''} dans tes réserves</span> · <span class="nw">${ok} recette${ok > 1 ? 's' : ''} possible${ok > 1 ? 's' : ''}</span>`;
 }
 function renderAll() { renderFridge(); renderPills(); if (!$('#v-rec').hidden) renderRecipes(); updateSub(); }
@@ -1508,7 +1327,7 @@ function initStats_() {
   track('friscan-visite', '', o);
 }
 function commentContext() {
-  if (currentView === 'recette') { const r = RECETTES.find(x => x.id === location.hash.slice(3)); if (r) return 'Friscan · ' + r.n; }
+
   if (currentView === 'frigo') return 'Friscan · Mes réserves';
   if (currentView === 'chrono') return 'Friscan · Max 30 min';
   return 'Friscan · Commentaire général';

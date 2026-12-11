@@ -156,7 +156,8 @@ footer a{font-weight:800}
 </div></main>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="../friscan/data.js?v=24"></script>
+<script src="../friscan/data.js?v=28"></script>
+<script src="../friscan/livre.js?v=1"></script>
 <script src="budget.js?v=3"></script>
 <script src="filtres.js?v=3"></script>
 <script src="accueil.js?v=18"></script>
@@ -173,7 +174,8 @@ function ls(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function norm(x){return String(x||"").replace(/œ/gi,"oe").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("on")},3000)}
 function melange(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
-var HAS=typeof ING!=="undefined"&&typeof RECETTES!=="undefined";
+/* 11/12/2026 : une seule source de recettes, le Livre (livre.js, copie gardée sur le téléphone, relue en arrière-plan) */
+var HAS=typeof ING!=="undefined"&&!!window.CookLivre,LIVRE=HAS?CookLivre.recettes():[];
 var JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 var now=new Date(),jour=(now.getDay()+6)%7;
 
@@ -215,36 +217,36 @@ var FA=window.CookFiltres?CookFiltres.lire():[];
 function okFiltre(r){return !FA.length||!window.CookFiltres||CookFiltres.ok(r,ING,FA)!==false}
 function okR(r){try{return !FA.length||CookFiltres.okTexte(CookFiltres.texteFriscan(r,ING),FA)}catch(e){return true}}
 function pills(r){var kc=0,bu=null;try{kc=CookBudget.kcalFriscan(r,ING)}catch(e){}try{if(CookBudget.pret())bu=CookBudget.recetteFriscan(r,ING)}catch(e){}
-  return '<span class="pill">'+r.min+' min</span>'+(kc?'<span class="pill kc">≈ '+kc+' kcal</span>':'')+(bu?'<span class="pill bu">'+esc(bu.niv.s)+'</span>':'')}
-function img(r){return r.img?'<img src="../friscan/'+esc(r.img)+'" alt="" loading="lazy">':'<span class="ph" aria-hidden="true">'+esc(r.e||"🍽️")+'</span>'}
+  return (r.min?'<span class="pill">'+r.min+' min</span>':'')+(kc?'<span class="pill kc">≈ '+kc+' kcal</span>':'')+(bu?'<span class="pill bu">'+esc(bu.niv.s)+'</span>':'')}
+function img(r){return r.img?'<img src="'+esc(r.img)+'" alt="" loading="lazy">':'<span class="ph" aria-hidden="true">'+esc(r.e||"🍽️")+'</span>'}
 
 /* ---------- ce soir : planificateur, sinon semaine batch ---------- */
 function ceSoir(){var P=lg("cookapli.planning",null),x=P&&P.j&&P.j[jour]&&P.j[jour].soir&&P.j[jour].soir.p;
-  if(x&&x.n){var r=x.k==="r"&&HAS?RECETTES.filter(function(y){return y.id===x.id})[0]:null;
-    return{n:x.n,r:r,url:r?"../friscan/#r-"+r.id:x.k==="l"?"../recettes/":"planning.html",st:"Prévu dans ton planificateur",cls:""}}
+  if(x&&x.n){var sl=x.k==="r"||x.k==="l"?CookLivre.slugDe(x.id):"",r=sl?LIVRE.filter(function(y){return y.id===sl})[0]:null;
+    return{n:x.n,r:r,url:sl?"../recettes/#"+sl:"planning.html",st:"Prévu dans ton planificateur",cls:""}}
   var B=lg("cookapli.batch",null),pl=B&&B.plan&&B.plan.plats;
   if(pl&&jour<=4){for(var i=0;i<pl.length;i++){var sl=(pl[i].sl||[]).filter(function(s){return s.d===jour&&s.m==="soir"})[0];
-    if(sl){var key=String(pl[i].k||""),src=key.split(":")[0],nk=key.split(":")[1]||"",r2=src==="friscan"&&HAS?RECETTES.filter(function(y){return norm(y.n)===nk})[0]:null;
+    if(sl){var key=String(pl[i].k||""),src=key.split(":")[0],nk=key.split(":")[1]||"",r2=HAS?LIVRE.filter(function(y){return norm(y.n)===nk})[0]:null;
       return{n:r2?r2.n:null,nk:nk,r:r2,url:"batch.html",st:jour<=1?"Batch : au frigo, à réchauffer":"Batch : sorti du congélateur hier soir ?",cls:jour<=1?"":"cong"}}}}
   return null}
 function dessinerSoir(){var s=ceSoir(),el=$("soir");
   if(!s){el.innerHTML='<div class="card soir vide"><b style="font-size:1.2rem">Rien de prévu ce soir</b><p>Prépare ta semaine pour que le repas soit prêt, ou cuisine avec ce que tu as.</p><nav class="seg3" aria-label="Préparer ta semaine"><a href="planning.html">Planificateur'+(window.CookFormules?CookFormules.badge("plus"):"")+'</a><a href="batch.html">Batch 3 h'+(window.CookFormules?CookFormules.badge("premium"):"")+'</a><a href="../recettes/#equilibre">Ton menu'+(window.CookFormules?CookFormules.badge("plus"):"")+'</a></nav></div>';return}
   var nom=s.n;
-  if(!nom&&s.nk){nom="Ton plat batch";fetch("batch.json?v=2").then(function(r){return r.json()}).then(function(j){var e=(j.recettes||[]).filter(function(e){return norm(e.n)===s.nk})[0];if(e){var b=el.querySelector("b");if(b)b.textContent=e.n}}).catch(function(){})}
-  el.innerHTML='<a class="card soir" href="'+esc(s.url)+'">'+(s.r&&s.r.img?'<img class="ph" src="../friscan/'+esc(s.r.img)+'" alt="">':'<span class="ph" aria-hidden="true">'+esc(s.r&&s.r.e||"🍲")+'</span>')+'<span style="min-width:0"><span class="k">Ce soir</span><b>'+esc(nom)+'</b><span class="st '+s.cls+'">'+esc(s.st)+'</span></span></a>'}
+  if(!nom&&s.nk){nom="Ton plat batch";fetch("batch.json?v=4").then(function(r){return r.json()}).then(function(j){var e=(j.recettes||[]).filter(function(e){return norm(e.n)===s.nk})[0];if(e){var b=el.querySelector("b");if(b)b.textContent=e.n}}).catch(function(){})}
+  el.innerHTML='<a class="card soir" href="'+esc(s.url)+'">'+(s.r&&s.r.img?'<img class="ph" src="'+esc(s.r.img)+'" alt="">':'<span class="ph" aria-hidden="true">'+esc(s.r&&s.r.e||"🍲")+'</span>')+'<span style="min-width:0"><span class="k">Ce soir</span><b>'+esc(nom)+'</b><span class="st '+s.cls+'">'+esc(s.st)+'</span></span></a>'}
 
 /* ---------- tu peux cuisiner maintenant (recettes rapides) ---------- */
 function dessinerPoss(){var el=$("poss");if(!HAS){el.innerHTML="";return}
   if(!fridge.length){$("voirPoss").href="../friscan/#frigo";$("voirPoss").textContent="Mes réserves";
     el.innerHTML='<div class="card vide2">Ajoute ce que tu as dans le champ « J\'ai… »'+(window.COOK_TACTILE===false?'':' ou scanne tes produits')+' : Cookapli te montre aussitôt ce que tu peux cuisiner.</div>';return}
-  var R=RECETTES.filter(function(r){return r.img&&okR(r)}).map(function(r){var req=r.ing.filter(function(x){return !x[2]}),miss=req.filter(function(x){return !have(x[0])});
+  var R=LIVRE.filter(function(r){return r.img&&okR(r)}).map(function(r){var req=r.ing.filter(function(x){return !x[2]}),miss=req.filter(function(x){return !have(x[0])});
     return{r:r,miss:miss.length,urg:r.ing.some(function(x){return urgents.indexOf(x[0])>=0}),used:r.ing.filter(function(x){return inFridge(x[0])}).length}});
   var poss=R.filter(function(x){return !x.miss&&x.used}),presque=R.filter(function(x){return x.miss===1&&x.used});
   var liste=poss.length?trier(poss).slice(0,2):[];if(liste.length<2)liste=liste.concat(trier(presque).slice(0,2-liste.length));
   $("voirPoss").href=poss.length?"../friscan/#possibles":"../friscan/#presque";$("voirPoss").textContent="Voir tout";
   $("hPoss").textContent=poss.length?"Tu peux cuisiner maintenant":"Il ne manque presque rien";
   if(!liste.length){el.innerHTML='<div class="card vide2">Pas encore de recette complète avec tes réserves. <a href="../friscan/#presque">Voir les recettes presque prêtes</a></div>';return}
-  el.innerHTML='<div class="grid2">'+liste.map(function(x){var r=x.r;return '<a class="card rc" href="../friscan/#r-'+esc(r.id)+'">'+img(r)+'<span class="tx"><b>'+esc(r.n)+'</b><span class="pills">'+pills(r)+'</span><span class="'+(x.miss?"ko":"ok")+'">'+(x.miss?"Il manque 1 ingrédient":x.urg?"Finit un produit à consommer vite":"Tout est dans tes réserves")+'</span></span></a>'}).join("")+'</div>'}
+  el.innerHTML='<div class="grid2">'+liste.map(function(x){var r=x.r;return '<a class="card rc" href="'+esc(r.url)+'">'+img(r)+'<span class="tx"><b>'+esc(r.n)+'</b><span class="pills">'+pills(r)+'</span><span class="'+(x.miss?"ko":"ok")+'">'+(x.miss?"Il manque 1 ingrédient":x.urg?"Finit un produit à consommer vite":"Tout est dans tes réserves")+'</span></span></a>'}).join("")+'</div>'}
 
 /* ordre des recettes (feuille de route, 26/11) : ce qui finit un produit urgent, puis la saison, puis les options
    (Petit budget = la moins chère d'abord, puis Équilibre alimentaire = la moins calorique d'abord, sinon au hasard) */
@@ -277,14 +279,16 @@ if(vite.length){var v=$("vite"),d0=joursRestants(vite[0]);
 
 /* ---------- inspiration de saison ---------- */
 function dessinerSaison(){if(!HAS)return;var S=window.CookSaison;
-  var L=RECETTES.filter(function(r){return r.img&&okR(r)&&(!S||S.ok(S.texteRapide(r,ING)))});
+  var L=LIVRE.filter(function(r){return r.img&&okR(r)&&(!S||S.ok(S.texteRapide(r,ING)))});
   var KEY="cookapli.onglets.saison",mem=lg(KEY,null),jourCle=now.toDateString(),choix;
   if(mem&&mem.d===jourCle)choix=mem.ids.map(function(id){return L.filter(function(r){return r.id===id})[0]}).filter(Boolean);
   if(!choix||choix.length<2){choix=melange(L.slice()).slice(0,2);ls(KEY,{d:jourCle,ids:choix.map(function(r){return r.id})})}
-  $("sais").innerHTML=choix.map(function(r){return '<a class="sais" href="../friscan/#r-'+esc(r.id)+'"><img src="../friscan/'+esc(r.img)+'" alt="" loading="lazy"><b>'+esc(r.n)+'</b></a>'}).join("")||'<p class="vide2">Les idées de saison arrivent bientôt.</p>'}
+  $("sais").innerHTML=choix.map(function(r){return '<a class="sais" href="'+esc(r.url)+'"><img src="'+esc(r.img)+'" alt="" loading="lazy"><b>'+esc(r.n)+'</b></a>'}).join("")||'<p class="vide2">Les idées de saison arrivent bientôt.</p>'}
 
 
 dessinerSoir();dessinerPoss();dessinerSaison();dessinerRacc();
+/* Livre relu en arrière-plan (au plus toutes les 6 h) ; s'il a changé, les recettes de l'accueil sont redessinées */
+if(HAS){addEventListener("cookapli-livre",function(){LIVRE=CookLivre.recettes();dessinerSoir();dessinerPoss();dessinerSaison()});CookLivre.charger().catch(function(){})}
 
 /* ---------- partager Cookapli (menu de partage du téléphone, sinon copie du lien) ---------- */
 $("partager").addEventListener("click",function(){var d={title:"Cookapli",text:"De vraies recettes, avec ce que tu as.",url:"https://olivier-max-hub.github.io/cookapli/"};

@@ -1,7 +1,7 @@
 /* Cookapli — informations batch cooking d'une recette (données : cookapli/batch.json, classement validé).
    CookBatch.monter(conteneur, nomRecette) remplit le conteneur avec l'encadré « Batch cooking ». */
 (function () {
-  var URL_DONNEES = new URL('batch.json?v=2', document.currentScript ? document.currentScript.src : location.href).href;
+  var URL_DONNEES = new URL('batch.json?v=4', document.currentScript ? document.currentScript.src : location.href).href;
   var donnees = null, attente = null;
   function norm(x) { return String(x || '').replace(/œ/gi, 'oe').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
   function charger() {

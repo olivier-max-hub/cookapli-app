@@ -238,7 +238,7 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
 <div id="toast" role="status" aria-live="polite"><span id="toast-txt"></span><button type="button" id="toast-undo" hidden>Annuler</button></div>
 
 <!-- Référentiel d'ingrédients partagé avec Friscan (même site) -->
-<script src="../friscan/data.js?v=27"></script>
+<script src="../friscan/data.js?v=28"></script>
 <script src="../friscan/qte.js?v=2"></script>
 <script src="budget.js?v=3"></script>
 <script src="../recettes/calories.js?v=11"></script>
@@ -505,11 +505,6 @@ function carteLivre(r, extra) {
   const img = r.img ? `<img src="${esc(SITE_LIVRE + encodeURI(r.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
   return `${r.veg ? (r.vegan ? VEGAN : VEG) : ''}<span class="cimg" style="--c1:${c1};--c2:${c2}">${img || '📖'}${img && r.ia ? `<i class="iamini" title="${r.ia === 'rl' ? 'L’image du plat est réelle, l’environnement est créé par l’IA.' : 'Photo d’illustration créée avec l’aide de l’IA'}">image IA?</i>` : ''}</span><span class="ctxt"><b>${esc(r.n)}</b><small>📖 ${esc(r.cat)}</small>${liteLivre(r)}${extra || ''}</span>`;
 }
-function carteRapide(r, extra) {
-  const [c1, c2] = (typeof CATS !== 'undefined' && CATS[r.cat]) || ['#d9d0f5', '#b9a8ee'];
-  const img = r.img ? `<img src="../friscan/${esc(r.img)}" alt="" loading="lazy" width="720" height="720">${r.ia ? '<i class="iamini" title="Photo d’illustration créée avec l’aide de l’IA">image IA?</i>' : ''}` : r.e;
-  return `${/vegetarien/.test(slugify(r.cat || '')) ? VEG : ''}<span class="cimg" style="--c1:${c1};--c2:${c2}">${img}</span><span class="ctxt"><b>${esc(r.n)}</b><small>⏱️ Recette rapide</small>${liteRapide(r)}${extra || ''}</span>`;
-}
 if (window.CookBudget) CookBudget.charger().then(d => { if (d) { renderRecettes(); renderPresque(); } });
 
 let picked = null;
@@ -551,9 +546,8 @@ $('#r-q').addEventListener('input', renderRecettes);
 
 /* ---------- presque prêtes (même règle que Friscan : 1 ou 2 manquants) ---------- */
 function allRecipes() {
-  const a = mine.map(r => ({ n: r.n, sub: r.cat, mineSlug: r.slug, href: SITE_LIVRE + '#' + r.slug, carte: x => carteLivre(r, x), ings: [...new Set(r.lines.filter(l => l.id).map(l => l.id))], qty: id => (r.lines.find(l => l.id === id) || {}).t || '' }));
-  const b = HAS && typeof RECETTES !== 'undefined' ? RECETTES.map(r => ({ n: r.n, sub: 'Recette rapide · ' + r.min + ' min', href: '../friscan/#r-' + r.id, carte: x => carteRapide(r, x), ings: r.ing.filter(x => !x[2]).map(x => x[0]), qty: id => { const x = r.ing.find(y => y[0] === id); return x && x[1] ? x[1] : ''; } })) : [];
-  return [...a, ...b];
+  /* 11/12/2026 : une seule source, le Livre (plus de « recettes rapides » à part) */
+  return mine.map(r => ({ n: r.n, sub: r.cat, mineSlug: r.slug, href: SITE_LIVRE + '#' + r.slug, carte: x => carteLivre(r, x), ings: [...new Set(r.lines.filter(l => l.id).map(l => l.id))], qty: id => (r.lines.find(l => l.id === id) || {}).t || '' }));
 }
 function renderPresque() {
   const f = fridge();
