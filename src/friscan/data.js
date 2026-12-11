@@ -242,7 +242,7 @@ const ING = {
 
 /* « Mes recettes » : d'où Friscan lit tes recettes (les mêmes adresses que dans ton site Mes recettes) */
 const MES_RECETTES = {
-  site: 'https://olivier-max-hub.github.io/recettes/',
+  site: '../recettes/', /* 11/12/2026 : le Livre de ce site (l'ancien site « recettes » est figé et n'a pas les nouvelles images) */
   csv: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQMnEn2pPvoE5A4ISSaLKhvtIB5kH5AnrJkHClyA79NkJQy2AUOuJSXCxmsK3lQ-DcfoITMzv_t22SV/pub?gid=943090944&single=true&output=csv',
   fiches: 'https://script.google.com/macros/s/AKfycbwht5jYQBk8aX5eHREIhutLfSy5UwE3DSldTOZB9F7zEH-mqDCRFkUMiGYOXb1ftsZV/exec',
   /* script qui reçoit les commentaires (le même que Mes recettes) ; vide = formulaire masqué */
