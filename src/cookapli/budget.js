@@ -11,10 +11,14 @@
   var SEUILS = [[1.5, '€', 'Petit budget'], [3, '€€', 'Budget moyen'], [Infinity, '€€€', 'Plus cher']]; /* euros par personne */
   var AVERT = 'Estimation indicative : le budget est calculé automatiquement à partir des ingrédients et de prix moyens relevés en France. Les prix varient selon le magasin, la région et la marque.';
 
+  /* 11/12/2026 : prix gardés sur l'appareil (un mois) -> le budget est prêt dès l'affichage, sans second dessin de la page */
+  var MOIS = new Date().toISOString().slice(0, 7), CLE = 'cookapli.prix';
+  try { var c = JSON.parse(localStorage.getItem(CLE) || 'null'); if (c && c.m === MOIS && c.d && c.d.p) PRIX = c.d; } catch (e) {}
   function charger() {
-    if (!attente) attente = fetch(base + 'prix.json?m=' + new Date().toISOString().slice(0, 7))
+    if (!attente) attente = PRIX ? Promise.resolve(null) /* déjà prêt : rien à redessiner */
+      : fetch(base + 'prix.json?m=' + MOIS)
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (d) { PRIX = d; return d; })
+      .then(function (d) { PRIX = d; try { localStorage.setItem(CLE, JSON.stringify({ m: MOIS, d: d })); } catch (e) {} return d; })
       .catch(function () { return null; });
     return attente;
   }
