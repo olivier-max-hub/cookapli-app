@@ -190,7 +190,7 @@ p{margin:0}
 </div></main>
 <div id="toast" role="status" aria-live="polite"><span></span></div>
 
-<script src="../friscan/data.js?v=27"></script>
+<script src="../friscan/data.js?v=28"></script>
 <script src="budget.js?v=3"></script>
 <script src="filtres.js?v=3"></script>
 <script src="accueil.js?v=18"></script>
@@ -251,11 +251,8 @@ function persDe(f){var m=String((f&&f.m&&f.m.pers)||(f&&f.pers)||"").match(/\d+/
 var FA=window.CookFiltres?CookFiltres.lire():[];
 function candidat(e){
   var c={e:e,n:e.n,k:e.src+":"+norm(e.n)};
-  if(e.src==="friscan"){if(!HAS||typeof RECETTES==="undefined")return null;var r=RECETTES.filter(function(x){return norm(x.n)===norm(e.n)})[0];if(!r)return null;
-    c.r=r;c.pers=r.pers;c.url="../friscan/#r-"+r.id;c.img=r.img?"../friscan/"+encodeURI(r.img):"";c.ia=r.ia?"ia":"";c.emo=r.e;
-    c.ing=r.ing.filter(function(x){return !x[2]}).map(function(x){return{id:x[0],t:(x[1]?x[1]+" ":"")+(x[3]||ING[x[0]].n),q:x[1]||"",nom:x[3]||ING[x[0]].n}});
-    c.texte=window.CookFiltres?CookFiltres.texteFriscan(r,ING):"";c.diff="";
-  }else{var L=LIVRE[norm(e.n)],sl=L?L.s:slug(e.n),f=FICHES[sl];
+  /* 11/12/2026 : toutes les recettes du batch sont des fiches du Livre (les anciennes recettes rapides de Friscan y sont passées) */
+  {var L=LIVRE[norm(e.n)],sl=L?L.s:slug(e.n),f=FICHES[sl];
     if(!L&&e.prot==="Vegan")return null; /* recette vegan pas encore dans le Livre */
     c.f=f;c.pers=persDe(f)||4;c.url="../recettes/#"+sl;c.img=L&&L.i?"../recettes/"+encodeURI(L.i):"";c.ia=L&&L.ia||"";c.emo="🍲";
     c.ing=f&&f.ing?f.ing.filter(function(x){return !x.l&&x.t&&!/facultati|optionnel|pour servir/i.test(x.t)}).map(function(x){return{id:guess(x.t),t:x.t}}):[];
@@ -340,8 +337,10 @@ function soupe(){
 var PLAN=null;
 function garder(){S.plan={plats:PLAN.plats.map(function(p){return{k:p.c.k,sl:p.sl}}),soupe:PLAN.soupe?{k:PLAN.soupe.c.k,sl:PLAN.soupe.sl}:null,dispo:PLAN.dispo,cfg:cfgAct()};sauver()}
 function restaurer(){if(!S.plan||!S.plan.plats)return null;var tous={};["plat","entree"].forEach(function(t){BATCH.filter(function(e){return e.type===t}).forEach(function(e){var c=candidat(e);if(c)tous[c.k]=c})});
-  var P=S.plan.plats.map(function(x){return tous[x.k]?{c:tous[x.k],sl:x.sl}:null});if(P.some(function(x){return!x}))return null;
-  return{plats:P,soupe:S.plan.soupe&&tous[S.plan.soupe.k]?{c:tous[S.plan.soupe.k],sl:S.plan.soupe.sl}:null,dispo:S.plan.dispo}}
+  /* plan gardé avant le 11/12/2026 : « friscan:… » est devenu « livre:… » */
+  var cle=function(k){k=String(k||"");return tous[k]?k:k.replace(/^friscan:/,"livre:")};
+  var P=S.plan.plats.map(function(x){var k=cle(x.k);return tous[k]?{c:tous[k],sl:x.sl}:null});if(P.some(function(x){return!x}))return null;
+  return{plats:P,soupe:S.plan.soupe&&tous[cle(S.plan.soupe.k)]?{c:tous[cle(S.plan.soupe.k)],sl:S.plan.soupe.sl}:null,dispo:S.plan.dispo}}
 
 /* ---------- écran 1 ---------- */
 function dessiner1(){$("pv").textContent=S.pers;$("pm").disabled=S.pers<=1;$("pp").disabled=S.pers>=12;
@@ -558,7 +557,7 @@ document.querySelector(".steps").onclick=function(e){var b=e.target.closest("[da
 
 /* ---------- chargement ---------- */
 function demarrer(){PLAN=restaurer();if(PLAN&&PLAN.plats.length<Math.min(nbPlats(creneaux().length),PLAN.dispo||0))S.plan.cfg="";if(PLAN&&S.plan.cfg!==cfgAct()){PLAN=null;if(location.hash!=="#semaine")nouvelle()}var h=location.hash;aller(PLAN&&h==="#cuisine"?4:PLAN&&h==="#courses"?3:PLAN&&h!=="#semaine"?2:1);tic()}
-fetch("batch.json?v=3").then(function(r){return r.json()}).then(function(j){BATCH=(j.recettes||[]);demarrer();
+fetch("batch.json?v=4").then(function(r){return r.json()}).then(function(j){BATCH=(j.recettes||[]);demarrer();
   /* Livre : liste et fiches à jour (même cache que le Livre de recettes) */
   var M=typeof MES_RECETTES!=="undefined"?MES_RECETTES:null;if(!M)return;
   Promise.all([M.csv?fetch(M.csv+"&t="+Date.now()).then(function(r){return r.ok?r.text():null}).catch(function(){return null}):null,

@@ -159,7 +159,7 @@ p{margin:0}
 </div>
 <div id="toast" role="status" aria-live="polite"><span></span></div>
 
-<script src="../friscan/data.js?v=27"></script>
+<script src="../friscan/data.js?v=28"></script>
 <script src="budget.js?v=3"></script>
 <script src="filtres.js?v=3"></script>
 <script src="accueil.js?v=18"></script>
@@ -214,9 +214,8 @@ function budgetDe(x){try{if(!prixPret())return null;if(x.k==="l")return x.f&&win
 var PETIT_BUDGET=!!OPTP.budget;
 var EQUILIBRE=!!OPTP.equilibre;
 function okLivre(r){if(DEBUTANT&&r.f&&r.f.m&&/difficile/i.test(r.f.m.diff||""))return false;if(!FA.length)return true;if(!window.CookFiltres)return true;return CookFiltres.okTexte(r.f?CookFiltres.texteFiche(r.n,r.f,r.t):null,FA)}
-var RAPIDES=(HAS&&typeof RECETTES!=="undefined"?RECETTES:[]).filter(function(r){return r.ok}).map(function(r){var g=groupe(r.cat)||"plat",kc=0;
-  try{if(window.CookBudget&&CookBudget.kcalFriscan)kc=CookBudget.kcalFriscan(r,ING)||0}catch(e){}
-  return{k:"r",id:r.id,n:r.n,cat:r.cat,g:g,e:r.e,img:r.img?"../friscan/"+r.img:"",ia:r.ia?1:0,vg:/v[ée]g[ée]tarien/i.test(r.cat)?1:0,min:r.min,kc:kc,url:"../friscan/#r-"+r.id,src:r}});
+/* 11/12/2026 : plus de « recettes rapides » à part, toutes les recettes sont celles du Livre ; un ancien repas « r » (recette intégrée) retrouve sa fiche */
+var RAPIDES=[],ANC=typeof RECETTES_ANCIENNES!=="undefined"?RECETTES_ANCIENNES:{};
 function okRapide(x){return !FA.length||!window.CookFiltres||CookFiltres.ok(CookFiltres.texteFriscan(x.src,ING),FA)}
 function toutes(){var L=LIVRE.map(infosLivre).filter(okLivre),R=RAPIDES.filter(okRapide),vus={};
   var T=L.concat(R).filter(function(x){var k=norm(x.n);if(vus[k])return false;vus[k]=1;return true});
@@ -226,7 +225,7 @@ function toutes(){var L=LIVRE.map(infosLivre).filter(okLivre),R=RAPIDES.filter(o
   /* recettes de saison d'abord (l'ordre ci-dessus est gardé dans chaque groupe) */
   if(window.CookSaison){T.forEach(function(x){x.sais=CookSaison.ok(x.k==="r"?CookSaison.texteRapide(x.src,ING):CookSaison.texteFiche(x.n,x.f))});T=T.filter(function(x){return x.sais}).concat(T.filter(function(x){return !x.sais}))}
   return T}
-function trouver(v){if(!v||v.k==="p")return null;var L=v.k==="l"?LIVRE:RAPIDES;for(var i=0;i<L.length;i++)if(L[i].id===v.id)return L[i];return null}
+function trouver(v){if(!v||v.k==="p")return null;var id=v.k==="r"?ANC[v.id]||v.id:v.id;for(var i=0;i<LIVRE.length;i++)if(LIVRE[i].id===id)return LIVRE[i];return null}
 
 function vignette(x,emo){var h='<span class="ph" aria-hidden="true">';if(x&&x.img)h+='<img src="'+esc(x.img)+'" alt="" loading="lazy" onerror="this.remove()">'+(x.ia?'<span class="iamini">image IA?</span>':"");else h+=emo||(x&&x.e)||"🍽️";return h+"</span>"}
 /* ---------- affichage : un jour à la fois (10/12/2026) ---------- */
@@ -247,7 +246,7 @@ function carte(d,m,C){var v=slotDe(d,m,C[0]),dm=' data-d="'+d+'" data-m="'+m+'" 
   if(!v)return'<button type="button" class="c vide"'+dm+' aria-label="'+JOURS[d]+" "+m+", ajouter "+C[2]+'"><span class="plus" aria-hidden="true">+</span>'+C[1]+"<small>Toucher pour choisir</small></button>";
   var x=trouver(v),lib=esc(JOURS[d]+" "+m+", "+C[1].toLowerCase()+" : "+v.n);
   /* recette pas encore chargée : carte simple qui ouvre quand même la recette */
-  if(!x&&v.k!=="p")x={k:v.k,n:v.n,url:v.k==="l"?"../recettes/#"+v.id:"../friscan/#r-"+v.id,img:"",e:"🍽️",bu:null,sais:false};
+  if(!x&&v.k!=="p")x={k:v.k,n:v.n,url:"../recettes/#"+(v.k==="r"?ANC[v.id]||v.id:v.id),img:"",e:"🍽️",bu:null,sais:false};
   if(!x)return'<div class="c"><button type="button" class="go"'+dm+' aria-label="'+lib+', modifier"><span class="th" aria-hidden="true">✏️'+crs+'</span><span class="t"><b>'+esc(v.n)+'</b><span class="pills"><span class="pill pe">Plat perso</span></span></span></button></div>';
   if(x.id)infos(x);var vg=x.vg?'<span class="vegrow"><span class="vegtag'+(x.vg===2?" vegan":"")+'">'+(x.vg===2?"Vegan":"Végétarien")+"</span></span>":"";
   return'<div class="c'+(vg?" vg":"")+'">'+vg+'<a class="go" href="'+esc(x.url)+'" aria-label="'+lib+', voir la recette"><span class="th" aria-hidden="true">'+(x.e||"🍽️")+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy" onerror="this.remove()">':"")+crs+(x.img&&x.ia?'<span class="iamini">image IA?</span>':"")+'</span><span class="t"><b>'+esc(v.n)+"</b>"+pastilles(x)+'</span></a><button type="button" class="mod"'+dm+' aria-label="'+lib+', modifier">✏️</button></div>'}

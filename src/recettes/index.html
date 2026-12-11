@@ -653,7 +653,7 @@ var ckIngP=null;
 function ckLoadING(cb){if(typeof ING!=="undefined")return cb();
   /* référentiel d'ingrédients puis calcul des quantités en réserve (communs avec Friscan) */
   var ckSrc=function(u){return new Promise(function(ok,ko){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})};
-  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=27").then(function(){return ckSrc("../friscan/qte.js?v=2").catch(function(){})});
+  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=28").then(function(){return ckSrc("../friscan/qte.js?v=2").catch(function(){})});
   ckIngP.then(cb,function(){cb()})}
 function ckNorm(t){return " "+String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe").replace(/[^a-z0-9]+/g," ").trim()+" "}
 function ckGuess(t){if(typeof ING==="undefined")return null;var txt=ckNorm(t),best=null,bi=1e9,bl=0;
@@ -888,16 +888,11 @@ var ANTIGASPI_PAGE="../cookapli/anti-gaspi.html";
 var ANTIGASPI="Anti gaspi",PAL_GASPI=["#cdeccb","#9fd89a"];
 function isGaspi(c){return /anti-?gaspi/.test(slug(c||""))}
 function catPal(name,i){return name===CHRONO?PAL_CHRONO:isGaspi(name)?PAL_GASPI:PAL[i%PAL.length]}
-/* ===== 30 minutes chrono : recettes du Livre prêtes en 30 min + recettes rapides validées de Friscan (friscan/data.js, champ ok, ouvertes dans Friscan) ===== */
+/* ===== 30 minutes chrono : recettes du Livre prêtes en 30 min ===== */
 var CHRONO="30 minutes chrono",PAL_CHRONO=["#c9e1fb","#9cc6f2"],rapides=null,FRISCAN="../friscan/";
 var IA_TXT="Photo d’illustration créée avec l’aide de l’IA, en attendant une vraie photo du plat. La recette, elle, est bien réelle.";
-try{var rc=JSON.parse(localStorage.getItem("recettes-rapides")||"null");if(rc&&rc.length)rapides=rc}catch(e){}
-function loadRapides(){fetch(FRISCAN+"data.js?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
-  var d=new Function(t+";return {R:RECETTES,C:CATS}")();
-  rapides=d.R.filter(function(r){return r.ok&&r.min<=30}).sort(function(a,b){return a.min-b.min||a.n.localeCompare(b.n,"fr")}).map(function(r){return{id:r.id,n:r.n,e:r.e,cat:r.cat,min:r.min,pers:r.pers,img:r.img||"",ia:r.ia?1:0,c:d.C[r.cat]||PAL_CHRONO,ing:r.ing}});
-  try{localStorage.setItem("recettes-rapides",JSON.stringify(rapides))}catch(e){}
-  if(!current&&recipes.length){renderChips();renderList()}
-}).catch(function(){})}
+/* 11/12/2026 : les recettes rapides de Friscan sont devenues des fiches du Livre : « 30 minutes chrono » ne lit plus que le Livre */
+rapides=[];try{localStorage.removeItem("recettes-rapides")}catch(e){}
 /* durée en minutes : « 1 h 20 » → 80, « 20 à 25 min » → 25 (la plus longue), « 1 h 15 + 10 min » → 85, « 0 » ou « Sans cuisson » → 0, illisible → null */
 function dureeMin(v){var n=slug(String(v||"")).replace(/-/g," ").trim();if(!n||/^(sans cuisson|0( min| mn)?)$/.test(n))return 0;var tot=0,ok=false;
   String(v).split("+").forEach(function(p){p=slug(p).replace(/-/g," ").replace(/(\d+) (?:a|ou) (\d+)/g,"$2");var m=p.match(/(\d+) h(?:eures?)?(?: (\d+))?/);if(m){tot+=m[1]*60+(+m[2]||0);ok=true;return}m=p.match(/(\d+)/);if(m){tot+=+m[1];ok=true}});
@@ -1046,7 +1041,7 @@ if(STATS_URL)$("legal").hidden=false;
 if(COMMENT_URL){var lg=$("legal"),fm=commentBox({get name(){return current?current.name:"Commentaire général"}});fm.id="commentaire";lg.insertBefore(fm,lg.firstChild);lg.hidden=false;
   var th=$("toqueH"),tf=$("toqueF");th.hidden=false;tf.hidden=false;th.addEventListener("click",goComment);setupFab(tf)}
 initStats_();
-loadFiches();loadRapides();
+loadFiches();
 load();setInterval(load,120000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)load()});
 if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});

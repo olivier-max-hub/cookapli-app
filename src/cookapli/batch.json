@@ -1,6 +1,6 @@
 {
-"v": 3,
-"note": "Classement batch cooking validé par Olivier le 18/11/2026. Les préparations ne sont jamais utilisées. Recettes vegan ajoutées le 22/11/2026.",
+"v": 4,
+"note": "Classement batch cooking validé par Olivier le 18/11/2026. Les préparations ne sont jamais utilisées. Recettes vegan ajoutées le 22/11/2026. 11/12/2026 : les recettes rapides de Friscan sont des fiches du Livre (src livre) ; 3 doublons retirés (gardés sous leur nom du Livre).",
 "recettes": [
 {
 "n": "Flan au Butternut",
@@ -864,7 +864,7 @@
 },
 {
 "n": "Chili con carne express",
-"src": "friscan",
+"src": "livre",
 "type": "plat",
 "tenue": "ideale",
 "congele": true,
@@ -873,18 +873,8 @@
 "prot": "Bœuf"
 },
 {
-"n": "Dal de lentilles coco",
-"src": "friscan",
-"type": "plat",
-"tenue": "ideale",
-"congele": true,
-"cuisson": "plaque",
-"saison": "tout",
-"prot": "Végétarien"
-},
-{
 "n": "Poulet curry-coco",
-"src": "friscan",
+"src": "livre",
 "type": "plat",
 "tenue": "ideale",
 "congele": true,
@@ -894,7 +884,7 @@
 },
 {
 "n": "Poêlée façon ratatouille et feta",
-"src": "friscan",
+"src": "livre",
 "type": "plat",
 "tenue": "ideale",
 "congele": true,
@@ -904,7 +894,7 @@
 },
 {
 "n": "Pâtes à l’aubergine (alla Norma)",
-"src": "friscan",
+"src": "livre",
 "type": "plat",
 "tenue": "possible",
 "congele": false,
@@ -915,7 +905,7 @@
 },
 {
 "n": "Pâtes sauce tomate à l’ail",
-"src": "friscan",
+"src": "livre",
 "type": "plat",
 "tenue": "possible",
 "congele": false,
@@ -926,7 +916,7 @@
 },
 {
 "n": "Salade de quinoa",
-"src": "friscan",
+"src": "livre",
 "type": "plat",
 "tenue": "ideale",
 "congele": false,
@@ -936,7 +926,7 @@
 },
 {
 "n": "Aubergines rôties au yaourt",
-"src": "friscan",
+"src": "livre",
 "type": "plat",
 "tenue": "possible",
 "congele": false,
@@ -947,7 +937,7 @@
 },
 {
 "n": "Chou-fleur rôti aux épices",
-"src": "friscan",
+"src": "livre",
 "type": "plat",
 "tenue": "possible",
 "congele": false,
@@ -957,19 +947,8 @@
 "fin": "Réchauffer 10 min au four ; ajouter le yaourt et les herbes au moment de servir."
 },
 {
-"n": "Tarte fine tomate-moutarde",
-"src": "friscan",
-"type": "plat",
-"tenue": "possible",
-"congele": false,
-"cuisson": "four",
-"saison": "ete",
-"prot": "Végétarien",
-"fin": "Réchauffer 8 min au four à 200 °C pour garder la pâte croustillante."
-},
-{
 "n": "Shakshuka",
-"src": "friscan",
+"src": "livre",
 "type": "plat",
 "tenue": "possible",
 "congele": false,
@@ -980,7 +959,7 @@
 },
 {
 "n": "Poêlée de courgettes à la feta",
-"src": "friscan",
+"src": "livre",
 "type": "plat",
 "tenue": "possible",
 "congele": false,
@@ -991,7 +970,7 @@
 },
 {
 "n": "Tofu sauté aux légumes",
-"src": "friscan",
+"src": "livre",
 "type": "plat",
 "tenue": "possible",
 "congele": false,
@@ -1002,7 +981,7 @@
 },
 {
 "n": "Nouilles sautées au poulet",
-"src": "friscan",
+"src": "livre",
 "type": "plat",
 "tenue": "possible",
 "congele": false,
@@ -1013,7 +992,7 @@
 },
 {
 "n": "Pommes de terre sautées aux lardons",
-"src": "friscan",
+"src": "livre",
 "type": "plat",
 "tenue": "possible",
 "congele": false,
@@ -1024,7 +1003,7 @@
 },
 {
 "n": "Saucisses fumées et pommes de terre rissolées",
-"src": "friscan",
+"src": "livre",
 "type": "plat",
 "tenue": "possible",
 "congele": false,
@@ -1035,7 +1014,7 @@
 },
 {
 "n": "Côtes de porc à la moutarde",
-"src": "friscan",
+"src": "livre",
 "type": "plat",
 "tenue": "possible",
 "congele": false,
@@ -1046,7 +1025,7 @@
 },
 {
 "n": "Velouté de courgette au fromage frais",
-"src": "friscan",
+"src": "livre",
 "type": "entree",
 "tenue": "ideale",
 "congele": true,
@@ -1055,18 +1034,8 @@
 "prot": "Végétarien"
 },
 {
-"n": "Velouté de courge",
-"src": "friscan",
-"type": "entree",
-"tenue": "ideale",
-"congele": true,
-"cuisson": "plaque",
-"saison": "hiver",
-"prot": "Végétarien"
-},
-{
 "n": "Salade de riz",
-"src": "friscan",
+"src": "livre",
 "type": "entree",
 "tenue": "possible",
 "congele": false,
@@ -1077,7 +1046,7 @@
 },
 {
 "n": "Salade de pâtes au thon",
-"src": "friscan",
+"src": "livre",
 "type": "entree",
 "tenue": "possible",
 "congele": false,
@@ -1088,7 +1057,7 @@
 },
 {
 "n": "Poireaux vinaigrette",
-"src": "friscan",
+"src": "livre",
 "type": "entree",
 "tenue": "possible",
 "congele": false,
@@ -1098,8 +1067,8 @@
 "fin": "Garder la vinaigrette à part ; assaisonner au moment de servir."
 },
 {
-"n": "Houmous express",
-"src": "friscan",
+"n": "Houmous, Citron et Epices",
+"src": "livre",
 "type": "entree",
 "tenue": "ideale",
 "congele": false,
@@ -1109,7 +1078,7 @@
 },
 {
 "n": "Purée de patate douce",
-"src": "friscan",
+"src": "livre",
 "type": "accompagnement",
 "tenue": "ideale",
 "congele": true,
@@ -1118,7 +1087,7 @@
 },
 {
 "n": "Haricots verts à l’ail",
-"src": "friscan",
+"src": "livre",
 "type": "accompagnement",
 "tenue": "possible",
 "congele": false,
@@ -1128,7 +1097,7 @@
 },
 {
 "n": "Brocoli sauté à l’ail, sauce soja",
-"src": "friscan",
+"src": "livre",
 "type": "accompagnement",
 "tenue": "possible",
 "congele": false,
@@ -1138,7 +1107,7 @@
 },
 {
 "n": "Riz sauté aux œufs",
-"src": "friscan",
+"src": "livre",
 "type": "accompagnement",
 "tenue": "possible",
 "congele": false,
@@ -1148,7 +1117,7 @@
 },
 {
 "n": "Yaourt pomme-cannelle",
-"src": "friscan",
+"src": "livre",
 "type": "dessert",
 "tenue": "ideale",
 "congele": true,
@@ -1157,7 +1126,7 @@
 },
 {
 "n": "Poires au chocolat",
-"src": "friscan",
+"src": "livre",
 "type": "dessert",
 "tenue": "possible",
 "congele": false,
@@ -1166,7 +1135,7 @@
 },
 {
 "n": "Salade de fruits",
-"src": "friscan",
+"src": "livre",
 "type": "dessert",
 "tenue": "possible",
 "congele": false,
@@ -1175,7 +1144,7 @@
 },
 {
 "n": "Tiramisu express en verrine",
-"src": "friscan",
+"src": "livre",
 "type": "dessert",
 "tenue": "possible",
 "congele": false,
