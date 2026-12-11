@@ -653,7 +653,7 @@ var ckIngP=null;
 function ckLoadING(cb){if(typeof ING!=="undefined")return cb();
   /* référentiel d'ingrédients puis calcul des quantités en réserve (communs avec Friscan) */
   var ckSrc=function(u){return new Promise(function(ok,ko){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})};
-  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=28").then(function(){return ckSrc("../friscan/qte.js?v=2").catch(function(){})});
+  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=29").then(function(){return ckSrc("../friscan/qte.js?v=2").catch(function(){})});
   ckIngP.then(cb,function(){cb()})}
 function ckNorm(t){return " "+String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe").replace(/[^a-z0-9]+/g," ").trim()+" "}
 function ckGuess(t){if(typeof ING==="undefined")return null;var txt=ckNorm(t),best=null,bi=1e9,bl=0;
