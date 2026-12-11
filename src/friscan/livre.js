@@ -117,7 +117,7 @@ function liste() { const o = lire(); return o && Array.isArray(o.list) ? o.list 
 const estPrep = m => /preparation/.test(norm(m.cat || ''));
 function recette(m) {
   return { id: m.slug, n: m.n, e: '🍽️', cat: m.cat, min: m.tot, pers: parseInt(m.pers, 10) || 0, ok: 1, ia: m.ia ? 1 : 0, livre: 1,
-    img: m.img ? '../recettes/' + encodeURI(m.img) : '', url: '../recettes/#' + m.slug, veg: m.veg, ing: (m.ings || []).map(i => [i, '']) };
+    img: m.img ? '../recettes/' + encodeURI(m.img) : '', url: '../recettes/#' + m.slug, veg: m.veg, ing: (m.ings || []).map(i => [i, '']), unk: m.unk || 0 }; /* unk : ingrédients non reconnus, comptés comme manquants (11/12/2026) */
 }
 function recettes() { return liste().filter(m => !estPrep(m)).map(recette); }
 /* une ancienne recette intégrée (id de data.js) ou une fiche (slug) -> adresse de la fiche du Livre */
