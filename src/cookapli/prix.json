@@ -880,6 +880,54 @@
    "n": 206,
    "ref": 40
   },
+  "curry": {
+   "e": 40,
+   "src": "ref",
+   "n": 0,
+   "ref": 40
+  },
+  "cumin": {
+   "e": 40,
+   "src": "ref",
+   "n": 0,
+   "ref": 40
+  },
+  "paprika": {
+   "e": 35,
+   "src": "ref",
+   "n": 0,
+   "ref": 35
+  },
+  "cannelle": {
+   "e": 40,
+   "src": "ref",
+   "n": 0,
+   "ref": 40
+  },
+  "curcuma": {
+   "e": 35,
+   "src": "ref",
+   "n": 0,
+   "ref": 35
+  },
+  "muscade": {
+   "e": 60,
+   "src": "ref",
+   "n": 0,
+   "ref": 60
+  },
+  "piment_poudre": {
+   "e": 80,
+   "src": "ref",
+   "n": 0,
+   "ref": 80
+  },
+  "ras_el_hanout": {
+   "e": 40,
+   "src": "ref",
+   "n": 0,
+   "ref": 40
+  },
   "moutarde": {
    "e": 8.05,
    "src": "op",
