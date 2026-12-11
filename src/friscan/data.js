@@ -125,7 +125,7 @@ const ING = {
   noix_coco:     { n: 'Noix de coco râpée', e: '🥥', g: 'sucre',    k: ['noix de coco', 'coco rapee', 'coco rape', 'coco', 'coco en poudre'], t: ['en:desiccated-coconut'], u: 'g', r: 'epsu', kc: 650 },
   fruits_secs:   { n: 'Fruits secs & noix', e: '🥜', g: 'sucre',    k: ['noix', 'noisette', 'cajou', 'pistache', 'cacahuete', 'raisins secs', 'abricots secs', 'pruneaux', 'datte', 'figues sechees', 'graines', 'sesame', 'pignons', 'poudre de noisette', 'pralin'], t: ['en:nuts', 'en:dried-fruits', 'en:seeds'], u: 'g', r: 'epsu', kc: 600 },
   chocolat:      { n: 'Chocolat',           e: '🍫', g: 'sucre',    k: ['chocolat'], t: ['en:chocolates', 'en:dark-chocolates'], u: 'g', r: 'epsu', kc: 540 },
-  lait_coco:     { n: 'Lait de coco',       e: '🥥', g: 'epicerie', k: ['lait de coco', 'creme de coco'], t: ['en:coconut-milks'], u: 'ml', r: 'epis', kc: 190 },
+  lait_coco:     { n: 'Lait de coco',       e: '🥥', g: 'frais',    k: ['lait de coco', 'creme de coco'], t: ['en:coconut-milks'], u: 'ml', r: 'epis', kc: 190 },
   lait:          { n: 'Lait',               e: '🥛', g: 'frais',    k: ['lait ', 'lait concentre', 'lait ecreme', 'lait entier'], t: ['en:milks'], u: 'ml', r: 'cre', kc: 46 },
   beurre:        { n: 'Beurre',             e: '🧈', g: 'frais',    k: ['beurre', 'noix de beurre', 'noix de beurre', 'noisette de beurre'], t: ['en:butters'], u: 'g', r: 'cre', kc: 745 },
   oeuf:          { n: 'Œufs',               e: '🥚', g: 'frais',    k: ['oeuf', 'jaunes '], t: ['en:eggs', 'en:chicken-eggs'], u: 'p', pu: 55, r: 'cre', kc: 140 },
