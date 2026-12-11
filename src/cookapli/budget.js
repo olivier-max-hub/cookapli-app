@@ -37,7 +37,7 @@
 
   /* grammes d'un ingrédient Friscan à partir de sa quantité écrite (« 200 g », « 2 à 3 », « 1 boîte »…) ;
      renvoie {g, st} avec st = ok | neg (quantité négligeable ou condiment) | nq (impossible à lire) */
-  var CONDIMENTS = /^(?:sel|poivre|epices|herbes|herbes_seches|huile|vinaigre|piment|ail|moutarde|sauce_soja|bouillon|levure|levure_boulangere|vanille|eau_fleur|gelatine|sucre|farine|cafe)$/;
+  var CONDIMENTS = /^(?:sel|poivre|epices|curry|cumin|paprika|cannelle|curcuma|muscade|piment_poudre|ras_el_hanout|herbes|herbes_seches|huile|vinaigre|piment|ail|moutarde|sauce_soja|bouillon|levure|levure_boulangere|vanille|eau_fleur|gelatine|sucre|farine|cafe)$/;
   var NEG = /^(?:un peu|1 peu|peu|pincees?|une pincee|1 pincee|selon (?:les )?gouts?|facultatif|qs|q\.s\.|a volonte|filet|un filet|1 filet|trait|un trait|1 trait)\b/;
   var UNITES = [[/^kg\b/, 1000, 1], [/^(?:g|gr|grammes?)\b/, 1, 1], [/^(?:l|litres?)\b/, 1000, 1], [/^cl\b/, 10, 1], [/^ml\b/, 1, 1],
     [/^(?:c\.? ?a\.? ?s\.?|cs|cuill?eres? a soupe|c\. a soupe)/, 15], [/^(?:c\.? ?a\.? ?c\.?|cc|cuill?eres? a cafe|c\. a cafe)/, 5],
