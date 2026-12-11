@@ -296,7 +296,7 @@ body.view-recipe header{display:none}
 .fing .st{flex:none;font-size:.8rem;font-weight:800;text-align:right;max-width:40%}
 .fing li.ok .st{color:#1f6b3d}.fing li.ko .st{color:#c2410c}
 .jenai{flex:none;font:inherit;font-size:.8rem;font-weight:800;color:#1f6b3d;background:#e3f4ea;border:1.5px solid #9fd6b3;border-radius:999px;padding:5px 10px;cursor:pointer;white-space:nowrap}
-.jenai:active{transform:scale(.96)}.jenai.an{color:#5b6b70;background:#f1f5f6;border-color:#d3e0e3}
+.jenai:active{transform:scale(.96)}.jenai.an{color:#5b6b70;background:#f1f5f6;border-color:#d3e0e3}.jenai.liste{color:#9a4a1c;background:#fff1e8;border-color:#f6c9a8}
 /* 09/12/2026 : bouton des courses en orange (différent du bouton du chef), avec le nombre d'ingrédients à acheter */
 .fbar .btn.bcourses{background:#ffdcc4;border:2px solid #f2a77c;color:#93400f;line-height:1.1}  /* 10/12 : pêche douce, moins agressive */
 .fbar .btn.bcourses.ok{background:#fff;color:#93400f;border:2px solid #f2a77c}
@@ -663,6 +663,18 @@ var CK_VERB=/^(pelez|coupez|versez|ajoutez|faites|dans|baissez|epluchez|mettre|m
 var CART_SVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>';
 function coursesBtn(r,f,kf){var w=el("p","coursesline"),b=el("button","btn","🛒 Ajouter les ingrédients à ma liste de courses");b.type="button";
   b.onclick=function(){b.disabled=true;ckLoadING(function(){ckAddRecipe(r,f,w,kf?kf():1)})};w.appendChild(b);return w}
+/* 11/12/2026 : ingrédient facultatif → un seul article ajouté à la liste de courses */
+function sansOpt(t){return String(t).replace(/\s*[(\[]?\s*(facultati(f|ve)s?|falcultati(f|ve)s?|optionnel(le)?s?)\s*[)\]]?\s*/ig," ").replace(/\s*[,;:–-]\s*$/,"").replace(/\s{2,}/g," ").trim()}
+function dansCourses(t,src){var l=[];try{l=JSON.parse(localStorage.getItem("cookapli.courses")||"[]")}catch(e){}if(!Array.isArray(l))return false;
+  var id=typeof ING!=="undefined"?ckGuess(t):null;
+  return l.some(function(x){return !x.done&&(id?x.ing===id:!x.ing&&ckNorm(x.name)===ckNorm(t))&&(x.src||[]).indexOf(src)>=0})}
+function ckAddOne(r,t){var l=[];try{l=JSON.parse(localStorage.getItem("cookapli.courses")||"[]")}catch(e){}if(!Array.isArray(l))l=[];
+  var id=typeof ING!=="undefined"?ckGuess(t):null;
+  var same=l.filter(function(x){return !x.done&&(id?x.ing===id:!x.ing&&ckNorm(x.name)===ckNorm(t))})[0];
+  if(same){if(same.src.indexOf(r.name)<0){same.qty.push(t);same.src.push(r.name)}}
+  else l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:id?ING[id].n:t,raw:t,ing:id||null,qty:[t],src:[r.name],done:false,added:Date.now()});
+  try{localStorage.setItem("cookapli.courses",JSON.stringify(l))}catch(e){toast("L’ajout à ta liste de courses n’a pas pu se faire.");return}
+  toast((id?ING[id].n:t)+" ajouté à ta liste de courses");track("courses-facultatif",r.name)}
 function ckAddRecipe(r,f,w,k){k=k||1;
   var has=typeof ING!=="undefined",fr=[],pl=null,l=[];
   try{fr=JSON.parse(localStorage.getItem("friscan.fridge")||"[]")}catch(e){}
@@ -759,9 +771,15 @@ function showRecipe(r,silent){
       (f.ing||[]).forEach(function(it){var t=net(it.t,"");if(!t)return;
         if(ingTitre(it)){ib.appendChild(el("p","rlabel",k===1?t:t.replace(/\d+\s*(personnes?)/i,persN+" personne"+(persN>1?"s":""))));ul=null;return}
         if(!ul){ul=el("ul","fing");ib.appendChild(ul)}
-        var opt=/facultati|falcultati|optionnel|pour servir/i.test(t),eau=!opt&&typeof estEau==="function"&&estEau(t),h=opt?null:eau?true:resvIng(t),li=el("li",opt?"opt":h===true?"ok":h===false?"ko":"nc");
+        /* 11/12/2026 : les ingrédients facultatifs ont aussi « en réserve / à acheter », « + J'en ai » et l'ajout aux courses (un par un,
+           jamais avec le bouton orange qui n'ajoute que l'indispensable) */
+        var opt=/facultati|falcultati|optionnel|pour servir/i.test(t),eau=typeof estEau==="function"&&estEau(opt?sansOpt(t):t),h=eau?true:resvIng(t),li=el("li",h===true?"ok":opt?"opt":h===false?"ko":"nc");
         var m=el("span","m");m.setAttribute("aria-hidden","true");li.appendChild(m);li.appendChild(el("span","t",scaleLine(t,k)));
-        li.appendChild(el("span","st",eau?"au robinet":h===true?"en réserve":h===false?"à acheter":""));
+        li.appendChild(el("span","st",eau?"au robinet":h===true?"en réserve":h===false?(opt?"facultatif":"à acheter"):""));
+        if(opt&&!eau&&h!==true){var tc=sansOpt(scaleLine(t,k));
+          if(dansCourses(tc,r.name))li.appendChild(el("span","jenai an","✓ Sur ma liste"));
+          else{var ac=el("button","jenai liste","+ Liste");ac.type="button";ac.setAttribute("aria-label","Ajouter "+tc+" à ma liste de courses");
+            ac.onclick=function(){ckLoadING(function(){ckAddOne(r,tc);drawIng()})};li.appendChild(ac)}}
         /* 10/12/2026 : « J'en ai » : oublié dans Mes réserves → ajouté en un geste (sans quantité, réglable dans Mes réserves) */
         if(h===false){var ja=el("button","jenai","+ J'en ai");ja.type="button";ja.setAttribute("aria-label","J'en ai déjà : ajouter "+t+" à mes réserves");
           ja.onclick=function(){var id=ckGuess(t);if(!id)return;var fr=[];try{fr=JSON.parse(localStorage.getItem("friscan.fridge")||"[]")}catch(e){}if(!Array.isArray(fr))fr=[];
