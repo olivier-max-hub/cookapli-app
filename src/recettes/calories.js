@@ -229,6 +229,7 @@ A(/\b(?:pates|spaghettis?|tagliatelles?|penne|macaronis?|coquillettes|fusilli|fa
  A(/sauce soja|\bsoja\b|tamari/,60,{cs:16,d:1.1}),
  A(/nuoc|sauce (?:de )?poisson/,40,{cs:16}),
  A(/sauce (?:barbecue|bbq|worcestershire|piquante)|harissa|tabasco|worcestershire/,100,{cs:16}),
+ A(/\b(?:fort(?:e|s|es)? cafe|cafe (?:fort|noir|serre|froid|chaud)|tasses? de cafe|expresso|espresso)\b/,0,{neg:1}), /* café préparé : négligeable (12/12/2026) */
  A(/\bcafe\b/,2,{d:1}),
  A(/\b(?:sel|poivre|eau|glacons?|bicarbonate|epices?|ras.el.hanout|cumin|curcuma|paprika|curry|cannelle|muscade|piments?|cayenne|herbes?|thym|romarin|laurier|origan|basilic|persil|coriandre|ciboulette|menthe|aneth|estragon|sauge|cerfeuil|safran|girofle|cardamome|badiane|anis|ras el hanout|colorant|aromes?|vanille|zestes?|fleur d'oranger|levure chimique|poudre a lever|garam|tandoori|sumac|zaatar|fenugrec|bouquet garni|citronnelle|graines de moutarde|chili|chicoree)\b/,0,{neg:1})
 ];
@@ -261,6 +262,8 @@ function kcLigne0(t){
   var paren=(s.match(/\(([^)]*)\)/g)||[]).join(" "),s2=s.replace(/\([^)]*\)/g," ").replace(/\s+/g," ").trim();
   var QR=/(\d+(?:[.,]\d+)?)(?:\s+(\d+)\/(\d+)|\/(\d+))?(?:\s*(?:a|-|–|ou)\s*(\d+(?:[.,]\d+)?)(?![\d\/]))?/g,m,q=null,before="",after=s2;
   while((m=QR.exec(s2))){var nx=s2.slice(m.index+m[0].length);if(/^\s*%/.test(nx)||/[a-z]$/.test(s2.slice(0,m.index)))continue;q=kcNum(m);before=s2.slice(0,m.index);after=nx;break}
+  /* 12/12/2026 : quantité seulement entre parenthèses (« Mozzarella (1 boule) ») : relue comme « 1 boule de mozzarella » */
+  if(q==null&&!kcLigne0.re){var pc=paren.match(/^\(\s*((?:\d|[½¼¾⅓⅔])[^)]*)\)$/);if(pc&&s2){kcLigne0.re=1;try{var o2=kcLigne0(pc[1]+" "+s2);if(o2.st==="ok"||o2.st==="neg"){o2.t=t;return o2}}finally{kcLigne0.re=0}}}
   after=after.trim();var u=null,um;
   for(var i=0;i<KC_UNITS.length;i++){if((um=after.match(KC_UNITS[i][1]))){u=KC_UNITS[i][0]==="*"?kcUnit(um[0]):KC_UNITS[i][0];after=after.slice(um[0].length).trim();break}}
   var per=null,pm=u&&!KC_GR[u]&&!KC_ML[u]&&u!=="cs"&&u!=="cc"?after.match(/^(?:de |d')?\s*(\d+(?:[.,]\d+)?)\s*(kg|g|gr|grammes|cl|ml|l)\b/):null;
