@@ -524,7 +524,7 @@ function infosCarte(r){
   var P=document.createElement("div");P.className="pills";var add=function(c,t,ti){if(!t)return;var s=el("span","pill"+(c?" "+c:""),t);if(ti)s.title=ti;P.appendChild(s)};
   var tm=livreMin(r);add("",tm!=null&&tm>0?"⏱ "+(tm>=60?Math.floor(tm/60)+" h"+(tm%60?" "+String(tm%60).padStart(2,"0"):""):tm+" min"):duree(f.m.prep)?"⏱ "+duree(f.m.prep):"");
   var kc0=kcalRecette(r);if(kc0&&kc0.pp)add("kc","≈ "+kc0.pp+" kcal",AVERT_KCAL);
-  var bu0=budgetRecette(r);if(bu0&&bu0.pp)add("bu",bu0.niv.s,CookBudget.AVERT);
+  var bu0=budgetRecette(r);if(bu0&&bu0.pp)add("bu bu"+bu0.niv.n,bu0.niv.s,CookBudget.AVERT); /* 12/12/2026 : couleur selon le niveau (€ bleu, €€ ambre, €€€ rouge) */
   var df=vide(f.m.diff);if(df)add("df "+slug(df),df);
   if(P.children.length)return P;
   var L=[["Durée",duree(f.m.prep),"#bfe8ee"],["Cuisson",cuis(f.m.cuisson),"#ffd9c7"],["Personnes",vide(f.m.pers),"#cdeccb"],["Difficulté",vide(f.m.diff),"#fff1b8"]];
