@@ -63,11 +63,17 @@ h2{margin:0;font-size:1.3rem;font-weight:900;color:var(--deep)}
 .vite{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:#fdf3c9;color:#4a3a00;text-decoration:none}
 .vite span{flex:1;font-weight:800}
 .vite b{font-weight:900}
-.racc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.racc .cr{margin-top:-2px}
-.racc a{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font-weight:800;font-size:.88rem;text-align:center;line-height:1.15;min-height:44px}
-.racc .r{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--pale);color:var(--acc)}
-.racc .r.o{background:#fff1e2;color:#b05a10}.racc .r.g{background:#e9f6e2;color:#2b5a1f}
+/* 12/12/2026 : raccourcis en texte seul sur 2 lignes, dans des pastilles de couleur (icônes jugées peu expressives) */
+.racc{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px}
+.racc a{flex:0 0 calc((100% - 16px)/3)}
+@media(min-width:600px){.racc{flex-wrap:nowrap}.racc a{flex:1 1 0}}
+.racc a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:68px;padding:6px 4px;border-radius:22px;background:var(--pale);color:var(--acc);text-decoration:none;text-align:center;line-height:1.15}
+.racc a.o{background:#fff1e2;color:#b05a10}.racc a.g{background:#e9f6e2;color:#2b5a1f}
+.racc a b{font-weight:800;font-size:.9rem}
+.racc a span{font-weight:800;font-size:.9rem}
+.racc a .cr{margin:4px 0 0;font-size:.6rem;padding:1px 6px 1px 4px;line-height:1.2}
+.racc a .cr svg{width:11px;height:11px}
+.racc a:active{filter:brightness(.95)}
 /* 11/12/2026 : titres du Livre plus longs -> titre sous la photo (plus de bandeau sur l'image), 2 lignes max */
 .sais{display:block;border-radius:18px;overflow:hidden;text-decoration:none;background:#fff;box-shadow:var(--sh)}
 .sais img{width:100%;height:96px;object-fit:cover;display:block;background:var(--pale)}
@@ -96,11 +102,6 @@ footer a{font-weight:800}
 .btns2{display:grid;gap:8px}
 .btns2 .btn{justify-content:space-between;gap:10px;padding:0 10px 0 18px;min-height:48px}
 .btns2 .btn .cr{flex:none}
-.racc .r{position:relative}
-.racc .r .cr{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);margin:0;font-size:.6rem;padding:1px 6px 1px 4px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.racc .r .cr svg{width:11px;height:11px}
-.racc a{gap:12px;font-size:.84rem}
-.racc .nm{display:block;min-height:2.3em}
 </style>
 <link rel="stylesheet" href="vignettes.css?v=1">
 </head>
@@ -263,17 +264,17 @@ function trier(L){var S=window.CookSaison;
   return melange(L.slice()).map(function(x){return{x:x,u:x.urg?0:1,s:S&&S.ok(S.texteRapide(x.r,ING))?0:1,k:cle(x.r),c:kc(x.r)}}).sort(function(a,b){return a.u-b.u||a.s-b.s||a.k-b.k||a.c-b.c}).map(function(o){return o.x})}
 
 /* ---------- tes raccourcis : les outils de ton profil (5 au plus), avec la couronne des futures formules ---------- */
-function dessinerRacc(){var IC={planif:['','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>','planning.html','Planificateur'],
-  batch:['','<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 13h16M8 5h8l1 4H7z"/>','batch.html','Batch 3 h'],
-  chrono:['o','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/>','../friscan/#chrono','30 min chrono'],
-  equilibre:['g','<path d="M5 12h3l2-5 4 10 2-5h3"/>','../recettes/#equilibre','Ton repas équilibré'],
-  calendrier:['o','<path d="M12 21c-5-2-8-6-8-11a8 8 0 0116 0c0 5-3 9-8 11z"/><path d="M12 21V9"/>','saisons.html','Saisons'],
-  antigaspi:['g','<path d="M7 19l-3-5 3-5M4 14h9a4 4 0 000-8h-1M17 5l3 5-3 5"/>','../recettes/#anti-gaspi','Zéro gaspi']};
+function dessinerRacc(){var IC={planif:['','Planificateur','semaine','planning.html'],
+  batch:['','Batch cooking','3 heures','batch.html'],
+  chrono:['o','30 min','chrono','../recettes/#chrono'],
+  equilibre:['g','Ton repas','équilibré','../recettes/#equilibre'],
+  calendrier:['o','Cuisine de','saison','saisons.html'],
+  antigaspi:['g','Astuces','Anti-gaspi','../recettes/#anti-gaspi']};
   var A=window.CookAccueil,blocs=st&&st.blocs?st.blocs:(A?A.preset("base",OPT):[]);
   var on=blocs.filter(function(b){return b.on&&IC[b.id]}).map(function(b){return b.id});
   if(on.indexOf("chrono")<0&&on.length<5)on.push("chrono");if(on.indexOf("calendrier")<0&&on.length<5)on.push("calendrier");
-  on=on.slice(0,5);$("racc").style.gridTemplateColumns="repeat("+Math.max(on.length,4)+",minmax(0,1fr))";
-  $("racc").innerHTML=on.map(function(id){var x=IC[id],bd=window.CookFormules?CookFormules.badge(id):"";return '<a href="'+x[2]+'"><span class="r '+x[0]+'"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[1]+'</svg>'+bd+'</span><span class="nm">'+x[3]+'</span></a>'}).join("");
+  on=on.slice(0,5);var PR={calendrier:0,antigaspi:1};on.sort(function(a,b){return (a in PR?PR[a]:9)-(b in PR?PR[b]:9)});
+  $("racc").innerHTML=on.map(function(id){var x=IC[id],bd=window.CookFormules?CookFormules.badge(id):"";return '<a class="'+x[0]+'" href="'+x[3]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span>'+bd+'</a>'}).join("");
   $("secRacc").hidden=!on.length;
   var insp=blocs.filter(function(b){return b.id==="inspiration"})[0];$("secSais").hidden=!!(insp&&!insp.on)}
 
