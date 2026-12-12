@@ -551,7 +551,8 @@ function renderList(){var box=$("list");box.textContent="";setStatus(null);
   if(pick)box.appendChild(pickBar());
   else if(sel)box.appendChild(selBar());
   else if(isMobile()&&cat==="Tout"&&!query.trim()){renderCats(box);return}
-  else if(isMobile()&&cat!=="Tout")box.appendChild(backBar());
+  else if(cat!=="Tout")box.appendChild(backBar()); /* 12/12/2026 : nom de la page sous l'en-tête aussi sur ordinateur */
+  else box.appendChild(lhead(query.trim()?"Recherche":"Toutes les recettes"));
   /* recherche : « bœuf » = « boeuf », « cœur » = « coeur » (les ligatures œ/æ sont dépliées des deux côtés) */
   var srch=function(t){return slug(String(t||"").replace(/œ/g,"oe").replace(/Œ/g,"Oe").replace(/æ/g,"ae").replace(/Æ/g,"Ae")).replace(/-/g," ")};
   var q=srch(query);
@@ -904,7 +905,7 @@ function dureeMin(v){var n=slug(String(v||"")).replace(/-/g," ").trim();if(!n||/
 function livreMin(r){var f=fiches[r.slug];if(!f||!f.m||!vide(f.m.prep))return null;var p=dureeMin(f.m.prep),c=dureeMin(f.m.cuisson);return p==null||c==null?null:p+c}
 function livreChrono(r){var t=livreMin(r);return t!=null&&t<=30&&!/preparation/.test(slug(r.cat||""))}
 function renderChrono(box){
-  if(isMobile())box.appendChild(backBar());
+  box.appendChild(backBar());
   var q=slug(query).replace(/-/g," "),ok=function(t){return!q||slug(t).replace(/-/g," ").indexOf(q)>=0};
   noteFiltres(box);
   var items=(rapides||[]).filter(function(r){return okRap(r)&&ok(r.n+" "+r.cat)}).map(function(r){return{f:r,min:r.min,n:r.n}})
