@@ -165,7 +165,7 @@ footer a{font-weight:800}
 <script src="../recettes/calories.js?v=13"></script>
 <script src="budget.js?v=4"></script>
 <script src="filtres.js?v=3"></script>
-<script src="accueil.js?v=21"></script>
+<script src="accueil.js?v=22"></script>
 <script src="saison.js?v=2"></script>
 <script src="onglets.js?v=13"></script>
 <script src="../friscan/qte.js?v=2"></script>
@@ -269,7 +269,7 @@ function dessinerRacc(){var IC={planif:['','Planificateur','semaine','planning.h
   chrono:['o','30 min','chrono','../recettes/#chrono'],
   equilibre:['g','Ton repas','équilibré','../recettes/#equilibre'],
   calendrier:['o','Cuisine de','saison','saisons.html'],
-  antigaspi:['g','Astuces','Anti-gaspi','../recettes/#anti-gaspi']};
+  antigaspi:['g','Astuces','Anti-gaspi','anti-gaspi.html']};
   var A=window.CookAccueil,blocs=st&&st.blocs?st.blocs:(A?A.preset("base",OPT):[]);
   var on=blocs.filter(function(b){return b.on&&IC[b.id]}).map(function(b){return b.id});
   if(on.indexOf("chrono")<0&&on.length<5)on.push("chrono");if(on.indexOf("calendrier")<0&&on.length<5)on.push("calendrier");
