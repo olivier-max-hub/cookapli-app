@@ -32,8 +32,15 @@
     + '.lc-arr{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff!important;text-decoration:none;font:900 1.3rem/1 Nunito,Arial,sans-serif}'
     + '.lc-nom{flex:1;min-width:0;text-align:center;font:900 1.05rem/1.2 Nunito,"Segoe UI",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     + '.lc-dots{display:flex;gap:5px;justify-content:center;margin-top:7px;height:7px}'
-    + '.lc-dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.4);transition:width .2s}.lc-dots i.on{background:#fff;width:18px}'
-    + '@media (prefers-reduced-motion:no-preference){.lc-go-g main,.lc-go-g .wrap>.ckhead~*,.lc-go-g #grille{transform:translateX(-24px);opacity:.4;transition:.15s}.lc-go-d main,.lc-go-d #grille{transform:translateX(24px);opacity:.4;transition:.15s}}';
+    + '.lc-dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.4);transition:width .2s}.lc-dots i.on{background:#fff;width:18px}';
+  /* 12/12/2026 : passage d'une page à l'autre en fondu, l'en-tête reste immobile (View Transitions : Chrome / WebView Android récents, sinon rien ne change) */
+  css += '@view-transition{navigation:auto}header.livre-tete{view-transition-name:livre-tete}'
+    + '::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}::view-transition-group(livre-tete){animation-duration:0s}';
+  /* 12/12/2026 : page affichée dans le Livre (?embed=1) : sans son en-tête, sa barre du bas ni son pied de page ; les liens s'ouvrent dans le Livre */
+  var EMB = /[?&]embed=1\b/.test(location.search) && window.parent !== window;
+  if (EMB) document.documentElement.classList.add('lc-embed');
+  css += 'html.lc-embed header,html.lc-embed #ckoBar,html.lc-embed #ckoSeg,html.lc-embed body>nav,html.lc-embed footer,html.lc-embed .chef,html.lc-embed .ckc-fab,html.lc-embed .ckc-toque{display:none!important}'
+    + 'html.lc-embed body{padding-bottom:16px!important;background:transparent!important}html.lc-embed .wrap{max-width:1100px!important}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   function slug(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -47,10 +54,10 @@
   function catIcon(c) { var k = slug(c); return /apero|aperitif/.test(k) ? '🥂' : /entree/.test(k) ? '🥗' : /^plat/.test(k) ? '🍲' : /accompagn/.test(k) ? '🍟' : /salee/.test(k) ? '🧂' : /dessert/.test(k) ? '🍰' : /sucree/.test(k) ? '🍯' : /biscuit/.test(k) ? '🍪' : '🍽️'; }
   /* toutes les pages du Livre, dans l'ordre des liens : k = clé de la page en cours */
   function pages() {
-    return [{ k: 'tout', h: L + '#tout', t: 'Tout', e: '📖' }, { k: 'pos', h: F + '#possibles', t: 'Recettes possibles', e: '✅', c: 'cpos' },
-      { k: 'pres', h: F + '#presque', t: 'Presque prêtes', e: '🤏', c: 'cpres' }, { k: 'chr', h: L + '#chrono', t: '30 min chrono', e: '⏱️', c: 'cchr' },
+    return [{ k: 'tout', h: L + '#tout', t: 'Tout', e: '📖' }, { k: 'pos', h: L + '#possibles', t: 'Recettes possibles', e: '✅', c: 'cpos' },
+      { k: 'pres', h: L + '#presque', t: 'Presque prêtes', e: '🤏', c: 'cpres' }, { k: 'chr', h: L + '#chrono', t: '30 min chrono', e: '⏱️', c: 'cchr' },
       { k: 'sai', h: L + '#saison', t: 'Recettes de saison', e: '🍂', c: 'csai' }, { k: 'eq', h: L + '#equilibre', t: 'Équilibre alimentaire', e: '⚖️' },
-      { k: 'gas', h: AG, t: 'Anti gaspi', e: '♻️', c: 'cgas' }]
+      { k: 'gas', h: L + '#anti-gaspi', t: 'Anti gaspi', e: '♻️', c: 'cgas' }]
       .concat(categories().map(function (c) { return { k: 'cat:' + c, h: L + '#categorie-' + slug(c), t: c, e: catIcon(c) }; }));
   }
   var P = [], ICI = -1;
@@ -66,16 +73,29 @@
   }
   function va(d) {
     if (!P.length) return; var n = P.length, k = ICI >= 0 ? (ICI + d + n) % n : (d > 0 ? 0 : n - 1);
-    document.body.classList.add(d > 0 ? 'lc-go-g' : 'lc-go-d');
-    setTimeout(function () { document.body.classList.remove('lc-go-g', 'lc-go-d'); location.href = P[k].h; }, 120);
+    aller(P[k].h);
   }
+  /* même document (pages du Livre en #…) : transition dans la page ; autre document : la transition entre pages s'en charge */
+  function aller(h) {
+    var u = new URL(h, location.href), meme = u.pathname === location.pathname && u.search === location.search;
+    if (!meme || !document.startViewTransition) { location.href = h; return; }
+    if (u.hash === location.hash) return;
+    document.startViewTransition(function () { return new Promise(function (ok) { var f = function () { removeEventListener('hashchange', f); ok(); }; addEventListener('hashchange', f); location.hash = u.hash; setTimeout(f, 400); }); });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    if (EMB) { /* dans le Livre : tout lien qui quitte la page part dans le Livre (fiche recette, Mes réserves…) */
+      if (a.getAttribute('href').charAt(0) === '#' && /^#(possibles|presque|recettes|commentaire)?$/.test(a.getAttribute('href'))) return;
+      if (a.target === '_blank') return;
+      e.preventDefault(); try { window.parent.CookLiens.aller(a.href.replace(/([?&])embed=1&?/, '$1').replace(/[?&]#/, '#').replace(/\?$/, '')); } catch (x) { top.location.href = a.href; } return; }
+    if (!a.matches('.lc-sw a.lc-arr, .lchips a.chip')) return; e.preventDefault(); aller(a.href); });
   /* glisser du doigt vers la gauche = page suivante, vers la droite = page précédente (téléphone, en-tête du Livre visible) */
   var x0 = null, y0 = 0, t0 = 0;
-  function actif() { var h = document.querySelector('header.livre-tete'), sw = document.querySelector('.lc-sw'); return !!(h && sw && sw.offsetParent && matchMedia('(max-width:699px)').matches); }
+  function actif() { if (EMB) { try { return !!window.parent.CookLiens && matchMedia('(max-width:699px)').matches; } catch (e) { return false; } } var h = document.querySelector('header.livre-tete'), sw = document.querySelector('.lc-sw'); return !!(h && sw && sw.offsetParent && matchMedia('(max-width:699px)').matches); }
   function defile(el) { for (; el && el !== document.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true; } return false; }
   addEventListener('touchstart', function (e) { x0 = null; if (e.touches.length !== 1 || !actif() || defile(e.target) || document.querySelector('.voile.ouvert,[role=dialog]:not([hidden])')) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }, { passive: true });
   addEventListener('touchend', function (e) { if (x0 == null) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
-    if (Math.abs(dx) > 70 && Math.abs(dy) < Math.abs(dx) * 0.5 && Date.now() - t0 < 800) va(dx < 0 ? 1 : -1); }, { passive: true });
+    if (Math.abs(dx) > 70 && Math.abs(dy) < Math.abs(dx) * 0.5 && Date.now() - t0 < 800) { if (EMB) { try { window.parent.CookLiens.va(dx < 0 ? 1 : -1); } catch (x) {} } else va(dx < 0 ? 1 : -1); } }, { passive: true });
   function remplir(box, cur) {
     if (!box) return;
     var a = function (href, txt, cls, k) { return '<a class="chip' + (cls ? ' ' + cls : '') + '" href="' + esc(href) + '"' + (k && k === cur ? ' aria-current="page"' : '') + '>' + esc(txt) + '</a>'; };
@@ -85,5 +105,5 @@
     var sw = box.nextElementSibling; if (!sw || !sw.classList.contains('lc-sw')) { sw = document.createElement('div'); sw.className = 'lc-sw'; box.parentNode.insertBefore(sw, box.nextSibling); }
     glisser(sw, cur);
   }
-  window.CookLiens = { remplir: remplir, glisser: glisser };
+  window.CookLiens = { remplir: remplir, glisser: glisser, va: va, aller: aller };
 })();
