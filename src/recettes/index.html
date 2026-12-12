@@ -473,7 +473,7 @@ function courseCat(c){var C=course(c);if(!C)return null;var l=catList().filter(f
 function hideEq(){var w=document.body.classList.contains("view-eq");document.body.classList.remove("view-eq");$("eq").hidden=true;if(w)renderChips()}
 function showEq(){document.body.classList.add("view-eq");$("eq").hidden=false;renderChips();renderEq();window.scrollTo(0,0)}
 function renderEq(){var box=$("eqp");box.textContent="";
-  box.appendChild(lhead("Ton menu","Ton repas équilibré, calories estimées"));
+  box.appendChild(lhead("Équilibre alimentaire","Ton menu : ton repas équilibré, calories estimées"));
   var av=el("div","eqwarn");av.appendChild(el("b",null,"⚠️ Outil indicatif, sans valeur médicale"));
   av.appendChild(el("p",null,"Les calories affichées sont des estimations calculées automatiquement à partir des ingrédients de chaque recette et de valeurs moyennes. Elles t’aident seulement à évaluer ce que tu es susceptible de manger par plat ou par repas. Elles ne remplacent pas l’avis d’un médecin ou d’un·e diététicien·ne."));
   box.appendChild(av);
@@ -500,7 +500,7 @@ function renderEq(){var box=$("eqp");box.textContent="";
   inf.appendChild(el("p",null,"Ces chiffres concernent la journée entière (tous les repas) et sont des moyennes générales : les besoins varient selon l’âge, la taille, l’activité physique… Ce sont des conseils, pas des règles strictes. L’appli ne te demande aucune donnée personnelle et ne fait aucune recommandation personnalisée."));
   var src=el("p","src","Source : "),la=el("a",null,"Vidal – Recommandations nutritionnelles chez l’adulte");la.href="https://www.vidal.fr/sante/nutrition/equilibre-alimentaire-adulte/recommandations-nutritionnelles-adulte.html";la.target="_blank";la.rel="noopener";src.appendChild(la);src.appendChild(document.createTextNode(" (d’après les apports nutritionnels conseillés de l’AFSSA, devenue ANSES)."));inf.appendChild(src);
   box.appendChild(inf)}
-function pickBar(){var C=course(pick.c);return lhead("Choisis : "+C[1].toLowerCase(),null,"Ton menu","#equilibre")}
+function pickBar(){var C=course(pick.c);return lhead("Choisis : "+C[1].toLowerCase(),null,"Équilibre alimentaire","#equilibre")}
 function pickUpdate(){var bar=$("pickgo");if(!pick){bar.textContent="";return}
   var r=pick.sel&&recipes.filter(function(x){return x.slug===pick.sel})[0];bar.textContent="";
   var ok=el("button","btn vbtn",r?"✓ Valider : "+r.name:"Touche une recette pour la choisir");ok.type="button";ok.disabled=!r;ok.onclick=function(){if(r)choisir(r)};bar.appendChild(ok);
