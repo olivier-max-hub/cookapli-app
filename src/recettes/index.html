@@ -359,6 +359,7 @@ header{border-radius:0 0 24px 24px}
 <p class="sub" id="status">Chargement…</p>
 <input type="search" id="q" placeholder="Rechercher une recette" aria-label="Rechercher une recette">
 <div class="chips" id="chips"></div>
+<div id="livreSwipe" class="lc-sw"></div>
 <a class="chef" id="toqueH" href="#commentaire" hidden><svg viewBox='0 0 100 100' aria-hidden='true' focusable='false'><g stroke='#0f6b78' stroke-width='3' stroke-linejoin='round'><circle cx='30' cy='27' r='16' fill='#fff'/><circle cx='50' cy='19' r='19' fill='#fff'/><circle cx='70' cy='27' r='16' fill='#fff'/><circle cx='50' cy='66' r='28' fill='#fbd9b5'/><rect x='25' y='36' width='50' height='14' rx='5' fill='#d9f0f3'/></g><circle cx='40' cy='65' r='3.2' fill='#1f2a24'/><circle cx='60' cy='65' r='3.2' fill='#1f2a24'/><circle cx='33' cy='73' r='4' fill='#f6a6a0' opacity='.75'/><circle cx='67' cy='73' r='4' fill='#f6a6a0' opacity='.75'/><path d='M38 75Q50 89 62 75' fill='none' stroke='#1f2a24' stroke-width='3' stroke-linecap='round'/></svg><span>Commentaire</span></a>
 </div></header>
 <main><div class="wrap" id="list"></div></main>
@@ -370,7 +371,7 @@ header{border-radius:0 0 24px 24px}
 <a class="chef chef-f" id="toqueF" href="#commentaire" draggable="false" hidden><svg viewBox='0 0 100 100' aria-hidden='true' focusable='false'><g stroke='#0f6b78' stroke-width='3' stroke-linejoin='round'><circle cx='30' cy='27' r='16' fill='#fff'/><circle cx='50' cy='19' r='19' fill='#fff'/><circle cx='70' cy='27' r='16' fill='#fff'/><circle cx='50' cy='66' r='28' fill='#fbd9b5'/><rect x='25' y='36' width='50' height='14' rx='5' fill='#d9f0f3'/></g><circle cx='40' cy='65' r='3.2' fill='#1f2a24'/><circle cx='60' cy='65' r='3.2' fill='#1f2a24'/><circle cx='33' cy='73' r='4' fill='#f6a6a0' opacity='.75'/><circle cx='67' cy='73' r='4' fill='#f6a6a0' opacity='.75'/><path d='M38 75Q50 89 62 75' fill='none' stroke='#1f2a24' stroke-width='3' stroke-linecap='round'/></svg><span>Commentaire</span></a>
 <div id="toast" role="status"></div>
 <script src="../cookapli/budget.js?v=4"></script>
-<script src="../cookapli/liens-livre.js?v=1"></script>
+<script src="../cookapli/liens-livre.js?v=2"></script>
 <script src="calories.js?v=13"></script>
 <script src="../cookapli/filtres.js?v=3"></script>
 <script src="../cookapli/batch.js?v=1"></script>
@@ -518,7 +519,9 @@ function renderChips(){var names=catList().map(function(c){return c.name}),cats=
   var chb=document.createElement("button");chb.className="chip chipchrono";chb.textContent="⏱️ "+CHRONO;chb.setAttribute("aria-pressed",cat===CHRONO);chb.onclick=function(){location.hash="chrono"};box.appendChild(chb);
   var chs=document.createElement("button");chs.className="chip chipsaison";chs.textContent="🍂 Recettes de saison";chs.setAttribute("aria-pressed",!!(sel&&sel.saison));chs.onclick=function(){if(location.hash==="#saison")ouvreSaison();else location.hash="saison"};box.appendChild(chs);
   var eq=document.createElement("button");eq.className="chip chipeq";eq.textContent="⚖️ Équilibre alimentaire";eq.setAttribute("aria-pressed",document.body.classList.contains("view-eq"));eq.onclick=function(){location.hash="equilibre"};box.appendChild(eq);
-  names.filter(isGaspi).concat(names.filter(function(c){return!isGaspi(c)})).forEach(chip)}
+  names.filter(isGaspi).concat(names.filter(function(c){return!isGaspi(c)})).forEach(chip);
+  /* 12/12/2026 : sur téléphone, « ‹ page › » + points à la place de la barre (../cookapli/liens-livre.js) */
+  if(window.CookLiens)CookLiens.glisser($("livreSwipe"),document.body.classList.contains("view-eq")?"eq":sel&&sel.saison?"sai":cat===CHRONO?"chr":cat!=="Tout"?"cat:"+cat:"tout")}
 /* informations des pastilles affichées sur chaque miniature (recettes dont les informations sont validées) */
 function infosCarte(r){
   var f=fiches[r.slug];if(!f||!f.m)return null;
@@ -988,6 +991,7 @@ function backBarOld(){var d=document.createElement("div");d.className="backbar";
 function route(){var h=decodeURIComponent(location.hash.slice(1));
   if(h==="equilibre"){if(pick){pick=null;document.body.classList.remove("picking");pickUpdate()}if(current)hideRecipe();showEq();return}
   hideEq();
+  if(h==="tout"){versLivre();return}
   if(h==="saison"){ouvreSaison();return}
   if(h.indexOf("avec-")===0||h.indexOf("plat-")===0){if(ouvreSel(h))return}
   if(h.indexOf("menu-")===0){var mc=h.slice(5),cn0=courseCat(mc);if(current)hideRecipe();
