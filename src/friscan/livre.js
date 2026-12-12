@@ -81,7 +81,7 @@ function lineIng(t) {
   return id ? { id } : { unk: 1 };
 }
 /* à changer quand le référentiel change : les recettes du Livre sont alors relues */
-const MINE_V = 50; /* 50 : temps et personnes repris de la note « Temps total » (11/12/2026) */ /* 49 */ /* 49 : ligne de chaque ingrédient gardée (calories et budget de l'accueil, 11/12/2026) */ /* 48 : ingrédients écrits en gras dans le Doc comptés (09/12/2026) */ /* 47 : pâte sablée séparée de la brisée (07/12/2026) */ /* 46 : titres de partie ignorés, darnes de saumon (07/12/2026) */ /* 45 : vin rouge séparé de l'alcool (07/12/2026) */ /* 44 : châtaigne, coing, kaki, physalis, crosnes, salsifis (05/12/2026) */ /* 38 : préparation, cuisson, difficulté et lignes d’ingrédients gardées pour les pastilles */
+const MINE_V = 51; /* 51 : personnes des 58 anciennes recettes (12/12/2026) */ /* 50 : temps et personnes repris de la note « Temps total » (11/12/2026) */ /* 49 */ /* 49 : ligne de chaque ingrédient gardée (calories et budget de l'accueil, 11/12/2026) */ /* 48 : ingrédients écrits en gras dans le Doc comptés (09/12/2026) */ /* 47 : pâte sablée séparée de la brisée (07/12/2026) */ /* 46 : titres de partie ignorés, darnes de saumon (07/12/2026) */ /* 45 : vin rouge séparé de l'alcool (07/12/2026) */ /* 44 : châtaigne, coing, kaki, physalis, crosnes, salsifis (05/12/2026) */ /* 38 : préparation, cuisson, difficulté et lignes d’ingrédients gardées pour les pastilles */
 
 /* lit le Livre (Sheet + fiches) ; garde la liste sur le téléphone ; prévient les pages (événement « cookapli-livre ») */
 let enCours = null;
@@ -94,7 +94,7 @@ function charger(force) {
     fetch(MES_RECETTES.csv + '&t=' + Date.now()).then(r => { if (!r.ok) throw 0; return r.text(); }),
     fetch(MES_RECETTES.fiches + '?all=1').then(r => { if (!r.ok) throw 0; return r.json(); })
   ]).then(([csvT, fj]) => {
-    const fiches = (fj && fj.fiches) || {}; const out = []; let cur = '';
+    const fiches = (fj && fj.fiches) || {}; const out = []; if (typeof completerFiches === 'function') completerFiches(fiches); /* personnes des 58 anciennes recettes (calories.js, 12/12/2026) */ let cur = '';
     for (const row of csvRows(csvT).slice(5)) {
       const name = (row[2] || '').trim(); if (!name) continue;
       cur = (row[1] || '').trim() || cur;

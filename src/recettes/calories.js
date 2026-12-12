@@ -182,6 +182,7 @@ A(/\b(?:pates|spaghettis?|tagliatelles?|penne|macaronis?|coquillettes|fusilli|fa
  A(/endives?/,17,{p:120}),
  A(/fenouils?/,20,{p:250}),
  A(/navets?|panais/,40,{p:120}),
+ A(/topinambours?/,75,{p:80}),
  A(/rutabagas?/,37,{p:400}),
  /* 05/12/2026 : produits du calendrier des saisons */
  A(/chataignes?|marrons? (cuits|entiers)/,180,{u:{boite:400}}),
@@ -222,12 +223,13 @@ A(/\b(?:pates|spaghettis?|tagliatelles?|penne|macaronis?|coquillettes|fusilli|fa
  A(/melons?/,35,{p:800}),
  A(/pasteque/,30,{}),
  A(/mayonnaise/,700,{cs:15}),
- A(/moutarde(?! en grains| graines)/,150,{cs:15}),
+ A(/moutarde(?! graines)/,150,{cs:15}),
  A(/ketchup/,110,{cs:17}),
  A(/pesto/,450,{cs:15,u:{pot:190}}),
  A(/sauce soja|\bsoja\b|tamari/,60,{cs:16,d:1.1}),
  A(/nuoc|sauce (?:de )?poisson/,40,{cs:16}),
  A(/sauce (?:barbecue|bbq|worcestershire|piquante)|harissa|tabasco|worcestershire/,100,{cs:16}),
+ A(/\b(?:fort(?:e|s|es)? cafe|cafe (?:fort|noir|serre|froid|chaud)|tasses? de cafe|expresso|espresso)\b/,0,{neg:1}), /* café préparé : négligeable (12/12/2026) */
  A(/\bcafe\b/,2,{d:1}),
  A(/\b(?:sel|poivre|eau|glacons?|bicarbonate|epices?|ras.el.hanout|cumin|curcuma|paprika|curry|cannelle|muscade|piments?|cayenne|herbes?|thym|romarin|laurier|origan|basilic|persil|coriandre|ciboulette|menthe|aneth|estragon|sauge|cerfeuil|safran|girofle|cardamome|badiane|anis|ras el hanout|colorant|aromes?|vanille|zestes?|fleur d'oranger|levure chimique|poudre a lever|garam|tandoori|sumac|zaatar|fenugrec|bouquet garni|citronnelle|graines de moutarde|chili|chicoree)\b/,0,{neg:1})
 ];
@@ -256,10 +258,12 @@ var KC_MEMO={};function kcLigne(t){var c=KC_MEMO[t];if(!c||!Object.prototype.has
 function kcLigne0(t){
   var s=kcNorm(t),o={t:t,g:0,k:0,st:"inconnu"};
   /* ingrédient facultatif : jamais compté (calories ni budget), c'est à l'utilisateur de l'ajouter s'il le met */
-  if(/facultati|falcultati|optionnel|pour servir/.test(s)){o.st="fac";return o}
+  if(/facultati|falcultati|optionnel|pour servir|si besoin/.test(s)){o.st="fac";return o}
   var paren=(s.match(/\(([^)]*)\)/g)||[]).join(" "),s2=s.replace(/\([^)]*\)/g," ").replace(/\s+/g," ").trim();
   var QR=/(\d+(?:[.,]\d+)?)(?:\s+(\d+)\/(\d+)|\/(\d+))?(?:\s*(?:a|-|–|ou)\s*(\d+(?:[.,]\d+)?)(?![\d\/]))?/g,m,q=null,before="",after=s2;
   while((m=QR.exec(s2))){var nx=s2.slice(m.index+m[0].length);if(/^\s*%/.test(nx)||/[a-z]$/.test(s2.slice(0,m.index)))continue;q=kcNum(m);before=s2.slice(0,m.index);after=nx;break}
+  /* 12/12/2026 : quantité seulement entre parenthèses (« Mozzarella (1 boule) ») : relue comme « 1 boule de mozzarella » */
+  if(q==null&&!kcLigne0.re){var pc=paren.match(/^\(\s*((?:\d|[½¼¾⅓⅔])[^)]*)\)$/);if(pc&&s2){kcLigne0.re=1;try{var o2=kcLigne0(pc[1]+" "+s2);if(o2.st==="ok"||o2.st==="neg"){o2.t=t;return o2}}finally{kcLigne0.re=0}}}
   after=after.trim();var u=null,um;
   for(var i=0;i<KC_UNITS.length;i++){if((um=after.match(KC_UNITS[i][1]))){u=KC_UNITS[i][0]==="*"?kcUnit(um[0]):KC_UNITS[i][0];after=after.slice(um[0].length).trim();break}}
   var per=null,pm=u&&!KC_GR[u]&&!KC_ML[u]&&u!=="cs"&&u!=="cc"?after.match(/^(?:de |d')?\s*(\d+(?:[.,]\d+)?)\s*(kg|g|gr|grammes|cl|ml|l)\b/):null;
@@ -270,6 +274,8 @@ function kcLigne0(t){
   var f=kcFood(after)||kcFood((before+" "+after).trim())||kcFood(s);
   if(!f){o.st=q==null?"nq":"inconnu";return o}
   if(f.neg){o.st="neg";return o}
+  /* 12/12/2026 : « Huile », « Jus de citron », « Chapelure » sans quantité : fond de placard, compté comme négligeable (budget) */
+  if(q==null&&!u&&/^(?:un )?(?:filet d')?(?:huile|jus de citron|vinaigre|chapelure)\b/.test(after)){o.st="neg";return o}
   var d=f.d||1,uu=f.u||{};
   function mass(n,un){n=parseFloat(String(n).replace(",","."));return KC_GR[un]?n*KC_GR[un]:/^(?:gr|grammes)$/.test(un)?n:n*(KC_ML[un]||1)*d}
   if(pm)per=mass(pm[1],pm[2]);
@@ -299,6 +305,13 @@ function persNb(f){var m=String((f.m&&f.m.pers)||f.pers||"").match(/\d+/),n=m?+m
 /* estimations pour une fiche (format du tableau « Fiches ») : calories et budget par personne.
    Les lignes de sous-titre sont ignorées, sauf si elles commencent par une quantité.
    guess(texte) relie une ligne à un ingrédient du référentiel Friscan ; CookBudget vient de ../cookapli/budget.js. */
+/* 12/12/2026 : les 58 fiches issues des anciennes « recettes intégrées » n'ont ni nombre de personnes ni bloc de temps dans leur Doc
+   (m vide dans le cache « Fiches ») : sans personnes, pas de budget ni de calories. Valeurs reprises des anciennes recettes
+   de data.js [personnes, minutes]. completerFiches remplit f.m seulement quand il manque ; sans effet sur les autres fiches. */
+var FICHES_INFOS={"feuilletes-jambon-fromage":[4,25],"roules-saumon-fromage-frais":[2,5],"tartines-de-sardines":[2,5],"tartines-tomate-mozza":[2,12],"avocats-au-surimi":[2,5],"poireaux-vinaigrette":[2,20],"salade-caprese":[2,5],"salade-de-pates-au-thon":[2,15],"salade-de-riz":[2,20],"veloute-de-courgette-au-fromage-frais":[3,25],"cotes-de-porc-a-la-moutarde":[2,20],"crevettes-a-l-ail-et-au-persil":[2,10],"moules-marinieres":[2,20],"poisson-blanc-au-citron":[2,20],"poulet-curry-coco":[2,25],"saumon-poele-au-citron":[2,20],"steak-poele-et-haricots-verts":[2,15],"chili-con-carne-express":[3,25],"croque-monsieur":[2,15],"croques-raclette-jambon":[2,15],"nouilles-sautees-au-poulet":[2,15],"pates-au-saumon-fume":[2,15],"pates-carbonara":[2,20],"pates-chorizo-poivron":[2,15],"pizza-express-sur-tortilla":[1,12],"pizza-maison":[2,25],"pommes-de-terre-sautees-aux-lardons":[2,25],"quesadillas-au-fromage":[2,10],"raviolis-creme-et-herbes":[2,10],"saucisses-fumees-et-pommes-de-terre-rissolees":[2,25],"wraps-poulet-avocat":[2,15],"aubergines-roties-au-yaourt":[2,25],"chou-fleur-roti-aux-epices":[2,25],"gnocchis-poeles-au-parmesan":[2,10],"ufs-brouilles-aux-champignons":[1,10],"omelette-au-fromage":[1,10],"omelette-epinards-chevre":[1,12],"pates-a-l-aubergine-alla-norma":[2,25],"pates-au-pesto":[2,12],"pates-sauce-tomate-a-l-ail":[2,15],"poelee-de-courgettes-a-la-feta":[2,15],"poelee-facon-ratatouille-et-feta":[3,25],"riz-saute-aux-ufs":[2,15],"salade-de-quinoa":[2,20],"shakshuka":[2,20],"tartine-avocat-et-uf":[1,10],"tofu-saute-aux-legumes":[2,15],"brocoli-saute-a-l-ail-sauce-soja":[2,12],"haricots-verts-a-l-ail":[2,15],"puree-de-patate-douce":[2,20],"bananes-poelees-au-chocolat-fondu":[2,10],"pain-perdu":[2,15],"poires-au-chocolat":[2,10],"porridge-aux-fruits":[1,5],"salade-de-fruits":[2,10],"smoothie-banane-fruits-rouges":[2,5],"tiramisu-express-en-verrine":[4,15],"yaourt-pomme-cannelle":[1,5]};
+function completerFiches(F){if(!F)return F;for(var s in FICHES_INFOS){var f=F[s],x=FICHES_INFOS[s];if(!f||typeof f!=="object")continue;var m=f.m&&typeof f.m==="object"?f.m:{};if(m.pers&&String(m.pers).trim())continue;
+  var nt=(f.notes||[]).map(function(n){return typeof n==="string"?n:(n&&n.t)||""}).join(" "),tt=nt.match(/temps total\s*:\s*(\d+)\s*min/i),okp=m.prep&&String(m.prep).trim();
+  f.m={prep:okp?m.prep:(tt?tt[1]:x[1])+" min",cuisson:okp?(m.cuisson||"0 min"):"0 min",pers:String(x[0]),diff:m.diff||""}}return F}
 var CookCalc=(function(){
   function lignes(f){var out=[];(f&&f.ing||[]).forEach(function(it){var t=String(it.t||"").replace(/<[^>]*>/g," ").trim();if(!t)return;
     if(it.l&&(/:\s*$/.test(t)||!/^\s*(?:\d|[½¼¾⅓⅔]|une?\s|environ\s)/i.test(t)))return;out.push(t)});return out}
@@ -308,4 +321,4 @@ var CookCalc=(function(){
   function budget(f,guess){if(typeof CookBudget==="undefined"||!CookBudget.pret()||!guess)return null;var L=lignes(f);if(!L.length)return null;var tot=0,ok=0,ko=0;
     L.forEach(function(t){var a=kcLigne(t),id=guess(t),e=id?CookBudget.prixKg(id):null;if(a.st==="fac")return;if(a.st==="neg")ok++;else if(a.st==="ok"&&e!=null){tot+=a.g/1000*e;ok++}else ko++});
     var pers=persNb(f);if(!pers||tot<=0||ko*3>ok)return null;var pp=tot/pers;return{pp:pp,niv:CookBudget.niveau(pp)}}
-  return{kcal:kcal,budget:budget}})();
+  return{kcal:kcal,budget:budget,completer:completerFiches}})();

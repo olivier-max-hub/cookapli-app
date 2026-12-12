@@ -241,7 +241,7 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
 <script src="../friscan/data.js?v=30"></script>
 <script src="../friscan/qte.js?v=2"></script>
 <script src="budget.js?v=4"></script>
-<script src="../recettes/calories.js?v=12"></script>
+<script src="../recettes/calories.js?v=13"></script>
 <script src="commentaire.js?v=7" data-context="Cookapli · Liste de courses" data-extra="Ta liste de courses reste sur ton téléphone." defer></script>
 <script>
 'use strict';
@@ -469,7 +469,7 @@ function buildMine(csvT, fiches) {
 }
 async function loadMine() {
   const cache = store.get('cookapli.recettes', null);
-  const frais = cache && cache.v === 2;
+  const frais = cache && cache.v === 3; /* 3 : personnes des 58 anciennes recettes (12/12/2026) */
   if (frais && cache.list && cache.list.length) mine = cache.list;
   if (frais && Date.now() - cache.t < 6 * 3600e3) return;
   if (!SRC || !SRC.csv) { rState = mine.length ? '' : 'Tes recettes ne sont pas accessibles depuis cette page.'; return; }
@@ -479,9 +479,9 @@ async function loadMine() {
       fetch(SRC.csv + '&t=' + Date.now()).then(r => { if (!r.ok) throw 0; return r.text(); }),
       fetch(SRC.fiches + '?all=1').then(r => { if (!r.ok) throw 0; return r.json(); })
     ]);
-    const out = buildMine(csvT, (fj && fj.fiches) || {});
+    const out = buildMine(csvT, typeof completerFiches === 'function' ? completerFiches((fj && fj.fiches) || {}) : (fj && fj.fiches) || {});
     if (!out.length) throw 0;
-    mine = out; rState = ''; store.set('cookapli.recettes', { v: 2, list: out, t: Date.now() });
+    mine = out; rState = ''; store.set('cookapli.recettes', { v: 3, list: out, t: Date.now() });
   } catch (e) {
     rState = mine.length ? 'Hors connexion : dernière version enregistrée de tes recettes.' : 'Tes recettes n’ont pas pu être chargées. Vérifie ta connexion puis recharge la page.';
   }
