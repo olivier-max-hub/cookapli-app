@@ -161,14 +161,6 @@ h2:first-child{margin-top:4px}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 /* 12/12/2026 : pages de recettes (Possibles, Presque prêtes, 30 min chrono) aussi larges que le Livre (6 miniatures par ligne) et même barre de liens fixe */
 body.large .wrap{max-width:1100px}
-.lchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-.lchips a.chip{text-decoration:none}
-.lchips .chip.cpos{background:#d9d0f5;border-color:#d9d0f5;color:#0b4f59;font-weight:700}
-.lchips .chip.cpres{background:#ffe0b3;border-color:#ffe0b3;color:#0b4f59;font-weight:700}
-.lchips .chip.cchr{background:#c9e1fb;border-color:#9cc6f2;color:#0b4f59;font-weight:700}
-.lchips .chip.csai{background:#ffe3c2;border-color:#ffc98a;color:#000;font-weight:700}
-.lchips .chip.cgas{background:#cdeccb;border-color:#9fd89a;color:#0b4f59;font-weight:700}
-.lchips .chip[aria-current]{box-shadow:0 0 0 3px #fff inset;outline:2px solid #fff}
 .vegtag{display:inline-block;justify-self:start;align-self:start;background:#1f7a43;color:#fff;font-weight:700;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;line-height:1;padding:5px 12px;border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.25);margin:0 0 4px}
 .catb .vegtag{display:table}
 .vegtag.vegan,.vegstamp.vegan{background:#4d7c0f}
@@ -419,7 +411,7 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
         <button class="chip" data-f="gaspi" aria-pressed="false">⏰ Anti-gaspi</button>
       </div>
     </div>
-    <div class="chips lchips" id="livreChips" hidden></div>
+    <div id="livreChips" hidden></div>
   </div>
 </header>
 
@@ -518,6 +510,7 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 <script src="livre.js?v=8"></script>
 <script src="qte.js?v=2"></script>
 <script src="../cookapli/budget.js?v=4"></script>
+<script src="../cookapli/liens-livre.js?v=1"></script>
 <script src="../cookapli/filtres.js?v=3"></script>
 <script src="../cookapli/batch.js?v=1"></script>
 <script src="../recettes/calories.js?v=13"></script>
@@ -1324,13 +1317,8 @@ function route() {
 /* 12/12/2026 : sur Possibles, Presque prêtes et 30 min chrono, même barre de liens que le Livre de recettes (fixe en haut) */
 function livreChips(v) {
   const box = $('#livreChips'), on = v === 'rec' || v === 'chrono';
-  document.body.classList.toggle('large', on); box.hidden = !on; if (!on) return;
-  const L = '../recettes/', cur = v === 'chrono' ? 'chr' : filter === 'presque' ? 'pres' : filter === 'ok' ? 'pos' : '';
-  const cats = []; mine.list.forEach(m => { let c = (m.cat || '').trim(); if (/^plat(-|$)/.test(slugify(c))) c = 'Plat'; if (c && !cats.includes(c)) cats.push(c); });
-  const a = (href, txt, cls, k) => `<a class="chip${cls ? ' ' + cls : ''}" href="${esc(href)}"${k && k === cur ? ' aria-current="page"' : ''}>${esc(txt)}</a>`;
-  box.innerHTML = a(L, 'Tout') + a('#possibles', '✅ Recettes possibles', 'cpos', 'pos') + a('#presque', '🤏 Presque prêtes', 'cpres', 'pres')
-    + a(L + '#chrono', '⏱️ 30 min chrono', 'cchr', 'chr') + a(L + '#saison', '🍂 Recettes de saison', 'csai') + a(L + '#equilibre', '⚖️ Équilibre alimentaire', '')
-    + a('../cookapli/anti-gaspi.html', '♻️ Anti gaspi', 'cgas') + cats.map(c => a(L + '#categorie-' + slugify(c), c, '')).join('');
+  document.body.classList.toggle('large', on); box.hidden = !on; if (!on || !window.CookLiens) return;
+  CookLiens.remplir(box, v === 'chrono' ? 'chr' : filter === 'presque' ? 'pres' : filter === 'ok' ? 'pos' : '');
 }
 /* 05/12/2026 : sur « Presque prêtes », « 30 min chrono », « Anti-gaspi » et « Recettes », le sous-titre donne le nombre de recettes proposées sur la page */
 let nbPage = null;

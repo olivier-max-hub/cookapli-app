@@ -57,7 +57,7 @@ header p{margin:0 0 14px;font-weight:700}
 /* 06/12/2026 : au design de l'appli */
 body{background:#f4f9fa!important}
 .wrap{padding-top:0!important}
-header{background:#0f6b78;color:#fff;margin:0 -16px 14px;padding:16px 16px 18px;border-radius:0 0 24px 24px}
+header{background:#0f6b78;color:#fff;margin:0 -16px 14px;padding:16px 16px 18px;border-radius:0 0 24px 24px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.15)} /* 12/12/2026 : en-tête fixe avec la barre de liens du Livre */
 header h1{color:#fff!important;margin:0 0 2px!important;font-size:1.9rem!important}
 header .sur{font-weight:900;opacity:.85;margin:0 0 6px!important}
 header p{color:#e3f6f8}
@@ -78,6 +78,7 @@ header p{color:#e3f6f8}
     <h1>Anti-gaspi</h1>
     <p class="sur">Le bon réflexe Cookapli ♻️</p>
     <p>Moins de gaspillage, plus de gourmandise ! Des fiches pratiques pour utiliser ce que tu as déjà.</p>
+    <div id="livreChips"></div>
   </header>
   <div class="top"><a class="retour" href="./">← Cookapli</a><a class="ckback" href="../recettes/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Livre de recettes</a></div>
 
@@ -280,5 +281,7 @@ if(location.hash.length>1) ouvrir(location.hash.slice(1));
 <script src="../friscan/data.js?v=30"></script>
 <script src="commentaire.js?v=7" data-context="Cookapli · Anti-gaspi" defer></script>
 <script src="onglets.js?v=12"></script>
+<script src="liens-livre.js?v=1"></script>
+<script>CookLiens.remplir(document.getElementById("livreChips"),"gas")</script>
 </body>
 </html>

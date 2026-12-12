@@ -200,7 +200,7 @@ body.picking .chef-f{display:none}
 .catb.cateq:focus-visible{outline-color:#fff}
 #eq{padding:16px}
 #eq[hidden]{display:none}
-body.view-eq main,body.view-eq #q,body.view-eq #chips,body.view-eq .sub{display:none}
+body.view-eq main,body.view-eq #q,body.view-eq .sub{display:none} /* 12/12/2026 : la barre de liens reste visible sur Équilibre alimentaire */
 .eqwarn{max-width:640px;margin:0 auto 6px;background:#fff8e1;border:2px solid #e0c25a;border-radius:18px;padding:12px 16px}
 .eqwarn b{display:block;font-size:1.15rem;color:#7a5600}
 .eqwarn p{margin:4px 0 0}
@@ -470,8 +470,8 @@ function saveMenu(){try{localStorage.setItem("cookapli-menu",JSON.stringify(menu
 var pick=null; /* {c : identifiant du plat à choisir, sel : recette sélectionnée} */
 function course(c){return COURSES.filter(function(x){return x[0]===c})[0]}
 function courseCat(c){var C=course(c);if(!C)return null;var l=catList().filter(function(x){return C[2].test(slug(x.name))})[0];return l?l.name:null}
-function hideEq(){document.body.classList.remove("view-eq");$("eq").hidden=true}
-function showEq(){document.body.classList.add("view-eq");$("eq").hidden=false;renderEq();window.scrollTo(0,0)}
+function hideEq(){var w=document.body.classList.contains("view-eq");document.body.classList.remove("view-eq");$("eq").hidden=true;if(w)renderChips()}
+function showEq(){document.body.classList.add("view-eq");$("eq").hidden=false;renderChips();renderEq();window.scrollTo(0,0)}
 function renderEq(){var box=$("eqp");box.textContent="";
   box.appendChild(lhead("Ton menu","Ton repas équilibré, calories estimées"));
   var av=el("div","eqwarn");av.appendChild(el("b",null,"⚠️ Outil indicatif, sans valeur médicale"));
@@ -510,13 +510,13 @@ function choisir(r){menu[pick.c]={slug:r.slug,name:r.name};saveMenu();track("men
 function vegStamp(big,vegan){var s=el("span","veg"+(big?" big":"")+(vegan?" vegan":""),vegan?"Vegan":"Végétarien");return s}
 
 function renderChips(){var names=catList().map(function(c){return c.name}),cats=["Tout"].concat(names);if(cats.indexOf(cat)<0&&cat!==CHRONO)cat="Tout";var box=$("chips");box.textContent="";
-  function chip(c){if(isGaspi(c)){var g=document.createElement("a");g.className="chip chipgaspi";g.href=ANTIGASPI_PAGE;g.textContent="♻️ "+c;g.style.textDecoration="none";box.appendChild(g);return}var b=document.createElement("button");b.className="chip"+(isGaspi(c)?" chipgaspi":"");b.textContent=(isGaspi(c)?"♻️ ":"")+c;b.setAttribute("aria-pressed",c===cat);b.onclick=function(){sel=null;if(c!=="Tout")track("categorie",c);cat=c;renderChips();renderList();toTop()};box.appendChild(b)}
+  function chip(c){if(isGaspi(c)){var g=document.createElement("a");g.className="chip chipgaspi";g.href=ANTIGASPI_PAGE;g.textContent="♻️ "+c;g.style.textDecoration="none";box.appendChild(g);return}var b=document.createElement("button");b.className="chip"+(isGaspi(c)?" chipgaspi":"");b.textContent=(isGaspi(c)?"♻️ ":"")+c;b.setAttribute("aria-pressed",c===cat&&!document.body.classList.contains("view-eq"));b.onclick=function(){sel=null;if(c!=="Tout")track("categorie",c);cat=c;renderChips();renderList();toTop()};box.appendChild(b)}
   /* même ordre que les tuiles : Tout, 30 minutes chrono, Équilibre alimentaire, Anti gaspi, puis les catégories */
   chip("Tout");
   [["✅ Recettes possibles","possibles","#d9d0f5"],["🤏 Presque prêtes","presque","#ffe0b3"]].forEach(function(x){var l=document.createElement("a");l.className="chip";l.href=FRISCAN+"#"+x[1];l.textContent=x[0];l.style.background=x[2];l.style.textDecoration="none";l.style.fontWeight="700";l.style.color="#0b4f59";l.style.borderColor=x[2];box.appendChild(l)});
   var chb=document.createElement("button");chb.className="chip chipchrono";chb.textContent="⏱️ "+CHRONO;chb.setAttribute("aria-pressed",cat===CHRONO);chb.onclick=function(){location.hash="chrono"};box.appendChild(chb);
   var chs=document.createElement("button");chs.className="chip chipsaison";chs.textContent="🍂 Recettes de saison";chs.setAttribute("aria-pressed",!!(sel&&sel.saison));chs.onclick=function(){if(location.hash==="#saison")ouvreSaison();else location.hash="saison"};box.appendChild(chs);
-  var eq=document.createElement("button");eq.className="chip chipeq";eq.textContent="⚖️ Équilibre alimentaire";eq.onclick=function(){location.hash="equilibre"};box.appendChild(eq);
+  var eq=document.createElement("button");eq.className="chip chipeq";eq.textContent="⚖️ Équilibre alimentaire";eq.setAttribute("aria-pressed",document.body.classList.contains("view-eq"));eq.onclick=function(){location.hash="equilibre"};box.appendChild(eq);
   names.filter(isGaspi).concat(names.filter(function(c){return!isGaspi(c)})).forEach(chip)}
 /* informations des pastilles affichées sur chaque miniature (recettes dont les informations sont validées) */
 function infosCarte(r){
