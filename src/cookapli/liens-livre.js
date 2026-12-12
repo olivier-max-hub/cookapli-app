@@ -23,6 +23,17 @@
     + 'header.livre-tete .chips,header.livre-tete .lchips{display:flex;height:56px;box-sizing:border-box;padding:10px 0 0!important;margin:0!important;gap:8px;flex-wrap:nowrap!important;align-items:flex-start;overflow-x:auto;overflow-y:hidden}'
     + 'header.livre-tete .chips[hidden],header.livre-tete .lchips[hidden]{display:none}'
     + 'header.livre-tete .chip{flex:0 0 auto;font-size:.9rem!important;line-height:20px!important;padding:6px 14px!important;white-space:nowrap;box-sizing:border-box}';
+  /* 12/12/2026 : sur téléphone, pas de barre à faire défiler : les pages glissent (‹ nom de la page ›, points, glisser du doigt) */
+  css += '.lc-sw{display:none}'
+    + '@media (max-width:699px){header.livre-tete .chips,header.livre-tete .lchips{display:none!important}'
+    + 'header.livre-tete .lc-sw{display:block;height:56px;box-sizing:border-box;padding-top:6px;color:#fff}'
+    + 'header.livre-tete .lchips[hidden]+.lc-sw{display:none}}'
+    + '.lc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;height:36px}'
+    + '.lc-arr{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff!important;text-decoration:none;font:900 1.3rem/1 Nunito,Arial,sans-serif}'
+    + '.lc-nom{flex:1;min-width:0;text-align:center;font:900 1.05rem/1.2 Nunito,"Segoe UI",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.lc-dots{display:flex;gap:5px;justify-content:center;margin-top:7px;height:7px}'
+    + '.lc-dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.4);transition:width .2s}.lc-dots i.on{background:#fff;width:18px}'
+    + '@media (prefers-reduced-motion:no-preference){.lc-go-g main,.lc-go-g .wrap>.ckhead~*,.lc-go-g #grille{transform:translateX(-24px);opacity:.4;transition:.15s}.lc-go-d main,.lc-go-d #grille{transform:translateX(24px);opacity:.4;transition:.15s}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   function slug(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -33,14 +44,46 @@
     ((o && o.list) || []).forEach(function (m) { var c = String(m.cat || '').trim(); if (/^plat(-|$)/.test(slug(c))) c = 'Plat'; if (c && cats.indexOf(c) < 0) cats.push(c); });
     return cats;
   }
+  function catIcon(c) { var k = slug(c); return /apero|aperitif/.test(k) ? '🥂' : /entree/.test(k) ? '🥗' : /^plat/.test(k) ? '🍲' : /accompagn/.test(k) ? '🍟' : /salee/.test(k) ? '🧂' : /dessert/.test(k) ? '🍰' : /sucree/.test(k) ? '🍯' : /biscuit/.test(k) ? '🍪' : '🍽️'; }
+  /* toutes les pages du Livre, dans l'ordre des liens : k = clé de la page en cours */
+  function pages() {
+    return [{ k: 'tout', h: L + '#tout', t: 'Tout', e: '📖' }, { k: 'pos', h: F + '#possibles', t: 'Recettes possibles', e: '✅', c: 'cpos' },
+      { k: 'pres', h: F + '#presque', t: 'Presque prêtes', e: '🤏', c: 'cpres' }, { k: 'chr', h: L + '#chrono', t: '30 min chrono', e: '⏱️', c: 'cchr' },
+      { k: 'sai', h: L + '#saison', t: 'Recettes de saison', e: '🍂', c: 'csai' }, { k: 'eq', h: L + '#equilibre', t: 'Équilibre alimentaire', e: '⚖️' },
+      { k: 'gas', h: AG, t: 'Anti gaspi', e: '♻️', c: 'cgas' }]
+      .concat(categories().map(function (c) { return { k: 'cat:' + c, h: L + '#categorie-' + slug(c), t: c, e: catIcon(c) }; }));
+  }
+  var P = [], ICI = -1;
+  /* barre « ‹ page › » + points (téléphone) */
+  function glisser(sw, cur) {
+    if (!sw) return;
+    P = pages(); ICI = -1; for (var i = 0; i < P.length; i++) if (P[i].k === cur) ICI = i;
+    var n = P.length, me = ICI >= 0 ? P[ICI] : { t: 'Livre de recettes', e: '📖' }, pv = P[ICI >= 0 ? (ICI - 1 + n) % n : n - 1], nx = P[ICI >= 0 ? (ICI + 1) % n : 0];
+    sw.classList.add('lc-sw');
+    sw.innerHTML = '<div class="lc-row"><a class="lc-arr" href="' + esc(pv.h) + '" aria-label="Page précédente : ' + esc(pv.t) + '">‹</a><span class="lc-nom">' + esc(me.e + ' ' + me.t)
+      + '</span><a class="lc-arr" href="' + esc(nx.h) + '" aria-label="Page suivante : ' + esc(nx.t) + '">›</a></div><div class="lc-dots" aria-hidden="true">'
+      + P.map(function (x, k) { return '<i' + (k === ICI ? ' class="on"' : '') + '></i>'; }).join('') + '</div>';
+  }
+  function va(d) {
+    if (!P.length) return; var n = P.length, k = ICI >= 0 ? (ICI + d + n) % n : (d > 0 ? 0 : n - 1);
+    document.body.classList.add(d > 0 ? 'lc-go-g' : 'lc-go-d');
+    setTimeout(function () { document.body.classList.remove('lc-go-g', 'lc-go-d'); location.href = P[k].h; }, 120);
+  }
+  /* glisser du doigt vers la gauche = page suivante, vers la droite = page précédente (téléphone, en-tête du Livre visible) */
+  var x0 = null, y0 = 0, t0 = 0;
+  function actif() { var h = document.querySelector('header.livre-tete'), sw = document.querySelector('.lc-sw'); return !!(h && sw && sw.offsetParent && matchMedia('(max-width:699px)').matches); }
+  function defile(el) { for (; el && el !== document.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true; } return false; }
+  addEventListener('touchstart', function (e) { x0 = null; if (e.touches.length !== 1 || !actif() || defile(e.target) || document.querySelector('.voile.ouvert,[role=dialog]:not([hidden])')) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }, { passive: true });
+  addEventListener('touchend', function (e) { if (x0 == null) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 70 && Math.abs(dy) < Math.abs(dx) * 0.5 && Date.now() - t0 < 800) va(dx < 0 ? 1 : -1); }, { passive: true });
   function remplir(box, cur) {
     if (!box) return;
     var a = function (href, txt, cls, k) { return '<a class="chip' + (cls ? ' ' + cls : '') + '" href="' + esc(href) + '"' + (k && k === cur ? ' aria-current="page"' : '') + '>' + esc(txt) + '</a>'; };
     box.classList.add('lchips');
-    box.innerHTML = a(L, 'Tout') + a(F + '#possibles', '✅ Recettes possibles', 'cpos', 'pos') + a(F + '#presque', '🤏 Presque prêtes', 'cpres', 'pres')
-      + a(L + '#chrono', '⏱️ 30 min chrono', 'cchr', 'chr') + a(L + '#saison', '🍂 Recettes de saison', 'csai') + a(L + '#equilibre', '⚖️ Équilibre alimentaire', '', 'eq')
-      + a(AG, '♻️ Anti gaspi', 'cgas', 'gas') + categories().map(function (c) { return a(L + '#categorie-' + slug(c), c, ''); }).join('');
+    box.innerHTML = pages().map(function (x) { return a(x.h, (x.k === 'tout' || x.k.indexOf('cat:') === 0 ? '' : x.e + ' ') + x.t, x.c || '', x.k); }).join('');
     var on = box.querySelector('[aria-current]'); if (on && on.scrollIntoView) try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+    var sw = box.nextElementSibling; if (!sw || !sw.classList.contains('lc-sw')) { sw = document.createElement('div'); sw.className = 'lc-sw'; box.parentNode.insertBefore(sw, box.nextSibling); }
+    glisser(sw, cur);
   }
-  window.CookLiens = { remplir: remplir };
+  window.CookLiens = { remplir: remplir, glisser: glisser };
 })();
