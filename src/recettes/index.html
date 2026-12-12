@@ -948,10 +948,7 @@ function TR(c){return"color-mix(in srgb,"+c+" 70%,transparent)"}
 var CAT_PHOTO={"aperitif":"rillettes-vegetales-lentilles-noix","entree":"flan-au-butternut","plat":"parmentier-de-saumon-et-de-patate-douce"};
 function renderCats(box){
   var w=document.createElement("div");w.className="lhome";
-  var R=[["Recettes possibles",FRISCAN+"#possibles","ok",'<path d="M5 12l5 5 9-10"/>'],["Presque prêtes",FRISCAN+"#presque","o",'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],["30 min chrono","#chrono","o",'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/>'],["Recettes de saison","#saison","s",'<path d="M12 21c-5-2-8-6-8-11a8 8 0 0116 0c0 5-3 9-8 11z"/><path d="M12 21V9"/>'],["Équilibre alimentaire","#equilibre","g",'<path d="M5 12h3l2-5 4 10 2-5h3"/>']];
-  var ra=document.createElement("nav");ra.className="lraccs";ra.setAttribute("aria-label","Raccourcis");
-  R.forEach(function(x){var a=document.createElement("a");a.href=x[1];a.innerHTML='<span class="r '+x[2]+'"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[3]+'</svg></span>'+x[0]+(x[1]==="#equilibre"&&window.CookFormules?CookFormules.badge("plus"):"");ra.appendChild(a)});
-  w.appendChild(ra);
+  /* 12/12/2026 : plus de raccourcis ronds (Possibles, Presque prêtes…) : la barre de liens fixe en haut fait la même chose */
   var h=document.createElement("h2");h.className="lh";h.textContent="Toutes les recettes";w.appendChild(h);
   var g=document.createElement("nav");g.className="lcats";g.setAttribute("aria-label","Catégories");
   var cl=catList().map(function(c,i){return{c:c,i:i}});
