@@ -510,7 +510,7 @@ function choisir(r){menu[pick.c]={slug:r.slug,name:r.name};saveMenu();track("men
 function vegStamp(big,vegan){var s=el("span","veg"+(big?" big":"")+(vegan?" vegan":""),vegan?"Vegan":"Végétarien");return s}
 
 function renderChips(){var names=catList().map(function(c){return c.name}),cats=["Tout"].concat(names);if(cats.indexOf(cat)<0&&cat!==CHRONO)cat="Tout";var box=$("chips");box.textContent="";
-  function chip(c){if(isGaspi(c)){var g=document.createElement("a");g.className="chip chipgaspi";g.href=ANTIGASPI_PAGE;g.textContent="♻️ "+c;g.style.textDecoration="none";box.appendChild(g);return}var b=document.createElement("button");b.className="chip"+(isGaspi(c)?" chipgaspi":"");b.textContent=(isGaspi(c)?"♻️ ":"")+c;b.setAttribute("aria-pressed",c===cat&&!document.body.classList.contains("view-eq"));b.onclick=function(){sel=null;if(c!=="Tout")track("categorie",c);cat=c;renderChips();renderList();toTop()};box.appendChild(b)}
+  function chip(c){if(isGaspi(c)){var g=document.createElement("a");g.className="chip chipgaspi";g.href=ANTIGASPI_PAGE;g.textContent="♻️ "+c;g.style.textDecoration="none";box.appendChild(g);return}var b=document.createElement("button");b.className="chip"+(isGaspi(c)?" chipgaspi":"");b.textContent=(isGaspi(c)?"♻️ ":"")+c;b.setAttribute("aria-pressed",c===cat&&!document.body.classList.contains("view-eq"));b.onclick=c==="Tout"?versLivre:function(){sel=null;track("categorie",c);cat=c;renderChips();renderList();toTop()};box.appendChild(b)}
   /* même ordre que les tuiles : Tout, 30 minutes chrono, Équilibre alimentaire, Anti gaspi, puis les catégories */
   chip("Tout");
   [["✅ Recettes possibles","possibles","#d9d0f5"],["🤏 Presque prêtes","presque","#ffe0b3"]].forEach(function(x){var l=document.createElement("a");l.className="chip";l.href=FRISCAN+"#"+x[1];l.textContent=x[0];l.style.background=x[2];l.style.textDecoration="none";l.style.fontWeight="700";l.style.color="#0b4f59";l.style.borderColor=x[2];box.appendChild(l)});
@@ -980,8 +980,8 @@ function ouvreSaison(){sel={saison:true,titre:window.CookSaison?CookSaison.nomMo
   if(current)hideRecipe();cat="Tout";query="";$("q").value="";track("categorie","Recettes de saison");renderChips();renderList();toTop()}
 /* 06/12/2026 : en-tête commun des pages du Livre : lien « ‹ Livre de recettes » identique partout, puis le titre */
 function versLivre(e){if(e)e.preventDefault();sel=null;if(pick){pick=null;document.body.classList.remove("picking");pickUpdate()}cat="Tout";query="";$("q").value="";hideEq();if(current)hideRecipe();if(location.hash&&location.hash!=="#")location.hash="";renderChips();renderList();toTop()}
-function lhead(titre,sous,txt,href){var d=el("div","ckhead");d.innerHTML=window.CookRetour?CookRetour(txt||"Livre de recettes",href||"#"):'<a class="ckback" href="#">‹ Livre de recettes</a>';
-  var a=d.firstChild;if(!href)a.onclick=versLivre;d.appendChild(el("h2","cktitre",titre));if(sous)d.appendChild(el("p","cksous",sous));return d}
+/* 12/12/2026 : plus de lien « ‹ Livre de recettes » (le titre « Livre de recettes » et la puce « Tout » sont toujours en haut) ; seul un retour vers une autre page (ex. Équilibre alimentaire) garde son lien */
+function lhead(titre,sous,txt,href){var d=el("div","ckhead");if(href)d.innerHTML=window.CookRetour?CookRetour(txt,href):'<a class="ckback" href="'+href+'">‹ '+txt+'</a>';d.appendChild(el("h2","cktitre",titre));if(sous)d.appendChild(el("p","cksous",sous));return d}
 function backBar(){return lhead(cat)}
 function backBarOld(){var d=document.createElement("div");d.className="backbar";var a=document.createElement("a");a.className="btn alt";a.href="#";a.textContent="← Catégories";var w=document.createElement("div");w.className="cwrap";var t=document.createElement("b");t.className="cpill";t.textContent=cat;
   var i=catList().map(function(c){return c.name}).indexOf(cat);if(i<0)i=0;var p=catPal(cat,i);t.style.background="linear-gradient(135deg,"+p[0]+","+p[1]+")";
