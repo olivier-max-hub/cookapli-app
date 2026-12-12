@@ -26,12 +26,12 @@
   /* 12/12/2026 : sur téléphone, pas de barre à faire défiler : les pages glissent (‹ nom de la page ›, points, glisser du doigt) */
   css += '.lc-sw{display:none}'
     + '@media (max-width:699px){header.livre-tete .chips,header.livre-tete .lchips{display:none!important}'
-    + 'header.livre-tete .lc-sw{display:block;height:56px;box-sizing:border-box;padding-top:6px;color:#fff}'
+    + 'header.livre-tete .lc-sw{display:block;height:46px;box-sizing:border-box;padding-top:10px;color:#fff}'
     + 'header.livre-tete .lchips[hidden]+.lc-sw{display:none}}'
     + '.lc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;height:36px}'
     + '.lc-arr{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff!important;text-decoration:none;font:900 1.3rem/1 Nunito,Arial,sans-serif}'
     + '.lc-nom{flex:1;min-width:0;text-align:center;font:900 1.05rem/1.2 Nunito,"Segoe UI",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-    + '.lc-dots{display:flex;gap:5px;justify-content:center;margin-top:7px;height:7px}'
+    + '.lc-dots{flex:1;display:flex;gap:5px;justify-content:center;align-items:center;height:7px}'
     + '.lc-dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.4);transition:width .2s}.lc-dots i.on{background:#fff;width:18px}';
   /* 12/12/2026 : passage d'une page à l'autre en fondu, l'en-tête reste immobile (View Transitions : Chrome / WebView Android récents, sinon rien ne change) */
   css += '@view-transition{navigation:auto}header.livre-tete{view-transition-name:livre-tete}'
@@ -67,9 +67,9 @@
     P = pages(); ICI = -1; for (var i = 0; i < P.length; i++) if (P[i].k === cur) ICI = i;
     var n = P.length, me = ICI >= 0 ? P[ICI] : { t: 'Livre de recettes', e: '📖' }, pv = P[ICI >= 0 ? (ICI - 1 + n) % n : n - 1], nx = P[ICI >= 0 ? (ICI + 1) % n : 0];
     sw.classList.add('lc-sw');
-    sw.innerHTML = '<div class="lc-row"><a class="lc-arr" href="' + esc(pv.h) + '" aria-label="Page précédente : ' + esc(pv.t) + '">‹</a><span class="lc-nom">' + esc(me.e + ' ' + me.t)
-      + '</span><a class="lc-arr" href="' + esc(nx.h) + '" aria-label="Page suivante : ' + esc(nx.t) + '">›</a></div><div class="lc-dots" aria-hidden="true">'
-      + P.map(function (x, k) { return '<i' + (k === ICI ? ' class="on"' : '') + '></i>'; }).join('') + '</div>';
+    /* 12/12/2026 : plus de nom de page entre les flèches (le titre est déjà sur la page) : ‹ points › */
+    sw.innerHTML = '<div class="lc-row"><a class="lc-arr" href="' + esc(pv.h) + '" aria-label="Page précédente : ' + esc(pv.t) + '">‹</a><div class="lc-dots" role="img" aria-label="' + esc(me.t + ' (' + (ICI + 1) + ' sur ' + n + ')') + '">'
+      + P.map(function (x, k) { return '<i' + (k === ICI ? ' class="on"' : '') + '></i>'; }).join('') + '</div><a class="lc-arr" href="' + esc(nx.h) + '" aria-label="Page suivante : ' + esc(nx.t) + '">›</a></div>';
   }
   function va(d) {
     if (!P.length) return; var n = P.length, k = ICI >= 0 ? (ICI + d + n) % n : (d > 0 ? 0 : n - 1);
