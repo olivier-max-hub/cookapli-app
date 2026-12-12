@@ -1320,7 +1320,7 @@ function route() {
 /* 12/12/2026 : sur Possibles, Presque prêtes et 30 min chrono, même barre de liens que le Livre de recettes (fixe en haut) */
 function livreChips(v) {
   const box = $('#livreChips'), on = v === 'rec' || v === 'chrono';
-  document.body.classList.toggle('large', on); box.hidden = !on; if (!on || !window.CookLiens) return;
+  document.body.classList.toggle('large', on); document.querySelector('header').classList.toggle('livre-tete', on); box.hidden = !on; if (!on || !window.CookLiens) return;
   CookLiens.remplir(box, v === 'chrono' ? 'chr' : filter === 'presque' ? 'pres' : filter === 'ok' ? 'pos' : '');
 }
 /* 05/12/2026 : sur « Presque prêtes », « 30 min chrono », « Anti-gaspi » et « Recettes », le sous-titre donne le nombre de recettes proposées sur la page */

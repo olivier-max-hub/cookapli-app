@@ -5,7 +5,7 @@
 (function () {
   var base = (document.currentScript && document.currentScript.src || '').replace(/cookapli\/liens-livre\.js.*$/, '');
   var L = base + 'recettes/', F = base + 'friscan/', AG = base + 'cookapli/anti-gaspi.html';
-  var css = '.lchips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:10px 0 2px}.lchips::-webkit-scrollbar{display:none}.lchips[hidden]{display:none}'
+  var css = '.lchips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:10px 0 2px}.lchips[hidden]{display:none}'
     + '.lchips .chip{flex:0 0 auto;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;padding:6px 14px;border-radius:99px;font-size:.9rem;text-decoration:none;white-space:nowrap;line-height:1.3}'
     + '.lchips .chip.cpos{background:#d9d0f5;border-color:#d9d0f5;color:#0b4f59;font-weight:700}'
     + '.lchips .chip.cpres{background:#ffe0b3;border-color:#ffe0b3;color:#0b4f59;font-weight:700}'
@@ -14,6 +14,15 @@
     + '.lchips .chip.cgas{background:#cdeccb;border-color:#9fd89a;color:#0b4f59;font-weight:700}'
     + '.lchips .chip[aria-current]{box-shadow:0 0 0 3px #fff inset;outline:2px solid #fff}'
     + '.lchips .chip:focus-visible{outline:3px solid #fff;outline-offset:2px}';
+  /* en-tête commun des pages du Livre (classe livre-tete) : mêmes hauteurs partout -> pas de saut d'une page à l'autre
+     (titre, sous-titre, recherche, puces, comme les pages Apéritif…Biscuits du Livre) */
+  css += 'header.livre-tete{padding-left:16px!important;padding-right:16px!important;padding-bottom:10px!important}'
+    + 'header.livre-tete h1{margin:0!important;color:#fff!important;font:700 1.9rem/34px Economica,"Arial Narrow",Arial,sans-serif!important}'
+    + 'header.livre-tete .sub{display:block!important;margin:2px 0 10px!important;font-size:.85rem!important;line-height:18px!important;height:18px;font-weight:700;color:rgba(255,255,255,.88)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + 'header.livre-tete input[type=search]{display:block;width:100%;height:46px;box-sizing:border-box;margin:0;padding:0 14px!important;font-size:1rem!important;border:1px solid #d3e6ea!important;border-radius:10px!important;background:#fff;color:#000}'
+    + 'header.livre-tete .chips,header.livre-tete .lchips{display:flex;height:56px;box-sizing:border-box;padding:10px 0 0!important;margin:0!important;gap:8px;flex-wrap:nowrap!important;align-items:flex-start;overflow-x:auto;overflow-y:hidden}'
+    + 'header.livre-tete .chips[hidden],header.livre-tete .lchips[hidden]{display:none}'
+    + 'header.livre-tete .chip{flex:0 0 auto;font-size:.9rem!important;line-height:20px!important;padding:6px 14px!important;white-space:nowrap;box-sizing:border-box}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   function slug(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

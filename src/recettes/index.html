@@ -200,7 +200,7 @@ body.picking .chef-f{display:none}
 .catb.cateq:focus-visible{outline-color:#fff}
 #eq{padding:16px}
 #eq[hidden]{display:none}
-body.view-eq main,body.view-eq #q,body.view-eq .sub{display:none} /* 12/12/2026 : la barre de liens reste visible sur Équilibre alimentaire */
+body.view-eq main{display:none} /* 12/12/2026 : la barre de liens reste visible sur Équilibre alimentaire */
 .eqwarn{max-width:640px;margin:0 auto 6px;background:#fff8e1;border:2px solid #e0c25a;border-radius:18px;padding:12px 16px}
 .eqwarn b{display:block;font-size:1.15rem;color:#7a5600}
 .eqwarn p{margin:4px 0 0}
@@ -353,7 +353,7 @@ header{border-radius:0 0 24px 24px}
 <script src="../cookapli/planif.js?v=1"></script>
 </head>
 <body>
-<header><div class="wrap">
+<header class="livre-tete"><div class="wrap">
 <a class="home" href="../cookapli/" aria-label="Retour à l’accueil Cookapli">← Cookapli</a>
 <h1>Livre de recettes</h1>
 <p class="sub" id="status">Chargement…</p>
@@ -370,6 +370,7 @@ header{border-radius:0 0 24px 24px}
 <a class="chef chef-f" id="toqueF" href="#commentaire" draggable="false" hidden><svg viewBox='0 0 100 100' aria-hidden='true' focusable='false'><g stroke='#0f6b78' stroke-width='3' stroke-linejoin='round'><circle cx='30' cy='27' r='16' fill='#fff'/><circle cx='50' cy='19' r='19' fill='#fff'/><circle cx='70' cy='27' r='16' fill='#fff'/><circle cx='50' cy='66' r='28' fill='#fbd9b5'/><rect x='25' y='36' width='50' height='14' rx='5' fill='#d9f0f3'/></g><circle cx='40' cy='65' r='3.2' fill='#1f2a24'/><circle cx='60' cy='65' r='3.2' fill='#1f2a24'/><circle cx='33' cy='73' r='4' fill='#f6a6a0' opacity='.75'/><circle cx='67' cy='73' r='4' fill='#f6a6a0' opacity='.75'/><path d='M38 75Q50 89 62 75' fill='none' stroke='#1f2a24' stroke-width='3' stroke-linecap='round'/></svg><span>Commentaire</span></a>
 <div id="toast" role="status"></div>
 <script src="../cookapli/budget.js?v=4"></script>
+<script src="../cookapli/liens-livre.js?v=1"></script>
 <script src="calories.js?v=13"></script>
 <script src="../cookapli/filtres.js?v=3"></script>
 <script src="../cookapli/batch.js?v=1"></script>
@@ -1007,7 +1008,7 @@ window.addEventListener("hashchange",route);
 /* budget estimé : référentiel Friscan + prix moyens, puis on redessine la vue en cours */
 if(typeof CookBudget!=="undefined")ckLoadING(function(){CookBudget.charger().then(function(d){if(typeof ING==="undefined"||!CookBudget.pret()||(!d&&!BU_ATTENTE))return;BU_ATTENTE=false;BU={};if(current&&!$("recipe").hidden)showRecipe(current,true);else renderList()})});
 (function(){var mq=window.matchMedia&&matchMedia("(max-width:699px)");if(!mq)return;var f=function(){renderChips();renderList()};if(mq.addEventListener)mq.addEventListener("change",f);else if(mq.addListener)mq.addListener(f)})();
-$("q").addEventListener("input",function(e){query=e.target.value;renderList()});
+$("q").addEventListener("input",function(e){query=e.target.value;if(document.body.classList.contains("view-eq")){hideEq();cat="Tout";history.replaceState(null,"",location.pathname+location.search);renderChips()}renderList()}); /* 12/12/2026 : recherche aussi depuis Équilibre alimentaire (en-tête identique partout) */
 $("shareLink").addEventListener("click",function(e){e.preventDefault();track("partage","site");var url=location.origin+location.pathname;
   var fb=function(){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){toast("Lien du site copié")},function(){toast("Partage indisponible")});else toast("Partage indisponible")};
   if(navigator.share)navigator.share({title:"Livre de recettes",text:"Livre de recettes",url:url}).catch(function(x){if(!x||x.name!=="AbortError")fb()});else fb()});
