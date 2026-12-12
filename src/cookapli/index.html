@@ -160,7 +160,7 @@ footer a{font-weight:800}
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="../friscan/data.js?v=30"></script>
-<script src="../friscan/livre.js?v=7"></script>
+<script src="../friscan/livre.js?v=8"></script>
 <script src="../recettes/calories.js?v=13"></script>
 <script src="budget.js?v=4"></script>
 <script src="filtres.js?v=3"></script>
@@ -220,7 +220,10 @@ document.addEventListener("click",function(e){if(!e.target.closest("#jai"))box.h
 var FA=window.CookFiltres?CookFiltres.lire():[];
 function okFiltre(r){return !FA.length||!window.CookFiltres||CookFiltres.ok(r,ING,FA)!==false}
 function okR(r){try{return !FA.length||CookFiltres.okTexte(CookFiltres.texteFriscan(r,ING),FA)}catch(e){return true}}
-function pills(r){var kc=0,bu=null;try{kc=CookBudget.kcalFriscan(r,ING)}catch(e){}try{if(CookBudget.pret())bu=CookBudget.recetteFriscan(r,ING)}catch(e){}
+/* 12/12/2026 : recette du Livre -> même calcul que la fiche (CookCalc sur la fiche), sinon calcul Friscan */
+function kcalDe(r){try{return r.f&&window.CookCalc?CookCalc.kcal(r.f):CookBudget.kcalFriscan(r,ING)}catch(e){return 0}}
+function budgetDe(r){try{if(!CookBudget.pret())return null;return r.f&&window.CookCalc?CookCalc.budget(r.f,CookLivre.guessIng):CookBudget.recetteFriscan(r,ING)}catch(e){return null}}
+function pills(r){var kc=kcalDe(r),bu=budgetDe(r);
   return (r.min?'<span class="pill vg-tm">⏱ '+r.min+' min</span>':'')+(kc?'<span class="pill kc vg-kc">≈ '+kc+' kcal</span>':'')+(bu?'<span class="pill bu bu'+bu.niv.n+' vg-bu'+bu.niv.n+'">'+esc(bu.niv.s)+'</span>':'')+(r.diff?'<span class="pill vg-df'+(/difficile/i.test(r.diff)?' difficile':/moyen/i.test(r.diff)?' moyen':'')+'">'+esc(r.diff)+'</span>':'')}
 function img(r){return r.img?'<img src="'+esc(r.img)+'" alt="" loading="lazy">':'<span class="ph" aria-hidden="true">'+esc(r.e||"🍽️")+'</span>'}
 
@@ -255,7 +258,7 @@ function dessinerPoss(){var el=$("poss");if(!HAS){el.innerHTML="";return}
 /* ordre des recettes (feuille de route, 26/11) : ce qui finit un produit urgent, puis la saison, puis les options
    (Petit budget = la moins chère d'abord, puis Équilibre alimentaire = la moins calorique d'abord, sinon au hasard) */
 function trier(L){var S=window.CookSaison;
-  var cle=function(r){try{if(OPT.budget){var b=CookBudget.pret()&&CookBudget.recetteFriscan(r,ING);return b?b.pp:99}}catch(e){}return 0};
+  var cle=function(r){if(OPT.budget){var b=budgetDe(r);return b?b.pp:99}return 0};
   var kc=function(r){try{if(OPT.equilibre)return CookBudget.kcalFriscan(r,ING)||9999}catch(e){}return 0};
   return melange(L.slice()).map(function(x){return{x:x,u:x.urg?0:1,s:S&&S.ok(S.texteRapide(x.r,ING))?0:1,k:cle(x.r),c:kc(x.r)}}).sort(function(a,b){return a.u-b.u||a.s-b.s||a.k-b.k||a.c-b.c}).map(function(o){return o.x})}
 
