@@ -56,8 +56,7 @@
   function pages() {
     return [{ k: 'tout', h: L + '#tout', t: 'Tout', e: '📖' }, { k: 'pos', h: L + '#possibles', t: 'Recettes possibles', e: '✅', c: 'cpos' },
       { k: 'pres', h: L + '#presque', t: 'Presque prêtes', e: '🤏', c: 'cpres' }, { k: 'chr', h: L + '#chrono', t: '30 min chrono', e: '⏱️', c: 'cchr' },
-      { k: 'sai', h: L + '#saison', t: 'Recettes de saison', e: '🍂', c: 'csai' }, { k: 'eq', h: L + '#equilibre', t: 'Équilibre alimentaire', e: '⚖️' },
-      { k: 'gas', h: L + '#anti-gaspi', t: 'Anti gaspi', e: '♻️', c: 'cgas' }]
+      { k: 'sai', h: L + '#saison', t: 'Recettes de saison', e: '🍂', c: 'csai' }] /* 12/12/2026 : sans Équilibre alimentaire ni Anti gaspi (futures options payantes, sur l'accueil) */
       .concat(categories().map(function (c) { return { k: 'cat:' + c, h: L + '#categorie-' + slug(c), t: c, e: catIcon(c) }; }));
   }
   var P = [], ICI = -1;

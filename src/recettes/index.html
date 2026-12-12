@@ -201,7 +201,7 @@ body.picking .chef-f{display:none}
 #eq{padding:16px}
 #eq[hidden]{display:none}
 body.view-eq main,body.view-ext main{display:none}
-#ext iframe{display:block;width:100%;border:0;background:transparent}
+#ext iframe{display:block;width:100%;border:0;background:transparent}#ext iframe[hidden]{display:none} /* sinon le cadre caché restait affiché par-dessus (Presque prêtes à la place d'Anti-gaspi) */
 body.view-ext #legal,body.view-ext #sharebar,body.view-ext #pickgo{display:none!important} /* 12/12/2026 : la barre de liens reste visible sur Équilibre alimentaire */
 .eqwarn{max-width:640px;margin:0 auto 6px;background:#fff8e1;border:2px solid #e0c25a;border-radius:18px;padding:12px 16px}
 .eqwarn b{display:block;font-size:1.15rem;color:#7a5600}
@@ -353,7 +353,7 @@ header{border-radius:0 0 24px 24px}
 <link rel="stylesheet" href="../cookapli/vignettes.css?v=1">
 <script src="../cookapli/onglets.js?v=12"></script>
 <script src="../cookapli/planif.js?v=1"></script>
-<script src="../cookapli/liens-livre.js?v=5"></script> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
+<script src="../cookapli/liens-livre.js?v=6"></script> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
 </head>
 <body>
 <header class="livre-tete"><div class="wrap">
@@ -521,8 +521,8 @@ function renderChips(){var names=catList().map(function(c){return c.name}),cats=
   [["✅ Recettes possibles","possibles","#d9d0f5"],["🤏 Presque prêtes","presque","#ffe0b3"]].forEach(function(x){var l=document.createElement("a");l.className="chip";l.href="#"+x[1];if(EXT===x[1])l.style.outline="3px solid #fff";l.textContent=x[0];l.style.background=x[2];l.style.textDecoration="none";l.style.fontWeight="700";l.style.color="#0b4f59";l.style.borderColor=x[2];box.appendChild(l)});
   var chb=document.createElement("button");chb.className="chip chipchrono";chb.textContent="⏱️ "+CHRONO;chb.setAttribute("aria-pressed",cat===CHRONO);chb.onclick=function(){location.hash="chrono"};box.appendChild(chb);
   var chs=document.createElement("button");chs.className="chip chipsaison";chs.textContent="🍂 Recettes de saison";chs.setAttribute("aria-pressed",!!(sel&&sel.saison));chs.onclick=function(){if(location.hash==="#saison")ouvreSaison();else location.hash="saison"};box.appendChild(chs);
-  var eq=document.createElement("button");eq.className="chip chipeq";eq.textContent="⚖️ Équilibre alimentaire";eq.setAttribute("aria-pressed",document.body.classList.contains("view-eq"));eq.onclick=function(){location.hash="equilibre"};box.appendChild(eq);
-  names.filter(isGaspi).concat(names.filter(function(c){return!isGaspi(c)})).forEach(chip);
+  /* 12/12/2026 : Équilibre alimentaire et Anti gaspi retirés du menu du Livre (futures options payantes, déjà sur l'accueil) */
+  names.filter(function(c){return!isGaspi(c)}).forEach(chip);
   /* 12/12/2026 : sur téléphone, « ‹ page › » + points à la place de la barre (../cookapli/liens-livre.js) */
   if(window.CookLiens)CookLiens.glisser($("livreSwipe"),EXT==="possibles"?"pos":EXT==="presque"?"pres":EXT==="anti-gaspi"?"gas":document.body.classList.contains("view-eq")?"eq":cat===CHRONO?"chr":sel&&sel.saison?"sai":cat!=="Tout"?"cat:"+cat:"tout")}
 /* informations des pastilles affichées sur chaque miniature (recettes dont les informations sont validées) */
@@ -958,7 +958,7 @@ function renderCats(box){
   var h=document.createElement("h2");h.className="lh";h.textContent="Toutes les recettes";w.appendChild(h);
   var g=document.createElement("nav");g.className="lcats";g.setAttribute("aria-label","Catégories");
   var cl=catList().map(function(c,i){return{c:c,i:i}});
-  cl.filter(function(x){return!isGaspi(x.c.name)}).concat(cl.filter(function(x){return isGaspi(x.c.name)})).forEach(function(x){var c=x.c,i=x.i,ga=isGaspi(c.name);
+  cl.filter(function(x){return!isGaspi(x.c.name)}).forEach(function(x){var c=x.c,i=x.i,ga=isGaspi(c.name);
     var a=document.createElement("a");a.className="lcat";a.href=ga?"#anti-gaspi":"#categorie-"+slug(c.name);
     var ph=recipes.filter(function(r){return r.cat===c.name&&r.img&&r.slug===CAT_PHOTO[slug(c.name)]})[0]||recipes.filter(function(r){return r.cat===c.name&&r.img})[0],p=catPal(c.name,i);
     var v=document.createElement("span");v.className="ph";v.style.background=p[0];
