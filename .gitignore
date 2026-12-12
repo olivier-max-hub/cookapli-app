@@ -10,3 +10,8 @@ android/local.properties
 *.apk
 .idea/
 *.iml
+
+# Signature Google Play : clé et mots de passe jamais publiés
+android/keystore.properties
+keystore.properties
+*.aab
