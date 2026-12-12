@@ -5,7 +5,7 @@
   var OUTILS = {
     quecuisiner: ['🍳', 'Des recettes pour toi', 'ce que tu peux cuisiner avec tes réserves'],
     planif: ['🗓️', 'Planificateur semaine', 'tes repas du lundi au dimanche, midi et soir'],
-    chrono: ['⏱️', 'Max 30 min', 'des recettes prêtes en 30 minutes'],
+    chrono: ['⏱️', '30 min chrono', 'des recettes prêtes en 30 minutes'],
     antigaspi: ['♻️', 'Zéro gaspi', 'des fiches pratiques pour utiliser ce que tu as déjà'],
     celebrations: ['🎉', 'Repas de fête', 'des menus pour les grandes occasions'],
     calendrier: ['📅', 'Calendrier des saisons', 'les fruits et légumes de chaque saison'],

@@ -431,7 +431,7 @@ var AVERT_KCAL="Estimation indicative, sans aucune valeur médicale : les calori
    Prix moyens au kilo de ../cookapli/prix.json (Open Prices, Open Food Facts), voir ../cookapli/budget.js.
    Chaque ligne d'ingrédient est convertie en grammes (même analyse que les calories), reliée à un ingrédient
    du référentiel Friscan (ckGuess), puis multipliée par son prix moyen. On affiche un niveau (€, €€, €€€). */
-var BU={};
+var BU={},BU_ATTENTE=false; /* 12/12/2026 : vrai si une liste a été dessinée avant que le référentiel ou les prix soient prêts */
 /* profil « Petit budget » (id antigaspi) : les recettes les moins chères d'abord */
 var PETIT_BUDGET=(function(){try{var a=JSON.parse(localStorage.getItem("cookapli.accueil")||"null");return!!(a&&((a.options&&a.options.budget)||a.profil==="antigaspi"))}catch(e){return false}})();
 /* option « Équilibre alimentaire » : de la moins calorique à la plus calorique */
@@ -442,7 +442,7 @@ function rangRepas(c){c=slug(c||"");return/aper[oi]/.test(c)?0:/entree/.test(c)?
 function ordreRepas(L,cat){return L.slice().sort(function(a,b){return rangRepas(cat(a))-rangRepas(cat(b))})}
 function saisonDabord(L,txt){if(!window.CookSaison)return L;L.forEach(function(x){var s=CookSaison.ok(txt(x));x._s=s;if(x.l)x.l._s=s});return L.filter(function(x){return x._s}).concat(L.filter(function(x){return !x._s}))}
 function ppLivre(r){var b=budgetRecette(r);return b&&b.pp?b.pp:Infinity}
-function budgetRecette(r){if(typeof CookBudget==="undefined"||!CookBudget.pret()||typeof ING==="undefined")return null;
+function budgetRecette(r){if(typeof CookBudget==="undefined"||!CookBudget.pret()||typeof ING==="undefined"){BU_ATTENTE=true;return null}
   var f=fiches[r.slug];if(!f||!(f.ing||[]).length)return null;var c=BU[r.slug];if(c&&c.f===f)return c.v;
   var L=[],tot=0,ok=0,ko=0;
   (f.ing||[]).forEach(function(it){var t=net(it.t,"");if(!t)return;
@@ -891,7 +891,7 @@ var ANTIGASPI="Anti gaspi",PAL_GASPI=["#cdeccb","#9fd89a"];
 function isGaspi(c){return /anti-?gaspi/.test(slug(c||""))}
 function catPal(name,i){return name===CHRONO?PAL_CHRONO:isGaspi(name)?PAL_GASPI:PAL[i%PAL.length]}
 /* ===== 30 minutes chrono : recettes du Livre prêtes en 30 min ===== */
-var CHRONO="30 minutes chrono",PAL_CHRONO=["#c9e1fb","#9cc6f2"],rapides=null,FRISCAN="../friscan/";
+var CHRONO="30 min chrono",PAL_CHRONO=["#c9e1fb","#9cc6f2"],rapides=null,FRISCAN="../friscan/";
 var IA_TXT="Photo d’illustration créée avec l’aide de l’IA, en attendant une vraie photo du plat. La recette, elle, est bien réelle.";
 /* 11/12/2026 : les recettes rapides de Friscan sont devenues des fiches du Livre : « 30 minutes chrono » ne lit plus que le Livre */
 rapides=[];try{localStorage.removeItem("recettes-rapides")}catch(e){}
@@ -946,7 +946,7 @@ function TR(c){return"color-mix(in srgb,"+c+" 70%,transparent)"}
 var CAT_PHOTO={"aperitif":"rillettes-vegetales-lentilles-noix","entree":"flan-au-butternut","plat":"parmentier-de-saumon-et-de-patate-douce"};
 function renderCats(box){
   var w=document.createElement("div");w.className="lhome";
-  var R=[["Possibles",FRISCAN+"#possibles","ok",'<path d="M5 12l5 5 9-10"/>'],["Presque prêtes",FRISCAN+"#presque","o",'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],["Max 30 min",FRISCAN+"#chrono","o",'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/>'],["De saison","#saison","s",'<path d="M12 21c-5-2-8-6-8-11a8 8 0 0116 0c0 5-3 9-8 11z"/><path d="M12 21V9"/>'],["Ton menu","#equilibre","g",'<path d="M5 12h3l2-5 4 10 2-5h3"/>']];
+  var R=[["Possibles",FRISCAN+"#possibles","ok",'<path d="M5 12l5 5 9-10"/>'],["Presque prêtes",FRISCAN+"#presque","o",'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],["30 min chrono",FRISCAN+"#chrono","o",'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/>'],["De saison","#saison","s",'<path d="M12 21c-5-2-8-6-8-11a8 8 0 0116 0c0 5-3 9-8 11z"/><path d="M12 21V9"/>'],["Ton menu","#equilibre","g",'<path d="M5 12h3l2-5 4 10 2-5h3"/>']];
   var ra=document.createElement("nav");ra.className="lraccs";ra.setAttribute("aria-label","Raccourcis");
   R.forEach(function(x){var a=document.createElement("a");a.href=x[1];a.innerHTML='<span class="r '+x[2]+'"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[3]+'</svg></span>'+x[0]+(x[1]==="#equilibre"&&window.CookFormules?CookFormules.badge("plus"):"");ra.appendChild(a)});
   w.appendChild(ra);
@@ -982,7 +982,7 @@ function ouvreSaison(){sel={saison:true,titre:window.CookSaison?CookSaison.nomMo
 function versLivre(e){if(e)e.preventDefault();sel=null;if(pick){pick=null;document.body.classList.remove("picking");pickUpdate()}cat="Tout";query="";$("q").value="";hideEq();if(current)hideRecipe();if(location.hash&&location.hash!=="#")location.hash="";renderChips();renderList();toTop()}
 function lhead(titre,sous,txt,href){var d=el("div","ckhead");d.innerHTML=window.CookRetour?CookRetour(txt||"Livre de recettes",href||"#"):'<a class="ckback" href="#">‹ Livre de recettes</a>';
   var a=d.firstChild;if(!href)a.onclick=versLivre;d.appendChild(el("h2","cktitre",titre));if(sous)d.appendChild(el("p","cksous",sous));return d}
-function backBar(){return lhead(cat===CHRONO?"Max 30 min":cat)}
+function backBar(){return lhead(cat)}
 function backBarOld(){var d=document.createElement("div");d.className="backbar";var a=document.createElement("a");a.className="btn alt";a.href="#";a.textContent="← Catégories";var w=document.createElement("div");w.className="cwrap";var t=document.createElement("b");t.className="cpill";t.textContent=cat;
   var i=catList().map(function(c){return c.name}).indexOf(cat);if(i<0)i=0;var p=catPal(cat,i);t.style.background="linear-gradient(135deg,"+p[0]+","+p[1]+")";
   w.appendChild(t);d.appendChild(a);d.appendChild(w);return d}
@@ -1005,7 +1005,7 @@ function route(){var h=decodeURIComponent(location.hash.slice(1));
   var r=recipes.filter(function(x){return x.slug===h})[0];if(r&&(!current||current.slug!==h))showRecipe(r)}
 window.addEventListener("hashchange",route);
 /* budget estimé : référentiel Friscan + prix moyens, puis on redessine la vue en cours */
-if(typeof CookBudget!=="undefined")ckLoadING(function(){CookBudget.charger().then(function(d){if(!d||typeof ING==="undefined")return;BU={};if(current&&!$("recipe").hidden)showRecipe(current,true);else renderList()})});
+if(typeof CookBudget!=="undefined")ckLoadING(function(){CookBudget.charger().then(function(d){if(typeof ING==="undefined"||!CookBudget.pret()||(!d&&!BU_ATTENTE))return;BU_ATTENTE=false;BU={};if(current&&!$("recipe").hidden)showRecipe(current,true);else renderList()})});
 (function(){var mq=window.matchMedia&&matchMedia("(max-width:699px)");if(!mq)return;var f=function(){renderChips();renderList()};if(mq.addEventListener)mq.addEventListener("change",f);else if(mq.addListener)mq.addListener(f)})();
 $("q").addEventListener("input",function(e){query=e.target.value;renderList()});
 $("shareLink").addEventListener("click",function(e){e.preventDefault();track("partage","site");var url=location.origin+location.pathname;
