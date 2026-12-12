@@ -159,12 +159,12 @@ p{margin:0}
 </div>
 <div id="toast" role="status" aria-live="polite"><span></span></div>
 
-<script src="../friscan/data.js?v=29"></script>
+<script src="../friscan/data.js?v=30"></script>
 <script src="budget.js?v=4"></script>
 <script src="filtres.js?v=3"></script>
 <script src="accueil.js?v=18"></script>
 <script src="saison.js?v=2"></script>
-<script src="../recettes/calories.js?v=11"></script>
+<script src="../recettes/calories.js?v=12"></script>
 <script>
 (function(){
 "use strict";
@@ -208,7 +208,9 @@ function dureeMin(v){var n=norm(v).replace(/[^a-z0-9+]+/g," ").trim();if(!n||/^(
 function infosLivre(r){var f=FICHES[r.id];r.f=f;r.min=null;r.kc=0;if(f&&f.m){var a=dureeMin(f.m.prep),b=dureeMin(f.m.cuisson);if(a!=null&&b!=null)r.min=a+b}
   if(f&&window.CookCalc)try{r.kc=CookCalc.kcal(f)||0}catch(e){}return r}
 function nrm(t){return" "+norm(t).replace(/[^a-z0-9]+/g," ").trim()+" "}
-function guess(t){if(!HAS)return null;var txt=nrm(t),best=null,bi=1e9,bl=0;Object.keys(ING).forEach(function(id){ING[id].k.forEach(function(k){var pat=" "+nrm(k).trim()+(k.slice(-1)===" "?" ":"");var i=txt.indexOf(pat);if(i>=0&&(i<bi||(i===bi&&pat.length>bl))){best=id;bi=i;bl=pat.length}})});return best}
+var _gP=null,_gM={};function guess(t){if(!HAS)return null;if(typeof devineIng==="function")return devineIng(t);var txt=nrm(t);if(Object.prototype.hasOwnProperty.call(_gM,txt))return _gM[txt];
+  if(!_gP){_gP=[];Object.keys(ING).forEach(function(id){ING[id].k.forEach(function(k){_gP.push([id," "+nrm(k).trim()+(k.slice(-1)===" "?" ":"")])})})}
+  var best=null,bi=1e9,bl=0;for(var j=0;j<_gP.length;j++){var pat=_gP[j][1],i=txt.indexOf(pat);if(i>=0&&(i<bi||(i===bi&&pat.length>bl))){best=_gP[j][0];bi=i;bl=pat.length}}return _gM[txt]=best} /* 12/12/2026 : mots-clés précalculés + mémoire */
 function prixPret(){return!!(window.CookBudget&&CookBudget.pret())}
 function budgetDe(x){try{if(!prixPret())return null;if(x.k==="l")return x.f&&window.CookCalc?CookCalc.budget(x.f,guess):null;return CookBudget.recetteFriscan(x.src,ING)}catch(e){return null}}
 var PETIT_BUDGET=!!OPTP.budget;

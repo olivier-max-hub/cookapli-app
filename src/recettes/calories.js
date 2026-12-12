@@ -251,7 +251,9 @@ function kcFood(x){if(!x)return null;for(var i=0;i<ALIM.length;i++)if(ALIM[i].re
 function kcUnit(u){return u.replace(/^bocaux$/,"bocal").replace(/^(rouleau|morceau)x$/,"$1").replace(/^conserves?$/,"boite").replace(/s$/,"")}
 function kcNum(m){var v=parseFloat(m[1].replace(",","."));if(m[2])v+=(+m[2])/(+m[3]);else if(m[4])v=v/(+m[4]);if(m[5]){var v2=parseFloat(m[5].replace(",","."));v=v2<v?v2:(v+v2)/2}return v}  /* « 800 à 1 kg » : on garde la 2e valeur, qui porte l'unité */
 /* analyse d'une ligne d'ingrédient : {t, g (grammes), k (kcal), st : ok | neg (négligeable) | nq (quantité non précisée) | inconnu} */
-function kcLigne(t){
+/* 12/12/2026 : résultat mémorisé par texte de ligne (copie rendue, l'original reste intact) */
+var KC_MEMO={};function kcLigne(t){var c=KC_MEMO[t];if(!c||!Object.prototype.hasOwnProperty.call(KC_MEMO,t))c=KC_MEMO[t]=kcLigne0(t);return{t:c.t,g:c.g,k:c.k,st:c.st}}
+function kcLigne0(t){
   var s=kcNorm(t),o={t:t,g:0,k:0,st:"inconnu"};
   /* ingrédient facultatif : jamais compté (calories ni budget), c'est à l'utilisateur de l'ajouter s'il le met */
   if(/facultati|falcultati|optionnel|pour servir/.test(s)){o.st="fac";return o}

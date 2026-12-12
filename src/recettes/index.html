@@ -369,7 +369,7 @@ header{border-radius:0 0 24px 24px}
 <a class="chef chef-f" id="toqueF" href="#commentaire" draggable="false" hidden><svg viewBox='0 0 100 100' aria-hidden='true' focusable='false'><g stroke='#0f6b78' stroke-width='3' stroke-linejoin='round'><circle cx='30' cy='27' r='16' fill='#fff'/><circle cx='50' cy='19' r='19' fill='#fff'/><circle cx='70' cy='27' r='16' fill='#fff'/><circle cx='50' cy='66' r='28' fill='#fbd9b5'/><rect x='25' y='36' width='50' height='14' rx='5' fill='#d9f0f3'/></g><circle cx='40' cy='65' r='3.2' fill='#1f2a24'/><circle cx='60' cy='65' r='3.2' fill='#1f2a24'/><circle cx='33' cy='73' r='4' fill='#f6a6a0' opacity='.75'/><circle cx='67' cy='73' r='4' fill='#f6a6a0' opacity='.75'/><path d='M38 75Q50 89 62 75' fill='none' stroke='#1f2a24' stroke-width='3' stroke-linecap='round'/></svg><span>Commentaire</span></a>
 <div id="toast" role="status"></div>
 <script src="../cookapli/budget.js?v=4"></script>
-<script src="calories.js?v=11"></script>
+<script src="calories.js?v=12"></script>
 <script src="../cookapli/filtres.js?v=3"></script>
 <script src="../cookapli/batch.js?v=1"></script>
 <script src="../cookapli/saison.js?v=2"></script>
@@ -653,12 +653,13 @@ var ckIngP=null;
 function ckLoadING(cb){if(typeof ING!=="undefined")return cb();
   /* référentiel d'ingrédients puis calcul des quantités en réserve (communs avec Friscan) */
   var ckSrc=function(u){return new Promise(function(ok,ko){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})};
-  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=29").then(function(){return ckSrc("../friscan/qte.js?v=2").catch(function(){})});
+  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=30").then(function(){return ckSrc("../friscan/qte.js?v=2").catch(function(){})});
   ckIngP.then(cb,function(){cb()})}
 function ckNorm(t){return " "+String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe").replace(/[^a-z0-9]+/g," ").trim()+" "}
-function ckGuess(t){if(typeof ING==="undefined")return null;var txt=ckNorm(t),best=null,bi=1e9,bl=0;
-  Object.keys(ING).forEach(function(id){ING[id].k.forEach(function(k){var pat=" "+ckNorm(k).trim()+(k.slice(-1)===" "?" ":"");var i=txt.indexOf(pat);if(i>=0&&(i<bi||(i===bi&&pat.length>bl))){best=id;bi=i;bl=pat.length}})});
-  return best}
+var ckP=null,ckM={};function ckGuess(t){if(typeof ING==="undefined")return null;if(typeof devineIng==="function")return devineIng(t);var txt=ckNorm(t);if(Object.prototype.hasOwnProperty.call(ckM,txt))return ckM[txt];
+  if(!ckP){ckP=[];Object.keys(ING).forEach(function(id){ING[id].k.forEach(function(k){ckP.push([id," "+ckNorm(k).trim()+(k.slice(-1)===" "?" ":"")])})})}
+  var best=null,bi=1e9,bl=0;for(var j=0;j<ckP.length;j++){var pat=ckP[j][1],i=txt.indexOf(pat);if(i>=0&&(i<bi||(i===bi&&pat.length>bl))){best=ckP[j][0];bi=i;bl=pat.length}}
+  return ckM[txt]=best} /* 12/12/2026 : mots-clés précalculés + mémoire (budget du Livre bien plus rapide) */
 var CK_VERB=/^(pelez|coupez|versez|ajoutez|faites|dans|baissez|epluchez|mettre|mettez|laver|lavez|couper|emincer|emincez|ajouter|verifier|portez|laissez|servez|bout|passer|remettre|blanchir|verser|melanger|melangez|prechauffer|prechauffez|faire|cuire|reserver)( |$)/;
 var CART_SVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>';
 function coursesBtn(r,f,kf){var w=el("p","coursesline"),b=el("button","btn","🛒 Ajouter les ingrédients à ma liste de courses");b.type="button";
@@ -1016,13 +1017,21 @@ function setup(){var p=document.createElement("div");p.className="msg";
 /* 05/12/2026 : sous-titre = nombre total de recettes, ou nombre de recettes proposées sur la page (30 minutes chrono, recettes avec un ingrédient de saison) */
 var STATUS_NOTE="";function setStatus(n){var st=$("status");if(!st||!recipes.length)return;st.textContent=n==null?recipes.length+" recettes"+STATUS_NOTE:n+(n>1?" recettes proposées":" recette proposée")}
 function show(rows,note){recipes=parse(rows);STATUS_NOTE=note;$("status").textContent=recipes.length+" recettes"+note;renderChips();renderList();route()}
+/* 12/12/2026 : la dernière liste gardée s'affiche tout de suite (plus d'attente du réseau à chaque ouverture) ;
+   la version en ligne ne redessine la page que si la liste a changé */
+var csvVu=null;
+function noteSeule(note){STATUS_NOTE=note;var st=$("status");if(st&&!/propos/.test(st.textContent))st.textContent=recipes.length+" recettes"+note}
 function load(){
   if(!CSV_URL){setup();return}
+  if(csvVu==null){var t0=null;try{t0=localStorage.getItem("recettes-csv")}catch(e){}if(t0){csvVu=t0;show(csv(t0),"")}}
   fetch(CSV_URL+(CSV_URL.indexOf("?")<0?"?":"&")+"t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
     try{localStorage.setItem("recettes-csv",t)}catch(e){}
-    show(csv(t),", à jour à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}))
+    var note=", à jour à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+    if(t===csvVu){noteSeule(note);return}
+    csvVu=t;show(csv(t),note)
   }).catch(function(){var t=null;try{t=localStorage.getItem("recettes-csv")}catch(e){}
-    if(t)show(csv(t),", hors connexion");else{$("list").textContent="";var p=document.createElement("p");p.className="msg";p.textContent="La liste n’a pas pu être chargée. Vérifie la connexion puis recharge la page.";$("list").appendChild(p);$("status").textContent="Liste indisponible"}})}
+    if(t&&t===csvVu){noteSeule(", hors connexion");return}
+    if(t){csvVu=t;show(csv(t),", hors connexion")}else{$("list").textContent="";var p=document.createElement("p");p.className="msg";p.textContent="La liste n’a pas pu être chargée. Vérifie la connexion puis recharge la page.";$("list").appendChild(p);$("status").textContent="Liste indisponible"}})}
 function goComment(ev){ev.preventDefault();var f=$("commentaire");if(!f)return;if(f.cmOpen)f.cmOpen(true);
   var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
   f.scrollIntoView({behavior:calm?"auto":"smooth",block:"center"});

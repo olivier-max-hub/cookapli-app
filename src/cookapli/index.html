@@ -158,8 +158,8 @@ footer a{font-weight:800}
 </div></main>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="../friscan/data.js?v=29"></script>
-<script src="../friscan/livre.js?v=5"></script>
+<script src="../friscan/data.js?v=30"></script>
+<script src="../friscan/livre.js?v=6"></script>
 <script src="budget.js?v=4"></script>
 <script src="filtres.js?v=3"></script>
 <script src="accueil.js?v=18"></script>
@@ -306,7 +306,9 @@ window.cookToast=function(m){toast(m)};
 window.cookMajReserves=function(){fridge=lg("friscan.fridge",[]);if(!Array.isArray(fridge))fridge=[];var pl=lg("friscan.placard",null);if(Array.isArray(pl))placard=pl;majNres();dessinerPoss()};
 window.VOIX_HOTE={ecrire:function(S){try{localStorage.setItem("friscan.fridge",JSON.stringify(S.fr));localStorage.setItem("friscan.placard",JSON.stringify(S.pl));localStorage.setItem("friscan.placardQte",JSON.stringify(S.plQ))}catch(e){}window.cookMajReserves()},
   toast:function(m){toast(m)},guessIng:function(n){return window.cookGuess?window.cookGuess(n):null}};
-window.cookGuess=window.cookGuess||function(t){if(!HAS)return null;var x=nrm(t),best=null,bi=1e9,bl=0;Object.keys(ING).forEach(function(id){if(ING[id].old)return;ING[id].k.forEach(function(k){var p=" "+nrm(k)+(/ $/.test(k)?" ":""),i=(" "+x+" ").indexOf(p);if(i>=0&&(i<bi||(i===bi&&p.length>bl))){best=id;bi=i;bl=p.length}})});return best};
+var _gP=null,_gM={};window.cookGuess=window.cookGuess||function(t){if(!HAS)return null;if(typeof devineIng==="function")return devineIng(t,1);var x=" "+nrm(t)+" ";if(Object.prototype.hasOwnProperty.call(_gM,x))return _gM[x];
+  if(!_gP){_gP=[];Object.keys(ING).forEach(function(id){if(ING[id].old)return;ING[id].k.forEach(function(k){_gP.push([id," "+nrm(k)+(/ $/.test(k)?" ":"")])})})}
+  var best=null,bi=1e9,bl=0;for(var j=0;j<_gP.length;j++){var p=_gP[j][1],i=x.indexOf(p);if(i>=0&&(i<bi||(i===bi&&p.length>bl))){best=_gP[j][0];bi=i;bl=p.length}}return _gM[x]=best}; /* 12/12/2026 : mots-clés précalculés + mémoire */
 /* micro affiché seulement si le navigateur sait écouter, sur téléphone ou tablette (09/12/2026 : jamais sur ordinateur) */
 function montrerMicro(){if(!document.documentElement.classList.contains("voix-mobile"))return;var m=$("micv");
   if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices)navigator.mediaDevices.enumerateDevices().then(function(d){m.hidden=!d.some(function(x){return x.kind==="audioinput"})}).catch(function(){m.hidden=false});else m.hidden=false}

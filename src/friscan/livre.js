@@ -14,17 +14,21 @@ const lire = () => { try { const v = localStorage.getItem('friscan.mine'); const
 const garder = v => { try { localStorage.setItem('friscan.mine', JSON.stringify(v)); } catch (e) {} };
 
 /* ---------- reconnaissance d'un produit ou d'une ligne d'ingrédient -> ingrédient ---------- */
+/* 12/12/2026 : mots-clés normalisés une seule fois et résultats mémorisés (avant : ~1 500 normalisations par ligne,
+   plusieurs secondes sur téléphone pour trier par budget les 560 recettes à chaque page) */
+let PATS = null; const MEMO = new Map();
 function guessIng(name, tags) {
   const txt = norm(name);
-  /* début de mot ; un mot-clé terminé par une espace doit être un mot entier */
-  const hit = k => txt.includes(' ' + norm(k).trim() + (k.endsWith(' ') ? ' ' : ''));
-  let best = null, bi = 1e9, bl = 0;
-  for (const [id, d] of Object.entries(ING))
-    for (const k of d.k) {
-      const pat = ' ' + norm(k).trim() + (k.endsWith(' ') ? ' ' : '');
+  if (!PATS) { PATS = []; for (const [id, d] of Object.entries(ING)) for (const k of d.k) PATS.push([id, ' ' + norm(k).trim() + (k.endsWith(' ') ? ' ' : '')]); }
+  let best = typeof devineIng === 'function' ? devineIng(name) : MEMO.get(txt);
+  if (best === undefined) {
+    best = null; let bi = 1e9, bl = 0;
+    for (const [id, pat] of PATS) {
       const i = txt.indexOf(pat);
       if (i >= 0 && (i < bi || (i === bi && pat.length > bl))) { best = id; bi = i; bl = pat.length; }
     }
+    MEMO.set(txt, best);
+  }
   if (best) return best;
   const t = (tags || []).map(x => x.toLowerCase());
   for (const [id, d] of Object.entries(ING))
