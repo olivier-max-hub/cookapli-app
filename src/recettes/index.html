@@ -200,7 +200,9 @@ body.picking .chef-f{display:none}
 .catb.cateq:focus-visible{outline-color:#fff}
 #eq{padding:16px}
 #eq[hidden]{display:none}
-body.view-eq main{display:none} /* 12/12/2026 : la barre de liens reste visible sur Équilibre alimentaire */
+body.view-eq main,body.view-ext main{display:none}
+#ext iframe{display:block;width:100%;border:0;background:transparent}
+body.view-ext #legal,body.view-ext #sharebar,body.view-ext #pickgo{display:none!important} /* 12/12/2026 : la barre de liens reste visible sur Équilibre alimentaire */
 .eqwarn{max-width:640px;margin:0 auto 6px;background:#fff8e1;border:2px solid #e0c25a;border-radius:18px;padding:12px 16px}
 .eqwarn b{display:block;font-size:1.15rem;color:#7a5600}
 .eqwarn p{margin:4px 0 0}
@@ -351,7 +353,7 @@ header{border-radius:0 0 24px 24px}
 <link rel="stylesheet" href="../cookapli/vignettes.css?v=1">
 <script src="../cookapli/onglets.js?v=12"></script>
 <script src="../cookapli/planif.js?v=1"></script>
-<script src="../cookapli/liens-livre.js?v=3"></script> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
+<script src="../cookapli/liens-livre.js?v=4"></script> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
 </head>
 <body>
 <header class="livre-tete"><div class="wrap">
@@ -366,6 +368,7 @@ header{border-radius:0 0 24px 24px}
 <main><div class="wrap" id="list"></div></main>
 <section id="recipe" hidden><div class="wrap" id="rp"></div></section>
 <section id="eq" hidden><div class="wrap" id="eqp"></div></section>
+<section id="ext" hidden></section> <!-- 12/12/2026 : Recettes possibles, Presque prêtes, Anti-gaspi affichées DANS le Livre (une seule page, pas de rechargement) -->
 <div id="pickgo" role="region" aria-label="Valider le choix"></div>
 <footer id="legal" hidden></footer>
 <div id="sharebar" hidden><a href="." id="shareLink">Partager</a></div>
@@ -512,16 +515,16 @@ function choisir(r){menu[pick.c]={slug:r.slug,name:r.name};saveMenu();track("men
 function vegStamp(big,vegan){var s=el("span","veg"+(big?" big":"")+(vegan?" vegan":""),vegan?"Vegan":"Végétarien");return s}
 
 function renderChips(){var names=catList().map(function(c){return c.name}),cats=["Tout"].concat(names);if(cats.indexOf(cat)<0&&cat!==CHRONO)cat="Tout";var box=$("chips");box.textContent="";
-  function chip(c){if(isGaspi(c)){var g=document.createElement("a");g.className="chip chipgaspi";g.href=ANTIGASPI_PAGE;g.textContent="♻️ "+c;g.style.textDecoration="none";box.appendChild(g);return}var b=document.createElement("button");b.className="chip"+(isGaspi(c)?" chipgaspi":"");b.textContent=(isGaspi(c)?"♻️ ":"")+c;b.setAttribute("aria-pressed",c===cat&&!document.body.classList.contains("view-eq"));b.onclick=c==="Tout"?versLivre:function(){sel=null;track("categorie",c);cat=c;renderChips();renderList();toTop()};box.appendChild(b)}
+  function chip(c){if(isGaspi(c)){var g=document.createElement("a");g.className="chip chipgaspi";g.href="#anti-gaspi";if(EXT==="anti-gaspi")g.setAttribute("aria-pressed","true");g.textContent="♻️ "+c;g.style.textDecoration="none";box.appendChild(g);return}var b=document.createElement("button");b.className="chip"+(isGaspi(c)?" chipgaspi":"");b.textContent=(isGaspi(c)?"♻️ ":"")+c;b.setAttribute("aria-pressed",c===cat&&!EXT&&!document.body.classList.contains("view-eq"));b.onclick=c==="Tout"?versLivre:function(){sel=null;track("categorie",c);cat=c;renderChips();renderList();toTop()};box.appendChild(b)}
   /* même ordre que les tuiles : Tout, 30 minutes chrono, Équilibre alimentaire, Anti gaspi, puis les catégories */
   chip("Tout");
-  [["✅ Recettes possibles","possibles","#d9d0f5"],["🤏 Presque prêtes","presque","#ffe0b3"]].forEach(function(x){var l=document.createElement("a");l.className="chip";l.href=FRISCAN+"#"+x[1];l.textContent=x[0];l.style.background=x[2];l.style.textDecoration="none";l.style.fontWeight="700";l.style.color="#0b4f59";l.style.borderColor=x[2];box.appendChild(l)});
+  [["✅ Recettes possibles","possibles","#d9d0f5"],["🤏 Presque prêtes","presque","#ffe0b3"]].forEach(function(x){var l=document.createElement("a");l.className="chip";l.href="#"+x[1];if(EXT===x[1])l.style.outline="3px solid #fff";l.textContent=x[0];l.style.background=x[2];l.style.textDecoration="none";l.style.fontWeight="700";l.style.color="#0b4f59";l.style.borderColor=x[2];box.appendChild(l)});
   var chb=document.createElement("button");chb.className="chip chipchrono";chb.textContent="⏱️ "+CHRONO;chb.setAttribute("aria-pressed",cat===CHRONO);chb.onclick=function(){location.hash="chrono"};box.appendChild(chb);
   var chs=document.createElement("button");chs.className="chip chipsaison";chs.textContent="🍂 Recettes de saison";chs.setAttribute("aria-pressed",!!(sel&&sel.saison));chs.onclick=function(){if(location.hash==="#saison")ouvreSaison();else location.hash="saison"};box.appendChild(chs);
   var eq=document.createElement("button");eq.className="chip chipeq";eq.textContent="⚖️ Équilibre alimentaire";eq.setAttribute("aria-pressed",document.body.classList.contains("view-eq"));eq.onclick=function(){location.hash="equilibre"};box.appendChild(eq);
   names.filter(isGaspi).concat(names.filter(function(c){return!isGaspi(c)})).forEach(chip);
   /* 12/12/2026 : sur téléphone, « ‹ page › » + points à la place de la barre (../cookapli/liens-livre.js) */
-  if(window.CookLiens)CookLiens.glisser($("livreSwipe"),document.body.classList.contains("view-eq")?"eq":cat===CHRONO?"chr":sel&&sel.saison?"sai":cat!=="Tout"?"cat:"+cat:"tout")}
+  if(window.CookLiens)CookLiens.glisser($("livreSwipe"),EXT==="possibles"?"pos":EXT==="presque"?"pres":EXT==="anti-gaspi"?"gas":document.body.classList.contains("view-eq")?"eq":cat===CHRONO?"chr":sel&&sel.saison?"sai":cat!=="Tout"?"cat:"+cat:"tout")}
 /* informations des pastilles affichées sur chaque miniature (recettes dont les informations sont validées) */
 function infosCarte(r){
   var f=fiches[r.slug];if(!f||!f.m)return null;
@@ -956,7 +959,7 @@ function renderCats(box){
   var g=document.createElement("nav");g.className="lcats";g.setAttribute("aria-label","Catégories");
   var cl=catList().map(function(c,i){return{c:c,i:i}});
   cl.filter(function(x){return!isGaspi(x.c.name)}).concat(cl.filter(function(x){return isGaspi(x.c.name)})).forEach(function(x){var c=x.c,i=x.i,ga=isGaspi(c.name);
-    var a=document.createElement("a");a.className="lcat";a.href=ga?ANTIGASPI_PAGE:"#categorie-"+slug(c.name);
+    var a=document.createElement("a");a.className="lcat";a.href=ga?"#anti-gaspi":"#categorie-"+slug(c.name);
     var ph=recipes.filter(function(r){return r.cat===c.name&&r.img&&r.slug===CAT_PHOTO[slug(c.name)]})[0]||recipes.filter(function(r){return r.cat===c.name&&r.img})[0],p=catPal(c.name,i);
     var v=document.createElement("span");v.className="ph";v.style.background=p[0];
     /* 08/12/2026 : la tuile « Anti gaspi » a sa propre miniature (anti-gaspi.jpg, à côté de cette page) */
@@ -981,14 +984,32 @@ function ouvreSaison(){sel={saison:true,titre:window.CookSaison?CookSaison.nomMo
   if(pick){pick=null;document.body.classList.remove("picking");pickUpdate()}
   if(current)hideRecipe();cat="Tout";query="";$("q").value="";track("categorie","Recettes de saison");renderChips();renderList();toTop()}
 /* 06/12/2026 : en-tête commun des pages du Livre : lien « ‹ Livre de recettes » identique partout, puis le titre */
-function versLivre(e){if(e)e.preventDefault();sel=null;if(pick){pick=null;document.body.classList.remove("picking");pickUpdate()}cat="Tout";query="";$("q").value="";hideEq();if(current)hideRecipe();if(location.hash&&location.hash!=="#")location.hash="";renderChips();renderList();toTop()}
+function versLivre(e){if(e)e.preventDefault();hideExt();sel=null;if(pick){pick=null;document.body.classList.remove("picking");pickUpdate()}cat="Tout";query="";$("q").value="";hideEq();if(current)hideRecipe();if(location.hash&&location.hash!=="#")location.hash="";renderChips();renderList();toTop()}
 /* 12/12/2026 : plus de lien « ‹ Livre de recettes » (le titre « Livre de recettes » et la puce « Tout » sont toujours en haut) ; seul un retour vers une autre page (ex. Équilibre alimentaire) garde son lien */
 function lhead(titre,sous,txt,href){var d=el("div","ckhead");if(href)d.innerHTML=window.CookRetour?CookRetour(txt,href):'<a class="ckback" href="'+href+'">‹ '+txt+'</a>';d.appendChild(el("h2","cktitre",titre));if(sous)d.appendChild(el("p","cksous",sous));return d}
 function backBar(){return lhead(cat)}
 function backBarOld(){var d=document.createElement("div");d.className="backbar";var a=document.createElement("a");a.className="btn alt";a.href="#";a.textContent="← Catégories";var w=document.createElement("div");w.className="cwrap";var t=document.createElement("b");t.className="cpill";t.textContent=cat;
   var i=catList().map(function(c){return c.name}).indexOf(cat);if(i<0)i=0;var p=catPal(cat,i);t.style.background="linear-gradient(135deg,"+p[0]+","+p[1]+")";
   w.appendChild(t);d.appendChild(a);d.appendChild(w);return d}
+/* ===== 12/12/2026 : pages Recettes possibles, Presque prêtes (Friscan) et Anti-gaspi affichées dans le Livre =====
+   Chaque page est chargée une seule fois dans un cadre sous l'en-tête du Livre, puis gardée : on passe d'une page à l'autre sans rechargement. */
+var EXT=null,EXT_F={},EXT_INV="";
+function extCadre(k){var fr=k==="anti-gaspi"?"ag":"fr",f=EXT_F[fr];
+  if(!f){f=document.createElement("iframe");f.title=k==="anti-gaspi"?"Anti-gaspi":"Recettes possibles";f.src=fr==="ag"?"../cookapli/anti-gaspi.html?embed=1":"../friscan/?embed=1#"+k;
+    f.addEventListener("load",function(){EXT_INV=localStorage.getItem("friscan.fridge")||"";extSuivre(f)});EXT_F[fr]=f;$("ext").appendChild(f)}
+  else if(fr==="fr"){var inv=localStorage.getItem("friscan.fridge")||"";if(inv!==EXT_INV){EXT_INV=inv;f.contentWindow.location.replace("../friscan/?embed=1#"+k)}else if(f.contentWindow.location.hash!=="#"+k)f.contentWindow.location.hash=k}
+  Object.keys(EXT_F).forEach(function(x){EXT_F[x].hidden=EXT_F[x]!==f});return f}
+/* sous-titre de l'en-tête = celui de la page affichée (nombre de recettes ou de fiches) */
+function extSuivre(f){try{var d=f.contentDocument,s=d.getElementById("sub")||d.getElementById("compte");if(!s)return;var maj=function(){if(EXT&&!f.hidden)$("status").textContent=s.textContent.trim()||"\u00a0"};new MutationObserver(maj).observe(s,{childList:true,characterData:true,subtree:true});maj()}catch(e){}}
+function extTaille(){if(!EXT)return;var top=document.querySelector("header").getBoundingClientRect().bottom,bar=document.getElementById("ckoBar"),b=bar&&bar.offsetParent?bar.getBoundingClientRect().height:0;
+  Object.keys(EXT_F).forEach(function(x){EXT_F[x].style.height=Math.max(200,innerHeight-top-b)+"px"})}
+addEventListener("resize",extTaille);
+function showExt(k){if(pick){pick=null;document.body.classList.remove("picking");pickUpdate()}if(current)hideRecipe();sel=null;query="";$("q").value="";
+  EXT=k;document.body.classList.add("view-ext");$("ext").hidden=false;var f=extCadre(k);window.scrollTo(0,0);extTaille();extSuivre(f);renderChips();track("categorie",k)}
+function hideExt(){if(!EXT)return;EXT=null;document.body.classList.remove("view-ext");$("ext").hidden=true;setStatus(null);renderChips()}
 function route(){var h=decodeURIComponent(location.hash.slice(1));
+  if(h==="possibles"||h==="presque"||h==="anti-gaspi"){hideEq();showExt(h);return}
+  hideExt();
   if(h==="equilibre"){if(pick){pick=null;document.body.classList.remove("picking");pickUpdate()}if(current)hideRecipe();showEq();return}
   hideEq();
   if(h==="tout"){versLivre();return}
@@ -1010,7 +1031,7 @@ window.addEventListener("hashchange",route);
 /* budget estimé : référentiel Friscan + prix moyens, puis on redessine la vue en cours */
 if(typeof CookBudget!=="undefined")ckLoadING(function(){CookBudget.charger().then(function(d){if(typeof ING==="undefined"||!CookBudget.pret()||(!d&&!BU_ATTENTE))return;BU_ATTENTE=false;BU={};if(current&&!$("recipe").hidden)showRecipe(current,true);else renderList()})});
 (function(){var mq=window.matchMedia&&matchMedia("(max-width:699px)");if(!mq)return;var f=function(){renderChips();renderList()};if(mq.addEventListener)mq.addEventListener("change",f);else if(mq.addListener)mq.addListener(f)})();
-$("q").addEventListener("input",function(e){query=e.target.value;if(document.body.classList.contains("view-eq")){hideEq();cat="Tout";history.replaceState(null,"",location.pathname+location.search);renderChips()}renderList()}); /* 12/12/2026 : recherche aussi depuis Équilibre alimentaire (en-tête identique partout) */
+$("q").addEventListener("input",function(e){if(EXT){try{var f=EXT_F[EXT==="anti-gaspi"?"ag":"fr"],qi=f.contentDocument.getElementById("q");qi.value=e.target.value;qi.dispatchEvent(new Event("input",{bubbles:true}))}catch(x){}return}query=e.target.value;if(document.body.classList.contains("view-eq")){hideEq();cat="Tout";history.replaceState(null,"",location.pathname+location.search);renderChips()}renderList()}); /* 12/12/2026 : recherche aussi depuis Équilibre alimentaire (en-tête identique partout) */
 $("shareLink").addEventListener("click",function(e){e.preventDefault();track("partage","site");var url=location.origin+location.pathname;
   var fb=function(){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){toast("Lien du site copié")},function(){toast("Partage indisponible")});else toast("Partage indisponible")};
   if(navigator.share)navigator.share({title:"Livre de recettes",text:"Livre de recettes",url:url}).catch(function(x){if(!x||x.name!=="AbortError")fb()});else fb()});
@@ -1019,7 +1040,7 @@ function setup(){var p=document.createElement("div");p.className="msg";
   p.innerHTML="<b>Dernière étape :</b> dans ta feuille Google Sheets, va dans <i>Fichier, Partager, Publier sur le Web</i>, choisis l’onglet « Liste de recettes » et le format « Valeurs séparées par des virgules (.csv) », puis clique sur Publier. Colle le lien obtenu dans <code>CSV_URL</code> au début du script de ce fichier.";
   $("list").appendChild(p);$("status").textContent="Liste non connectée"}
 /* 05/12/2026 : sous-titre = nombre total de recettes, ou nombre de recettes proposées sur la page (30 minutes chrono, recettes avec un ingrédient de saison) */
-var STATUS_NOTE="";function setStatus(n){var st=$("status");if(!st||!recipes.length)return;st.textContent=n==null?recipes.length+" recettes"+STATUS_NOTE:n+(n>1?" recettes proposées":" recette proposée")}
+var STATUS_NOTE="";function setStatus(n){var st=$("status");if(!st||!recipes.length||EXT)return;st.textContent=n==null?recipes.length+" recettes"+STATUS_NOTE:n+(n>1?" recettes proposées":" recette proposée")}
 function show(rows,note){recipes=parse(rows);STATUS_NOTE=note;$("status").textContent=recipes.length+" recettes"+note;renderChips();renderList();route()}
 /* 12/12/2026 : la dernière liste gardée s'affiche tout de suite (plus d'attente du réseau à chaque ouverture) ;
    la version en ligne ne redessine la page que si la liste a changé */

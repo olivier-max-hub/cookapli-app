@@ -135,7 +135,7 @@ footer a{font-weight:800}
   <section aria-label="Ce soir"><div id="soir"></div></section>
 
   <section aria-labelledby="hPoss">
-    <div class="sh"><h2 id="hPoss">Tu peux cuisiner maintenant</h2><a id="voirPoss" href="../friscan/#possibles">Voir tout</a></div>
+    <div class="sh"><h2 id="hPoss">Tu peux cuisiner maintenant</h2><a id="voirPoss" href="../recettes/#possibles">Voir tout</a></div>
     <div id="poss"></div>
   </section>
 
@@ -164,7 +164,7 @@ footer a{font-weight:800}
 <script src="../recettes/calories.js?v=13"></script>
 <script src="budget.js?v=4"></script>
 <script src="filtres.js?v=3"></script>
-<script src="accueil.js?v=19"></script>
+<script src="accueil.js?v=20"></script>
 <script src="saison.js?v=2"></script>
 <script src="onglets.js?v=12"></script>
 <script src="../friscan/qte.js?v=2"></script>
@@ -250,9 +250,9 @@ function dessinerPoss(){var el=$("poss");if(!HAS){el.innerHTML="";return}
     return{r:r,miss:miss.length+(r.unk||0),urg:r.ing.some(function(x){return urgents.indexOf(x[0])>=0}),used:r.ing.filter(function(x){return inFridge(x[0])}).length}});
   var poss=R.filter(function(x){return !x.miss&&x.used}),presque=R.filter(function(x){return x.miss===1&&x.used});
   var liste=poss.length?trier(poss).slice(0,2):[];if(liste.length<2)liste=liste.concat(trier(presque).slice(0,2-liste.length));
-  $("voirPoss").href=poss.length?"../friscan/#possibles":"../friscan/#presque";$("voirPoss").textContent="Voir tout";
+  $("voirPoss").href=poss.length?"../recettes/#possibles":"../recettes/#presque";$("voirPoss").textContent="Voir tout";
   $("hPoss").textContent=poss.length?"Tu peux cuisiner maintenant":"Il ne manque presque rien";
-  if(!liste.length){el.innerHTML='<div class="card vide2">Pas encore de recette complète avec tes réserves. <a href="../friscan/#presque">Voir les recettes presque prêtes</a></div>';return}
+  if(!liste.length){el.innerHTML='<div class="card vide2">Pas encore de recette complète avec tes réserves. <a href="../recettes/#presque">Voir les recettes presque prêtes</a></div>';return}
   el.innerHTML='<div class="grid2">'+liste.map(function(x){var r=x.r;return '<a class="card rc" href="'+esc(r.url)+'">'+img(r)+'<span class="tx"><b>'+esc(r.n)+'</b><span class="pills">'+pills(r)+'</span><span class="'+(x.miss?"ko":"ok")+'">'+(x.miss?"Il manque 1 ingrédient":x.urg?"Finit un produit à consommer vite":"Tout est dans tes réserves")+'</span></span></a>'}).join("")+'</div>'}
 
 /* ordre des recettes (feuille de route, 26/11) : ce qui finit un produit urgent, puis la saison, puis les options
@@ -268,7 +268,7 @@ function dessinerRacc(){var IC={planif:['','<rect x="4" y="5" width="16" height=
   chrono:['o','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/>','../friscan/#chrono','30 min chrono'],
   equilibre:['g','<path d="M5 12h3l2-5 4 10 2-5h3"/>','../recettes/#equilibre','Ton menu'],
   calendrier:['o','<path d="M12 21c-5-2-8-6-8-11a8 8 0 0116 0c0 5-3 9-8 11z"/><path d="M12 21V9"/>','saisons.html','Saisons'],
-  antigaspi:['g','<path d="M7 19l-3-5 3-5M4 14h9a4 4 0 000-8h-1M17 5l3 5-3 5"/>','anti-gaspi.html','Zéro gaspi']};
+  antigaspi:['g','<path d="M7 19l-3-5 3-5M4 14h9a4 4 0 000-8h-1M17 5l3 5-3 5"/>','../recettes/#anti-gaspi','Zéro gaspi']};
   var A=window.CookAccueil,blocs=st&&st.blocs?st.blocs:(A?A.preset("base",OPT):[]);
   var on=blocs.filter(function(b){return b.on&&IC[b.id]}).map(function(b){return b.id});
   if(on.indexOf("chrono")<0&&on.length<5)on.push("chrono");if(on.indexOf("calendrier")<0&&on.length<5)on.push("calendrier");
