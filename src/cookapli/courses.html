@@ -446,7 +446,7 @@ function minutes(v) {
   return ok ? t : null;
 }
 /* la photo est la cellule « images/… .jpg » (sa colonne peut bouger) ; la mention IA est « IA » ou « RL / IA » */
-const imgCol = r => (r.slice(5).find(x => /\.(jpe?g|png|webp|gif)\s*$/i.test(x || '')) || '').trim();
+const imgCol = r => (r.slice(5).find(x => /\.(jpe?g|png|webp|gif)\s*$/i.test(x || '')) || '').trim().replace(/^(images\/.+)\.(jpe?g|png)$/i, '$1.webp'); /* 12/12/2026 : photos en WebP (le Sheet garde .jpg) */
 const iaCol = r => { const x = r.slice(5).find(v => /^\s*(rl\s*\/\s*ia|ia)\s*$/i.test(v || '')); return x ? (/rl/i.test(x) ? 'rl' : 'ia') : ''; };
 function buildMine(csvT, fiches) {
   const out = []; let cur = '';
