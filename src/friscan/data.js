@@ -383,3 +383,35 @@ const RECETTES_ANCIENNES = {
   'chou-fleur-roti': 'chou-fleur-roti-aux-epices',
   'croque-raclette': 'croques-raclette-jambon'
 };
+
+/* 12/12/2026 : reconnaissance rapide d'un texte -> ingrédient, partagée par toutes les pages.
+   Même règle qu'avant (mot-clé au début d'un mot, le plus tôt dans le texte, puis le plus long ;
+   un mot-clé terminé par une espace doit être un mot entier), mais les mots-clés sont normalisés
+   une seule fois et rangés par leurs 2 premières lettres : on ne teste que ceux qui peuvent
+   commencer à chaque mot du texte. Résultats mémorisés. sansAnciens : ignore les ingrédients « old ». */
+const devineIng = (() => {
+  const nz = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim();
+  const idx = [null, null], memo = [new Map(), new Map()];
+  function index(so) {
+    const b = new Map(); let n = 0;
+    for (const id of Object.keys(ING)) { if (so && ING[id].old) continue;
+      for (const k of ING[id].k) { const c = nz(k); if (!c) continue; const pat = ' ' + c + (k.slice(-1) === ' ' ? ' ' : '');
+        const key = pat.substr(1, 2); if (!b.has(key)) b.set(key, []); b.get(key).push([id, pat, n++]); } }
+    return b;
+  }
+  return function (t, sansAnciens) {
+    const so = sansAnciens ? 1 : 0, txt = ' ' + nz(t) + ' ';
+    const m = memo[so]; if (m.has(txt)) return m.get(txt);
+    const b = idx[so] || (idx[so] = index(so));
+    let best = null;
+    for (let i = 0; i < txt.length - 1 && !best; i++) {
+      if (txt[i] !== ' ') continue;
+      let bl = 0, bn = 1e9;
+      for (const key of [txt.substr(i + 1, 2), txt.substr(i + 1, 1)]) {
+        const L = b.get(key); if (!L) continue;
+        for (const [id, pat, n] of L) if ((pat.length > bl || (pat.length === bl && n < bn)) && txt.startsWith(pat, i)) { best = id; bl = pat.length; bn = n; }
+      }
+    }
+    m.set(txt, best); return best;
+  };
+})();

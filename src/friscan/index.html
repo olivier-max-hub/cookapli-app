@@ -506,13 +506,13 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 </div>
 <div id="toast" role="status" aria-live="polite"><span id="toastTxt"></span><button id="toastUndo" hidden>Annuler</button></div>
 
-<script src="data.js?v=29"></script>
-<script src="livre.js?v=5"></script>
+<script src="data.js?v=30"></script>
+<script src="livre.js?v=6"></script>
 <script src="qte.js?v=2"></script>
 <script src="../cookapli/budget.js?v=4"></script>
 <script src="../cookapli/filtres.js?v=3"></script>
 <script src="../cookapli/batch.js?v=1"></script>
-<script src="../recettes/calories.js?v=11"></script>
+<script src="../recettes/calories.js?v=12"></script>
 <script src="../cookapli/saison.js?v=2"></script>
 <script>
 'use strict';
@@ -541,7 +541,7 @@ if (fridge.some(f => f.ing === 'sel_poivre')) { fridge = fridge.map(f => f.ing =
 let plQte = store.get('placardQte', {});
 if (!plQte || typeof plQte !== 'object' || Array.isArray(plQte)) plQte = {};
 let filter = 'ok';
-const save = () => { store.set('fridge', fridge); store.set('placard', placard); store.set('placardQte', plQte); syncDlc(); };
+const save = () => { vuReset(); store.set('fridge', fridge); store.set('placard', placard); store.set('placardQte', plQte); syncDlc(); };
 /* ---------- rappels de péremption ---------- */
 /* le service worker ne lit pas localStorage : on lui laisse les dates dans le cache */
 function syncDlc() {
@@ -599,8 +599,13 @@ function addItem(o) {
 /* un ingrédient de recette peut être couvert par un équivalent (SUBST) */
 const EQUIV = typeof SUBST !== 'undefined' ? SUBST : {};
 const alts = id => [id, ...(EQUIV[id] || [])];
-const inFridge = id => alts(id).some(x => fridge.some(f => f.ing === x));
-const have = id => alts(id).some(x => placard.includes(x)) || inFridge(id);
+/* 12/12/2026 : ce qui est dans les réserves est relu une fois par affichage (Set), au lieu d'un parcours complet
+   pour chaque ingrédient de chacune des 560 recettes ; remis à zéro à chaque enregistrement et au tour suivant */
+var vuF = null, vuP = null, vuU = null;
+function vuReset() { vuF = vuP = vuU = null; }
+function vu() { if (!vuF) { vuF = new Set(fridge.map(f => f.ing)); vuP = new Set(placard); setTimeout(vuReset, 0); } }
+const inFridge = id => { vu(); return alts(id).some(x => vuF.has(x)); };
+const have = id => { vu(); return alts(id).some(x => vuP.has(x)) || inFridge(id); };
 
 /* ---------- toast avec annulation ---------- */
 let toastT, undoFn;
@@ -841,8 +846,11 @@ document.addEventListener('click', e => { if (!e.target.closest('#hdrFrigo')) su
 /* produits du frigo à consommer vite, utilisés par une liste d'ingrédients */
 function urgentUsed(ids) {
   const out = [];
+  /* 12/12/2026 : rien à consommer vite -> réponse immédiate */
+  vu(); if (!vuU) vuU = fridge.filter(x => daysLeft(x) !== null && daysLeft(x) <= SOON);
+  if (!vuU.length) return out;
   for (const id of ids) {
-    const f = fridge.filter(x => alts(id).includes(x.ing) && daysLeft(x) !== null && daysLeft(x) <= SOON)
+    const f = vuU.filter(x => alts(id).includes(x.ing) && daysLeft(x) !== null && daysLeft(x) <= SOON)
       .sort((p, q) => daysLeft(p) - daysLeft(q))[0];
     if (f && !out.includes(f)) out.push(f);
   }
@@ -923,7 +931,16 @@ const okM = m => !estPrep(m) && (!FA.length || CookFiltres.okTexte(CookFiltres.t
 /* profil « Petit budget » (id antigaspi) : les recettes les moins chères d'abord */
 const PETIT_BUDGET = (() => { try { const a = JSON.parse(localStorage.getItem('cookapli.accueil') || 'null'); return !!(a && ((a.options && a.options.budget) || a.profil === 'antigaspi')); } catch (e) { return false; } })();
 const ppR = r => { const b = window.CookBudget && CookBudget.pret() ? CookBudget.recetteFriscan(r, ING) : null; return b && b.pp ? b.pp : Infinity; };
-const ppM = m => { const b = m.f && window.CookCalc && window.CookBudget && CookBudget.pret() ? CookCalc.budget(m.f, t => guessIng(t)) : null; return b && b.pp ? b.pp : Infinity; };
+/* 12/12/2026 : budget de chaque fiche gardé sur l'appareil (même Livre, même mois de prix) -> plus recalculé à chaque page */
+const PP = (() => { const o = store.get('mine', null), cle = (o && o.t) + ':' + new Date().toISOString().slice(0, 7);
+  let c = null; try { c = JSON.parse(localStorage.getItem('cookapli.pp') || 'null'); } catch (e) {}
+  return c && c.k === cle ? c : { k: cle, d: {} }; })();
+let ppSave = null;
+const ppM = m => { if (m.slug && m.slug in PP.d) return PP.d[m.slug] == null ? Infinity : PP.d[m.slug];
+  if (!(window.CookBudget && CookBudget.pret())) return Infinity;
+  const b = m.f && window.CookCalc ? CookCalc.budget(m.f, t => guessIng(t)) : null, v = b && b.pp ? b.pp : Infinity;
+  if (m.slug) { PP.d[m.slug] = v === Infinity ? null : v; if (!ppSave) ppSave = setTimeout(() => { ppSave = null; try { localStorage.setItem('cookapli.pp', JSON.stringify(PP)); } catch (e) {} }, 500); }
+  return v; };
 const noteBudget = () => PETIT_BUDGET ? '<p class="note">💶 Petit budget : de la moins chère à la plus chère</p>' : '';
 const noteFiltres = () => FA.length ? `<p class="note fnote">🥗 Recettes ${esc(CookFiltres.libelle(FA))} · <a href="../cookapli/perso.html">modifier</a></p>` : '';
 function renderChrono() {

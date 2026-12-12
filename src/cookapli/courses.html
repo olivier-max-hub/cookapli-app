@@ -238,10 +238,10 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
 <div id="toast" role="status" aria-live="polite"><span id="toast-txt"></span><button type="button" id="toast-undo" hidden>Annuler</button></div>
 
 <!-- Référentiel d'ingrédients partagé avec Friscan (même site) -->
-<script src="../friscan/data.js?v=29"></script>
+<script src="../friscan/data.js?v=30"></script>
 <script src="../friscan/qte.js?v=2"></script>
 <script src="budget.js?v=4"></script>
-<script src="../recettes/calories.js?v=11"></script>
+<script src="../recettes/calories.js?v=12"></script>
 <script src="commentaire.js?v=7" data-context="Cookapli · Liste de courses" data-extra="Ta liste de courses reste sur ton téléphone." defer></script>
 <script>
 'use strict';
@@ -271,15 +271,19 @@ const inPlacard = id => { const p = placard(); return alts(id).some(x => p.inclu
 const have = id => inPlacard(id) || inFridge(id);
 
 /* même reconnaissance que Friscan : nom de produit -> ingrédient */
+/* 12/12/2026 : mots-clés normalisés une seule fois, résultats mémorisés */
+let G_PATS = null; const G_MEMO = new Map();
 function guessIng(name) {
+  if (HAS && typeof devineIng === 'function') return devineIng(name);
   const txt = norm(name);
+  if (G_MEMO.has(txt)) return G_MEMO.get(txt);
+  if (!G_PATS) { G_PATS = []; for (const [id, d] of Object.entries(IG)) for (const k of d.k) G_PATS.push([id, ' ' + norm(k).trim() + (k.endsWith(' ') ? ' ' : '')]); }
   let best = null, bi = 1e9, bl = 0;
-  for (const [id, d] of Object.entries(IG))
-    for (const k of d.k) {
-      const pat = ' ' + norm(k).trim() + (k.endsWith(' ') ? ' ' : '');
-      const i = txt.indexOf(pat);
-      if (i >= 0 && (i < bi || (i === bi && pat.length > bl))) { best = id; bi = i; bl = pat.length; }
-    }
+  for (const [id, pat] of G_PATS) {
+    const i = txt.indexOf(pat);
+    if (i >= 0 && (i < bi || (i === bi && pat.length > bl))) { best = id; bi = i; bl = pat.length; }
+  }
+  G_MEMO.set(txt, best);
   return best;
 }
 const VERBES = /^(pelez|coupez|versez|ajoutez|faites|dans|baissez|epluchez|mettre|mettez|laver|lavez|couper|emincer|emincez|ajouter|verifier|portez|laissez|servez|bout|passer|remettre|blanchir|verser|melanger|melangez|prechauffer|prechauffez|faire|cuire|reserver)( |$)/;
