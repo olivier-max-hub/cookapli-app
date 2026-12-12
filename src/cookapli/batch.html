@@ -245,7 +245,7 @@ function echelle(t,k){if(!t||k===1)return t;return String(t).replace(/(\d+\s*[½
 /* ---------- recettes candidates ---------- */
 var BATCH=[],LIVRE={},FICHES=lsGet("recettes-fiches",{f:{}}).f||{},CSV=null;
 try{CSV=localStorage.getItem("recettes-csv")}catch(e){}
-function lireCsv(t){LIVRE={};var cur="";rows(t||"").slice(5).forEach(function(r){var n=(r[2]||"").trim();if(!n)return;cur=(r[1]||"").trim()||cur;var im="",ia="";for(var k=5;k<r.length;k++){var cx=(r[k]||"").trim();if(!im&&/\.(jpe?g|png|webp|gif)$/i.test(cx))im=cx;if(/^(rl\s*\/\s*ia|ia)$/i.test(cx))ia=/rl/i.test(cx)?"rl":"ia"}LIVRE[norm(n)]={n:n,s:slug(n),c:cur,t:(r[3]||"").trim(),i:im,ia:ia}})}
+function lireCsv(t){LIVRE={};var cur="";rows(t||"").slice(5).forEach(function(r){var n=(r[2]||"").trim();if(!n)return;cur=(r[1]||"").trim()||cur;var im="",ia="";for(var k=5;k<r.length;k++){var cx=(r[k]||"").trim();if(!im&&/\.(jpe?g|png|webp|gif)$/i.test(cx))im=cx.replace(/^(images\/.+)\.(jpe?g|png)$/i,"$1.webp");if(/^(rl\s*\/\s*ia|ia)$/i.test(cx))ia=/rl/i.test(cx)?"rl":"ia"}LIVRE[norm(n)]={n:n,s:slug(n),c:cur,t:(r[3]||"").trim(),i:im,ia:ia}})}
 if(CSV)lireCsv(CSV);
 function persDe(f){var m=String((f&&f.m&&f.m.pers)||(f&&f.pers)||"").match(/\d+/);return m?+m[0]:0}
 var FA=window.CookFiltres?CookFiltres.lire():[];

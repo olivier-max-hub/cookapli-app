@@ -1,6 +1,6 @@
 /* Friscan — service worker : l'appli fonctionne hors ligne (sauf la recherche produit) */
-const V = 'friscan-v112';
-const SHELL = ['./', 'index.html', 'data.js?v=29', 'livre.js?v=4', 'qte.js?v=2', 'voix.js?v=8', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'];
+const V = 'friscan-v113';
+const SHELL = ['./', 'index.html', 'data.js?v=29', 'livre.js?v=5', 'qte.js?v=2', 'voix.js?v=8', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'friscan-rappels').map(k => caches.delete(k)))));

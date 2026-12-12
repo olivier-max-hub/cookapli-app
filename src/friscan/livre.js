@@ -7,7 +7,10 @@
 (function () {
 'use strict';
 const norm = s => ' ' + String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
-const lire = () => { try { const v = localStorage.getItem('friscan.mine'); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+const lire = () => { try { const v = localStorage.getItem('friscan.mine'); const o = v ? JSON.parse(v) : null;
+  /* 12/12/2026 : copie gardée avant le passage des photos en WebP -> chemins corrigés à la lecture */
+  if (o && Array.isArray(o.list)) o.list.forEach(m => { if (m && m.img) m.img = String(m.img).replace(/^(images\/.+)\.(jpe?g|png)$/i, '$1.webp'); });
+  return o; } catch (e) { return null; } };
 const garder = v => { try { localStorage.setItem('friscan.mine', JSON.stringify(v)); } catch (e) {} };
 
 /* ---------- reconnaissance d'un produit ou d'une ligne d'ingrédient -> ingrédient ---------- */
@@ -40,7 +43,7 @@ function dureeMin(v) {
   });
   return ok ? tot : null;
 }
-const imgCol = r => (r.slice(5).find(x => /\.(jpe?g|png|webp|gif)\s*$/i.test(x || '')) || '').trim();
+const imgCol = r => (r.slice(5).find(x => /\.(jpe?g|png|webp|gif)\s*$/i.test(x || '')) || '').trim().replace(/^(images\/.+)\.(jpe?g|png)$/i, '$1.webp'); /* 12/12/2026 : photos en WebP (le Sheet garde .jpg) */
 const iaCol = r => { const x = r.slice(5).find(v => /^\s*(rl\s*\/\s*ia|ia)\s*$/i.test(v || '')); return x ? (/rl/i.test(x) ? 'rl' : 'ia') : ''; };
 function csvRows(t) {
   const rows = []; let r = [], f = '', q = false;

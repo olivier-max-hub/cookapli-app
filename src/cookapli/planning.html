@@ -200,7 +200,7 @@ var M=typeof MES_RECETTES!=="undefined"?MES_RECETTES:null,HAS=typeof ING!=="unde
 var LIVRE=[],FICHES=lsGet("recettes-fiches",{f:{}}).f||{},CSV=null;try{CSV=localStorage.getItem("recettes-csv")}catch(e){}
 function groupe(cat){var c=norm(cat);if(/preparation/.test(c))return null;if(/aperitif|entree/.test(c))return"entree";if(/dessert|biscuit|gouter|sucre/.test(c))return"dessert";if(/accompagn/.test(c))return"accomp";return"plat"}
 function lireCsv(t){LIVRE=[];var cur="";rows(t||"").slice(5).forEach(function(r){var n=(r[2]||"").trim();cur=(r[1]||"").trim()||cur;if(!n)return;var im="",ia="";
-  for(var k=5;k<r.length;k++){var cx=(r[k]||"").trim();if(!im&&/\.(jpe?g|png|webp|gif)$/i.test(cx))im=cx;if(/^(rl\s*\/\s*ia|ia)$/i.test(cx))ia=1}
+  for(var k=5;k<r.length;k++){var cx=(r[k]||"").trim();if(!im&&/\.(jpe?g|png|webp|gif)$/i.test(cx))im=cx.replace(/^(images\/.+)\.(jpe?g|png)$/i,"$1.webp");if(/^(rl\s*\/\s*ia|ia)$/i.test(cx))ia=1}
   var g=groupe(cur);if(!g)return;var ty=(r[3]||"").trim(),all=slug(cur)+"-"+slug(ty)+"-"+slug(n);
   LIVRE.push({k:"l",id:slug(n),n:n,cat:/^plat(-|$)/.test(slug(cur))?"Plat":cur,g:g,t:ty,img:im?"../recettes/"+encodeURI(im):"",ia:ia,vg:/(^|-)vegan(-|$)/.test(slug(ty)+"-"+slug(n))?2:/vegetarien|vegan|(^|-)vege(-|$)/.test(all)?1:0,url:"../recettes/#"+slug(n)})})}
 if(CSV)lireCsv(CSV);
