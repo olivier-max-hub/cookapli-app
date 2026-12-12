@@ -13,7 +13,7 @@
     { id: 'antigaspi', href: '../recettes/#anti-gaspi', n: 'Zéro gaspi', sel: '#t-gaspi', depuis: 1 },
     { id: 'calendrier', href: 'saisons.html', n: 'Calendrier des saisons', sel: '#t-saisons', depuis: 116 },
     { id: 'courses', href: 'courses.html', n: 'Courses auto', sel: '#t-courses', depuis: 1 },
-    { id: 'equilibre', href: '../recettes/#equilibre', n: 'Ton menu', sel: '#t-equilibre', depuis: 1 },
+    { id: 'equilibre', href: '../recettes/#equilibre', n: 'Ton repas équilibré', sel: '#t-equilibre', depuis: 1 },
     { id: 'livre', href: '../recettes/', n: 'Livre de recettes', sel: '#t-recettes', depuis: 1 },
     { id: 'celebrations', n: 'Repas de fête', sel: '#t-occasion', depuis: 1, bientot: 1 },
     { id: 'batch', n: 'Batch cooking 3h', sel: 'section.batch', grand: 1, depuis: 1 },
@@ -29,7 +29,7 @@
   var OPTIONS = [
     { id: 'debutant', n: 'Je débute', sub: 'Des recettes simples : pas de recette difficile dans tes menus' },
     { id: 'budget', n: 'Petit budget', sub: 'Les recettes les moins chères d\'abord' },
-    { id: 'equilibre', n: 'Équilibre alimentaire', sub: 'Les recettes les plus légères d\'abord, et Ton menu sur l\'accueil' }
+    { id: 'equilibre', n: 'Équilibre alimentaire', sub: 'Les recettes les plus légères d\'abord, et Ton repas équilibré sur l\'accueil' }
   ];
   /* anciens profils → profil de base + l'option correspondante */
   var ANCIENS = { famille: {}, tout: {}, debutant: { debutant: true }, antigaspi: { budget: true }, equilibre: { equilibre: true } };

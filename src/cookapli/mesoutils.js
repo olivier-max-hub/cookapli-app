@@ -10,7 +10,7 @@
     celebrations: ['🎉', 'Repas de fête', 'des menus pour les grandes occasions'],
     calendrier: ['📅', 'Calendrier des saisons', 'les fruits et légumes de chaque saison'],
     courses: ['🛒', 'Courses auto', 'en un clic, ce qui manque pour ta recette'],
-    equilibre: ['⚖️', 'Ton menu', 'compose ton menu et estime ses calories'],
+    equilibre: ['⚖️', 'Ton repas équilibré', 'compose ton repas et estime ses calories'],
     batch: ['🍱', 'Batch cooking 3 h', 'tes repas de la semaine prêts le week-end']
   };
   var ICF = { vege: '🥕', vegan: '🌱', gluten: '🌾', coque: '🌰', arachide: '🥜', poisson: '🐟', fruitsmer: '🦐' };

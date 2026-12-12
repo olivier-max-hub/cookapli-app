@@ -109,12 +109,12 @@
       var a = n.querySelector('a.mid'), sc = /#scan/.test(location.hash);
       a.href = sc ? u('../friscan/#frigo') : u('../friscan/#scan'); a.lastChild.textContent = sc ? 'Réserves' : 'Scanner';
     });
-    /* Semaine : Planificateur · Batch 3 h · Ton menu */
+    /* Semaine : Planificateur · Batch 3 h · Ton repas équilibré */
     if (page === 'semaine') {
       var seg = document.createElement('div'); seg.id = 'ckoSeg'; seg.setAttribute('role', 'navigation'); seg.setAttribute('aria-label', 'Ma semaine');
       var b = /batch\.html/.test(path);
       var cB = CookFormules.badge;
-      seg.innerHTML = '<a href="' + u('planning.html') + '"' + (!b ? ' aria-current="page"' : '') + '><span>Planificateur</span>' + cB('plus') + '</a><a href="' + u('batch.html') + '"' + (b ? ' aria-current="page"' : '') + '><span>Batch 3 h</span>' + cB('premium') + '</a><a href="' + u('../recettes/#equilibre') + '"><span>Ton menu</span>' + cB('plus') + '</a>';
+      seg.innerHTML = '<a href="' + u('planning.html') + '"' + (!b ? ' aria-current="page"' : '') + '><span>Planificateur</span>' + cB('plus') + '</a><a href="' + u('batch.html') + '"' + (b ? ' aria-current="page"' : '') + '><span>Batch 3 h</span>' + cB('premium') + '</a><a href="' + u('../recettes/#equilibre') + '"><span>Ton repas équilibré</span>' + cB('plus') + '</a>';
       var h = document.querySelector('header');
       if (h && h.parentNode) h.parentNode.insertBefore(seg, h.nextSibling); else document.body.insertBefore(seg, document.body.firstChild);
     }
