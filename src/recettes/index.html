@@ -201,6 +201,8 @@ body.picking .chef-f{display:none}
 #eq{padding:16px}
 #eq[hidden]{display:none}
 body.view-eq main,body.view-ext main{display:none}
+/* 13/12/2026 : « Ton repas équilibré » ne fait plus partie du Livre : page seule, sans recherche ni liens/flèches du Livre */
+body.view-eq #status,body.view-eq #q,body.view-eq #chips,body.view-eq #livreSwipe{display:none!important}
 #ext iframe{display:block;width:100%;border:0;background:transparent}#ext iframe[hidden]{display:none} /* sinon le cadre caché restait affiché par-dessus (Presque prêtes à la place d'Anti-gaspi) */
 body.view-ext #legal,body.view-ext #sharebar,body.view-ext #pickgo{display:none!important} /* 12/12/2026 : la barre de liens reste visible sur Équilibre alimentaire */
 .eqwarn{max-width:640px;margin:0 auto 6px;background:#fff8e1;border:2px solid #e0c25a;border-radius:18px;padding:12px 16px}
@@ -353,6 +355,7 @@ header{border-radius:0 0 24px 24px}
 <link rel="stylesheet" href="../cookapli/vignettes.css?v=1">
 <script src="../cookapli/onglets.js?v=13"></script>
 <script src="../cookapli/planif.js?v=1"></script>
+<script>if(location.hash==="#anti-gaspi")location.replace("../cookapli/anti-gaspi.html")</script> <!-- 13/12/2026 : Anti-gaspi = page seule (anciens liens) -->
 <script src="../cookapli/liens-livre.js?v=6"></script> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
 </head>
 <body>
@@ -475,10 +478,11 @@ function saveMenu(){try{localStorage.setItem("cookapli-menu",JSON.stringify(menu
 var pick=null; /* {c : identifiant du plat à choisir, sel : recette sélectionnée} */
 function course(c){return COURSES.filter(function(x){return x[0]===c})[0]}
 function courseCat(c){var C=course(c);if(!C)return null;var l=catList().filter(function(x){return C[2].test(slug(x.name))})[0];return l?l.name:null}
-function hideEq(){var w=document.body.classList.contains("view-eq");document.body.classList.remove("view-eq");$("eq").hidden=true;if(w)renderChips()}
-function showEq(){document.body.classList.add("view-eq");$("eq").hidden=false;renderChips();renderEq();window.scrollTo(0,0)}
+var H1=document.querySelector("header h1");
+function hideEq(){var w=document.body.classList.contains("view-eq");document.body.classList.remove("view-eq");H1.textContent="Livre de recettes";$("eq").hidden=true;if(w)renderChips()}
+function showEq(){document.body.classList.add("view-eq");H1.textContent="Ton repas équilibré";$("eq").hidden=false;renderChips();renderEq();window.scrollTo(0,0)}
 function renderEq(){var box=$("eqp");box.textContent="";
-  box.appendChild(lhead("Ton repas équilibré","Compose ton repas, calories estimées")); /* 12/12/2026 : « Ton repas équilibré » (option payante) ≠ « Équilibre alimentaire » (option gratuite : recettes les moins caloriques d'abord) */
+  box.appendChild(el("p","cksous","Compose ton repas, calories estimées")); /* 12/12/2026 : « Ton repas équilibré » (option payante) ≠ « Équilibre alimentaire » (option gratuite : recettes les moins caloriques d'abord) */
   var av=el("div","eqwarn");av.appendChild(el("b",null,"⚠️ Outil indicatif, sans valeur médicale"));
   av.appendChild(el("p",null,"Les calories affichées sont des estimations calculées automatiquement à partir des ingrédients de chaque recette et de valeurs moyennes. Elles t’aident seulement à évaluer ce que tu es susceptible de manger par plat ou par repas. Elles ne remplacent pas l’avis d’un médecin ou d’un·e diététicien·ne."));
   box.appendChild(av);
@@ -515,7 +519,7 @@ function choisir(r){menu[pick.c]={slug:r.slug,name:r.name};saveMenu();track("men
 function vegStamp(big,vegan){var s=el("span","veg"+(big?" big":"")+(vegan?" vegan":""),vegan?"Vegan":"Végétarien");return s}
 
 function renderChips(){var names=catList().map(function(c){return c.name}),cats=["Tout"].concat(names);if(cats.indexOf(cat)<0&&cat!==CHRONO)cat="Tout";var box=$("chips");box.textContent="";
-  function chip(c){if(isGaspi(c)){var g=document.createElement("a");g.className="chip chipgaspi";g.href="#anti-gaspi";if(EXT==="anti-gaspi")g.setAttribute("aria-pressed","true");g.textContent="♻️ "+c;g.style.textDecoration="none";box.appendChild(g);return}var b=document.createElement("button");b.className="chip"+(isGaspi(c)?" chipgaspi":"");b.textContent=(isGaspi(c)?"♻️ ":"")+c;b.setAttribute("aria-pressed",c===cat&&!EXT&&!document.body.classList.contains("view-eq"));b.onclick=c==="Tout"?versLivre:function(){sel=null;track("categorie",c);cat=c;renderChips();renderList();toTop()};box.appendChild(b)}
+  function chip(c){if(isGaspi(c)){var g=document.createElement("a");g.className="chip chipgaspi";g.href=ANTIGASPI_PAGE;if(EXT==="anti-gaspi")g.setAttribute("aria-pressed","true");g.textContent="♻️ "+c;g.style.textDecoration="none";box.appendChild(g);return}var b=document.createElement("button");b.className="chip"+(isGaspi(c)?" chipgaspi":"");b.textContent=(isGaspi(c)?"♻️ ":"")+c;b.setAttribute("aria-pressed",c===cat&&!EXT&&!document.body.classList.contains("view-eq"));b.onclick=c==="Tout"?versLivre:function(){sel=null;track("categorie",c);cat=c;renderChips();renderList();toTop()};box.appendChild(b)}
   /* même ordre que les tuiles : Tout, 30 minutes chrono, Équilibre alimentaire, Anti gaspi, puis les catégories */
   chip("Tout");
   [["✅ Recettes possibles","possibles","#d9d0f5"],["🤏 Presque prêtes","presque","#ffe0b3"]].forEach(function(x){var l=document.createElement("a");l.className="chip";l.href="#"+x[1];if(EXT===x[1])l.style.outline="3px solid #fff";l.textContent=x[0];l.style.background=x[2];l.style.textDecoration="none";l.style.fontWeight="700";l.style.color="#0b4f59";l.style.borderColor=x[2];box.appendChild(l)});
@@ -959,7 +963,7 @@ function renderCats(box){
   var g=document.createElement("nav");g.className="lcats";g.setAttribute("aria-label","Catégories");
   var cl=catList().map(function(c,i){return{c:c,i:i}});
   cl.filter(function(x){return!isGaspi(x.c.name)}).forEach(function(x){var c=x.c,i=x.i,ga=isGaspi(c.name);
-    var a=document.createElement("a");a.className="lcat";a.href=ga?"#anti-gaspi":"#categorie-"+slug(c.name);
+    var a=document.createElement("a");a.className="lcat";a.href=ga?ANTIGASPI_PAGE:"#categorie-"+slug(c.name);
     var ph=recipes.filter(function(r){return r.cat===c.name&&r.img&&r.slug===CAT_PHOTO[slug(c.name)]})[0]||recipes.filter(function(r){return r.cat===c.name&&r.img})[0],p=catPal(c.name,i);
     var v=document.createElement("span");v.className="ph";v.style.background=p[0];
     /* 08/12/2026 : la tuile « Anti gaspi » a sa propre miniature (anti-gaspi.jpg, à côté de cette page) */
@@ -1008,7 +1012,8 @@ function showExt(k){if(pick){pick=null;document.body.classList.remove("picking")
   EXT=k;document.body.classList.add("view-ext");$("ext").hidden=false;var f=extCadre(k);window.scrollTo(0,0);extTaille();extSuivre(f);renderChips();track("categorie",k)}
 function hideExt(){if(!EXT)return;EXT=null;document.body.classList.remove("view-ext");$("ext").hidden=true;setStatus(null);renderChips()}
 function route(){var h=decodeURIComponent(location.hash.slice(1));
-  if(h==="possibles"||h==="presque"||h==="anti-gaspi"){hideEq();showExt(h);return}
+  if(h==="anti-gaspi"){location.replace(ANTIGASPI_PAGE);return} /* 13/12/2026 : Anti-gaspi = page seule, hors du Livre */
+  if(h==="possibles"||h==="presque"){hideEq();showExt(h);return}
   hideExt();
   if(h==="equilibre"){if(pick){pick=null;document.body.classList.remove("picking");pickUpdate()}if(current)hideRecipe();showEq();return}
   hideEq();

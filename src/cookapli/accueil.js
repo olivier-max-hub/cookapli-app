@@ -10,7 +10,7 @@
     { id: 'quecuisiner', href: '../recettes/', n: 'Des recettes pour toi', sel: '#t-cook', depuis: 1 },
     { id: 'planif', href: 'planning.html', n: 'Planificateur semaine', sel: '#t-planif', depuis: 92 },
     { id: 'chrono', href: '../friscan/#chrono', n: '30 min chrono', sel: '#t-chrono', depuis: 1 },
-    { id: 'antigaspi', href: '../recettes/#anti-gaspi', n: 'Zéro gaspi', sel: '#t-gaspi', depuis: 1 },
+    { id: 'antigaspi', href: 'anti-gaspi.html', n: 'Zéro gaspi', sel: '#t-gaspi', depuis: 1 },
     { id: 'calendrier', href: 'saisons.html', n: 'Calendrier des saisons', sel: '#t-saisons', depuis: 116 },
     { id: 'courses', href: 'courses.html', n: 'Courses auto', sel: '#t-courses', depuis: 1 },
     { id: 'equilibre', href: '../recettes/#equilibre', n: 'Ton repas équilibré', sel: '#t-equilibre', depuis: 1 },

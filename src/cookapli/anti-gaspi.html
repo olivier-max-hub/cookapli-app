@@ -80,16 +80,14 @@ header p{color:#e3f6f8}
 <body>
 <header class="livre-tete"><div class="lt-in">
   <a class="home" href="../cookapli/" aria-label="Retour à l’accueil Cookapli">← Cookapli</a>
-  <h1>Livre de recettes</h1>
+  <h1>Anti-gaspi</h1>
   <p class="sub" id="compte">Chargement…</p>
   <div class="recherche">
     <input id="q" type="search" placeholder="Cherche un ingrédient : pain, banane, brocoli…" autocomplete="off" aria-label="Rechercher par ingrédient">
     <button id="effacer" aria-label="Effacer la recherche">✕</button>
   </div>
-  <div id="livreChips"></div><div class="lc-sw"></div>
 </div></header>
 <div class="wrap">
-  <div class="ckhead"><h2 class="cktitre">Anti-gaspi</h2></div>
   <p class="ag-intro">Le bon réflexe Cookapli ♻️ Moins de gaspillage, plus de gourmandise ! Des fiches pratiques pour utiliser ce que tu as déjà.</p>
   <div class="puces" id="puces"></div>
   <div class="grille" id="grille"></div>
@@ -285,6 +283,6 @@ if(location.hash.length>1) ouvrir(location.hash.slice(1));
 <script src="../friscan/data.js?v=30"></script>
 <script src="commentaire.js?v=7" data-context="Cookapli · Anti-gaspi" defer></script>
 <script src="onglets.js?v=13"></script>
-<script>CookLiens.remplir(document.getElementById("livreChips"),"gas")</script>
+
 </body>
 </html>
