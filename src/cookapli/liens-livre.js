@@ -32,8 +32,10 @@
     + '.lc-arr{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff!important;text-decoration:none;font:900 1.3rem/1 Nunito,Arial,sans-serif}'
     + '.lc-nom{flex:1;min-width:0;text-align:center;font:900 1.05rem/1.2 Nunito,"Segoe UI",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     + '.lc-dots{display:flex;gap:5px;justify-content:center;margin-top:7px;height:7px}'
-    + '.lc-dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.4);transition:width .2s}.lc-dots i.on{background:#fff;width:18px}'
-    + '@media (prefers-reduced-motion:no-preference){.lc-go-g main,.lc-go-g .wrap>.ckhead~*,.lc-go-g #grille{transform:translateX(-24px);opacity:.4;transition:.15s}.lc-go-d main,.lc-go-d #grille{transform:translateX(24px);opacity:.4;transition:.15s}}';
+    + '.lc-dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.4);transition:width .2s}.lc-dots i.on{background:#fff;width:18px}';
+  /* 12/12/2026 : passage d'une page à l'autre en fondu, l'en-tête reste immobile (View Transitions : Chrome / WebView Android récents, sinon rien ne change) */
+  css += '@view-transition{navigation:auto}header.livre-tete{view-transition-name:livre-tete}'
+    + '::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}::view-transition-group(livre-tete){animation-duration:0s}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   function slug(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -66,9 +68,16 @@
   }
   function va(d) {
     if (!P.length) return; var n = P.length, k = ICI >= 0 ? (ICI + d + n) % n : (d > 0 ? 0 : n - 1);
-    document.body.classList.add(d > 0 ? 'lc-go-g' : 'lc-go-d');
-    setTimeout(function () { document.body.classList.remove('lc-go-g', 'lc-go-d'); location.href = P[k].h; }, 120);
+    aller(P[k].h);
   }
+  /* même document (pages du Livre en #…) : transition dans la page ; autre document : la transition entre pages s'en charge */
+  function aller(h) {
+    var u = new URL(h, location.href), meme = u.pathname === location.pathname && u.search === location.search;
+    if (!meme || !document.startViewTransition) { location.href = h; return; }
+    if (u.hash === location.hash) return;
+    document.startViewTransition(function () { return new Promise(function (ok) { var f = function () { removeEventListener('hashchange', f); ok(); }; addEventListener('hashchange', f); location.hash = u.hash; setTimeout(f, 400); }); });
+  }
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.lc-sw a.lc-arr, .lchips a.chip'); if (!a || e.ctrlKey || e.metaKey) return; e.preventDefault(); aller(a.href); });
   /* glisser du doigt vers la gauche = page suivante, vers la droite = page précédente (téléphone, en-tête du Livre visible) */
   var x0 = null, y0 = 0, t0 = 0;
   function actif() { var h = document.querySelector('header.livre-tete'), sw = document.querySelector('.lc-sw'); return !!(h && sw && sw.offsetParent && matchMedia('(max-width:699px)').matches); }

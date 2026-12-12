@@ -390,6 +390,7 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 <link rel="stylesheet" href="../cookapli/vignettes.css?v=1">
 <script src="../cookapli/onglets.js?v=12"></script>
 <script src="../cookapli/planif.js?v=1"></script>
+<script src="../cookapli/liens-livre.js?v=3"></script> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
 </head>
 <body>
 <header>
@@ -412,13 +413,18 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
         <button class="chip" data-f="gaspi" aria-pressed="false">⏰ Anti-gaspi</button>
       </div>
     </div>
-    <div id="livreChips" hidden></div>
+    <div id="livreChips" hidden></div><div class="lc-sw"></div>
   </div>
 </header>
+<script>/* 12/12/2026 : page de recettes ouverte depuis le Livre : en-tête et vue du Livre dès le premier affichage (sinon on voit « Mes réserves » puis ça saute) */
+(function () { var h = location.hash; if (!/^#(possibles|presque|chrono|recettes)$/.test(h)) return; var g = function (i) { return document.getElementById(i); };
+  document.querySelector('header').classList.add('livre-tete'); document.body.classList.add('large'); g('title').textContent = 'Livre de recettes';
+  g('hdrFrigo').hidden = true; g(h === '#chrono' ? 'hdrChrono' : 'hdrRec').hidden = false; g('livreChips').hidden = false; })();</script>
 
 <main class="wrap">
   <!-- FRIGO -->
   <section id="v-frigo">
+  <script>if (/^#(possibles|presque|chrono|recettes)$/.test(location.hash)) document.getElementById("v-frigo").hidden = true;</script>
     <div id="fridgeList"></div>
     <div class="card">
       <h3>Ajout rapide (fruits & légumes sans code-barres)</h3>
@@ -511,7 +517,6 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 <script src="livre.js?v=8"></script>
 <script src="qte.js?v=2"></script>
 <script src="../cookapli/budget.js?v=4"></script>
-<script src="../cookapli/liens-livre.js?v=2"></script>
 <script src="../cookapli/filtres.js?v=3"></script>
 <script src="../cookapli/batch.js?v=1"></script>
 <script src="../recettes/calories.js?v=13"></script>
