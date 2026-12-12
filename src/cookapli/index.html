@@ -64,14 +64,14 @@ h2{margin:0;font-size:1.3rem;font-weight:900;color:var(--deep)}
 .vite span{flex:1;font-weight:800}
 .vite b{font-weight:900}
 /* 12/12/2026 : raccourcis en texte seul sur 2 lignes, dans des pastilles de couleur (icônes jugées peu expressives) */
-.racc{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 8px}
+.racc{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px}
 .racc a{flex:0 0 calc((100% - 16px)/3)}
 @media(min-width:600px){.racc{flex-wrap:nowrap}.racc a{flex:1 1 0}}
-.racc a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:68px;padding:8px 4px 12px;border-radius:22px;background:var(--pale);color:var(--acc);text-decoration:none;text-align:center;line-height:1.15}
+.racc a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:68px;padding:6px 4px;border-radius:22px;background:var(--pale);color:var(--acc);text-decoration:none;text-align:center;line-height:1.15}
 .racc a.o{background:#fff1e2;color:#b05a10}.racc a.g{background:#e9f6e2;color:#2b5a1f}
 .racc a b{font-weight:800;font-size:.9rem}
 .racc a span{font-weight:700;font-size:.82rem;opacity:.85}
-.racc a .cr{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);margin:0;font-size:.6rem;padding:1px 6px 1px 4px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.racc a .cr{margin:4px 0 0;font-size:.6rem;padding:1px 6px 1px 4px;line-height:1.2}
 .racc a .cr svg{width:11px;height:11px}
 .racc a:active{filter:brightness(.95)}
 /* 11/12/2026 : titres du Livre plus longs -> titre sous la photo (plus de bandeau sur l'image), 2 lignes max */
@@ -273,7 +273,7 @@ function dessinerRacc(){var IC={planif:['','Planificateur','semaine','planning.h
   var A=window.CookAccueil,blocs=st&&st.blocs?st.blocs:(A?A.preset("base",OPT):[]);
   var on=blocs.filter(function(b){return b.on&&IC[b.id]}).map(function(b){return b.id});
   if(on.indexOf("chrono")<0&&on.length<5)on.push("chrono");if(on.indexOf("calendrier")<0&&on.length<5)on.push("calendrier");
-  on=on.slice(0,5);
+  on=on.slice(0,5);var PR={calendrier:0,antigaspi:1};on.sort(function(a,b){return (a in PR?PR[a]:9)-(b in PR?PR[b]:9)});
   $("racc").innerHTML=on.map(function(id){var x=IC[id],bd=window.CookFormules?CookFormules.badge(id):"";return '<a class="'+x[0]+'" href="'+x[3]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span>'+bd+'</a>'}).join("");
   $("secRacc").hidden=!on.length;
   var insp=blocs.filter(function(b){return b.id==="inspiration"})[0];$("secSais").hidden=!!(insp&&!insp.on)}
