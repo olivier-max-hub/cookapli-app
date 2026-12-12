@@ -1,0 +1,13 @@
+/* Vignettes des recettes : UNE couleur par type, partout (miniatures, fiche, planning, batch…). 12/12/2026
+   Seule source des couleurs : ne pas redéfinir ces couleurs dans les pages.
+   vg-tm temps · vg-pe personnes · vg-kc calories · vg-bu1/2/3 budget (€ / €€ / €€€) · vg-df difficulté (+ moyen / difficile) */
+.vg-tm{background:#e3f6f8!important;color:#0b4f59!important}
+.vg-pe{background:#ede9fb!important;color:#3f3480!important}
+.vg-kc{background:#1f7a43!important;color:#fff!important}
+.vg-bu1{background:#1c5d99!important;color:#fff!important}
+.vg-bu2{background:#8a5200!important;color:#fff!important}
+.vg-bu3{background:#a3261e!important;color:#fff!important}
+.vg-df{background:#f0f3f4!important;color:#29383b!important}
+.vg-df.moyen{color:#8a4500!important}
+.vg-df.difficile{color:#b3261e!important}
+.vg-tm *,.vg-pe *,.vg-kc *,.vg-bu1 *,.vg-bu2 *,.vg-bu3 *,.vg-df *{color:inherit!important}

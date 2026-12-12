@@ -129,8 +129,6 @@ main{padding-block:16px 40px}
 .ccard .vegtag.vegan{background:#4d7c0f}
 .ccard .cinfo.lite{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .ccard .cinfo.lite span{display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:.78rem;line-height:1;padding:5px 8px;border-radius:99px;background:#e3f6f8;color:#0b4f59;white-space:nowrap}
-.ccard .cinfo.lite .kc{background:#1f7a43;color:#fff}
-.ccard .cinfo.lite .bu1{background:#1c5d99;color:#fff}.ccard .cinfo.lite .bu2{background:#8a5200;color:#fff}.ccard .cinfo.lite .bu3{background:#a3261e;color:#fff}
 .ccard .miss{margin-top:4px}
 .ccard .miss span{font-size:.82rem}
 .cwrap{display:grid;align-content:start}
@@ -180,6 +178,7 @@ body.withbar .scanbar{display:flex}
 @media (max-width:420px){.scanbar a{font-size:.95rem}}
 body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom,0px))}
 </style>
+<link rel="stylesheet" href="vignettes.css?v=1">
 </head>
 <body>
 <header class="hdr gut">
@@ -492,10 +491,10 @@ async function loadMine() {
 const SITE_LIVRE = SRC && SRC.site ? SRC.site : '../recettes/';
 function lite(min, pers, kc, bu) {
   let h = '';
-  if (min) h += `<span title="Préparation et cuisson">⏱️ ${min >= 60 ? Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + String(min % 60).padStart(2, '0') : '') : min + ' min'}</span>`;
-  if (kc) h += `<span class="kc" title="Calories par personne, estimation indicative sans valeur médicale">≈ ${kc} kcal</span>`;
-  if (bu) h += `<span class="bu${bu.niv.n}" title="Budget par personne : ${esc(bu.niv.t)} (estimation à partir de prix moyens)">${bu.niv.s}</span>`;
-  if (pers) h += `<span title="Personnes">👤 ${esc(pers)}</span>`;
+  if (min) h += `<span class="vg-tm" title="Préparation et cuisson">⏱️ ${min >= 60 ? Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + String(min % 60).padStart(2, '0') : '') : min + ' min'}</span>`;
+  if (kc) h += `<span class="kc vg-kc" title="Calories par personne, estimation indicative sans valeur médicale">≈ ${kc} kcal</span>`;
+  if (bu) h += `<span class="bu${bu.niv.n} vg-bu${bu.niv.n}" title="Budget par personne : ${esc(bu.niv.t)} (estimation à partir de prix moyens)">${bu.niv.s}</span>`;
+  if (pers) h += `<span class="vg-pe" title="Personnes">👤 ${esc(pers)}</span>`;
   return h ? `<span class="cinfo lite">${h}</span>` : '';
 }
 const okCalc = () => typeof CookCalc !== 'undefined';

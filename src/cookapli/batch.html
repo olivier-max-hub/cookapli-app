@@ -64,8 +64,6 @@ p{margin:0}
 .tag{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 10px;font-size:.85rem;font-weight:800;background:#f0f3f4;color:#29383b}
 .tag.frigo{background:var(--vert-pale);color:var(--vert)}
 .tag.cong{background:var(--froid-pale);color:var(--froid)}
-.tag.kc{background:#e9f6e2;color:#2b5a1f}
-.tag.bu1{background:#1c5d99;color:#fff}.tag.bu2{background:#8a5200;color:#fff}.tag.bu3{background:#a3261e;color:#fff}
 .jours{margin:6px 0 0;font-weight:800;color:var(--acc-deep)}
 .fin{margin:8px 0 0;background:var(--vert-pale);border-radius:12px;padding:6px 10px;font-weight:700;font-size:.93rem;color:#1f3a2a}
 .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -117,6 +115,7 @@ p{margin:0}
 @keyframes mnb{to{transform:scale(1.02)}}
 @media (prefers-reduced-motion:reduce){.mn.fini{animation:none}.sbar i{transition:none}}
 </style>
+<link rel="stylesheet" href="vignettes.css?v=1">
 </head>
 <body>
 <header class="hdr gut">
@@ -369,8 +368,8 @@ function carte(p,i,estSoupe){var c=p.c,e=c.e,port=S.pers*p.sl.length,kc=kcal(c),
     '<p class="jours">'+(estSoupe?"En entrée · ":"")+p.sl.map(nomCr).join(" et ")+' · '+port+' portion'+(port>1?"s":"")+'</p><div class="tags">'+
     (fr?'<span class="tag frigo">🧊 Frigo</span>':'')+(cong?'<span class="tag cong">❄️ Congélateur'+(fr?" ensuite":"")+'</span>':'')+
     '<span class="tag">'+({four:"🔥 Four",plaque:"🍳 Feux",cru:"🥗 Sans cuisson",friture:"🍳 Friture"}[e.cuisson]||"")+'</span>'+
-    (kc?'<span class="tag kc" title="Estimation indicative, sans valeur médicale">≈ '+kc+' kcal / pers.</span>':'')+
-    (bu?'<span class="tag bu'+bu.niv.n+'" title="Budget par personne : estimation à partir de prix moyens">'+bu.niv.s+'</span>':'')+'</div>'+
+    (kc?'<span class="tag kc vg-kc" title="Estimation indicative, sans valeur médicale">≈ '+kc+' kcal / pers.</span>':'')+
+    (bu?'<span class="tag bu'+bu.niv.n+' vg-bu'+bu.niv.n+'" title="Budget par personne : estimation à partir de prix moyens">'+bu.niv.s+'</span>':'')+'</div>'+
     (e.fin?'<p class="fin">Le jour même : '+esc(e.fin)+'</p>':'')+
     (c.sansFiche?'<p class="fin" style="background:#fff6e0">Fiche pas encore chargée : ouvre le Livre de recettes une fois, puis reviens.</p>':'')+
     '<div class="pact">'+(estSoupe?'<button type="button" class="btn alt small" data-soupe>Retirer</button>':'<button type="button" class="btn alt small" data-ch="'+i+'">↻ Changer</button>')+'<a class="btn alt small" href="'+esc(c.url)+'">Voir la fiche</a></div></div></article>';
