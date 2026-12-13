@@ -43,9 +43,13 @@
     if (!chefP) chefP = new Promise(function (ok) { var s = document.createElement('script'); s.src = new URL('../recettes/chef-video.js', SRC).href; s.onload = function () { ok(window.ChefVideo || null); }; s.onerror = function () { ok(null); }; document.head.appendChild(s); });
     return chefP;
   }
+  /* phrase du chef gardée dans l'appli (sons/minuteur-f.mp3, -m.mp3) : marche aussi hors réseau ; sinon fichier en ligne */
   function voixChef() {
-    chefVideo().then(function (CV) { return CV && CV._audio ? CV._audio(chef(), PHRASE) : null; })
-      .then(function (u) { if (u) { var a = new Audio(u); a.play().catch(function () {}); } }).catch(function () {});
+    var a = new Audio(new URL('sons/minuteur-' + chef() + '.mp3', SRC).href);
+    a.play().catch(function () {
+      chefVideo().then(function (CV) { return CV && CV._audio ? CV._audio(chef(), PHRASE) : null; })
+        .then(function (u) { if (u) new Audio(u).play().catch(function () {}); }).catch(function () {});
+    });
   }
   function sonner() {
     try { if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
