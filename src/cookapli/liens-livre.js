@@ -55,8 +55,7 @@
   /* toutes les pages du Livre, dans l'ordre des liens : k = clé de la page en cours */
   function pages() {
     return [{ k: 'tout', h: L + '#tout', t: 'Tout', e: '📖' }, { k: 'pos', h: L + '#possibles', t: 'Recettes possibles', e: '✅', c: 'cpos' },
-      { k: 'pres', h: L + '#presque', t: 'Presque prêtes', e: '🤏', c: 'cpres' }, { k: 'chr', h: L + '#chrono', t: '30 min chrono', e: '⏱️', c: 'cchr' },
-      { k: 'sai', h: L + '#saison', t: 'Recettes de saison', e: '🍂', c: 'csai' }] /* 12/12/2026 : sans Équilibre alimentaire ni Anti gaspi (futures options payantes, sur l'accueil) */
+      { k: 'pres', h: L + '#presque', t: 'Presque prêtes', e: '🤏', c: 'cpres' }, { k: 'chr', h: L + '#chrono', t: '30 min chrono', e: '⏱️', c: 'cchr' }] /* 12/12/2026 : sans Équilibre alimentaire ni Anti gaspi (pages seules) ; 13/12/2026 : sans Recettes de saison (Calendrier des saisons, page seule) */
       .concat(categories().map(function (c) { return { k: 'cat:' + c, h: L + '#categorie-' + slug(c), t: c, e: catIcon(c) }; }));
   }
   var P = [], ICI = -1;

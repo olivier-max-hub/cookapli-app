@@ -10,26 +10,29 @@
     { id: 'quecuisiner', href: '../recettes/', n: 'Des recettes pour toi', sel: '#t-cook', depuis: 1 },
     { id: 'planif', href: 'planning.html', n: 'Planificateur semaine', sel: '#t-planif', depuis: 92 },
     { id: 'chrono', href: '../friscan/#chrono', n: '30 min chrono', sel: '#t-chrono', depuis: 1 },
-    { id: 'antigaspi', href: 'anti-gaspi.html', n: 'Zéro gaspi', sel: '#t-gaspi', depuis: 1 },
+    { id: 'antigaspi', href: 'anti-gaspi.html', n: 'Anti-gaspi', sel: '#t-gaspi', depuis: 1 },
     { id: 'calendrier', href: 'saisons.html', n: 'Calendrier des saisons', sel: '#t-saisons', depuis: 116 },
     { id: 'courses', href: 'courses.html', n: 'Courses auto', sel: '#t-courses', depuis: 1 },
     { id: 'equilibre', href: '../recettes/#equilibre', n: 'Ton repas équilibré', sel: '#t-equilibre', depuis: 1 },
     { id: 'livre', href: '../recettes/', n: 'Livre de recettes', sel: '#t-recettes', depuis: 1 },
-    { id: 'celebrations', n: 'Repas de fête', sel: '#t-occasion', depuis: 1, bientot: 1 },
     { id: 'batch', n: 'Batch cooking 3h', sel: 'section.batch', grand: 1, depuis: 1 },
     { id: 'saison', href: './#s-season', n: 'De saison ce mois-ci', sel: '#s-season', grand: 1, depuis: 1 },
     { id: 'inspiration', href: './#s-ideas', n: "Besoin d'inspiration ?", sel: '#s-ideas', grand: 1, depuis: 1 }
   ];
   /* Un seul profil de base (décembre 2026) : les anciens profils deviennent des options cumulables.
      Les formules payantes (Cookapli+, Premium) viendront s'ajouter par-dessus. */
-  var BASE = ['reserves', 'quecuisiner', 'planif', 'batch', 'chrono', 'courses', 'livre', 'inspiration'];
+  /* 13/12/2026 : le profil de base contient tous les outils gratuits (Anti-gaspi compris) ; les options Cookapli+ et Premium
+     (Ton repas équilibré, Planificateur, Calendrier des saisons, Batch cooking) se cochent ou se décochent dans Mes outils ;
+     elles sont cochées au départ (raccourcis de l'accueil, avec leur couronne).
+     Plus de bloc « Bientôt » : un nouvel outil est annoncé par la newsletter puis par un message dans l'appli. */
+  var BASE = ['reserves', 'quecuisiner', 'chrono', 'courses', 'livre', 'antigaspi', 'inspiration', 'equilibre', 'planif', 'calendrier', 'batch'];
   var PROFILS = [
     { id: 'base', n: 'Mon profil', sub: 'Tous les outils essentiels de Cookapli', blocs: BASE }
   ];
   var OPTIONS = [
     { id: 'debutant', n: 'Je débute', sub: 'Des recettes simples : pas de recette difficile dans tes menus' },
     { id: 'budget', n: 'Petit budget', sub: 'Les recettes les moins chères d\'abord' },
-    { id: 'equilibre', n: 'Équilibre alimentaire', sub: 'Les recettes les plus légères d\'abord, et Ton repas équilibré sur l\'accueil' }
+    { id: 'equilibre', n: 'Équilibre alimentaire', sub: 'Les recettes les plus légères d\'abord' }
   ];
   /* anciens profils → profil de base + l'option correspondante */
   var ANCIENS = { famille: {}, tout: {}, debutant: { debutant: true }, antigaspi: { budget: true }, equilibre: { equilibre: true } };
@@ -40,7 +43,6 @@
   /* blocs d'un profil : ceux du profil d'abord (affichés), puis les autres (masqués) */
   function preset(pid, o) {
     var p = { blocs: BASE.slice() };
-    if (o && o.equilibre) p.blocs.splice(p.blocs.indexOf('courses') + 1, 0, 'equilibre');
     return p.blocs.map(function (id) { return { id: id, on: true }; })
       .concat(BLOCS.filter(function (b) { return p.blocs.indexOf(b.id) < 0; }).map(function (b) { return { id: b.id, on: false }; }));
   }

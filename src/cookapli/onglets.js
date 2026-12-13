@@ -4,7 +4,11 @@
    toujours avec le nom de la formule. Pour l'instant tout reste accessible : la couronne annonce seulement la future formule.
    CookFormules.badge('planif') → HTML de la pastille ; CookFormules.niveau(id) → 'plus' | 'premium' | ''. */
 (function () {
-  var NIV = { planif: 'plus', equilibre: 'plus', antigaspi: 'plus', batch: 'premium', celebrations: 'premium', voixrecettes: 'premium', partage: 'premium' };
+  /* 13/12/2026 : Anti-gaspi gratuit ; Calendrier des saisons passe en Premium.
+     Cascade : chaque nouvelle option sort d'abord en Premium, et fait alors descendre une option Premium en Cookapli+
+     (ex. nouvelle option Premium → Calendrier des saisons passe en Cookapli+). Pour faire descendre une option : changer son niveau ici.
+     Pas de rubrique « À venir » : un nouvel outil est annoncé par la newsletter, puis par un message dans l'appli à son activation. */
+  var NIV = { planif: 'plus', equilibre: 'plus', batch: 'premium', calendrier: 'premium', celebrations: 'premium', voixrecettes: 'premium', partage: 'premium' };
   var NOM = { plus: 'Cookapli+', premium: 'Premium' };
   var COU = '<svg class="crs" width="14" height="12" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 6l5 5 5-8 5 8 5-5-2 12H4z" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   function niveau(id) { return NOM[id] ? id : (NIV[id] || ''); }
@@ -18,8 +22,13 @@
   }
   /* option utilisable ? Pour l'instant tout est accessible (true). Au lancement des formules payantes,
      c'est ici seulement qu'on vérifiera l'abonnement (ex. planificateur → Cookapli+). */
-  function actif(id) { return true; }
-  window.CookFormules = { niveau: niveau, badge: badge, actif: actif, NOM: NOM };
+  /* formule de l'utilisateur : 'gratuit' | 'plus' | 'premium'. Premium donne tout, Cookapli+ donne les options Cookapli+.
+     Pour l'instant (avant les abonnements) tout le monde est traité comme Premium : rien n'est grisé.
+     Pour essayer l'affichage d'une autre formule : localStorage « cookapli.formule » = "gratuit" ou "plus". */
+  var RANG = { gratuit: 0, plus: 1, premium: 2 };
+  function formule() { var f = ''; try { f = JSON.parse(localStorage.getItem('cookapli.formule') || '""'); } catch (e) {} return RANG[f] != null ? f : 'premium'; }
+  function actif(id) { var n = niveau(id); return !n || RANG[formule()] >= RANG[n]; }
+  window.CookFormules = { niveau: niveau, badge: badge, actif: actif, formule: formule, NOM: NOM };
 })();
 (function () {
   var src = document.currentScript ? document.currentScript.src : location.href;

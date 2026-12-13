@@ -353,10 +353,10 @@ header{border-radius:0 0 24px 24px}
 .eqt{min-height:76px!important;padding:12px 16px!important}.eqt b{color:#0b4f59;font-size:1.25rem!important}.eqt .kc{font-size:.85rem}.eqt small{color:#3d5559;font-weight:700}
 </style>
 <link rel="stylesheet" href="../cookapli/vignettes.css?v=1">
-<script src="../cookapli/onglets.js?v=13"></script>
+<script src="../cookapli/onglets.js?v=14"></script>
 <script src="../cookapli/planif.js?v=1"></script>
-<script>if(location.hash==="#anti-gaspi")location.replace("../cookapli/anti-gaspi.html")</script> <!-- 13/12/2026 : Anti-gaspi = page seule (anciens liens) -->
-<script src="../cookapli/liens-livre.js?v=6"></script> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
+<script>if(location.hash==="#anti-gaspi")location.replace("../cookapli/anti-gaspi.html");else if(location.hash==="#saison")location.replace("../cookapli/saisons.html")</script> <!-- 13/12/2026 : Anti-gaspi et Calendrier des saisons = pages seules (anciens liens) -->
+<script src="../cookapli/liens-livre.js?v=7"></script> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
 </head>
 <body>
 <header class="livre-tete"><div class="wrap">
@@ -524,7 +524,6 @@ function renderChips(){var names=catList().map(function(c){return c.name}),cats=
   chip("Tout");
   [["✅ Recettes possibles","possibles","#d9d0f5"],["🤏 Presque prêtes","presque","#ffe0b3"]].forEach(function(x){var l=document.createElement("a");l.className="chip";l.href="#"+x[1];if(EXT===x[1])l.style.outline="3px solid #fff";l.textContent=x[0];l.style.background=x[2];l.style.textDecoration="none";l.style.fontWeight="700";l.style.color="#0b4f59";l.style.borderColor=x[2];box.appendChild(l)});
   var chb=document.createElement("button");chb.className="chip chipchrono";chb.textContent="⏱️ "+CHRONO;chb.setAttribute("aria-pressed",cat===CHRONO);chb.onclick=function(){location.hash="chrono"};box.appendChild(chb);
-  var chs=document.createElement("button");chs.className="chip chipsaison";chs.textContent="🍂 Recettes de saison";chs.setAttribute("aria-pressed",!!(sel&&sel.saison));chs.onclick=function(){if(location.hash==="#saison")ouvreSaison();else location.hash="saison"};box.appendChild(chs);
   /* 12/12/2026 : Équilibre alimentaire et Anti gaspi retirés du menu du Livre (futures options payantes, déjà sur l'accueil) */
   names.filter(function(c){return!isGaspi(c)}).forEach(chip);
   /* 12/12/2026 : sur téléphone, « ‹ page › » + points à la place de la barre (../cookapli/liens-livre.js) */
@@ -1018,7 +1017,7 @@ function route(){var h=decodeURIComponent(location.hash.slice(1));
   if(h==="equilibre"){if(pick){pick=null;document.body.classList.remove("picking");pickUpdate()}if(current)hideRecipe();showEq();return}
   hideEq();
   if(h==="tout"){versLivre();return}
-  if(h==="saison"){ouvreSaison();return}
+  if(h==="saison"){location.replace("../cookapli/saisons.html");return} /* 13/12/2026 : Calendrier des saisons (Premium) = page seule, hors du Livre */
   if(h.indexOf("avec-")===0||h.indexOf("plat-")===0){if(ouvreSel(h))return}
   if(h.indexOf("menu-")===0){var mc=h.slice(5),cn0=courseCat(mc);if(current)hideRecipe();
     if(!cn0){if(recipes.length){toast("Rubrique introuvable : impossible de choisir ce plat pour le moment.");location.replace("#equilibre")}return}

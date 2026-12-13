@@ -6,18 +6,25 @@
     quecuisiner: ['🍳', 'Des recettes pour toi', 'ce que tu peux cuisiner avec tes réserves'],
     planif: ['🗓️', 'Planificateur semaine', 'tes repas du lundi au dimanche, midi et soir'],
     chrono: ['⏱️', '30 min chrono', 'des recettes prêtes en 30 minutes'],
-    antigaspi: ['♻️', 'Zéro gaspi', 'des fiches pratiques pour utiliser ce que tu as déjà'],
+    antigaspi: ['♻️', 'Anti-gaspi', 'des fiches pratiques pour utiliser ce que tu as déjà'],
     celebrations: ['🎉', 'Repas de fête', 'des menus pour les grandes occasions'],
     calendrier: ['📅', 'Calendrier des saisons', 'les fruits et légumes de chaque saison'],
     courses: ['🛒', 'Courses auto', 'en un clic, ce qui manque pour ta recette'],
     equilibre: ['⚖️', 'Ton repas équilibré', 'compose ton repas et estime ses calories'],
     batch: ['🍱', 'Batch cooking 3 h', 'tes repas de la semaine prêts le week-end']
   };
+  /* options payantes, dans l'ordre de la vitrine */
+  var PAYANT = { plus: ['equilibre', 'planif'], premium: ['calendrier', 'batch'] };
+  /* tout ce que contient le profil de base (gratuit), dans l'ordre de la vitrine */
+  var INCLUS = ['Courses auto', 'Scanne chez toi ou en magasin', 'Commande à la voix', 'Un chef qui te guide', 'De vraies recettes testées', 'Niveau de difficulté', 'Une recette avec ce que tu as', 'Budget par personne', 'Calories par personne', '30 min chrono', 'Inspiration de saison', 'Anti-gaspi', 'Profil personnalisé', 'Principales allergies'];
+  function bdg(id) { return window.CookFormules ? CookFormules.badge(id) : ''; }
   var ICF = { vege: '🥕', vegan: '🌱', gluten: '🌾', coque: '🌰', arachide: '🥜', poisson: '🐟', fruitsmer: '🦐' };
   var CSS = '.mo h2{margin:0 0 8px;font-size:1.25rem;color:#0b4f59;font-weight:900}.mo section{margin:0 0 14px;background:#fff;border-radius:18px;box-shadow:0 2px 8px rgba(15,107,120,.1);padding:14px}' +
     '.mo-chips{display:flex;flex-wrap:wrap;gap:8px}.mo-chip{border:2px solid #e3f6f8;background:#e3f6f8;color:#0b4f59;border-radius:99px;padding:8px 16px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;min-height:44px}' +
     '.mo-chip[aria-pressed="true"]{background:#0f6b78;border-color:#0f6b78;color:#fff}' +
     '.mo-base{display:flex;align-items:center;gap:12px;background:#e3f6f8;border:2px solid #0f6b78;border-radius:16px;padding:10px 12px}.mo-base .mo-t b{color:#0b4f59}.mo-actif{flex:none;background:#0f6b78;color:#fff;border-radius:99px;padding:4px 12px;font-size:.85rem;font-weight:900}.mo-note{margin:10px 2px 2px;color:#3d5559;font-weight:700;font-size:.92rem}.mo-cr{display:block;margin:2px 0 1px}.mo-bientot .mo-l{cursor:default;opacity:.85}.mo-soon{flex:none;background:#0f6b78;color:#fff;border-radius:99px;padding:3px 10px;font-size:.8rem;font-weight:800}' +
+    '.mo-inc-t{margin:10px 2px 4px;color:#0b4f59;font-weight:800;font-size:.86rem}.mo-inc{list-style:none;margin:0;padding:0 2px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;font-size:.8rem;line-height:1.3;color:#3d5559;font-weight:600}.mo-inc li::before{content:"✓ ";color:#1f9d55;font-weight:900}' +
+    '.mo h2 .cr{font-size:.85rem;vertical-align:2px}.mo-gris .mo-l{cursor:not-allowed;opacity:.5}.mo-gris .mo-c{cursor:not-allowed}' +
     '.mo-list{list-style:none;margin:0;padding:0 2px;display:flex;flex-direction:column}.mo-list li{border-bottom:1px solid rgba(15,107,120,.14)}.mo-list li:last-child{border-bottom:0}' +
     '.mo-l{display:flex;align-items:center;gap:12px;padding:10px 2px;cursor:pointer}.mo-i{flex:none;width:28px;text-align:center;font-size:1.25rem;line-height:1}' +
     '.mo-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.mo-t b{font-size:1.05rem;font-weight:800;color:#0b4f59;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
@@ -50,17 +57,19 @@
     var lu = A.lire(), vierge = !lu || !lu.choisi;
     var s = vierge ? A.neuf({}) : lu; if (vierge) s.choisi = false;
     box.classList.add('mo'); box.innerHTML = '';
-    var sp = el('section', null, '<h2>Choisis tes options personnalisées</h2><div class="mo-base"><span class="mo-i" aria-hidden="true">🧑‍🍳</span><span class="mo-t"><b>Mon profil</b><small>Tous les outils essentiels, prêts à cuisiner</small></span><span class="mo-actif">Actif</span></div><p class="mo-note">Ajoute les options qui te ressemblent. Tu peux en cocher plusieurs.</p><ul class="mo-list"></ul>'),
-      so = el('section', null, '<h2>Les outils de ton accueil</h2><ul class="mo-list"></ul>'),
-      sa = el('section', null, '<h2>Les autres outils pour t\'aider</h2><ul class="mo-list"></ul>'),
-      sb = el('section', null, '<h2>Bientôt disponible</h2><ul class="mo-list mo-bientot"></ul>'),
+    /* 13/12/2026 : Mon profil = tous les outils gratuits (détaillés en texte fin) ; seules options à cocher : Je débute, Petit budget,
+       Équilibre alimentaire, puis les options Cookapli+ et Premium (grisées si la formule de l'utilisateur ne les donne pas).
+       Plus de rubrique « Bientôt disponible ». */
+    var sp = el('section', null, '<h2>Choisis tes options personnalisées</h2><div class="mo-base"><span class="mo-i" aria-hidden="true">🧑‍🍳</span><span class="mo-t"><b>Mon profil</b><small>Tous les outils essentiels, prêts à cuisiner</small></span><span class="mo-actif">Actif</span></div><p class="mo-inc-t">Inclus dans ton profil :</p><ul class="mo-inc">' + INCLUS.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul><p class="mo-note">Ajoute les options qui te ressemblent. Tu peux en cocher plusieurs.</p><ul class="mo-list"></ul>'),
+      sc = el('section', null, '<h2>Options ' + bdg('plus') + '</h2><ul class="mo-list"></ul>'),
+      sq = el('section', null, '<h2>Options ' + bdg('premium') + '</h2><ul class="mo-list"></ul>'),
       sf = el('section', null, '<h2>Régime et allergies</h2><ul class="mo-list"></ul><p class="mo-avert"><b>⚠️ Allergies :</b> Cookapli repère les ingrédients des recettes, mais ne connaît pas la composition exacte des produits que tu achètes (traces, bouillons, sauces…). Vérifie toujours les étiquettes.</p>'),
       bt = el('div', 'mo-btns');
-    [sp, so, sa, sb, sf, bt].forEach(function (x) { box.appendChild(x); });
+    [sp, sc, sq, sf, bt].forEach(function (x) { box.appendChild(x); });
     function signal(k) { if (opt.change) opt.change(k); }
     var ICO = { debutant: '👶', budget: '💶', equilibre: '⚖️' };
     function dessiner() {
-      var P = sp.querySelector('ul'); P.textContent = '';
+      var P = sp.querySelector('ul.mo-list'); P.textContent = '';
       A.OPTIONS.forEach(function (o) {
         P.appendChild(ligne(ICO[o.id] || '•', o.n, o.sub, !!s.options[o.id], function (v) {
           var avant = JSON.stringify(s); s.options[o.id] = v; s.choisi = true; vierge = false;
@@ -68,16 +77,14 @@
           toast(v ? 'Option « ' + o.n + ' » ajoutée' : 'Option « ' + o.n + ' » retirée', function () { s = JSON.parse(avant); A.ecrire(s); dessiner(); signal('profil'); }); signal('profil');
         }));
       });
-      var prof = A.preset('base', s.options).filter(function (x) { return x.on; }).map(function (x) { return x.id; }), BP = so.querySelector('ul'), BA = sa.querySelector('ul'); BP.textContent = ''; BA.textContent = '';
-      var BB = sb.querySelector('ul'); BB.textContent = '';
-      A.BLOCS.filter(function (b) { return b.bientot; }).forEach(function (b) { var o = OUTILS[b.id]; if (!o) return;
-        var li = el('li'), l = el('div', 'mo-l', '<span class="mo-i" aria-hidden="true"></span><span class="mo-t"><b></b><small></small></span><span class="mo-soon">Bientôt</span>');
-        l.querySelector('.mo-i').innerHTML = o[0]; l.querySelector('b').textContent = o[1]; l.querySelector('small').textContent = o[2]; couronne(l, b.id); li.appendChild(l); BB.appendChild(li); });
-      sb.hidden = !BB.children.length;
-      s.blocs.forEach(function (x) { var o = OUTILS[x.id], bx = A.bloc(x.id); if (!o || (bx && bx.bientot)) return;
-        (prof.indexOf(x.id) >= 0 ? BP : BA).appendChild(ligne(o[0], o[1], o[2], x.on, function (v) { x.on = v; s.perso = true; s.choisi = true; vierge = false; A.ecrire(s); toast("C'est noté. Ton accueil te ressemble"); signal('outil'); }, x.id));
+      [[sc, PAYANT.plus], [sq, PAYANT.premium]].forEach(function (g) {
+        var ul = g[0].querySelector('ul'); ul.textContent = '';
+        g[1].forEach(function (id) { var o = OUTILS[id], x = s.blocs.filter(function (y) { return y.id === id; })[0]; if (!o || !x) return;
+          var ok = !window.CookFormules || CookFormules.actif(id);
+          var li = ligne(o[0], o[1], ok ? o[2] : 'Avec la formule ' + CookFormules.NOM[CookFormules.niveau(id)], ok && x.on, function (v) { x.on = v; s.perso = true; s.choisi = true; vierge = false; A.ecrire(s); toast(v ? "C'est noté. « " + o[1] + ' » est sur ton accueil' : "C'est noté. « " + o[1] + ' » est retiré de ton accueil'); signal('outil'); });
+          if (!ok) { li.classList.add('mo-gris'); li.querySelector('input').disabled = true; }
+          ul.appendChild(li); });
       });
-      sa.hidden = !BA.children.length;
     }
     function filtres() { if (!F) { sf.hidden = true; return; } var ul = sf.querySelector('ul'), f = F.lire(); ul.textContent = '';
       F.LISTE.forEach(function (x) { ul.appendChild(ligne(ICF[x.id] || '•', x.n, x.d, f.indexOf(x.id) >= 0, function (v) { f = F.lire().filter(function (i) { return i !== x.id; }); if (v) f.push(x.id); F.ecrire(f); toast("C'est noté. Les propositions te ressemblent"); signal('filtre'); })); });
