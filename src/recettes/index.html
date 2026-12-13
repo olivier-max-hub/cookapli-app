@@ -353,7 +353,7 @@ header{border-radius:0 0 24px 24px}
 .eqt{min-height:76px!important;padding:12px 16px!important}.eqt b{color:#0b4f59;font-size:1.25rem!important}.eqt .kc{font-size:.85rem}.eqt small{color:#3d5559;font-weight:700}
 </style>
 <link rel="stylesheet" href="../cookapli/vignettes.css?v=1">
-<script src="../cookapli/onglets.js?v=14"></script>
+<script src="../cookapli/onglets.js?v=15"></script>
 <script src="../cookapli/planif.js?v=1"></script>
 <script>if(location.hash==="#anti-gaspi")location.replace("../cookapli/anti-gaspi.html");else if(location.hash==="#saison")location.replace("../cookapli/saisons.html")</script> <!-- 13/12/2026 : Anti-gaspi et Calendrier des saisons = pages seules (anciens liens) -->
 <script src="../cookapli/liens-livre.js?v=7"></script> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
@@ -382,7 +382,7 @@ header{border-radius:0 0 24px 24px}
 <script src="../cookapli/filtres.js?v=3"></script>
 <script src="../cookapli/batch.js?v=1"></script>
 <script src="../cookapli/saison.js?v=2"></script>
-<script src="chef-texte.js?v=1"></script>
+<script src="chef-texte.js?v=2"></script>
 <script>
 /* Colle ici le lien « Publier sur le Web » (format CSV) de ta feuille Google Sheets. */
 var CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vQMnEn2pPvoE5A4ISSaLKhvtIB5kH5AnrJkHClyA79NkJQy2AUOuJSXCxmsK3lQ-DcfoITMzv_t22SV/pub?gid=943090944&single=true&output=csv";
@@ -639,11 +639,13 @@ function persBase(p){var m=String(p||"").match(/\d+/);return m?+m[0]:0}
 function duree(v){v=vide(v);if(/^\d+$/.test(v))v+=" min";return v.replace(/\bmn\b\.?/gi,"min")}
 function cuis(v){v=duree(v);return /^0(\s*min)?$/i.test(v)?"Sans cuisson":v}
 /* Vidéo pas à pas avec Chef Louise ou Chef Gabriel (chef-video.js, voix dans le dossier audio) */
+/* pastille du minuteur touchée sur cette page : rouvre la recette du minuteur avec le chef (13/12/2026) */
+window.chefReprendre=function(c){if(!c||!c.slug)return;if(current&&current.slug===c.slug)showRecipe(current,true);else location.hash=c.slug};
 function chefOuvrir(r,f,debut){
   var R=chefRecette(r,f);
   function go(){window.ChefVideo.open(R,debut||0)}
   if(window.ChefVideo){go();return}
-  var s=document.createElement("script");s.src="chef-video.js";s.onload=go;
+  var s=document.createElement("script");s.src="chef-video.js?v=3";s.onload=go;
   s.onerror=function(){toast("La vidéo du chef n’est pas disponible pour le moment.")};
   document.head.appendChild(s)}
 function loadFiches(){
@@ -814,6 +816,8 @@ function showRecipe(r,silent){
     if(window.CookPlanif){var bp=CookPlanif.bouton({k:"l",id:r.slug,n:r.name,cat:r.cat});if(bp)sh.appendChild(bp)}
     var h2=el("div","fsech");h2.appendChild(el("h3",null,"Préparation"));sh.appendChild(h2);
     if((f.steps||[]).length){var fc=el("button","fchef");fc.type="button";fc.innerHTML='<span class="fc-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="fc-t"><b>Cuisine avec Louise ou Gabriel</b><small>Ils te lisent chaque étape à voix haute</small></span>';fc.onclick=function(){chefOuvrir(r,f,0)};sh.appendChild(fc)}
+    /* 13/12/2026 : retour depuis la pastille du minuteur → le chef reprend à l'étape du minuteur */
+    if((f.steps||[]).length&&window.CookMinuteur){var rp=CookMinuteur.reprise(r.slug);if(rp!=null)setTimeout(function(){if(current===r)chefOuvrir(r,f,rp)},250)}
     var st=el("div","rsteps"),k=0;
     (f.steps||[]).forEach(function(x){var t=net(x.t,r.name);if(!t)return;if(x.l){st.appendChild(el("p","rlabel",t))}else{k++;var d=el("div","rstep");d.appendChild(el("span","rnum",String(k)));d.appendChild(el("p",null,t));st.appendChild(d)}});
     var skipO=false;

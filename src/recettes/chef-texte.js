@@ -93,7 +93,7 @@ function tuForm(texte) {
    ou ne commence pas par une quantité (même règle que les calories) */
 function ingTitre(it){if(!it.l)return false;var t=net(it.t,"");return /:\s*$/.test(t)||!/^\s*(?:\d|[½¼¾⅓⅔]|une?\s|environ\s)/i.test(t)}
 function chefRecette(r,f){
-  var R={name:r.name,cat:r.cat,type:r.type,img:r.img&&typeof imgUrl==="function"?imgUrl(r.img):"",ingredients:[],steps:[],notes:[]}; /* img : photo en haut du lecteur du chef (09/12/2026) */
+  var R={name:r.name,slug:r.slug,cat:r.cat,type:r.type,img:r.img&&typeof imgUrl==="function"?imgUrl(r.img):"",ingredients:[],steps:[],notes:[]}; /* img : photo en haut du lecteur du chef (09/12/2026) */
   (f.ing||[]).forEach(function(it){if(ingTitre(it))return;var t=net(it.t,"");if(t)R.ingredients.push(tuForm(t))});
   (f.steps||[]).forEach(function(x){if(x.l)return;var t=net(x.t,r.name);if(t)R.steps.push(tuForm(t))});
   (f.notes||[]).forEach(function(x){if(typeof x==="string")x={t:x};var t=net(x.t,r.name);if(t&&!/^temps\b/i.test(t))R.notes.push(tuForm(t))});

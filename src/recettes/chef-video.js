@@ -662,6 +662,7 @@ function Player() {
   this.avImgs = {}; root.querySelectorAll(".cv-avin img").forEach(function (im) { self.avImgs[im.dataset.f] = im; });
   this.chips.addEventListener("click", function (e) { var b = e.target.closest("[data-min]"); if (b) self.startTimer(+b.dataset.min, b.dataset.lbl); });
   this.timerBox.addEventListener("click", function (e) { if (e.target.closest("button")) self.stopTimer(); });
+  window.addEventListener("cookapli-minuteur", function () { if (!root.hidden) self.drawTimer(); });
   /* clignement des yeux de temps en temps, quand la bouche est fermée */
   (function blink() { setTimeout(function () { if (!root.hidden && self._face === "n") { self.face("y"); setTimeout(function () { if (self._face === "y") self.face("n"); }, 150); } blink(); }, 2600 + Math.random() * 2800); })();
   this.btn = {}; root.querySelectorAll("[data-a]").forEach(function (b) { self.btn[b.dataset.a] = b; });
@@ -744,8 +745,16 @@ Player.prototype.offerTimer = function (c) {
   if (!min || min > 360) return "";
   return '<button type="button" class="cv-tim" data-min="' + min + '" data-lbl="' + esc(lbl) + '">⏱ ' + esc(lbl) + " · lancer le minuteur</button>";
 };
+/* 13/12/2026 : minuteur commun à toute l'appli (cookapli/minuteur.js) : il continue si on ferme la recette ou change de page,
+   une pastille le montre partout et ramène ici. Sans le module (page d'outil), ancien minuteur local. */
 Player.prototype.startTimer = function (min, lbl) {
-  var self = this; this.stopTimer();
+  var self = this, R = this.recipe || {}, c = this.clips && this.clips[this.S.i];
+  if (window.CookMinuteur) {
+    var mine = this.mesMinuteurs(); mine.forEach(function (m) { CookMinuteur.arreter(m.id); });
+    CookMinuteur.lancer({ nom: (R.name ? R.name + " · " : "") + lbl, min: min, retour: R.slug ? "#" + encodeURIComponent(R.slug) : "", chef: R.slug ? { slug: R.slug, step: c && c.step != null ? c.step : 0 } : null });
+    this.drawTimer(); return;
+  }
+  this.stopTimer();
   var end = Date.now() + min * 60000;
   var draw = function () {
     var r = Math.max(0, Math.round((end - Date.now()) / 1000)), h = Math.floor(r / 3600), mm = Math.floor(r % 3600 / 60), ss = r % 60;
@@ -754,7 +763,23 @@ Player.prototype.startTimer = function (min, lbl) {
   };
   this.timerBox.classList.remove("done"); draw(); this._timer = setInterval(draw, 1000);
 };
-Player.prototype.stopTimer = function () { clearInterval(this._timer); this._timer = null; this.timerBox.classList.remove("done"); this.timerBox.innerHTML = ""; };
+/* minuteurs (communs) lancés pour la recette affichée */
+Player.prototype.mesMinuteurs = function () {
+  var R = this.recipe || {}; if (!window.CookMinuteur || !R.slug) return [];
+  return CookMinuteur.liste().filter(function (m) { return m.chef && m.chef.slug === R.slug; });
+};
+Player.prototype.drawTimer = function () {
+  if (!window.CookMinuteur) return;
+  var m = this.mesMinuteurs().pop();
+  if (!m) { this.timerBox.classList.remove("done"); this.timerBox.innerHTML = ""; return; }
+  var r = CookMinuteur.reste(m); this.timerBox.dataset.id = m.id;
+  this.timerBox.classList.toggle("done", !r);
+  this.timerBox.innerHTML = r ? "⏱ " + CookMinuteur.horloge(r) + ' <button type="button" aria-label="Arrêter le minuteur">✕</button>' : '⏰ C’est l’heure ! <button type="button" aria-label="Arrêter">✕</button>';
+};
+Player.prototype.stopTimer = function () {
+  if (window.CookMinuteur && this.timerBox.dataset.id) { CookMinuteur.arreter(this.timerBox.dataset.id); this.timerBox.dataset.id = ""; this.drawTimer(); return; }
+  clearInterval(this._timer); this._timer = null; this.timerBox.classList.remove("done"); this.timerBox.innerHTML = "";
+};
 Player.prototype.setStatus = function (st) {
   var S = this.S, last = S.i >= this.clips.length - 1; S.status = st;
   this.stage.classList.toggle("paused", st === "paused"); this.stage.classList.toggle("idle", st === "idle"); this.stage.classList.toggle("ended", st === "ended");
@@ -975,6 +1000,7 @@ Player.prototype.open = function (recipe, stepIndex, opts) {
   this.title.textContent = recipe.name;
   this.root.setAttribute("aria-label", "Vidéo : " + recipe.name);
   this.renderLists(); this.mountChef();
+  this.timerBox.dataset.id = ""; this.drawTimer();
   this.setFood(this.clips[start].food); this.showScene(this.clips[start].acts[0].scene); this.setGesture(start ? this.clips[start].acts[0].g : "wave");
   this.badge.textContent = this.clips[start].badge; this.subs.textContent = ""; this.next.textContent = ""; this.chips.innerHTML = ""; this.renderIngr(false);
   /* photo du plat (sinon l'émoji de la recette rapide, sinon un fond coloré) */

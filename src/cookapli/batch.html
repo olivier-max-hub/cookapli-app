@@ -108,6 +108,7 @@ p{margin:0}
 .sopt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .stimers{display:flex;flex-wrap:wrap;gap:8px}.stimers:empty{display:none}
 #minut{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;flex-direction:column;gap:6px}#minut:empty{display:none}
+body:has(#e4:not([hidden])) #ckMinut{display:none} /* séance : les minuteurs sont listés ici (13/12/2026) */
 .mn{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--acc);border-radius:16px;padding:8px 12px;box-shadow:var(--sh-card)}
 .mn b{font-variant-numeric:tabular-nums;font-size:1.3rem;color:var(--acc-deep);min-width:4.2em}.mn span{flex:1;min-width:0;font-weight:700;font-size:.92rem;line-height:1.2}
 .mn button{flex:none;border:0;background:var(--acc-pale);color:var(--acc-deep);border-radius:99px;min-width:40px;min-height:40px;font:inherit;font-weight:800;cursor:pointer}
@@ -195,8 +196,8 @@ p{margin:0}
 <script src="accueil.js?v=23"></script>
 <script src="saison.js?v=2"></script>
 <script src="../recettes/calories.js?v=13"></script>
-<script src="../recettes/chef-texte.js?v=1"></script>
-<script src="../recettes/chef-video.js?v=2"></script>
+<script src="../recettes/chef-texte.js?v=2"></script>
+<script src="../recettes/chef-video.js?v=3"></script>
 <script src="batch-voix.js?v=1"></script>
 <script>
 (function(){
@@ -427,7 +428,7 @@ $("ajout").onclick=function(){var l=lsGet("cookapli.courses",[]);if(!Array.isArr
    Voix : uniquement Louise ou Gabriel. Les étapes reprennent le texte exact du Livre (recettes/chef-texte.js + chef-video.js),
    donc leurs fichiers audio existants ; les phrases fixes sont dans batch-voix.js. Phrase sans fichier = silence, texte à l'écran.
    Jamais la voix du téléphone. */
-var SKEY="cookapli.batch.seance",MKEY="cookapli.batch.minuteurs",SE=[],SI=0,BV=window.BATCH_VOIX||{};
+var SKEY="cookapli.batch.seance",SE=[],SI=0,BV=window.BATCH_VOIX||{};
 function minutes(v){v=String(v||"");var h=v.match(/(\d+)\s*h\s*(\d+)?/i);if(h)return +h[1]*60+(+h[2]||0);var m=v.match(/\d+/);return m?+m[0]:0}
 var ORDRE_C={four:0,plaque:1,friture:1,cru:2};
 function ordreCuisine(c){return ORDRE_C[c.e.cuisson]!=null?ORDRE_C[c.e.cuisson]:1}
@@ -513,19 +514,16 @@ $("sAuto").setAttribute("aria-pressed",String(!!lsGet("cookapli.batch.lecture",t
 $("sChef").onclick=function(e){var b=e.target.closest("[data-chef]");if(!b)return;try{localStorage.setItem("mr-chef",b.dataset.chef)}catch(x){}majChef()};
 majChef();
 $("sCorps").onchange=function(e){var c=e.target.closest("[data-c]");if(!c)return;var sv=seance();sv.coche=sv.coche||{};sv.coche[c.dataset.c]=c.checked;lsSet(SKEY,sv)};
-/* minuteurs : gardés avec leur heure de fin, ils continuent si on change d'étape ou d'écran */
-function mins(){var m=lsGet(MKEY,[]);return Array.isArray(m)?m:[]}
-$("sTimers").onclick=function(e){var b=e.target.closest("[data-m]");if(!b)return;var m=SE[SI].minut[+b.dataset.m],L=mins();
-  L.push({id:Date.now().toString(36),nom:m.nom,v:m.v,fin:Date.now()+m.v*60000});lsSet(MKEY,L);bip(true);tic();toast("Minuteur lancé : "+joliDuree(m.v))};
-$("minut").onclick=function(e){var b=e.target.closest("[data-x]");if(!b)return;lsSet(MKEY,mins().filter(function(x){return x.id!==b.dataset.x}));tic()};
-var ACX=null;function bip(amorce){try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();if(amorce)return;[0,.35,.7].forEach(function(t){var o=ACX.createOscillator(),g=ACX.createGain();o.frequency.value=880;g.gain.setValueAtTime(.25,ACX.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ACX.currentTime+t+.3);o.connect(g);g.connect(ACX.destination);o.start(ACX.currentTime+t);o.stop(ACX.currentTime+t+.3)})}catch(x){}}
-var TIC=null;
-function tic(){var L=mins(),now=Date.now(),ch=false;
-  L.forEach(function(m){if(m.fin<=now&&!m.sonne){m.sonne=1;ch=true;bip();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(x){}ecouter([BV.minuteur])}});
-  if(ch)lsSet(MKEY,L);
+/* minuteurs : module commun à toute l'appli (minuteur.js, chargé par onglets.js, 13/12/2026) : ils continuent si on change d'étape,
+   de page ou si on ferme l'appli ; la sonnerie (bips + phrase du chef) et la notification Android sont gérées là-bas. */
+function mins(){return window.CookMinuteur?CookMinuteur.liste():[]}
+$("sTimers").onclick=function(e){var b=e.target.closest("[data-m]");if(!b||!window.CookMinuteur)return;var m=SE[SI].minut[+b.dataset.m];
+  CookMinuteur.lancer({nom:m.nom,min:m.v,retour:"batch.html#cuisine"});tic();toast("Minuteur lancé : "+joliDuree(m.v))};
+$("minut").onclick=function(e){var b=e.target.closest("[data-x]");if(!b||!window.CookMinuteur)return;CookMinuteur.arreter(b.dataset.x)};
+function tic(){var L=mins(),now=Date.now();
   $("minut").innerHTML=L.map(function(m){var r=Math.max(0,Math.round((m.fin-now)/1000)),mm=Math.floor(r/60),ss=r%60;
-    return'<div class="mn'+(r?"":" fini")+'"><b>'+(r?(mm>=60?Math.floor(mm/60)+":"+String(mm%60).padStart(2,"0"):mm)+":"+String(ss).padStart(2,"0"):"⏰ Fini")+'</b><span>'+esc(m.nom)+' · '+joliDuree(m.v)+'</span><button type="button" data-x="'+m.id+'" aria-label="'+(r?"Arrêter":"OK")+' le minuteur">'+(r?"✕":"OK")+'</button></div>'}).join("");
-  clearInterval(TIC);TIC=L.length?setInterval(tic,1000):null}
+    return'<div class="mn'+(r?"":" fini")+'"><b>'+(r?(mm>=60?Math.floor(mm/60)+":"+String(mm%60).padStart(2,"0"):mm)+":"+String(ss).padStart(2,"0"):"⏰ Fini")+'</b><span>'+esc(m.nom)+' · '+joliDuree(m.v)+'</span><button type="button" data-x="'+m.id+'" aria-label="'+(r?"Arrêter":"OK")+' le minuteur">'+(r?"✕":"OK")+'</button></div>'}).join("")}
+window.addEventListener("cookapli-minuteur",tic);
 /* écran allumé pendant la séance */
 var WL=null;function eveil(on){try{if(on&&!WL&&navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){WL=w;w.addEventListener("release",function(){WL=null})}).catch(function(){});else if(!on&&WL){WL.release();WL=null}}catch(x){}}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){if(etape===4)eveil(true);tic()}});
@@ -571,7 +569,7 @@ if(window.CookBudget)CookBudget.charger().then(function(d){if(d&&PLAN&&etape===2
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
 <script src="commentaire.js?v=7" data-context="Cookapli · Batch cooking 3 h" defer></script>
-<script src="onglets.js?v=14"></script>
+<script src="onglets.js?v=15"></script>
 <script>(function(){var e=document.getElementById("crf");if(e&&window.CookFormules)e.innerHTML=CookFormules.badge("premium")+" <span style=\"font-weight:700\">future option, accessible à tous pour l'instant</span>"})();</script>
 </body>
 </html>
