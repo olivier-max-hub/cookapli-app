@@ -1152,7 +1152,7 @@ function budgetPill(r, n) {
   return `<div class="rpill bu bu${b.niv.n}" title="${esc(CookBudget.AVERT)}"><small>Budget / personne</small><b>${b.niv.s} · ${b.niv.t}</b><span class="butot">Pour ${n} personne${n > 1 ? 's' : ''} : ${CookBudget.fourchette(b.pp * n)}</span><span class="busrc">Estimation indicative · prix moyens Open Prices (Open Food Facts)</span></div>`;
 }
 if (window.CookBudget) CookBudget.charger().then(d => { if (!d) return; if (location.hash === '#chrono') renderChrono(); else if (!$('#v-rec').hidden) renderRecipes(); }); /* budget aussi sur Possibles / Presque prêtes (11/12/2026) */
-const persK = r => (persSel[r.id] || r.pers) / r.pers;
+const persK = r => r.pers ? (persSel[r.id] || r.pers) / r.pers : 1; /* 13/12/2026 : fiche sans nombre de personnes → quantités de la recette telles quelles (évite 0/0) */
 const CART_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>';
 
 
