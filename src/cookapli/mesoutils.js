@@ -65,7 +65,7 @@
       sq = el('section', null, '<h2>Options ' + bdg('premium') + '</h2><ul class="mo-list"></ul>'),
       sf = el('section', null, '<h2>Régime et allergies</h2><ul class="mo-list"></ul><p class="mo-avert"><b>⚠️ Allergies :</b> Cookapli repère les ingrédients des recettes, mais ne connaît pas la composition exacte des produits que tu achètes (traces, bouillons, sauces…). Vérifie toujours les étiquettes.</p>'),
       bt = el('div', 'mo-btns');
-    [sp, sc, sq, sf, bt].forEach(function (x) { box.appendChild(x); });
+    [sp, sf, sc, sq, bt].forEach(function (x) { box.appendChild(x); });
     function signal(k) { if (opt.change) opt.change(k); }
     var ICO = { debutant: '👶', budget: '💶', equilibre: '⚖️' };
     function dessiner() {
