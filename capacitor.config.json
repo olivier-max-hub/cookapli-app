@@ -11,6 +11,10 @@
   "plugins": {
     "SystemBars": {
       "style": "LIGHT"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_minuteur",
+      "iconColor": "#F08A24"
     }
   }
 }
