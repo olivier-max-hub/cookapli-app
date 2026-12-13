@@ -121,7 +121,9 @@ main{padding-block:16px 40px}
 .ccard .cimg{position:relative;aspect-ratio:1;display:grid;place-items:center;font-size:3.4rem;background:linear-gradient(135deg,var(--c1),var(--c2))}
 .ccard .cimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ccard .iamini{position:absolute;right:6px;bottom:6px;font-style:normal;font-weight:700;font-size:.75rem;line-height:1;background:rgba(0,0,0,.6);color:#fff;border-radius:99px;padding:2px 6px}
-.ccard .ctxt{padding:8px 10px 10px;display:grid;gap:4px}
+.ccard .ctxt{padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px;flex:1 0 auto}
+.ccard .ctxt>.cinfo.lite{margin-top:auto;padding-top:6px}
+.ccard .ctxt>.tag{align-self:flex-start}
 .ccard b{font-size:1.15rem;line-height:1.1}
 .ccard small{color:#000;font-weight:700;font-size:.85rem}
 .ccard .vegrow{display:flex;justify-content:center;padding:6px 8px;background:#fff}
@@ -131,8 +133,8 @@ main{padding-block:16px 40px}
 .ccard .cinfo.lite span{display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:.78rem;line-height:1;padding:5px 8px;border-radius:99px;background:#e3f6f8;color:#0b4f59;white-space:nowrap}
 .ccard .miss{margin-top:4px}
 .ccard .miss span{font-size:.82rem}
-.cwrap{display:grid;align-content:start}
-.cwrap .ccard{position:relative;z-index:1;height:100%;cursor:default}
+.cwrap{display:flex;flex-direction:column}
+.cwrap .ccard{position:relative;z-index:1;flex:1 0 auto;cursor:default}
 .cwrap a.ccard{cursor:pointer} /* 05/12/2026 : Presque prêtes, la carte ouvre la recette */
 .cwrap .addmiss{margin:-14px 0 0;padding:20px 8px 8px;border:0;border-radius:0 0 18px 18px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:.9rem;line-height:1.15;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.12)}
 .cwrap .addmiss:disabled{background:#cdeccb;color:var(--acc-deep);cursor:default}
