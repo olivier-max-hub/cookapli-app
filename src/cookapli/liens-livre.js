@@ -23,14 +23,16 @@
     + 'header.livre-tete .chips,header.livre-tete .lchips{display:flex;height:56px;box-sizing:border-box;padding:10px 0 0!important;margin:0!important;gap:8px;flex-wrap:nowrap!important;align-items:flex-start;overflow-x:auto;overflow-y:hidden}'
     + 'header.livre-tete .chips[hidden],header.livre-tete .lchips[hidden]{display:none}'
     + 'header.livre-tete .chip{flex:0 0 auto;font-size:.9rem!important;line-height:20px!important;padding:6px 14px!important;white-space:nowrap;box-sizing:border-box}';
-  /* 12/12/2026 : sur téléphone, pas de barre à faire défiler : les pages glissent (‹ nom de la page ›, points, glisser du doigt) */
-  css += '.lc-sw{display:none}'
-    + '@media (max-width:699px){header.livre-tete .chips,header.livre-tete .lchips{display:none!important}'
+  /* 12/12/2026 : sur téléphone, pas de barre à faire défiler : les pages glissent (‹ points ›, glisser du doigt).
+     13/12/2026 : même navigation sur ordinateur (choix A de l'utilisateur), flèches et points centrés sur 520 px */
+  css += 'header.livre-tete .chips,header.livre-tete .lchips{display:none!important}'
     + 'header.livre-tete .lc-sw{display:block;height:46px;box-sizing:border-box;padding-top:10px;color:#fff}'
-    + 'header.livre-tete .lchips[hidden]+.lc-sw{display:none}}'
+    + 'header.livre-tete .lchips[hidden]+.lc-sw{display:none}'
+    + '.lc-sw{display:none}'
+    + '@media (min-width:700px){body.view-recipe header.livre-tete .lc-sw,body.picking header.livre-tete .lc-sw{display:none}.lc-row{max-width:520px;margin:0 auto}.lc-arr:hover{background:rgba(255,255,255,.3)}}'
+    + '.lc-arr:focus-visible{outline:3px solid #fff;outline-offset:2px}'
     + '.lc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;height:36px}'
     + '.lc-arr{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff!important;text-decoration:none;font:900 1.3rem/1 Nunito,Arial,sans-serif}'
-    + '.lc-nom{flex:1;min-width:0;text-align:center;font:900 1.05rem/1.2 Nunito,"Segoe UI",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     + '.lc-dots{flex:1;display:flex;gap:5px;justify-content:center;align-items:center;height:7px}'
     + '.lc-dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.4);transition:width .2s}.lc-dots i.on{background:#fff;width:18px}';
   /* 12/12/2026 : passage d'une page à l'autre en fondu, l'en-tête reste immobile (View Transitions : Chrome / WebView Android récents, sinon rien ne change) */
