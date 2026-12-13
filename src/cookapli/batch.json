@@ -882,6 +882,28 @@
 "prot": "Bœuf"
 },
 {
+"n": "Pâtes au thon et à la tomate",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Poisson",
+"fin": "Cuire les pâtes le jour même ; réchauffer la sauce."
+},
+{
+"n": "Spaghetti bolognaise classique au bœuf",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Bœuf",
+"fin": "Cuire les spaghetti au moment de servir ; réchauffer la sauce."
+},
+{
 "n": "Poulet curry-coco",
 "src": "livre",
 "type": "plat",
