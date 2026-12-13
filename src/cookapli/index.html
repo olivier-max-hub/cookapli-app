@@ -166,7 +166,7 @@ footer a{font-weight:800}
 <script src="../recettes/calories.js?v=13"></script>
 <script src="budget.js?v=4"></script>
 <script src="filtres.js?v=3"></script>
-<script src="accueil.js?v=23"></script>
+<script src="accueil.js?v=24"></script>
 <script src="saison.js?v=2"></script>
 <script src="onglets.js?v=15"></script>
 <script src="../friscan/qte.js?v=2"></script>
@@ -274,7 +274,9 @@ function dessinerPoss(){var el=$("poss");if(!HAS){el.innerHTML="";return}
 function trier(L){var S=window.CookSaison;
   var cle=function(r){if(OPT.budget){var b=budgetDe(r);return b?b.pp:99}return 0};
   var kc=function(r){try{if(OPT.equilibre)return CookBudget.kcalFriscan(r,ING)||9999}catch(e){}return 0};
-  return melange(L.slice()).map(function(x){return{x:x,u:x.urg?0:1,s:S&&S.ok(S.texteRapide(x.r,ING))?0:1,k:cle(x.r),c:kc(x.r)}}).sort(function(a,b){return a.u-b.u||a.s-b.s||a.k-b.k||a.c-b.c}).map(function(o){return o.x})}
+  /* 13/12/2026 : « Je débute » = les plus simples d'abord, puis les plus rapides (après l'option Petit budget / Équilibre) */
+  var A=window.CookAccueil,dN=function(r){return OPT.debutant&&A?A.niveau(r.diff):0},tM=function(r){return OPT.debutant&&A?A.duree(r.min):0};
+  return melange(L.slice()).map(function(x){return{x:x,u:x.urg?0:1,s:S&&S.ok(S.texteRapide(x.r,ING))?0:1,d:dN(x.r),k:cle(x.r),c:kc(x.r),t:tM(x.r)}}).sort(function(a,b){return a.u-b.u||a.s-b.s||a.d-b.d||a.k-b.k||a.c-b.c||a.t-b.t}).map(function(o){return o.x})}
 
 /* ---------- tes raccourcis : les outils de ton profil (5 au plus), avec la couronne des futures formules ---------- */
 function dessinerRacc(){var IC={planif:['','Planificateur','semaine','planning.html'],

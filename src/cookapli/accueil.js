@@ -30,7 +30,7 @@
     { id: 'base', n: 'Mon profil', sub: 'Tous les outils essentiels de Cookapli', blocs: BASE }
   ];
   var OPTIONS = [
-    { id: 'debutant', n: 'Je débute', sub: 'Des recettes simples : pas de recette difficile dans tes menus' },
+    { id: 'debutant', n: 'Je débute', sub: 'Des recettes simples et rapides d\'abord' },
     { id: 'budget', n: 'Petit budget', sub: 'Les recettes les moins chères d\'abord' },
     { id: 'equilibre', n: 'Équilibre alimentaire', sub: 'Les recettes les plus légères d\'abord' }
   ];
@@ -96,5 +96,9 @@
     ecrire(s);
   }
 
-  window.CookAccueil = { BLOCS: BLOCS, PROFILS: PROFILS, OPTIONS: OPTIONS, options: options, neuf: neuf, bloc: bloc, profil: profil, preset: preset, lire: lire, ecrire: ecrire, choisirProfil: choisirProfil, nouveautes: nouveautes, marquerConnu: marquerConnu };
+  /* 13/12/2026 : option « Je débute » = recettes simples et rapides d'abord (Livre, accueil, Planificateur).
+     niveau : 0 facile, 1 moyen ou non renseigné, 2 difficile ; duree : minutes, inconnue = à la fin. */
+  function niveau(d) { d = String(d || ''); return /difficile/i.test(d) ? 2 : /moyen/i.test(d) ? 1 : /facile/i.test(d) ? 0 : 1; }
+  function duree(m) { return m == null || !(m >= 0) ? 9999 : +m; }
+  window.CookAccueil = { niveau: niveau, duree: duree, BLOCS: BLOCS, PROFILS: PROFILS, OPTIONS: OPTIONS, options: options, neuf: neuf, bloc: bloc, profil: profil, preset: preset, lire: lire, ecrire: ecrire, choisirProfil: choisirProfil, nouveautes: nouveautes, marquerConnu: marquerConnu };
 })();
