@@ -188,6 +188,8 @@ body.large .wrap{max-width:1100px}
 .ccard .cinfo.lite span{display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:.78rem;line-height:1;padding:5px 8px;border-radius:99px;background:#e3f6f8;color:#0b4f59;white-space:nowrap}
 .ccard .tag{background:#f1f7f8}
 .cgrid>.note,.cgrid>.catb,.cgrid>.fnote{grid-column:1/-1}
+/* 13/12/2026 : toutes les cartes de la page à la hauteur de la plus longue (rangées égales) */
+.cgrid>.cgin{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:1fr;gap:12px}
 .cwrap{display:flex;flex-direction:column}
 .cwrap .ccard{position:relative;z-index:1;flex:1 0 auto}
 .cwrap .addmiss{justify-self:stretch;margin:-14px 0 0;padding:20px 8px 8px;border-radius:0 0 18px 18px;font-size:.9rem;line-height:1.15}
@@ -963,7 +965,7 @@ function renderChrono() {
   list.sort((x, y) => rangRepas(x.r ? x.r.cat : x.m.cat) - rangRepas(y.r ? y.r.cat : y.m.cat));
   nbPage = list.length; updateSub();
   if (!list.length) { $('#chronoList').innerHTML = noteFiltres() + '<p class="note">Aucune recette ne correspond à cette recherche.</p>'; return; }
-  $('#chronoList').innerHTML = noteFiltres() + noteBudget() + list.map(({ r, m, s: sa }) => { const b = sa ? ' ' + CookSaison.BADGE : ''; return m ? carteLivre(m, tagCompte(analyseMine(m)) + b) : carteRapide(r, tagCompte(analyse(r)) + b); }).join('');
+  $('#chronoList').innerHTML = noteFiltres() + noteBudget() + '<div class="cgin">' + list.map(({ r, m, s: sa }) => { const b = sa ? ' ' + CookSaison.BADGE : ''; return m ? carteLivre(m, tagCompte(analyseMine(m)) + b) : carteRapide(r, tagCompte(analyse(r)) + b); }).join('') + '</div>';
 }
 let fromChrono = false;
 function mineCard(m, a) {
@@ -1005,7 +1007,7 @@ function renderRecipes() {
     return;
   }
   /* 07/12/2026 : plus de limite à 80 cartes, sinon une partie des recettes n'était jamais visible */
-  box.innerHTML = status + noteBudget() + list.map(x => x.html(x.a)).join('');
+  box.innerHTML = status + noteBudget() + '<div class="cgin">' + list.map(x => x.html(x.a)).join('') + '</div>';
   nbPage = list.length; updateSub();
 }
 function missingOf(key) {

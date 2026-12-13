@@ -115,6 +115,7 @@ main{padding-block:16px 40px}
 .search{width:100%;padding:11px 16px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:1.05rem;box-shadow:var(--sh-card)}
 .rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
 .rlist>.hint,.rlist>.empty{grid-column:1/-1}
+#p-list:not(:has(>.hint,>.empty,>.note)){grid-auto-rows:1fr} /* 13/12/2026 : cartes toutes à la hauteur de la plus longue */
 /* miniatures des recettes : même présentation que « Max 30 min » (photo, nom, pastilles du carrousel) */
 .ccard{display:flex;flex-direction:column;background:#fff;border:0;border-radius:20px;overflow:hidden;text-decoration:none;color:var(--acc-deep);box-shadow:0 3px 10px rgba(0,0,0,.12);padding:0;font:inherit;text-align:left;cursor:pointer;width:100%}
 .ccard[aria-pressed="true"]{box-shadow:0 0 0 3px var(--acc),0 3px 10px rgba(0,0,0,.12)}
