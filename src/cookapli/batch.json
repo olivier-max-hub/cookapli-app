@@ -845,6 +845,15 @@
 "saison": "tout"
 },
 {
+"n": "Kugelhopf",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout"
+},
+{
 "n": "Gâteau nuage au chocolat",
 "src": "livre",
 "type": "dessert",

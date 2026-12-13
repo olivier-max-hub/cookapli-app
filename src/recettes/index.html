@@ -815,7 +815,7 @@ function showRecipe(r,silent){
               ajoutResv=ajoutResv.filter(function(u){return u!==mien.uid});toast(mien.name+" retiré de tes réserves");drawIng()};li.appendChild(an)}}
         if(!opt&&h!==true)nAch++;ul.appendChild(li)});
       majBc();
-      pnote.hidden=k===1;pnote.textContent="Quantités calculées pour "+persN+" personne"+(persN>1?"s":"")+". Les quantités écrites dans les étapes restent celles de la recette d'origine ("+vide(f.m.pers)+" personnes)."};
+      pnote.hidden=k===1;pnote.textContent="Quantités calculées pour "+persN+" personne"+(persN>1?"s":"")+". Les quantités écrites dans les étapes restent celles de la recette d'origine ("+vide(f.m&&f.m.pers)+" personnes)."};
     sh.appendChild(ib);sh.appendChild(pnote);drawIng();
     if(typeof ING==="undefined")ckLoadING(function(){if(current===r)drawIng()});
     var cbx=coursesBtn(r,f,kf);cbx.classList.add("fcourses");sh.appendChild(cbx);
