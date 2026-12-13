@@ -123,7 +123,9 @@ const ING = {
   glace:         { n: 'Glace',              e: '🍨', g: 'surgele',  k: ['glace', 'sorbet', 'creme glacee', 'esquimau', 'magnum'], t: ['en:ice-creams', 'en:sorbets'], u: 'g', r: 'surg', kc: 220 },
   amandes:       { n: 'Amandes',            e: '🌰', g: 'sucre',    k: ['amande', 'poudre d amande', 'amandes effilees', 'amandes en poudre'], t: ['en:almonds'], u: 'g', r: 'epsu', kc: 600 },
   noix_coco:     { n: 'Noix de coco râpée', e: '🥥', g: 'sucre',    k: ['noix de coco', 'coco rapee', 'coco rape', 'coco', 'coco en poudre'], t: ['en:desiccated-coconut'], u: 'g', r: 'epsu', kc: 650 },
-  fruits_secs:   { n: 'Fruits secs & noix', e: '🥜', g: 'sucre',    k: ['noix', 'noisette', 'cajou', 'pistache', 'cacahuete', 'raisins secs', 'abricots secs', 'pruneaux', 'datte', 'figues sechees', 'graines', 'sesame', 'pignons', 'poudre de noisette', 'pralin'], t: ['en:nuts', 'en:dried-fruits', 'en:seeds'], u: 'g', r: 'epsu', kc: 600 },
+  fruits_secs:   { n: 'Fruits secs & noix', e: '🥜', g: 'sucre',    k: ['noix', 'cajou', 'pistache', 'cacahuete', 'raisins secs', 'abricots secs', 'pruneaux', 'datte', 'figues sechees', 'graines', 'sesame', 'pignons', 'pralin'], t: ['en:nuts', 'en:dried-fruits', 'en:seeds'], u: 'g', r: 'epsu', kc: 600 },
+  /* 13/12/2026 : noisettes séparées des « Fruits secs & noix » (avant, des amandes ou des raisins secs en réserve les cochaient à tort) */
+  noisettes:     { n: 'Noisettes',          e: '🌰', g: 'sucre',    k: ['noisette', 'poudre de noisette', 'noisettes en poudre', 'noisettes broyees', 'noisettes concassees', 'noisettes moulues', 'noisettes torrefiees'], t: ['en:hazelnuts', 'en:ground-hazelnuts'], u: 'g', r: 'epsu', kc: 630 },
   chocolat:      { n: 'Chocolat',           e: '🍫', g: 'sucre',    k: ['chocolat'], t: ['en:chocolates', 'en:dark-chocolates'], u: 'g', r: 'epsu', kc: 540 },
   lait_coco:     { n: 'Lait de coco',       e: '🥥', g: 'frais',    k: ['lait de coco', 'creme de coco'], t: ['en:coconut-milks'], u: 'ml', r: 'epis', kc: 190 },
   lait:          { n: 'Lait',               e: '🥛', g: 'frais',    k: ['lait ', 'lait concentre', 'lait ecreme', 'lait entier'], t: ['en:milks'], u: 'ml', r: 'cre', kc: 46 },
@@ -275,12 +277,9 @@ const SUBST = {
   saucisse: ['boudin'],
   pates: ['raviolis'],
   sauce_tomate: ['tomate'],
-  fruits_secs: ['amandes', 'noix_coco'],
   sel: ['sel_poivre'],
   poivre: ['sel_poivre'],
-  sel_poivre: ['sel', 'poivre'],
-  amandes: ['fruits_secs'],
-  noix_coco: ['fruits_secs']
+  sel_poivre: ['sel', 'poivre']
 };
 
 /* 10/12/2026 : l'eau du robinet est toujours là. Une ligne de recette qui ne parle que d'eau (« 50 cl d'eau tiède »,
