@@ -356,6 +356,7 @@ header{border-radius:0 0 24px 24px}
 <script src="../cookapli/onglets.js?v=15"></script>
 <script src="../cookapli/planif.js?v=1"></script>
 <script>if(location.hash==="#anti-gaspi")location.replace("../cookapli/anti-gaspi.html");else if(location.hash==="#saison")location.replace("../cookapli/saisons.html")</script> <!-- 13/12/2026 : Anti-gaspi et Calendrier des saisons = pages seules (anciens liens) -->
+<script src="../cookapli/accueil.js?v=24"></script> <!-- 13/12/2026 : CookAccueil.niveau/duree pour « Je débute » -->
 <script src="../cookapli/liens-livre.js?v=8"></script> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
 </head>
 <body>
@@ -443,6 +444,7 @@ var BU={},BU_ATTENTE=false; /* 12/12/2026 : vrai si une liste a été dessinée 
 /* profil « Petit budget » (id antigaspi) : les recettes les moins chères d'abord */
 var PETIT_BUDGET=(function(){try{var a=JSON.parse(localStorage.getItem("cookapli.accueil")||"null");return!!(a&&((a.options&&a.options.budget)||a.profil==="antigaspi"))}catch(e){return false}})();
 /* option « Équilibre alimentaire » : de la moins calorique à la plus calorique */
+var DEBUTANT=(function(){try{var a=JSON.parse(localStorage.getItem("cookapli.accueil")||"null");return!!(a&&((a.options&&a.options.debutant)||a.profil==="debutant"))}catch(e){return false}})();
 var EQUILIBRE=(function(){try{var a=JSON.parse(localStorage.getItem("cookapli.accueil")||"null");return!!(a&&((a.options&&a.options.equilibre)||a.profil==="equilibre"))}catch(e){return false}})();
 function kcLivre(r){var k=kcalRecette(r);return k&&k.pp?k.pp:Infinity}
 /* 09/12/2026 : ordre d'un repas (apéritif, entrée, plat, accompagnement, dessert, biscuits, puis les préparations de base) ; tri stable, l'ordre précédent est gardé dans chaque groupe */
@@ -570,7 +572,11 @@ function renderList(){var box=$("list");box.textContent="";setStatus(null);
   if(sel&&!pick)setStatus(items.length);
   if(!items.length){var p=document.createElement("p");p.className="msg";p.textContent=isGaspi(cat)&&!query.trim()?"Cette rubrique accueillera bientôt des recettes et des idées anti-gaspi":"Aucune recette ne correspond.";box.appendChild(p);return}
   /* choix pour le menu Équilibre alimentaire : de la moins calorique à la plus calorique, recettes sans calories à la fin */
-  if(pick||EQUILIBRE){items=items.slice().sort(function(a,b){return kcLivre(a)-kcLivre(b)});
+  /* 13/12/2026 : « Je débute » = les plus simples d'abord, puis l'option Petit budget / Équilibre, sinon les plus rapides */
+  if(DEBUTANT&&!pick&&window.CookAccueil){var dN=function(r){var f=fiches[r.slug];return CookAccueil.niveau(f&&f.m&&f.m.diff)},sub=EQUILIBRE?kcLivre:PETIT_BUDGET?ppLivre:null,cn=function(x,y){return x===y?0:x<y?-1:1};
+    items=items.slice().sort(function(a,b){return dN(a)-dN(b)||(sub?cn(sub(a),sub(b)):0)||CookAccueil.duree(livreMin(a))-CookAccueil.duree(livreMin(b))});
+    box.appendChild(el("p","picksort","Je débute : les recettes les plus simples et rapides d’abord"+(PETIT_BUDGET?", puis les moins chères":EQUILIBRE?", puis les moins caloriques":"")))}
+  else if(pick||EQUILIBRE){items=items.slice().sort(function(a,b){return kcLivre(a)-kcLivre(b)});
     box.appendChild(el("p","picksort","De saison d’abord, puis de la moins à la plus calorique"))}
   else if(PETIT_BUDGET){items=items.slice().sort(function(a,b){return ppLivre(a)-ppLivre(b)});box.appendChild(el("p","picksort","Petit budget : de la moins chère à la plus chère"))}
   /* recettes de saison d'abord (l'ordre ci-dessus est gardé dans chaque groupe) */
