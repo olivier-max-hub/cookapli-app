@@ -83,9 +83,6 @@
     '#ckoBar a.mid .rond{width:60px;height:60px;border-radius:50%;background:#0f6b78;color:#fff;display:grid;place-items:center;border:4px solid #fff;box-shadow:0 6px 14px rgba(15,107,120,.35)}' +
     '#ckoBar a.mid .rond svg{width:28px;height:28px}' +
     '#ckoBar .pas{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#c2410c;color:#fff;font-size:.68rem;font-weight:900;display:grid;place-items:center}' +
-    '#ckoSeg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#e3f0f2;border-radius:22px;padding:4px;margin:12px auto 0;max-width:668px;width:calc(100% - 32px);box-sizing:border-box;font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
-    '#ckoSeg a{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:52px;padding:4px 2px;line-height:1.1;border-radius:19px;color:#0b4f59;font-weight:800;font-size:.95rem;text-decoration:none}' +
-    '#ckoSeg a[aria-current="page"]{background:#0f6b78;color:#fff}' +
     /* 06/12/2026 : guidage vocal des chefs, juste sous « Préparation » dans toutes les fiches */
     '.fchef{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 10px;background:#e3f6f8;border:0;border-radius:16px;padding:12px 14px;text-align:left;cursor:pointer;font-family:Nunito,"Segoe UI",Arial,sans-serif;color:#1f2a24}' +
     '.fchef .fc-i{flex:none;width:44px;height:44px;border-radius:50%;background:#0f6b78;display:grid;place-items:center}.fchef .fc-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}' +
@@ -96,6 +93,22 @@
     '.cktitre{margin:0!important;font:900 1.45rem/1.15 Nunito,"Segoe UI",Arial,sans-serif!important;color:#0b4f59!important;border:0!important;padding:0!important;background:none!important}.cktitre::before,.cktitre::after{display:none!important}.cksous{margin:-6px 0 0!important;color:#3d5559;font-weight:700;font-size:.95rem}';
   /* lien retour commun : CookRetour("Livre de recettes", "../recettes/") */
   window.CookRetour = function (txt, href) { return '<a class="ckback" href="' + href + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>' + txt + '</a>'; };
+  /* 14/12/2026 : en-tête commun des PAGES SEULES (Batch, Planificateur, Ton repas équilibré, Anti-gaspi, Calendrier des saisons) :
+     même bandeau vert, même hauteur (88 px), titre + 1 ligne (couronne éventuelle). Les commandes (étapes, recherche) vont sous le bandeau. */
+  css += 'body header.ps-tete{display:block!important;position:relative!important;top:auto!important;height:88px!important;box-sizing:border-box!important;margin:0!important;padding:12px 16px 14px!important;background:#0f6b78!important;color:#fff!important;border-radius:0 0 24px 24px!important;box-shadow:0 2px 10px rgba(0,0,0,.15)!important;overflow:hidden!important}'
+    + 'body header.ps-tete>*{max-width:700px!important;margin:0 auto!important;padding:0!important}'
+    + 'body header.ps-tete h1{margin:0!important;padding:0!important;color:#fff!important;font:900 26px/34px Nunito,"Segoe UI",Arial,sans-serif!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left!important;display:flex!important;align-items:center;gap:10px}'
+    + 'body header.ps-tete h1 .ps-t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}body header.ps-tete h1 .cr{flex:none;font-size:13px!important;line-height:1!important;font-weight:800!important;letter-spacing:0!important}'
+    + 'body header.ps-tete .ps-sub{display:flex!important;align-items:center;gap:6px;height:24px!important;margin:4px 0 0!important;padding:0!important;color:rgba(255,255,255,.92)!important;font:700 14px/24px Nunito,"Segoe UI",Arial,sans-serif!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + 'body header.ps-tete a.back,body header.ps-tete a.home,body header.ps-tete .top{display:none!important}';
+  /* couronne À DROITE du titre, sur la même ligne (choix 14/12) ; la ligne « accessible à tous » est temporaire */
+  window.CookTete = function (id) {
+    var b = CookFormules.badge(id), h = document.querySelector('header.ps-tete h1');
+    if (h && b && !h.querySelector('.cr')) { if (!h.querySelector('.ps-t')) h.innerHTML = '<span class="ps-t">' + h.innerHTML + '</span>'; h.insertAdjacentHTML('beforeend', b); }
+    /* titre trop long pour tenir avec la couronne : on réduit un peu la taille (26 → 20 px au plus) plutôt que de le couper */
+    var t = h && h.querySelector('.ps-t'); if (t) for (var f = 26; f > 20 && t.scrollWidth > t.clientWidth; f--) h.style.setProperty('font-size', (f - 1) + 'px', 'important');
+    return b ? '<span>accessible à tous pour l’instant</span>' : '';
+  };
   function monter() {
     if (document.getElementById('ckoBar')) return;
     if (!document.querySelector('link[href*="family=Nunito"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap'; document.head.appendChild(l); }
@@ -121,15 +134,7 @@
       var a = n.querySelector('a.mid'), sc = /#scan/.test(location.hash);
       a.href = sc ? u('../friscan/#frigo') : u('../friscan/#scan'); a.lastChild.textContent = sc ? 'Réserves' : 'Scanner';
     });
-    /* Semaine : Planificateur · Batch 3 h · Ton repas équilibré */
-    if (page === 'semaine') {
-      var seg = document.createElement('div'); seg.id = 'ckoSeg'; seg.setAttribute('role', 'navigation'); seg.setAttribute('aria-label', 'Ma semaine');
-      var b = /batch\.html/.test(path);
-      var cB = CookFormules.badge;
-      seg.innerHTML = '<a href="' + u('planning.html') + '"' + (!b ? ' aria-current="page"' : '') + '><span>Planificateur</span>' + cB('plus') + '</a><a href="' + u('batch.html') + '"' + (b ? ' aria-current="page"' : '') + '><span>Batch 3 h</span>' + cB('premium') + '</a><a href="' + u('../recettes/#equilibre') + '"><span>Ton repas équilibré</span>' + cB('plus') + '</a>';
-      var h = document.querySelector('header');
-      if (h && h.parentNode) h.parentNode.insertBefore(seg, h.nextSibling); else document.body.insertBefore(seg, document.body.firstChild);
-    }
+    /* 14/12/2026 : plus de barre Planificateur · Batch · Ton repas équilibré : chaque page est seule (ouverte depuis l'accueil / les profils) */
   }
   if (document.body) monter(); else document.addEventListener('DOMContentLoaded', monter);
   window.CookOnglets = { actif: true };

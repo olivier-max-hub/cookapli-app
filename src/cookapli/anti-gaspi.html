@@ -74,20 +74,21 @@ header p{color:#e3f6f8}
 .photo{background:#e3f6f8!important}
 .carte h2{color:#0b4f59}
 .tag{background:#e3f6f8!important;color:#0b4f59!important}
+.ag-rech{margin:14px 0 12px!important} /* 14/12/2026 : recherche sous l'en-tête commun des pages seules */
 </style>
 <script src="liens-livre.js?v=8"></script> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
 </head>
 <body>
-<header class="livre-tete"><div class="lt-in">
+<header class="ps-tete"><div class="lt-in">
   <a class="home" href="../cookapli/" aria-label="Retour à l’accueil Cookapli">← Cookapli</a>
   <h1>Anti-gaspi</h1>
-  <p class="sub" id="compte">Chargement…</p>
-  <div class="recherche">
+  <p class="sub ps-sub" id="compte">Chargement…</p>
+</div></header>
+<div class="wrap">
+  <div class="recherche ag-rech">
     <input id="q" type="search" placeholder="Cherche un ingrédient : pain, banane, brocoli…" autocomplete="off" aria-label="Rechercher par ingrédient">
     <button id="effacer" aria-label="Effacer la recherche">✕</button>
   </div>
-</div></header>
-<div class="wrap">
   <p class="ag-intro">Le bon réflexe Cookapli ♻️ Moins de gaspillage, plus de gourmandise ! Des fiches pratiques pour utiliser ce que tu as déjà.</p>
   <div class="puces" id="puces"></div>
   <div class="grille" id="grille"></div>
@@ -282,7 +283,7 @@ if(location.hash.length>1) ouvrir(location.hash.slice(1));
 </script>
 <script src="../friscan/data.js?v=30"></script>
 <script src="commentaire.js?v=7" data-context="Cookapli · Anti-gaspi" defer></script>
-<script src="onglets.js?v=15"></script>
+<script src="onglets.js?v=16"></script>
 
 </body>
 </html>
