@@ -948,6 +948,38 @@
 "fin": "Réchauffer la viande ; garnir et dorer les quesadillas au moment de servir."
 },
 {
+"n": "Poulet teriyaki et riz",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Volaille",
+"fin": "Réchauffer à la poêle ; cuire le riz le jour même ou le réchauffer à cœur."
+},
+{
+"n": "Bowl saumon-riz façon poke",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Poisson"
+},
+{
+"n": "Tortilla espagnole",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Végétarien",
+"fin": "Réchauffer à la poêle 5 min."
+},
+{
 "n": "Poulet curry-coco",
 "src": "livre",
 "type": "plat",
