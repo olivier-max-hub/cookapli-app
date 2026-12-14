@@ -904,6 +904,50 @@
 "fin": "Cuire les spaghetti au moment de servir ; réchauffer la sauce."
 },
 {
+"n": "One-pot pâtes au poulet et aux champignons",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Volaille",
+"fin": "Réchauffer à la poêle avec un filet d'eau."
+},
+{
+"n": "Curry express de pois chiches au lait de coco",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan",
+"fin": "Réchauffer à la poêle ; ajouter le citron et la coriandre au moment de servir."
+},
+{
+"n": "Tacos au bœuf haché",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Bœuf",
+"fin": "Réchauffer la viande ; garnir les tacos au moment de servir."
+},
+{
+"n": "Quesadillas au bœuf haché",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Bœuf",
+"fin": "Réchauffer la viande ; garnir et dorer les quesadillas au moment de servir."
+},
+{
 "n": "Poulet curry-coco",
 "src": "livre",
 "type": "plat",
