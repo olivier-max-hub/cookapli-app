@@ -15,6 +15,7 @@ a{color:var(--canard)}
 .retour{display:inline-block;font-weight:800;text-decoration:none;background:#fff;border:2px solid var(--canard);border-radius:999px;padding:6px 14px}
 header h1{margin:16px 0 2px;font-size:1.7rem;font-weight:900;color:var(--canard)}
 header p{margin:0 0 14px;font-weight:700}
+.intro{margin:0 0 10px;font-weight:700}
 .onglets{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px;padding-bottom:2px}
 .onglet{flex:none;font:inherit;font-weight:800;font-size:.95rem;border:2px solid var(--canard);background:#fff;color:var(--canard);border-radius:999px;padding:6px 14px;cursor:pointer}
 .onglet[aria-selected="true"]{background:var(--canard);color:#fff}
@@ -38,12 +39,12 @@ header p{margin:0 0 14px;font-weight:700}
 </style>
 </head>
 <body>
+<header class="ps-tete"><div>
+  <h1>Calendrier des saisons</h1><p class="ps-sub" id="crf"></p>
+</div></header>
 <div class="wrap">
   <div class="top"><a class="retour" href="./">← Cookapli</a></div>
-  <header>
-    <h1>📅 Calendrier des saisons</h1>
-    <p>Les fruits et légumes de chaque saison, en France. De saison, ils sont meilleurs, souvent moins chers, et ils se gâchent moins.</p>
-  </header>
+  <p class="intro">Les fruits et légumes de chaque saison, en France. De saison, ils sont meilleurs, souvent moins chers, et ils se gâchent moins.</p>
   <p class="aide">👉 Touche un fruit ou un légume pour voir les recettes qui l'utilisent.</p>
   <div class="onglets" id="onglets" role="tablist" aria-label="Choisir une saison"></div>
   <div class="saisons" id="saisons"></div>
@@ -92,5 +93,6 @@ document.getElementById("onglets").addEventListener("click", e => {
 <script src="../friscan/data.js?v=30"></script>
 <script src="commentaire.js?v=7" data-context="Cookapli · Calendrier des saisons" defer></script>
 <script src="onglets.js?v=16"></script>
+<script>(function(){var e=document.getElementById("crf");if(e&&window.CookTete)e.innerHTML=CookTete("calendrier")})();</script>
 </body>
 </html>

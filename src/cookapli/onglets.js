@@ -93,6 +93,15 @@
     '.cktitre{margin:0!important;font:900 1.45rem/1.15 Nunito,"Segoe UI",Arial,sans-serif!important;color:#0b4f59!important;border:0!important;padding:0!important;background:none!important}.cktitre::before,.cktitre::after{display:none!important}.cksous{margin:-6px 0 0!important;color:#3d5559;font-weight:700;font-size:.95rem}';
   /* lien retour commun : CookRetour("Livre de recettes", "../recettes/") */
   window.CookRetour = function (txt, href) { return '<a class="ckback" href="' + href + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>' + txt + '</a>'; };
+  /* 14/12/2026 : en-tête commun des PAGES SEULES (Batch, Planificateur, Ton repas équilibré, Anti-gaspi, Calendrier des saisons) :
+     même bandeau vert, même hauteur (88 px), titre + 1 ligne (couronne éventuelle). Les commandes (étapes, recherche) vont sous le bandeau. */
+  css += 'body header.ps-tete{display:block!important;position:relative!important;top:auto!important;height:88px!important;box-sizing:border-box!important;margin:0!important;padding:12px 16px 14px!important;background:#0f6b78!important;color:#fff!important;border-radius:0 0 24px 24px!important;box-shadow:0 2px 10px rgba(0,0,0,.15)!important;overflow:hidden!important}'
+    + 'body header.ps-tete>*{max-width:700px!important;margin:0 auto!important;padding:0!important}'
+    + 'body header.ps-tete h1{margin:0!important;padding:0!important;color:#fff!important;font:900 28px/34px Nunito,"Segoe UI",Arial,sans-serif!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left!important}'
+    + 'body header.ps-tete .ps-sub{display:flex!important;align-items:center;gap:6px;height:24px!important;margin:4px 0 0!important;padding:0!important;color:rgba(255,255,255,.92)!important;font:700 14px/24px Nunito,"Segoe UI",Arial,sans-serif!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + 'body header.ps-tete .ps-sub .cr{flex:none;font-size:12px!important}'
+    + 'body header.ps-tete a.back,body header.ps-tete a.home,body header.ps-tete .top{display:none!important}';
+  window.CookTete = function (id) { return CookFormules.badge(id) ? CookFormules.badge(id) + ' <span>accessible à tous pour l’instant</span>' : ''; };
   function monter() {
     if (document.getElementById('ckoBar')) return;
     if (!document.querySelector('link[href*="family=Nunito"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap'; document.head.appendChild(l); }
