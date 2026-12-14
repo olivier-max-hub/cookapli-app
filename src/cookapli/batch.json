@@ -1065,6 +1065,27 @@
 "fin": "Réchauffer à la poêle 5 min."
 },
 {
+"n": "Polenta crémeuse aux épinards et parmesan",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Végétarien"
+},
+{
+"n": "Galettes de polenta dorées au fromage de chèvre et tomates séchées",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Végétarien",
+"fin": "Réchauffer à la poêle 5 min."
+},
+{
 "n": "Poulet curry-coco",
 "src": "livre",
 "type": "plat",
