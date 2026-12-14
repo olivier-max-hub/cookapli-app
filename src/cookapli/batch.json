@@ -980,6 +980,112 @@
 "fin": "Réchauffer à la poêle 5 min."
 },
 {
+"n": "Dal express aux lentilles corail et tomates",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Poêlée de pommes de terre, pois chiches et ail",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan",
+"fin": "Réchauffer à la poêle 5 min."
+},
+{
+"n": "Pâtes rapides à la sauce tomate, olives et câpres",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan",
+"fin": "Cuire les pâtes le jour même ; réchauffer la sauce."
+},
+{
+"n": "Omelette roulée aux épinards et feta",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Végétarien"
+},
+{
+"n": "Pâtes crémeuses au thon, citron et persil",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Poisson",
+"fin": "Cuire les pâtes le jour même ; réchauffer la sauce."
+},
+{
+"n": "Écrasé de pommes de terre au thon et oignon rouge",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Poisson",
+"fin": "Réchauffer à la poêle 5 min."
+},
+{
+"n": "Gnocchis poêlés au fromage frais et ciboulette",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Végétarien"
+},
+{
+"n": "Nouilles sautées aux œufs et carottes râpées",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Végétarien",
+"fin": "Réchauffer à la poêle 5 min."
+},
+{
+"n": "Polenta crémeuse aux épinards et parmesan",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Végétarien"
+},
+{
+"n": "Galettes de polenta dorées au fromage de chèvre et tomates séchées",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Végétarien",
+"fin": "Réchauffer à la poêle 5 min."
+},
+{
 "n": "Poulet curry-coco",
 "src": "livre",
 "type": "plat",
