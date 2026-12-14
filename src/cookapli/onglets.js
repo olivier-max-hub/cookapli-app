@@ -83,9 +83,6 @@
     '#ckoBar a.mid .rond{width:60px;height:60px;border-radius:50%;background:#0f6b78;color:#fff;display:grid;place-items:center;border:4px solid #fff;box-shadow:0 6px 14px rgba(15,107,120,.35)}' +
     '#ckoBar a.mid .rond svg{width:28px;height:28px}' +
     '#ckoBar .pas{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#c2410c;color:#fff;font-size:.68rem;font-weight:900;display:grid;place-items:center}' +
-    '#ckoSeg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#e3f0f2;border-radius:22px;padding:4px;margin:12px auto 0;max-width:668px;width:calc(100% - 32px);box-sizing:border-box;font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
-    '#ckoSeg a{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:52px;padding:4px 2px;line-height:1.1;border-radius:19px;color:#0b4f59;font-weight:800;font-size:.95rem;text-decoration:none}' +
-    '#ckoSeg a[aria-current="page"]{background:#0f6b78;color:#fff}' +
     /* 06/12/2026 : guidage vocal des chefs, juste sous « Préparation » dans toutes les fiches */
     '.fchef{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 10px;background:#e3f6f8;border:0;border-radius:16px;padding:12px 14px;text-align:left;cursor:pointer;font-family:Nunito,"Segoe UI",Arial,sans-serif;color:#1f2a24}' +
     '.fchef .fc-i{flex:none;width:44px;height:44px;border-radius:50%;background:#0f6b78;display:grid;place-items:center}.fchef .fc-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}' +
@@ -121,15 +118,7 @@
       var a = n.querySelector('a.mid'), sc = /#scan/.test(location.hash);
       a.href = sc ? u('../friscan/#frigo') : u('../friscan/#scan'); a.lastChild.textContent = sc ? 'Réserves' : 'Scanner';
     });
-    /* Semaine : Planificateur · Batch 3 h · Ton repas équilibré */
-    if (page === 'semaine') {
-      var seg = document.createElement('div'); seg.id = 'ckoSeg'; seg.setAttribute('role', 'navigation'); seg.setAttribute('aria-label', 'Ma semaine');
-      var b = /batch\.html/.test(path);
-      var cB = CookFormules.badge;
-      seg.innerHTML = '<a href="' + u('planning.html') + '"' + (!b ? ' aria-current="page"' : '') + '><span>Planificateur</span>' + cB('plus') + '</a><a href="' + u('batch.html') + '"' + (b ? ' aria-current="page"' : '') + '><span>Batch 3 h</span>' + cB('premium') + '</a><a href="' + u('../recettes/#equilibre') + '"><span>Ton repas équilibré</span>' + cB('plus') + '</a>';
-      var h = document.querySelector('header');
-      if (h && h.parentNode) h.parentNode.insertBefore(seg, h.nextSibling); else document.body.insertBefore(seg, document.body.firstChild);
-    }
+    /* 14/12/2026 : plus de barre Planificateur · Batch · Ton repas équilibré : chaque page est seule (ouverte depuis l'accueil / les profils) */
   }
   if (document.body) monter(); else document.addEventListener('DOMContentLoaded', monter);
   window.CookOnglets = { actif: true };
