@@ -97,11 +97,18 @@
      même bandeau vert, même hauteur (88 px), titre + 1 ligne (couronne éventuelle). Les commandes (étapes, recherche) vont sous le bandeau. */
   css += 'body header.ps-tete{display:block!important;position:relative!important;top:auto!important;height:88px!important;box-sizing:border-box!important;margin:0!important;padding:12px 16px 14px!important;background:#0f6b78!important;color:#fff!important;border-radius:0 0 24px 24px!important;box-shadow:0 2px 10px rgba(0,0,0,.15)!important;overflow:hidden!important}'
     + 'body header.ps-tete>*{max-width:700px!important;margin:0 auto!important;padding:0!important}'
-    + 'body header.ps-tete h1{margin:0!important;padding:0!important;color:#fff!important;font:900 28px/34px Nunito,"Segoe UI",Arial,sans-serif!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left!important}'
+    + 'body header.ps-tete h1{margin:0!important;padding:0!important;color:#fff!important;font:900 26px/34px Nunito,"Segoe UI",Arial,sans-serif!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left!important;display:flex!important;align-items:center;gap:10px}'
+    + 'body header.ps-tete h1 .ps-t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}body header.ps-tete h1 .cr{flex:none;font-size:13px!important;line-height:1!important;font-weight:800!important;letter-spacing:0!important}'
     + 'body header.ps-tete .ps-sub{display:flex!important;align-items:center;gap:6px;height:24px!important;margin:4px 0 0!important;padding:0!important;color:rgba(255,255,255,.92)!important;font:700 14px/24px Nunito,"Segoe UI",Arial,sans-serif!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-    + 'body header.ps-tete .ps-sub .cr{flex:none;font-size:12px!important}'
     + 'body header.ps-tete a.back,body header.ps-tete a.home,body header.ps-tete .top{display:none!important}';
-  window.CookTete = function (id) { return CookFormules.badge(id) ? CookFormules.badge(id) + ' <span>accessible à tous pour l’instant</span>' : ''; };
+  /* couronne À DROITE du titre, sur la même ligne (choix 14/12) ; la ligne « accessible à tous » est temporaire */
+  window.CookTete = function (id) {
+    var b = CookFormules.badge(id), h = document.querySelector('header.ps-tete h1');
+    if (h && b && !h.querySelector('.cr')) { if (!h.querySelector('.ps-t')) h.innerHTML = '<span class="ps-t">' + h.innerHTML + '</span>'; h.insertAdjacentHTML('beforeend', b); }
+    /* titre trop long pour tenir avec la couronne : on réduit un peu la taille (26 → 20 px au plus) plutôt que de le couper */
+    var t = h && h.querySelector('.ps-t'); if (t) for (var f = 26; f > 20 && t.scrollWidth > t.clientWidth; f--) h.style.setProperty('font-size', (f - 1) + 'px', 'important');
+    return b ? '<span>accessible à tous pour l’instant</span>' : '';
+  };
   function monter() {
     if (document.getElementById('ckoBar')) return;
     if (!document.querySelector('link[href*="family=Nunito"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap'; document.head.appendChild(l); }

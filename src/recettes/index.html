@@ -487,7 +487,7 @@ function hideEq(){var w=document.body.classList.contains("view-eq");document.bod
 /* 14/12/2026 : « Ton repas équilibré » = en-tête commun des pages seules (ps-tete, onglets.js) : même hauteur que Batch, Planificateur, Anti-gaspi */
 function teteEq(on){var h=document.querySelector("header.livre-tete");if(!h)return;h.classList.toggle("ps-tete",on);var p=$("eqSub");
   if(on&&!p){p=el("p","ps-sub eqsub");p.id="eqSub";H1.parentNode.insertBefore(p,H1.nextSibling)}if(p){p.hidden=!on;if(on&&window.CookTete)p.innerHTML=CookTete("equilibre")}}
-function showEq(){document.body.classList.add("view-eq");teteEq(true);H1.textContent="Ton repas équilibré";$("eq").hidden=false;renderChips();renderEq();window.scrollTo(0,0)}
+function showEq(){document.body.classList.add("view-eq");H1.textContent="Ton repas équilibré";teteEq(true);$("eq").hidden=false;renderChips();renderEq();window.scrollTo(0,0)}
 function renderEq(){var box=$("eqp");box.textContent="";
   box.appendChild(el("p","cksous","Compose ton repas, calories estimées")); /* 12/12/2026 : « Ton repas équilibré » (option payante) ≠ « Équilibre alimentaire » (option gratuite : recettes les moins caloriques d'abord) */
   var av=el("div","eqwarn");av.appendChild(el("b",null,"⚠️ Outil indicatif, sans valeur médicale"));
