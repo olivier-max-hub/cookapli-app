@@ -258,6 +258,7 @@ h3.eqh{max-width:640px;margin:18px auto 10px;color:var(--acc);font-size:1.3rem;l
 .fnote{background:#e8f6ec;border:1px solid #9fd8b0;border-radius:12px;padding:6px 10px;color:#14532d;font-weight:700;margin:0 0 10px}
 .fnote a{color:#14532d;font-weight:800}
 .fwarn{background:#fff1e6;border:1px solid #f0a868;border-radius:12px;padding:8px 12px;color:#7a2e00;font-weight:800;margin:8px 0}
+.freste{background:#eaf7ef;border:1px solid #9fd6b3;border-radius:12px;padding:8px 12px;color:#14532d;font-weight:700;margin:12px 0}.freste p{margin:0}.freste p+p{margin-top:6px}.freste a{color:#0f6b78;font-weight:800}
 .fcrus{background:#fff6e0;border:1px solid #e9c44a;border-radius:12px;padding:8px 12px;color:#3a2a00;font-weight:800;margin:8px 0}
 
 /* ===== Fiche recette « piste 3 » (06/12/2026) ===== */
@@ -379,6 +380,7 @@ header{border-radius:0 0 24px 24px}
 <script src="calories.js?v=13"></script>
 <script src="../cookapli/filtres.js?v=3"></script>
 <script src="../cookapli/batch.js?v=1"></script>
+<script src="../cookapli/restes.js?v=1"></script> <!-- 15/12/2026 : lien Anti-gaspi pour les restes (jaunes/blancs) -->
 <script src="../cookapli/saison.js?v=2"></script>
 <script src="chef-texte.js?v=2"></script>
 <script>
@@ -832,7 +834,7 @@ function showRecipe(r,silent){
       if(/^origine\b/.test(n)&&(x.l||n.split(" ").length<=4)){skipO=true;return}
       if(skipO){if(x.l||/^temps\b/.test(n))skipO=false;else return}
       var t=net(x.t,r.name);if(!t)return;if(f.m&&/^temps\b/i.test(t))return;st.appendChild(el("p",x.l?"rlabel":"rnote",t))});
-    sh.appendChild(st);sh.appendChild(cookedBtn(r,f,kf));
+    sh.appendChild(st);if(window.CookRestes){var rs=CookRestes.bloc(f);if(rs)sh.appendChild(rs)}sh.appendChild(cookedBtn(r,f,kf));
     if(window.CookBatch){var bi=el("div");sh.appendChild(bi);CookBatch.monter(bi,r.name)}
     /* barre fixe : aux courses + mode cuisine */
     /* 09/12/2026 : bouton orange, bien visible : ajoute d'un coup ce qui manque (sauf ce qui est en réserve) */
