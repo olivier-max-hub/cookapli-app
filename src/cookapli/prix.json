@@ -669,6 +669,114 @@
    "n": 18,
    "ref": 3
   },
+  "basilic": {
+   "e": 25,
+   "src": "ref",
+   "n": 0,
+   "ref": 25
+  },
+  "persil": {
+   "e": 25,
+   "src": "ref",
+   "n": 0,
+   "ref": 25
+  },
+  "coriandre": {
+   "e": 25,
+   "src": "ref",
+   "n": 0,
+   "ref": 25
+  },
+  "ciboulette": {
+   "e": 25,
+   "src": "ref",
+   "n": 0,
+   "ref": 25
+  },
+  "menthe": {
+   "e": 25,
+   "src": "ref",
+   "n": 0,
+   "ref": 25
+  },
+  "aneth": {
+   "e": 25,
+   "src": "ref",
+   "n": 0,
+   "ref": 25
+  },
+  "cebette": {
+   "e": 8,
+   "src": "ref",
+   "n": 0,
+   "ref": 8
+  },
+  "clementine": {
+   "e": 3,
+   "src": "ref",
+   "n": 0,
+   "ref": 3
+  },
+  "pamplemousse": {
+   "e": 2.8,
+   "src": "ref",
+   "n": 0,
+   "ref": 2.8
+  },
+  "fraise": {
+   "e": 8,
+   "src": "ref",
+   "n": 0,
+   "ref": 8
+  },
+  "framboise": {
+   "e": 18,
+   "src": "ref",
+   "n": 0,
+   "ref": 18
+  },
+  "myrtille": {
+   "e": 16,
+   "src": "ref",
+   "n": 0,
+   "ref": 16
+  },
+  "cerise": {
+   "e": 9,
+   "src": "ref",
+   "n": 0,
+   "ref": 9
+  },
+  "cabillaud": {
+   "e": 22,
+   "src": "ref",
+   "n": 0,
+   "ref": 22
+  },
+  "truite": {
+   "e": 18,
+   "src": "ref",
+   "n": 0,
+   "ref": 18
+  },
+  "dorade": {
+   "e": 16,
+   "src": "ref",
+   "n": 0,
+   "ref": 16
+  },
+  "bar": {
+   "e": 20,
+   "src": "ref",
+   "n": 0,
+   "ref": 20
+  },
+  "sole": {
+   "e": 30,
+   "src": "ref",
+   "n": 0,
+   "ref": 30
+  },
   "navet": {
    "e": 2.5,
    "src": "ref",
