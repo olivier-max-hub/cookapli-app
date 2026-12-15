@@ -51,7 +51,7 @@ header p{margin:0 0 14px;font-weight:700}
 .fiche ol{margin:0;padding-left:22px}
 .fiche li{margin:4px 0}
 .tags{display:flex;flex-wrap:wrap;gap:5px}
-.tag{background:var(--vert1);border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:800;cursor:pointer;border:0;font-family:inherit;color:#000}
+.tag{background:var(--vert1);border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:800;border:0;font-family:inherit;color:#000}
 .securite{margin-top:14px;border-left:5px solid var(--orange);background:#fff4ee;border-radius:8px;padding:10px 12px;font-weight:700}
 .securite b{color:#000}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -248,7 +248,7 @@ function ouvrir(id){
       <h3>Comment faire</h3>
       <ol>${f.etapes.map(e=>`<li>${e}</li>`).join("")}</ol>
       <h3>Ingrédients concernés</h3>
-      <div class="tags">${[...new Set(f.ingr.filter(i=>i!=="oeufs"))].map(i=>`<button class="tag" data-ingr="${i}">${i}</button>`).join("")}</div>
+      <div class="tags">${[...new Set(f.ingr.filter(i=>i!=="oeufs"))].map(i=>`<span class="tag">${i}</span>`).join("")}</div>
       ${f.securite ? `<div class="securite"><b>⚠️ Sécurité :</b> ${f.securite}</div>` : ""}
       <div class="actions">
         ${boutons}
@@ -272,9 +272,6 @@ $("effacer").addEventListener("click", () => { $("q").value=""; afficher(); $("q
 $("grille").addEventListener("click", e => { const c=e.target.closest(".carte"); if(c) ouvrir(c.dataset.id); });
 $("voile").addEventListener("click", e => {
   if(e.target.id==="voile" || e.target.closest(".fermer") || e.target.closest("[data-fermer]")) return fermer();
-  const t = e.target.closest(".tag");
-  if(t){ fermer(); $("q").value=t.dataset.ingr; cat="Toutes";
-    document.querySelectorAll(".puce").forEach(p=>p.classList.toggle("on",p.dataset.cat==="Toutes")); afficher(); }
 });
 document.addEventListener("keydown", e => { if(e.key==="Escape") fermer(); });
 
