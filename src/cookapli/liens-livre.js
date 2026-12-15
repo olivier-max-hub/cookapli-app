@@ -41,7 +41,7 @@
   /* 12/12/2026 : page affichée dans le Livre (?embed=1) : sans son en-tête, sa barre du bas ni son pied de page ; les liens s'ouvrent dans le Livre */
   var EMB = /[?&]embed=1\b/.test(location.search) && window.parent !== window;
   if (EMB) document.documentElement.classList.add('lc-embed');
-  css += 'html.lc-embed header,html.lc-embed #ckoBar,html.lc-embed #ckoSeg,html.lc-embed body>nav,html.lc-embed footer,html.lc-embed .chef,html.lc-embed .ckc-fab,html.lc-embed .ckc-toque{display:none!important}'
+  css += 'html.lc-embed header,html.lc-embed #ckoBar,html.lc-embed #ckoSeg,html.lc-embed body>nav,html.lc-embed footer:not(#legal),html.lc-embed .chef,html.lc-embed .ckc-fab,html.lc-embed .ckc-toque{display:none!important}'
     + 'html.lc-embed body{padding-bottom:16px!important;background:transparent!important}html.lc-embed .wrap{max-width:1100px!important}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   function slug(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
