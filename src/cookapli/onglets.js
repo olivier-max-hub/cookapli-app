@@ -113,7 +113,7 @@
     if (document.getElementById('ckoBar')) return;
     if (!document.querySelector('link[href*="family=Nunito"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap'; document.head.appendChild(l); }
     if (/Economica/.test(getComputedStyle(document.body).fontFamily)) document.documentElement.classList.add('ckth');
-    var s = document.createElement('style'); s.id = 'ckoCss'; s.textContent = css; document.head.appendChild(s);
+    var s = document.createElement('style'); s.id = 'ckoCss'; s.textContent = css + '@supports (-webkit-touch-callout:none){input,select,textarea{font-size:max(16px,1em)!important}}';  /* iPhone : un champ en moins de 16 px fait zoomer la page */ document.head.appendChild(s);
     document.body.classList.add('cko');
     var T = [
       { k: 'accueil', href: u('./'), t: 'Accueil' },

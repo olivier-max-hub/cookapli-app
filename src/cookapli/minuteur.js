@@ -31,6 +31,15 @@
   /* ---------- son : bips (AudioContext préparé au moment du toucher) + voix du chef ---------- */
   var AC = null;
   function amorcer() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+  /* iPhone (15/12/2026) : Safari refuse un son qui ne suit pas un toucher. On prépare, au premier toucher de chaque page,
+     le son des bips et un lecteur audio réutilisé pour la phrase du chef ; et on joue même si le bouton silencieux est mis. */
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  var lecteur = null;
+  function preparerSon() {
+    amorcer();
+    if (!lecteur) { try { lecteur = new Audio(); lecteur.src = new URL('sons/minuteur-' + chef() + '.mp3', SRC).href; lecteur.muted = true; var p = lecteur.play(); if (p && p.then) p.then(function () { lecteur.pause(); lecteur.currentTime = 0; lecteur.muted = false; }, function () { lecteur.muted = false; }); } catch (e) {} }
+  }
+  ['touchend', 'click', 'keydown'].forEach(function (t) { document.addEventListener(t, preparerSon, { capture: true, passive: true }); });
   function bips() {
     try {
       amorcer(); if (!AC) return;
@@ -45,10 +54,10 @@
   }
   /* phrase du chef gardée dans l'appli (sons/minuteur-f.mp3, -m.mp3) : marche aussi hors réseau ; sinon fichier en ligne */
   function voixChef() {
-    var a = new Audio(new URL('sons/minuteur-' + chef() + '.mp3', SRC).href);
+    var a = lecteur || new Audio(); a.muted = false; a.src = new URL('sons/minuteur-' + chef() + '.mp3', SRC).href;
     a.play().catch(function () {
       chefVideo().then(function (CV) { return CV && CV._audio ? CV._audio(chef(), PHRASE) : null; })
-        .then(function (u) { if (u) new Audio(u).play().catch(function () {}); }).catch(function () {});
+        .then(function (u) { if (u) { a.src = u; return a.play(); } }).catch(function () {});
     });
   }
   function sonner() {
