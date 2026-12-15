@@ -1,0 +1,36 @@
+# Cookapli iPhone : compilation en ligne sur Mac (Codemagic), puis envoi sur TestFlight.
+# Lancement à la main depuis codemagic.io (aucun déclenchement automatique).
+# À régler une fois dans Codemagic : intégration App Store Connect nommée « Cookapli ASC » (clé API d'App Store Connect)
+# et signature automatique (Code signing identities > iOS, profil App Store pour com.cookapli.app).
+workflows:
+  ios-testflight:
+    name: Cookapli iPhone vers TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: Cookapli ASC
+    environment:
+      node: 24
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.cookapli.app
+    scripts:
+      - name: Dépendances
+        script: npm ci
+      - name: Pages de l'appli (www)
+        script: node scripts/assembler.mjs
+      - name: Projet iOS
+        script: npx cap sync ios
+      - name: Signature
+        script: xcode-project use-profiles
+      - name: Numéro de version (+1 à chaque compilation)
+        script: cd ios/App && agvtool new-version -all $BUILD_NUMBER
+      - name: Compilation
+        script: xcode-project build-ipa --project "ios/App/App.xcodeproj" --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

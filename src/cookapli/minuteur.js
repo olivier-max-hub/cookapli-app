@@ -69,12 +69,14 @@
   var CAP = window.Capacitor;
   function natifOk() { try { return !!(CAP && CAP.nativePromise && (!CAP.isPluginAvailable || CAP.isPluginAvailable('LocalNotifications'))); } catch (e) { return false; } }
   function natif(m, o) { return CAP.nativePromise('LocalNotifications', m, o || {}); }
+  var IOS = false; try { IOS = !!(CAP && CAP.getPlatform && CAP.getPlatform() === 'ios'); } catch (e) {}
   function numero(id) { var h = 7; String(id).split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) | 0; }); return Math.abs(h) % 2000000000 + 1; }
   var canaux = null;
   function preparer() {
     if (canaux) return canaux;
     canaux = natif('requestPermissions').then(function (p) {
       if (p && p.display && p.display !== 'granted') throw new Error('notifications refusées');
+      if (IOS) return true;   /* iPhone : pas de canaux, le son est donné à chaque notification */
       return Promise.all([
         natif('createChannel', { id: 'minuteur-f', name: 'Minuteur (voix de Louise)', description: 'Fin du minuteur de cuisine', importance: 5, visibility: 1, sound: 'minuteur_louise.mp3', vibration: true }),
         natif('createChannel', { id: 'minuteur-m', name: 'Minuteur (voix de Gabriel)', description: 'Fin du minuteur de cuisine', importance: 5, visibility: 1, sound: 'minuteur_gabriel.mp3', vibration: true })
@@ -96,7 +98,7 @@
   function programmer(m) {
     if (!natifOk()) return;
     preparer().then(exacte).then(function (ex) {
-      return natif('schedule', { notifications: [{ id: numero(m.id), title: '⏰ C’est l’heure !', body: m.nom + ' · ' + duree(m.v), channelId: 'minuteur-' + chef(),
+      return natif('schedule', { notifications: [{ id: numero(m.id), title: '⏰ C’est l’heure !', body: m.nom + ' · ' + duree(m.v), channelId: 'minuteur-' + chef(), sound: IOS ? (chef() === 'm' ? 'minuteur_gabriel.wav' : 'minuteur_louise.wav') : undefined,
         schedule: { at: new Date(m.fin).toISOString(), allowWhileIdle: true }, isExactNotification: ex, autoCancel: true, extra: { id: m.id, retour: m.retour } }] });
     }).then(function () { var L = lire(); L.forEach(function (x) { if (x.id === m.id) x.notif = 1; }); ecrire(L); }).catch(function () {});
   }
