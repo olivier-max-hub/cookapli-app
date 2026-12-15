@@ -107,10 +107,6 @@ header .wrap{position:relative}
 /* 12/12/2026 : barre de liens aussi sur téléphone (appli), comme sur ordinateur */
 :root{--bar:0px} /* barre « Partager » désactivée pour l'instant (à remettre plus tard sur l'accueil Cookapli) */
 body{padding-bottom:var(--bar)}
-#sharebar{position:fixed;left:0;right:0;bottom:0;z-index:12;height:calc(var(--bar) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:center;background:var(--acc);box-shadow:0 -2px 10px rgba(0,0,0,.15)}
-#sharebar a{color:#fff;font-weight:700;font-size:1.1rem;line-height:1;text-align:center;text-decoration:underline;text-underline-offset:3px;padding:6px 24px}
-#sharebar a:focus-visible{outline-color:#fff}
-#sharebar[hidden]{display:none}
 #recipe{padding:0 16px 16px}
 .chefbtn{background:#fff1b8;color:#0b4f59;border-color:#e0c25a;font-weight:700}
 .chefline{margin:0 0 12px}
@@ -206,7 +202,7 @@ body.view-eq header.ps-tete .wrap>:not(h1):not(.ps-sub){display:none!important}
 /* 13/12/2026 : « Ton repas équilibré » ne fait plus partie du Livre : page seule, sans recherche ni liens/flèches du Livre */
 body.view-eq #status,body.view-eq #q,body.view-eq #chips,body.view-eq #livreSwipe{display:none!important}
 #ext iframe{display:block;width:100%;border:0;background:transparent}#ext iframe[hidden]{display:none} /* sinon le cadre caché restait affiché par-dessus (Presque prêtes à la place d'Anti-gaspi) */
-body.view-ext #legal,body.view-ext #sharebar,body.view-ext #pickgo{display:none!important} /* 12/12/2026 : la barre de liens reste visible sur Équilibre alimentaire */
+body.view-ext #legal,body.view-ext #pickgo{display:none!important} /* 12/12/2026 : la barre de liens reste visible sur Équilibre alimentaire */
 .eqwarn{max-width:640px;margin:0 auto 6px;background:#fff8e1;border:2px solid #e0c25a;border-radius:18px;padding:12px 16px}
 .eqwarn b{display:block;font-size:1.15rem;color:#7a5600}
 .eqwarn p{margin:4px 0 0}
@@ -359,7 +355,7 @@ header{border-radius:0 0 24px 24px}
 <script src="../cookapli/planif.js?v=1"></script>
 <script>if(location.hash==="#anti-gaspi")location.replace("../cookapli/anti-gaspi.html");else if(location.hash==="#saison")location.replace("../cookapli/saisons.html")</script> <!-- 13/12/2026 : Anti-gaspi et Calendrier des saisons = pages seules (anciens liens) -->
 <script src="../cookapli/accueil.js?v=24"></script> <!-- 13/12/2026 : CookAccueil.niveau/duree pour « Je débute » -->
-<script src="../cookapli/liens-livre.js?v=8"></script> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
+<script src="../cookapli/liens-livre.js?v=9"></script> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
 </head>
 <body>
 <header class="livre-tete"><div class="wrap">
@@ -377,7 +373,6 @@ header{border-radius:0 0 24px 24px}
 <section id="ext" hidden></section> <!-- 12/12/2026 : Recettes possibles, Presque prêtes, Anti-gaspi affichées DANS le Livre (une seule page, pas de rechargement) -->
 <div id="pickgo" role="region" aria-label="Valider le choix"></div>
 <footer id="legal" hidden></footer>
-<div id="sharebar" hidden><a href="." id="shareLink">Partager</a></div>
 <a class="chef chef-f" id="toqueF" href="#commentaire" draggable="false" hidden><svg viewBox='0 0 100 100' aria-hidden='true' focusable='false'><g stroke='#0f6b78' stroke-width='3' stroke-linejoin='round'><circle cx='30' cy='27' r='16' fill='#fff'/><circle cx='50' cy='19' r='19' fill='#fff'/><circle cx='70' cy='27' r='16' fill='#fff'/><circle cx='50' cy='66' r='28' fill='#fbd9b5'/><rect x='25' y='36' width='50' height='14' rx='5' fill='#d9f0f3'/></g><circle cx='40' cy='65' r='3.2' fill='#1f2a24'/><circle cx='60' cy='65' r='3.2' fill='#1f2a24'/><circle cx='33' cy='73' r='4' fill='#f6a6a0' opacity='.75'/><circle cx='67' cy='73' r='4' fill='#f6a6a0' opacity='.75'/><path d='M38 75Q50 89 62 75' fill='none' stroke='#1f2a24' stroke-width='3' stroke-linecap='round'/></svg><span>Commentaire</span></a>
 <div id="toast" role="status"></div>
 <script src="../cookapli/budget.js?v=4"></script>
@@ -889,9 +884,6 @@ function commentBox(r){var w=document.createElement("form");w.className="cm";
     fetch(COMMENT_URL,{method:"POST",mode:"no-cors",body:body}).then(function(){try{localStorage.setItem("recettes-cm",String(Date.now()))}catch(x){}t.value="";s.textContent="Merci, ton commentaire a été envoyé.";track("commentaire",r.name);b.disabled=false}).catch(function(){s.textContent="L’envoi a échoué. Réessaie dans un instant.";b.disabled=false})};
   return w}
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&current&&!document.querySelector(".cv-modal:not([hidden])"))leaveRecipe()});
-function share(r){track("partage",r.name);var url=location.origin+location.pathname+"#"+r.slug,text=r.name+" ("+[r.cat,r.type,r.region].filter(Boolean).join(", ")+")";
-  var fb=function(){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text+"\n"+url).then(function(){toast("Lien copié")},function(){toast("Partage indisponible")});else toast("Partage indisponible")};
-  if(navigator.share)navigator.share({title:r.name,text:text,url:url}).catch(function(e){if(!e||e.name!=="AbortError")fb()});else fb()}
 function sid_(){var k="recettes-sid",v=null;try{v=sessionStorage.getItem(k);if(!v){v=Math.random().toString(36).slice(2,14);sessionStorage.setItem(k,v)}}catch(e){}return v||"x"}
 function track(ev,d,o){
   if(!STATS_URL)return;
@@ -1051,9 +1043,6 @@ window.addEventListener("hashchange",route);
 if(typeof CookBudget!=="undefined")ckLoadING(function(){CookBudget.charger().then(function(d){if(typeof ING==="undefined"||!CookBudget.pret()||(!d&&!BU_ATTENTE))return;BU_ATTENTE=false;BU={};if(current&&!$("recipe").hidden)showRecipe(current,true);else renderList()})});
 (function(){var mq=window.matchMedia&&matchMedia("(max-width:699px)");if(!mq)return;var f=function(){renderChips();renderList()};if(mq.addEventListener)mq.addEventListener("change",f);else if(mq.addListener)mq.addListener(f)})();
 $("q").addEventListener("input",function(e){if(EXT){try{var f=EXT_F[EXT==="anti-gaspi"?"ag":"fr"],qi=f.contentDocument.getElementById("q");qi.value=e.target.value;qi.dispatchEvent(new Event("input",{bubbles:true}))}catch(x){}return}query=e.target.value;if(document.body.classList.contains("view-eq")){hideEq();cat="Tout";history.replaceState(null,"",location.pathname+location.search);renderChips()}renderList()}); /* 12/12/2026 : recherche aussi depuis Équilibre alimentaire (en-tête identique partout) */
-$("shareLink").addEventListener("click",function(e){e.preventDefault();track("partage","site");var url=location.origin+location.pathname;
-  var fb=function(){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){toast("Lien du site copié")},function(){toast("Partage indisponible")});else toast("Partage indisponible")};
-  if(navigator.share)navigator.share({title:"Livre de recettes",text:"Livre de recettes",url:url}).catch(function(x){if(!x||x.name!=="AbortError")fb()});else fb()});
 
 function setup(){var p=document.createElement("div");p.className="msg";
   p.innerHTML="<b>Dernière étape :</b> dans ta feuille Google Sheets, va dans <i>Fichier, Partager, Publier sur le Web</i>, choisis l’onglet « Liste de recettes » et le format « Valeurs séparées par des virgules (.csv) », puis clique sur Publier. Colle le lien obtenu dans <code>CSV_URL</code> au début du script de ce fichier.";
@@ -1081,7 +1070,7 @@ function goComment(ev){ev.preventDefault();var f=$("commentaire");if(!f)return;i
   f.scrollIntoView({behavior:calm?"auto":"smooth",block:"center"});
   if(window.matchMedia&&matchMedia("(min-width:700px)").matches)setTimeout(function(){var i=f.querySelector("input");if(i)i.focus({preventScroll:true})},500)}
 function setupFab(t){var pos=null,drag=false,id=null,sx=0,sy=0,ox=0,oy=0;
-  function place(x,y){var w=t.offsetWidth,h=t.offsetHeight;x=Math.min(Math.max(4,x),innerWidth-w-4);y=Math.min(Math.max(4,y),innerHeight-h-4-$("sharebar").offsetHeight);t.style.left=x+"px";t.style.top=y+"px";t.style.right="auto";t.style.bottom="auto"}
+  function place(x,y){var w=t.offsetWidth,h=t.offsetHeight;x=Math.min(Math.max(4,x),innerWidth-w-4);y=Math.min(Math.max(4,y),innerHeight-h-4);t.style.left=x+"px";t.style.top=y+"px";t.style.right="auto";t.style.bottom="auto"}
   try{pos=JSON.parse(localStorage.getItem("recettes-fab"))}catch(e){}
   if(pos&&pos.length===2)place(pos[0],pos[1]);
   t.addEventListener("pointerdown",function(e){id=e.pointerId;try{t.setPointerCapture(id)}catch(x){}var r=t.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;drag=false});
