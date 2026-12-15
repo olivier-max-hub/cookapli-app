@@ -163,7 +163,10 @@ const ING = {
   asperge:       { n: 'Asperges',           e: '🌱', g: 'legume',   k: ['asperge'], t: ['en:asparagus'], u: 'g', pu: 20, r: 'fl', kc: 25 },
   artichaut:     { n: 'Artichaut',          e: '🌿', g: 'legume',   k: ['artichaut'], t: ['en:artichokes'], u: 'p', pu: 300, r: 'fl', kc: 45 },
   endive:        { n: 'Endives',            e: '🥬', g: 'legume',   k: ['endive', 'chicon'], t: ['en:endives', 'en:chicories'], u: 'g', pu: 120, r: 'fl', kc: 17 },
-  navet:         { n: 'Navet / panais',     e: '🥕', g: 'legume',   k: ['navet', 'panais', 'topinambour', 'rutabaga'], t: ['en:turnips', 'en:parsnips'], u: 'g', pu: 150, r: 'fl', kc: 25 },
+  /* 15/12/2026 : navet, panais et topinambour séparés (un panais en réserve cochait les topinambours d'une recette) */
+  navet:         { n: 'Navet',              e: '🥕', g: 'legume',   k: ['navet', 'rutabaga'], t: ['en:turnips'], u: 'g', pu: 150, r: 'fl', kc: 25 },
+  panais:        { n: 'Panais',             e: '🥕', g: 'legume',   k: ['panais'], t: ['en:parsnips'], u: 'g', pu: 150, r: 'fl', kc: 65 },
+  topinambour:   { n: 'Topinambour',        e: '🥔', g: 'legume',   k: ['topinambour'], t: ['en:jerusalem-artichokes'], u: 'g', pu: 80, r: 'fl', kc: 75 },
   herbes:        { n: 'Herbes fraîches',    e: '🌿', g: 'legume',   k: ['basilic', 'persil', 'coriandre', 'ciboulette', 'menthe', 'aneth', 'estragon', 'thym', 'romarin', 'sauge', 'cerfeuil', 'cebette', 'cive', 'oignon vert', 'oignons verts', 'herbes aromatiques', 'fines herbes', 'herbes fraiches'], t: ['en:herbs', 'en:fresh-herbs'], u: 'g', pu: 30, r: 'fl', kc: 40 },
   gingembre:     { n: 'Gingembre',          e: '🫚', g: 'legume',   k: ['gingembre'], t: ['en:gingers'], u: 'g', r: 'fl', kc: 80 },
   piment:        { n: 'Piment frais',       e: '🌶️', g: 'legume',   k: ['piment'], t: ['en:chili-peppers'], u: 'g', pu: 10, r: 'fl', kc: 40 },

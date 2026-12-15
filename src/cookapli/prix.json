@@ -675,6 +675,18 @@
    "n": 0,
    "ref": 2.5
   },
+  "panais": {
+   "e": 3.5,
+   "src": "ref",
+   "n": 0,
+   "ref": 3.5
+  },
+  "topinambour": {
+   "e": 4.5,
+   "src": "ref",
+   "n": 0,
+   "ref": 4.5
+  },
   "herbes": {
    "e": 25,
    "src": "ref",
