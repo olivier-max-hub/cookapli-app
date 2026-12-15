@@ -113,8 +113,7 @@ footer a{font-weight:800}
   <div class="wrap">
     <div class="l1">
       <div><b class="logo">Cookapli</b><small id="sousTitre">Bonjour</small></div>
-      <span style="display:flex;gap:8px"><button type="button" class="moi" id="partager" aria-label="Partager Cookapli"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button>
-      <a class="moi" href="perso.html" aria-label="Mes outils et mon profil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></a></span>
+      <span style="display:flex;gap:8px"><a class="moi" href="perso.html" aria-label="Mes outils et mon profil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></a></span>
     </div>
     <form class="jai" id="jai" role="search" autocomplete="off">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f6b78" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -315,9 +314,6 @@ dessinerSoir();dessinerPoss();dessinerSaison();dessinerRacc();
 /* Livre relu en arrière-plan (au plus toutes les 6 h) ; s'il a changé, les recettes de l'accueil sont redessinées */
 if(HAS){addEventListener("cookapli-livre",function(){LIVRE=CookLivre.recettes();dessinerSoir();dessinerPoss();dessinerSaison()});CookLivre.charger().catch(function(){})}
 
-/* ---------- partager Cookapli (menu de partage du téléphone, sinon copie du lien) ---------- */
-$("partager").addEventListener("click",function(){var d={title:"Cookapli",text:"De vraies recettes, avec ce que tu as.",url:"https://olivier-max-hub.github.io/cookapli/"};
-  if(navigator.share)navigator.share(d).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(d.url).then(function(){toast("Lien de Cookapli copié")}).catch(function(){});});
 
 /* ---------- coucou du chef, à la première ouverture de la journée (quelques secondes, sans bloquer l'écran) ---------- */
 (function(){var k="cookapli.coucou",j=now.toDateString();if(lg(k,"")===j)return;ls(k,j);
