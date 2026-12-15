@@ -570,7 +570,11 @@ function renderList(){var box=$("list");box.textContent="";setStatus(null);
   var srch=function(t){return slug(String(t||"").replace(/œ/g,"oe").replace(/Œ/g,"Oe").replace(/æ/g,"ae").replace(/Æ/g,"Ae")).replace(/-/g," ")};
   var q=srch(query);
   if(!(isMobile()&&cat==="Tout"&&!query.trim()&&!pick))noteFiltres(box);
-  var items=recipes.filter(function(r){return(cat==="Tout"||r.cat===cat)&&okL(r)&&(!q||srch(r.name+" "+r.type+" "+r.region).indexOf(q)>=0)&&(!sel||pick||selOk(r,srch))});
+  /* 15/12/2026 : la recherche trouve aussi les recettes par leurs ingrédients (ex. « topinambour ») : titres d'abord, puis ingrédients */
+  var ingTxt=ingRech;
+  var parNom=function(r){return srch(r.name+" "+r.type+" "+r.region).indexOf(q)>=0};
+  var items=recipes.filter(function(r){return(cat==="Tout"||r.cat===cat)&&okL(r)&&(!q||parNom(r)||ingTxt(r).indexOf(q)>=0)&&(!sel||pick||selOk(r,srch))});
+  if(q){var nomOk=items.filter(parNom);items=nomOk.concat(items.filter(function(r){return!parNom(r)}))}
   if(sel&&!pick)setStatus(items.length);
   if(!items.length){var p=document.createElement("p");p.className="msg";p.textContent=isGaspi(cat)&&!query.trim()?"Cette rubrique accueillera bientôt des recettes et des idées anti-gaspi":"Aucune recette ne correspond.";box.appendChild(p);return}
   /* choix pour le menu Équilibre alimentaire : de la moins calorique à la plus calorique, recettes sans calories à la fin */
@@ -597,6 +601,8 @@ function renderList(){var box=$("list");box.textContent="";setStatus(null);
 
 var fiches={},viaList=false;
 /* 02/12 : calendrier des saisons (#avec-poireau) : synonymes et expressions à ne pas confondre */
+/* 15/12/2026 : texte des ingrédients d'une recette du Livre, pour la recherche (mémorisé tant que la fiche ne change pas) */
+var ING_RECH={};function ingRech(r){var f=fiches[r.slug];if(!f||!f.ing)return"";var c=ING_RECH[r.slug];if(!c||c.f!==f)c=ING_RECH[r.slug]={f:f,t:slug(f.ing.map(function(i){return i&&i.t}).join(" ").replace(/œ/g,"oe").replace(/Œ/g,"Oe").replace(/æ/g,"ae").replace(/Æ/g,"Ae")).replace(/-/g," ")};return c.t}
 var ING_ALIAS={"laitue":["laitue","salade","sucrine","romaine"],"courge":["courge","butternut","potiron","potimarron","citrouille"],"chou romanesco":["romanesco"],"celeri branche":["celeri branche","branche de celeri"],"celeri rave":["celeri rave"],"frisee":["frisee","chicoree"],"brugnon":["brugnon","nectarine"],"nectarine":["nectarine","brugnon"],"mandarine":["mandarine","clementine"],"physalis":["physalis"],"kaki":["kaki"]};
 var ING_EXCL={"chou":/chou(x)? (fleur|de bruxelles|romanesco)/g,"pomme":/pommes? de terre/g,"mure":/\b(?!de |des |g |kg |aux |et |les |la |grammes )[a-z]+ (fraiches? )?(bien |tres )?(mur|mure|murs|mures)(?= |$)|mures? mais/g,"orange":/(lentilles?|patates?) (corail|douces?)/g,
   /* 05/12 : faux amis du calendrier des saisons */
@@ -927,7 +933,7 @@ function renderChrono(box){
   var q=slug(query).replace(/-/g," "),ok=function(t){return!q||slug(t).replace(/-/g," ").indexOf(q)>=0};
   noteFiltres(box);
   var items=(rapides||[]).filter(function(r){return okRap(r)&&ok(r.n+" "+r.cat)}).map(function(r){return{f:r,min:r.min,n:r.n}})
-    .concat(recipes.filter(function(r){return livreChrono(r)&&okL(r)&&ok(r.name+" "+r.cat+" "+r.type)}).map(function(r){return{l:r,min:livreMin(r),n:r.name}}))
+    .concat(recipes.filter(function(r){return livreChrono(r)&&okL(r)&&(ok(r.name+" "+r.cat+" "+r.type)||(q&&ingRech(r).indexOf(q)>=0))}).map(function(r){return{l:r,min:livreMin(r),n:r.name}}))
     .sort(function(a,b){return a.min-b.min||a.n.localeCompare(b.n,"fr")});
   if(PETIT_BUDGET){var ppR=function(it){if(it.l)return ppLivre(it.l);var bf=it.f.ing&&typeof ING!=="undefined"&&typeof CookBudget!=="undefined"&&CookBudget.pret()?CookBudget.recetteFriscan(it.f,ING):null;return bf&&bf.pp?bf.pp:Infinity};
     items.forEach(function(it){it.pp=ppR(it)});items.sort(function(a,b){return a.pp-b.pp||a.min-b.min})}

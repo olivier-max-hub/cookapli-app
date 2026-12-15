@@ -985,7 +985,7 @@ let onlyMine = false;
 function renderRecipes() {
   const q = norm($('#q').value).trim();
   let list = [];
-  list = list.concat(mine.list.filter(okM).map(m => ({ cat: m.cat, a: analyseMine(m), min: m.min || 45, pp: PETIT_BUDGET ? ppM(m) : 0, txt: m.n + ' ' + m.cat + ' ' + m.ings.map(i => ING[i].n).join(' '), html: a => `<div class="cwrap">${carteLivre(m, tags(a, true) + (a.unk ? `<small class="unk">${a.unk} ingrédient${a.unk > 1 ? 's' : ''} non reconnu${a.unk > 1 ? 's' : ''} : vérifie la fiche</small>` : ''))}${missBtn(a, 'm:' + m.slug)}</div>`, mine: 1 })));
+  list = list.concat(mine.list.filter(okM).map(m => ({ cat: m.cat, a: analyseMine(m), min: m.min || 45, pp: PETIT_BUDGET ? ppM(m) : 0, txt: m.n + ' ' + m.cat + ' ' + m.ings.map(i => ING[i].n).join(' ') + ' ' + (m.f && m.f.ing ? m.f.ing.map(x => x.t).join(' ') : ''), html: a => `<div class="cwrap">${carteLivre(m, tags(a, true) + (a.unk ? `<small class="unk">${a.unk} ingrédient${a.unk > 1 ? 's' : ''} non reconnu${a.unk > 1 ? 's' : ''} : vérifie la fiche</small>` : ''))}${missBtn(a, 'm:' + m.slug)}</div>`, mine: 1 })));
   if (q) list = list.filter(x => norm(x.txt).includes(q));
   const gap = x => x.a.missing.length + x.a.unk;
   if (filter === 'ok') list = list.filter(x => gap(x) === 0 && x.a.used > 0);
