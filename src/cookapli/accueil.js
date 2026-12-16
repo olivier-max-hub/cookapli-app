@@ -7,7 +7,7 @@
 (function () {
   var BLOCS = [
     { id: 'reserves', href: '../friscan/#frigo', n: 'Mes réserves', sel: '#t-have', depuis: 1 },
-    { id: 'quecuisiner', href: '../recettes/', n: 'Des recettes pour toi', sel: '#t-cook', depuis: 1 },
+    { id: 'quecuisiner', href: '../recettes/#possibles', n: 'Des recettes pour toi', sel: '#t-cook', depuis: 1 },
     { id: 'planif', href: 'planning.html', n: 'Planificateur semaine', sel: '#t-planif', depuis: 92 },
     { id: 'chrono', href: '../friscan/#chrono', n: '30 min chrono', sel: '#t-chrono', depuis: 1 },
     { id: 'antigaspi', href: 'anti-gaspi.html', n: 'Anti-gaspi', sel: '#t-gaspi', depuis: 1 },
