@@ -184,7 +184,7 @@
   /* 30/11 : pour ces ingrédients, on garde le nom dit (« tomates pelées », « coulis »…) ; ils comptent quand même comme l'ingrédient pour les recettes */
   /* 05/12/2026 : on garde le nom dit pour les produits qui ont plusieurs sortes (crème fraîche / liquide, lait entier / demi-écrémé, lait d'amande…) */
   /* 07/12/2026 : olives (vertes, noires…) et cornichons gardent aussi le nom dit, comme à la main */
-  const GARDE_NOM = { sauce_tomate: 1, creme: 1, lait: 1, lait_vegetal: 1, lait_coco: 1, yaourt: 1, fromage: 1, fromage_rape: 1, fromage_frais: 1, olives: 1, cornichons: 1 };
+  const GARDE_NOM = { sauce_tomate: 1, creme: 1, creme_liquide: 1, creme_liquide_legere: 1, creme_epaisse: 1, creme_epaisse_legere: 1, lait: 1, lait_vegetal: 1, lait_coco: 1, yaourt: 1, fromage: 1, fromage_rape: 1, fromage_frais: 1, olives: 1, cornichons: 1 };
   /* 07/12/2026 : comme à la main, un nom dit avec une précision (« sardines à la tomate », « thon au naturel ») est gardé ;
      seul le nom tout court (« sardines », « des œufs ») prend le nom de la liste */
   /* comparé au nom de la liste seulement : les mots-clés désignent souvent une sorte (« huile d'olive », « pépins de raisin ») */
