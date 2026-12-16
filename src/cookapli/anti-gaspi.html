@@ -142,9 +142,10 @@ const PHOTOS = {
  "croquettes-galettes": "1z0KWbRzZsD9emjFbiEM-D7tk2Ex2twcB",
  "aquafaba": "1Y3Qh3M65hpFxcDl5ChiFErhBujgMSBKt",
  "blanc-oeuf": "1jhOgWNkDvwmZbRUAILGYiSvz78rn4ZDZ",
+ "jaune-oeuf": "anti-gaspi-photos/jaune-oeuf.webp",  /* 16/12/2026 : photo dans le dépôt (aussi hors ligne) */
  "queues-fraises": "1yHTFaLH-73gX0jaTKgqdtxwXFDrJV7cw"
 };
-const photoSrc = id => PHOTOS[id] ? "https://lh3.googleusercontent.com/d/"+PHOTOS[id]+"=w1200" : "";
+const photoSrc = id => !PHOTOS[id] ? "" : /\.(webp|jpe?g|png)$/i.test(PHOTOS[id]) ? PHOTOS[id] : "https://lh3.googleusercontent.com/d/"+PHOTOS[id]+"=w1200";
 const FICHES = [
  {"id": "brocoli", "emoji": "🥦", "cat": "Épluchures", "titre": "Ne jette plus les pieds de brocoli", "intro": "Le pied du brocoli est aussi bon que les fleurettes. Il suffit de retirer la peau fibreuse.", "etapes": ["Coupe la base sèche du pied.", "Épluche la partie extérieure, un peu dure, avec un économe.", "Coupe le cœur tendre en rondelles ou en bâtonnets.", "Cuisine-le en soupe, en poêlée ou en gratin, avec les fleurettes."], "ingr": ["brocoli", "pied de brocoli", "tige"], "liens": [{"r": "avec-brocoli", "n": "Brocoli"}]},
  {"id": "inventaire", "emoji": "🗄️", "cat": "Organisation", "titre": "Fais l'inventaire de tes placards", "intro": "Avant les courses, un coup d'œil dans les placards évite les achats en double. Tu as peut-être déjà de quoi faire plusieurs repas.", "etapes": ["Regarde les pâtes, le riz, la semoule, les lentilles et les conserves.", "Note les produits dans tes réserves.", "Regarde les recettes possibles avec ce que tu as.", "Ajoute seulement le manquant à ta liste de courses."], "ingr": ["pâtes", "riz", "semoule", "lentilles", "conserves", "pois chiches"], "liens": ["reserves"]},
