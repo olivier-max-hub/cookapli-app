@@ -376,7 +376,7 @@ header{border-radius:0 0 24px 24px}
 <footer id="legal" hidden></footer>
 <a class="chef chef-f" id="toqueF" href="#commentaire" draggable="false" hidden><svg viewBox='0 0 100 100' aria-hidden='true' focusable='false'><g stroke='#0f6b78' stroke-width='3' stroke-linejoin='round'><circle cx='30' cy='27' r='16' fill='#fff'/><circle cx='50' cy='19' r='19' fill='#fff'/><circle cx='70' cy='27' r='16' fill='#fff'/><circle cx='50' cy='66' r='28' fill='#fbd9b5'/><rect x='25' y='36' width='50' height='14' rx='5' fill='#d9f0f3'/></g><circle cx='40' cy='65' r='3.2' fill='#1f2a24'/><circle cx='60' cy='65' r='3.2' fill='#1f2a24'/><circle cx='33' cy='73' r='4' fill='#f6a6a0' opacity='.75'/><circle cx='67' cy='73' r='4' fill='#f6a6a0' opacity='.75'/><path d='M38 75Q50 89 62 75' fill='none' stroke='#1f2a24' stroke-width='3' stroke-linecap='round'/></svg><span>Commentaire</span></a>
 <div id="toast" role="status"></div>
-<script src="../cookapli/budget.js?v=4"></script>
+<script src="../cookapli/budget.js?v=5"></script>
 <script src="calories.js?v=13"></script>
 <script src="../cookapli/filtres.js?v=3"></script>
 <script src="../cookapli/batch.js?v=1"></script>
@@ -681,7 +681,7 @@ var ckIngP=null;
 function ckLoadING(cb){if(typeof ING!=="undefined")return cb();
   /* référentiel d'ingrédients puis calcul des quantités en réserve (communs avec Friscan) */
   var ckSrc=function(u){return new Promise(function(ok,ko){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})};
-  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=33").then(function(){return ckSrc("../friscan/qte.js?v=2").catch(function(){})});
+  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=34").then(function(){return ckSrc("../friscan/qte.js?v=2").catch(function(){})});
   ckIngP.then(cb,function(){cb()})}
 function ckNorm(t){return " "+String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe").replace(/[^a-z0-9]+/g," ").trim()+" "}
 var ckP=null,ckM={};function ckGuess(t){if(typeof ING==="undefined")return null;if(typeof devineIng==="function")return devineIng(t);var txt=ckNorm(t);if(Object.prototype.hasOwnProperty.call(ckM,txt))return ckM[txt];
