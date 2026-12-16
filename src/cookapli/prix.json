@@ -1235,6 +1235,126 @@
    "src": "ref",
    "n": 0,
    "ref": 6
+  },
+  "foie_volaille": {
+   "e": 6,
+   "src": "ref",
+   "n": 0,
+   "ref": 6
+  },
+  "foie_canard": {
+   "e": 12,
+   "src": "ref",
+   "n": 0,
+   "ref": 12
+  },
+  "gesiers_volaille": {
+   "e": 7,
+   "src": "ref",
+   "n": 0,
+   "ref": 7
+  },
+  "gesiers_canard": {
+   "e": 20,
+   "src": "ref",
+   "n": 0,
+   "ref": 20
+  },
+  "coeurs_volaille": {
+   "e": 9,
+   "src": "ref",
+   "n": 0,
+   "ref": 9
+  },
+  "coeurs_canard": {
+   "e": 14,
+   "src": "ref",
+   "n": 0,
+   "ref": 14
+  },
+  "abats_volaille": {
+   "e": 6,
+   "src": "ref",
+   "n": 0,
+   "ref": 6
+  },
+  "magret_fume": {
+   "e": 60,
+   "src": "ref",
+   "n": 0,
+   "ref": 60
+  },
+  "magret": {
+   "e": 25,
+   "src": "ref",
+   "n": 0,
+   "ref": 25
+  },
+  "confit_canard": {
+   "e": 18,
+   "src": "ref",
+   "n": 0,
+   "ref": 18
+  },
+  "aiguillettes_canard": {
+   "e": 22,
+   "src": "ref",
+   "n": 0,
+   "ref": 22
+  },
+  "cuisse_canard": {
+   "e": 12,
+   "src": "ref",
+   "n": 0,
+   "ref": 12
+  },
+  "graisse_canard": {
+   "e": 12,
+   "src": "ref",
+   "n": 0,
+   "ref": 12
+  },
+  "graisse_oie": {
+   "e": 18,
+   "src": "ref",
+   "n": 0,
+   "ref": 18
+  },
+  "confit_oie": {
+   "e": 30,
+   "src": "ref",
+   "n": 0,
+   "ref": 30
+  },
+  "oie": {
+   "e": 15,
+   "src": "ref",
+   "n": 0,
+   "ref": 15
+  },
+  "pintade": {
+   "e": 11,
+   "src": "ref",
+   "n": 0,
+   "ref": 11
+  },
+  "caille": {
+   "e": 18,
+   "src": "ref",
+   "n": 0,
+   "ref": 18
+  },
+  "chapon": {
+   "e": 16,
+   "src": "ref",
+   "n": 0,
+   "ref": 16
+  },
+  "coquelet": {
+   "e": 10,
+   "src": "ref",
+   "n": 0,
+   "ref": 10
   }
  }
 }
