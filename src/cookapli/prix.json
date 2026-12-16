@@ -1235,6 +1235,90 @@
    "src": "ref",
    "n": 0,
    "ref": 6
+  },
+  "chevre_frais": {
+   "e": 20,
+   "src": "ref",
+   "n": 0,
+   "ref": 20
+  },
+  "brebis_frais": {
+   "e": 22,
+   "src": "ref",
+   "n": 0,
+   "ref": 22
+  },
+  "creme_liquide": {
+   "e": 5.9,
+   "src": "ref",
+   "n": 0,
+   "ref": 5.9
+  },
+  "creme_liquide_legere": {
+   "e": 5,
+   "src": "ref",
+   "n": 0,
+   "ref": 5
+  },
+  "creme_epaisse": {
+   "e": 6.5,
+   "src": "ref",
+   "n": 0,
+   "ref": 6.5
+  },
+  "creme_epaisse_legere": {
+   "e": 6,
+   "src": "ref",
+   "n": 0,
+   "ref": 6
+  },
+  "sucre_glace": {
+   "e": 3.5,
+   "src": "ref",
+   "n": 0,
+   "ref": 3.5
+  },
+  "cassonade": {
+   "e": 4,
+   "src": "ref",
+   "n": 0,
+   "ref": 4
+  },
+  "vergeoise": {
+   "e": 5,
+   "src": "ref",
+   "n": 0,
+   "ref": 5
+  },
+  "sucre_vanille": {
+   "e": 12,
+   "src": "ref",
+   "n": 0,
+   "ref": 12
+  },
+  "sucre_perle": {
+   "e": 8,
+   "src": "ref",
+   "n": 0,
+   "ref": 8
+  },
+  "sucre_gelifiant": {
+   "e": 3.5,
+   "src": "ref",
+   "n": 0,
+   "ref": 3.5
+  },
+  "edulcorant": {
+   "e": 40,
+   "src": "ref",
+   "n": 0,
+   "ref": 40
+  },
+  "coulis_fruits": {
+   "e": 12,
+   "src": "ref",
+   "n": 0,
+   "ref": 12
   }
  }
 }

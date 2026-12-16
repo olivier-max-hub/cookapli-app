@@ -1880,6 +1880,47 @@
 "cuisson": "four",
 "saison": "ete",
 "prot": "Vegan"
+},
+{
+"n": "Hamburger de crudités, pois chiches et fromage frais",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "cru",
+"saison": "tout",
+"prot": "Végétarien"
+},
+{
+"n": "Verrines fruits rouges et fromage frais",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"fin": "Parsemer les miettes de biscuits au moment de servir."
+},
+{
+"n": "Pavlova de Noël",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver",
+"fin": "Monter la chantilly et garnir la meringue le jour même."
+},
+{
+"n": "Sapin de Noël en pâte feuilletée au chèvre et au miel",
+"src": "livre",
+"type": "entree",
+"tenue": "possible",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Végétarien",
+"fin": "Réchauffer 5 min au four."
 }
 ]
 }
