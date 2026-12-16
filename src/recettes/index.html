@@ -380,7 +380,7 @@ header{border-radius:0 0 24px 24px}
 <script src="calories.js?v=13"></script>
 <script src="../cookapli/filtres.js?v=3"></script>
 <script src="../cookapli/batch.js?v=1"></script>
-<script src="../cookapli/restes.js?v=1"></script> <!-- 15/12/2026 : lien Anti-gaspi pour les restes (jaunes/blancs) -->
+<script src="../cookapli/restes.js?v=2"></script> <!-- 15/12/2026 : lien Anti-gaspi pour les restes (jaunes/blancs) -->
 <script src="../cookapli/saison.js?v=2"></script>
 <script src="chef-texte.js?v=2"></script>
 <script>
@@ -833,7 +833,7 @@ function showRecipe(r,silent){
     /* 13/12/2026 : retour depuis la pastille du minuteur → le chef reprend à l'étape du minuteur */
     if((f.steps||[]).length&&window.CookMinuteur){var rp=CookMinuteur.reprise(r.slug);if(rp!=null)setTimeout(function(){if(current===r)chefOuvrir(r,f,rp)},250)}
     var st=el("div","rsteps"),k=0;
-    (f.steps||[]).forEach(function(x){var t=net(x.t,r.name);if(!t)return;if(x.l){st.appendChild(el("p","rlabel",t))}else{k++;var d=el("div","rstep");d.appendChild(el("span","rnum",String(k)));d.appendChild(el("p",null,t));st.appendChild(d)}});
+    (f.steps||[]).forEach(function(x){var t=net(x.t,r.name);if(!t)return;if(window.CookRestes&&CookRestes.manuel&&CookRestes.manuel(t))return;if(x.l){st.appendChild(el("p","rlabel",t))}else{k++;var d=el("div","rstep");d.appendChild(el("span","rnum",String(k)));d.appendChild(el("p",null,t));st.appendChild(d)}});
     var skipO=false;
     (f.notes||[]).forEach(function(x){if(typeof x==="string")x={t:x};
       var n=String(x.t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
