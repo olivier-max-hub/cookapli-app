@@ -37,6 +37,14 @@
     var tout = ing + ' \n ' + norm2(steps.join(' \n '));
     NEUTRE.forEach(function (re) { tout = tout.replace(re, ' '); });
     var l = RESTES.filter(function (r) { return r.si.test(ing) && !r.sauf.test(tout); });
+    /* 17/12/2026 : blancs ET jaunes comptés dans les ingrédients (ex. « 3 oeufs (3 blancs + 2 jaunes) » + « 5 blancs d'oeufs ») :
+       s'il y a plus de blancs que de jaunes, il reste des jaunes (et inversement) — Gâteau nuage au chocolat */
+    var nb = 0, nj = 0;
+    ing.replace(/\b(\d+)\s+(blancs?|jaunes?)\b(?!\s+(?:de|d')\s?(?:poulet|poireaux?|dinde|volaille))/g, function (_, n, p) { if (p[0] === 'b') nb += +n; else nj += +n; return _; });
+    if (nb && nj && nb !== nj) {
+      var r2 = nb > nj ? RESTES[1] : RESTES[0];
+      l = l.filter(function (r) { return r !== RESTES[0] && r !== RESTES[1]; }).concat([r2]);
+    }
     man.forEach(function (m) { if (l.every(function (r) { return r.fiche !== m.fiche; })) l.push(m); });
     return l;
   }
