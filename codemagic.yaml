@@ -22,6 +22,10 @@ workflows:
         script: node scripts/assembler.mjs
       - name: Projet iOS
         script: npx cap sync ios
+      - name: Démarrage direct sur l'accueil (sans page de redirection)
+        script: |
+          node -e "const f='ios/App/App/capacitor.config.json';const fs=require('fs');const c=JSON.parse(fs.readFileSync(f,'utf8'));c.server=Object.assign({},c.server,{appStartPath:'cookapli/index.html'});fs.writeFileSync(f,JSON.stringify(c,null,2));console.log(c.server)"
+          test -f ios/App/App/public/cookapli/index.html
       - name: Signature
         script: xcode-project use-profiles
       - name: Numéro de version (+1 à chaque compilation)
