@@ -104,11 +104,15 @@ for (const f of textes()) {
   if (t !== avant) ecrire(f, t);
 }
 
-// Page d'entrée : ouvre l'accueil Cookapli
+// Page d'entrée : ouvre l'accueil Cookapli. Sur iPhone, l'appli démarre directement sur cookapli/index.html
+// (server.appStartPath ajouté par codemagic.yaml) ; cette page ne sert que de secours, avec un bouton visible.
 ecrire(path.join(www, 'index.html'), `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="0;url=cookapli/index.html"><title>Cookapli</title>
-<style>html,body{margin:0;height:100%;background:#0f6b78}</style></head>
-<body><script>location.replace("cookapli/index.html")</script></body></html>
+<title>Cookapli</title>
+<style>html,body{margin:0;height:100%;background:#0f6b78;color:#fff;font:700 1.1rem system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+a{color:#0f6b78;background:#fff;padding:14px 26px;border-radius:26px;text-decoration:none}</style></head>
+<body><p>Cookapli</p><a href="cookapli/index.html">Ouvrir Cookapli</a>
+<script>setTimeout(function(){location.href="cookapli/index.html"},50)</script></body></html>
 `);
 
 const tous = [...fichiers(www)];
