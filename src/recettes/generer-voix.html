@@ -186,7 +186,9 @@ var PRON = [[/\btirami ?sus?\b/gi, "tiramisou"],
   [/(?:⅔|\b2\/3) ?/g, "deux tiers "],
   [/(?:⅓|\b1\/3) ?/g, "un tiers "],
   [/\b4\/5 ?ème/g, "quatre cinquièmes"],
-  [/T° ?(\d)\/(\d)/g, "thermostat $1 à $2"]], PRON_V = "5";
+  [/T° ?(\d)\/(\d)/g, "thermostat $1 à $2"],
+  /* « Bretzels » : le S final était prononcé (19/12/2026) */
+  [/\b([Bb])retzels\b/g, "$1retzel"]], PRON_V = "5";
 function prononce(t) { PRON.forEach(function (p) { t = t.replace(p[0], p[1]); }); return t; }
 function aCorriger(t) { return PRON.some(function (p) { p[0].lastIndex = 0; return p[0].test(t); }); }
 /* ---------- Appel Google Cloud Text-to-Speech ---------- */
