@@ -169,7 +169,26 @@ var PRON = [[/\btirami ?sus?\b/gi, "tiramisou"],
   /* 3 : majuscules sans accent des fiches (Echalote, Epices, Emincer, Egoutter) lues « ékalote », « épicès », « en mince » (10/12/2026) */
   [/\bE(chalot|pic|minc|gout)/g, "É$1"],
   /* 4 : « 20 gr » (abréviation non standard des recettes envoyées) lu « gr » → « grammes » (13/12/2026) */
-  [/(\d) ?grs?\b/gi, "$1 grammes"]], PRON_V = "4";
+  [/(\d) ?grs?\b/gi, "$1 grammes"],
+  /* 5 : fractions et décimales lues de travers (« 1,5 L » lu « 1… 5 litres », « ½ cuillère » lu « un demi cuillère ») (19/12/2026) */
+  [/(\d+),5 ?(?:L|l|[Ll]itres?)\b/g, function (m, n) { return n === "1" ? "un litre et demi" : n + " litres et demi"; }],
+  [/\bde (?=½|1\/2\b)/g, "d'"],
+  [/(\d+) ?½ ?(bananes)/g, "$1 $2 et demie"],
+  [/(\d) ?½/g, "$1 et demi"],
+  [/(?:½|\b1\/2) ?(?:L|l|[Ll]itres?)\b/g, "un demi-litre"],
+  [/(?:½|\b1\/2) ?cm\b/g, "un demi-centimètre"],
+  [/(?:½|\b1\/2) ?(cuillère|botte|orange|grenade|boule|banane|tasse|gousse|courgette|aubergine|tomate|pomme|mangue|échalote|carotte|betterave|tranche|baguette|plaque|papaye|laitue|salade)s?\b/gi, "une demi-$1"],
+  [/(?:½|\b1\/2) ?(?=[A-Za-zÀ-ÿ])/g, "un demi-"],
+  [/(?:¼|\b1\/4) ?(?:de )?(?:L|l|[Ll]itres?)\b/g, "un quart de litre"],
+  [/(?:¼|\b1\/4) ?(?=cuillère)/g, "un quart de "],
+  [/(?:¼|\b1\/4) ?/g, "un quart "],
+  [/(?:¾|\b3\/4) ?/g, "trois quarts "],
+  [/(?:⅔|\b2\/3) ?/g, "deux tiers "],
+  [/(?:⅓|\b1\/3) ?/g, "un tiers "],
+  [/\b4\/5 ?ème/g, "quatre cinquièmes"],
+  [/T° ?(\d)\/(\d)/g, "thermostat $1 à $2"],
+  /* « Bretzels » : le S final était prononcé (19/12/2026) */
+  [/\b([Bb])retzels\b/g, "$1retzel"]], PRON_V = "5";
 function prononce(t) { PRON.forEach(function (p) { t = t.replace(p[0], p[1]); }); return t; }
 function aCorriger(t) { return PRON.some(function (p) { p[0].lastIndex = 0; return p[0].test(t); }); }
 /* ---------- Appel Google Cloud Text-to-Speech ---------- */
