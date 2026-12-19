@@ -1079,6 +1079,12 @@
    "n": 143,
    "ref": 8
   },
+  "bicarbonate": {
+   "e": 8,
+   "src": "ref",
+   "n": 0,
+   "ref": 8
+  },
   "levure": {
    "e": 10,
    "src": "ref",
