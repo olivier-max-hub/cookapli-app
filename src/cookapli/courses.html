@@ -70,12 +70,10 @@ main{padding-block:16px 40px}
 .add:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 /* 08/12/2026 : suggestions maison (le menu d'Android était noir et dans le désordre) */
 .addbox{position:relative}
-/* 19/12/2026 : produits préférés (choisis dans Mes réserves) */
-.favs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
-.favs>b{font-size:.95rem;margin-right:2px}
-.favs button{border:1px solid #f2d27a;background:#fff8e1;color:#000;border-radius:99px;padding:5px 12px;font:inherit;font-size:.92rem;cursor:pointer}
-.favs button[aria-disabled="true"]{opacity:.5;cursor:default}
-.favs a{font-size:.85rem;color:#0f6b78}
+/* 19/12/2026 : lien vers la page « Mes produits préférés » (liste à cocher dans Mes réserves) */
+.favs{display:flex;margin:4px 0 12px}
+.favs a{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;background:#fff8e1;border:1px solid #f2d27a;border-radius:16px;padding:10px 14px;color:#000;font-weight:800;text-decoration:none}
+.favs a small{font-weight:600;margin-left:auto;color:#0f6b78}
 .add .micv{flex:none;align-self:center;width:40px;height:40px;border-radius:50%;border:0;background:#f08a24;display:grid;place-items:center;cursor:pointer}
 .add .micv[hidden]{display:none}
 .sugg{position:absolute;left:8px;right:8px;top:calc(100% + 6px);z-index:20;margin:0;padding:6px;list-style:none;max-height:min(55vh,420px);overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.18);overscroll-behavior:contain}
@@ -336,17 +334,13 @@ function addEntry({ name, ing = null, qty = '', src = '', manual = false }) {
   return it;
 }
 
-/* 19/12/2026 : produits préférés (cookapli.favoris, gérés dans Mes réserves) : un geste pour les mettre dans la liste */
-const favs = () => { const l = store.get('cookapli.favoris', []); return Array.isArray(l) ? l : []; };
-const favLib = x => x.brand && !norm(x.name).includes(norm(x.brand)) ? `${x.name} ${x.brand}` : x.name;
-const favSur = x => list.some(c => !c.done && (norm(c.name) === norm(favLib(x)) || (x.ing && c.ing === x.ing)));
+/* 19/12/2026 : produits préférés (cookapli.favoris) : un lien vers leur page, où on les coche (lisible même avec 80 préférés) */
 function renderFavs() {
-  const l = favs(), box = $('#favs'); box.hidden = !l.length; if (!l.length) return;
-  box.innerHTML = '<b>⭐ Mes préférés</b>' + l.map((x, i) => { const on = favSur(x);
-    return `<button type="button" data-fav="${i}"${on ? ' aria-disabled="true"' : ''}>${on ? '✓' : '＋'} ${esc(favLib(x))}</button>`; }).join('') + '<a href="../friscan/#favCard">Gérer</a>';
+  let l; try { l = JSON.parse(localStorage.getItem('cookapli.favoris') || '[]'); } catch (e) { l = []; }
+  const n = Array.isArray(l) ? l.length : 0;
+  $('#favs').hidden = false;
+  $('#favs').innerHTML = `<a href="../friscan/?retour=courses#preferes">⭐ Mes produits préférés<small>${n ? `${n} · à cocher →` : 'à créer →'}</small></a>`;
 }
-$('#favs').addEventListener('click', e => { const b = e.target.closest('[data-fav]'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
-  const x = favs()[+b.dataset.fav]; if (!x) return; addEntry({ name: favLib(x), ing: x.ing || null, manual: true }); save(); renderList(); });
 function renderList() {
   renderFavs();
   const box = $('#groups');
