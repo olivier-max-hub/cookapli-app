@@ -245,6 +245,7 @@ a.mini{text-decoration:none;display:inline-block}
 .favrow .fpic{flex:0 0 44px;height:44px;border-radius:12px;background:var(--pale,#fff8e1);display:grid;place-items:center;font-size:1.5rem;overflow:hidden}
 .favrow .fpic img{width:100%;height:100%;object-fit:cover}
 .favrow .ft{flex:1;min-width:0}.favrow .ft b{display:block}.favrow .ft small{color:var(--deep);display:block}
+.favrow .fl{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
 .favrow .st{font-size:.8rem;font-weight:700;color:#2f7d4f}
 .favrow:has(input:checked){outline:2px solid var(--deep)}
 #v-fav{padding-bottom:90px}
@@ -909,7 +910,8 @@ function renderFav() {
         const r = favEnReserve(x), c = favEnCourses(x), d = x.ing && ING[x.ing];
         return `<label class="favrow" style="--pale:${pale(g)}"><input type="checkbox" data-fk="${esc(x.k)}"${favSel.has(x.k) ? ' checked' : ''}>
           <span class="fpic">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : d ? d.e : '🛒'}</span>
-          <span class="ft"><b>${esc(x.name)}</b><small>${esc([x.brand, x.qty != null ? qteTxt(x) : ''].filter(Boolean).join(' · '))}</small>${r || c ? `<span class="st">${[r ? '✓ en réserve' : '', c ? '✓ sur ta liste' : ''].filter(Boolean).join(' · ')}</span>` : ''}</span>
+          <span class="ft"><b>${esc(x.name)}</b><small>${esc([x.brand, x.qty != null ? qteTxt(x) : ''].filter(Boolean).join(' · '))}</small>${r || c ? `<span class="st">${[r ? '✓ en réserve' : '', c ? '✓ sur ta liste' : ''].filter(Boolean).join(' · ')}</span>` : ''}
+          ${x.code && !pesee(x.code) || x.brand ? `<span class="fl">${x.code && !pesee(x.code) ? `<a class="mini" href="${lienOFF(x.code)}" target="_blank" rel="noopener">🥫 Fiche</a>` : ''}${x.brand ? `<a class="mini" href="${esc(lienMarque(x.brand, x.name))}" target="_blank" rel="noopener">🌐 Site ${esc(x.brand)}</a>` : ''}</span>` : ''}</span>
           <button type="button" class="mini" data-favx="${esc(x.k)}" aria-label="Retirer ${esc(x.name)} de mes préférés">×</button></label>`; }).join('')).join('') +
       (q && !vis.length ? '<p class="note">Aucun préféré ne correspond.</p>' : '');
   }
