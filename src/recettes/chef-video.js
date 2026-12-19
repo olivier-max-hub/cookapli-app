@@ -296,6 +296,8 @@ function speakable(s) {
     .replace(/(\d+)\s?kg\b/g, "$1 kilo").replace(/(\d+)\s?g\b/g, "$1 grammes").replace(/(\d+)\s?cl\b/g, "$1 centilitres").replace(/(\d+)\s?ml\b/g, "$1 millilitres")
     .replace(/(\d+)\s?°\s?C?/g, "$1 degrés").replace(/(\d+)\s?min\b/g, "$1 minutes").replace(/(\d+)\s?mn\b/g, "$1 minutes").replace(/(\d+)\s?h\b/g, "$1 heure")
     .replace(/\bth\.?\s?(\d+)/gi, "thermostat $1")
+    /* 19/12/2026 — « 1 à 2 minutes » était lu « un à deux minutes » : le genre vient du mot après le second nombre */
+    .replace(/(^|[\s,:;(])1 ?(à|ou|et|-) ?(\d+) ([a-zà-ÿœ]+)/gi, function (a, av, lien, n, mot) { return av + (estFeminin(mot) ? "une " : "un ") + (lien === "-" ? "à" : lien) + " " + n + " " + mot; })
     .replace(/(^|[\s,:;(])1 ([a-zà-ÿœ]+)/gi, function (a, av, mot) { return av + (estFeminin(mot) ? "une " : "un ") + mot; });
 }
 /* 05/12/2026 — « 1 carotte » était lu « un carotte » : on écrit « un » ou « une » selon le genre du mot qui suit */

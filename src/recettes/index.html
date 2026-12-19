@@ -661,7 +661,7 @@ function chefOuvrir(r,f,debut){
   var R=chefRecette(r,f);
   function go(){window.ChefVideo.open(R,debut||0)}
   if(window.ChefVideo){go();return}
-  var s=document.createElement("script");s.src="chef-video.js?v=3";s.onload=go;
+  var s=document.createElement("script");s.src="chef-video.js?v=4";s.onload=go;
   s.onerror=function(){toast("La vidéo du chef n’est pas disponible pour le moment.")};
   document.head.appendChild(s)}
 function loadFiches(){
