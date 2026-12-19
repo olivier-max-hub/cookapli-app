@@ -152,7 +152,7 @@ const ING = {
   creme_liquide_legere: { n: 'Crème liquide légère', e: '🥛', g: 'frais', k: ['creme legere', 'creme liquide legere', 'creme liquide allegee', 'creme allegee', 'creme fraiche liquide legere', 'creme fraiche legere liquide', 'creme legere liquide', 'creme liquide 12', 'creme liquide 15', 'creme light'], t: ['en:light-creams'], u: 'ml', r: 'cre', kc: 150 },
   creme_epaisse: { n: 'Crème fraîche épaisse', e: '🥛', g: 'frais', k: ['creme fraiche', 'creme epaisse', 'creme fraiche epaisse', 'creme fraiche entiere', 'creme fraiche epaisse entiere', 'creme semi epaisse', 'creme fraiche semi epaisse', 'creme double', 'creme d isigny', 'creme fraiche d isigny', 'creme crue'], t: ['en:fresh-creams', 'en:thick-creams'], u: 'g', r: 'cre', kc: 300 },
   creme_epaisse_legere: { n: 'Crème fraîche épaisse légère', e: '🥛', g: 'frais', k: ['creme epaisse legere', 'creme fraiche epaisse legere', 'creme fraiche legere', 'creme fraiche allegee', 'creme epaisse allegee', 'creme fraiche epaisse allegee', 'creme semi epaisse legere', 'creme epaisse 15'], t: [], u: 'g', r: 'cre', kc: 160 },
-  yaourt:        { n: 'Yaourt',             e: '🥣', g: 'frais',    k: ['yaourt', 'yogourt', 'skyr', 'fromage blanc'], t: ['en:yogurts', 'en:fromage-blanc'], u: 'p', pu: 125, r: 'cre', kc: 60 },
+  yaourt:        { n: 'Yaourt',             e: '🥣', g: 'frais',    k: ['yaourt', 'yogourt', 'skyr', 'fromage blanc', 'yaourt grec', 'grec nature', 'brasse a la grecque', 'specialite laitiere', 'lait fermente', 'kefir', 'petit suisse', 'petits suisses', 'faisselle', 'activia', 'sojasun', 'fjord '], t: ['en:yogurts', 'en:fromage-blanc', 'en:greek-style-yogurts', 'en:skyrs', 'en:petits-suisses', 'en:faisselles', 'en:kefirs'],  /* 16/12/2026 : skyr, grec, fromage blanc, petit suisse, faisselle, kéfir = un seul « yaourt » : une recette qui demande du yaourt accepte chacun */ u: 'p', pu: 125, r: 'cre', kc: 60 },
   pate_tartiner: { n: 'Pâte à tartiner',    e: '🍫', g: 'sucre',    k: ['pate a tartiner', 'nutella', 'creme de marrons'], t: ['en:sweet-spreads', 'en:hazelnut-spreads'], u: 'g', r: 'epsu', kc: 540 },
   coulis_fruits: { n: 'Coulis de fruits',   e: '🍓', g: 'sucre',    k: ['coulis de fruits', 'coulis de fruits rouges', 'coulis de framboise', 'coulis de framboises', 'coulis de fraise', 'coulis de fraises', 'coulis de mangue', 'coulis de cassis', 'coulis de myrtille', 'coulis de myrtilles'], t: ['en:fruit-coulis'], u: 'g', r: 'epsu', kc: 120 },  /* 16/12/2026 */
   confiture:     { n: 'Confiture',          e: '🍓', g: 'sucre',    k: ['confiture', 'gelee de', 'marmelade'], t: ['en:jams', 'en:marmalades'], u: 'g', r: 'epsu', kc: 250 },
@@ -261,7 +261,9 @@ const ING = {
   /* ancien ingrédient regroupé, gardé pour les réserves déjà enregistrées : plus proposé ni reconnu */
   sel_poivre:    { n: 'Sel et poivre',      e: '🧂', g: 'epicerie', k: [], t: [], old: 1, u: 'g', r: 'epis', kc: 0 },
   huile:         { n: 'Huile',              e: '🫒', g: 'epicerie', k: ['huile', 'huile d olive', 'pepins de raisin', 'huile de pepins'], t: ['en:olive-oils', 'en:vegetable-oils'], p: 1, u: 'ml', r: 'epis', kc: 900, d: 0.92 },
-  oignon:        { n: 'Oignon',             e: '🧅', g: 'legume',   k: ['oignon', 'echalote'], t: ['en:onions'], p: 1, u: 'g', pu: 100, r: 'fl', kc: 40 },
+  oignon:        { n: 'Oignon',             e: '🧅', g: 'legume',   k: ['oignon'], t: ['en:onions'], p: 1, u: 'g', pu: 100, r: 'fl', kc: 40 },
+  /* 19/12/2026 (demande utilisateur) : l'échalote n'est pas un oignon, produit séparé (pas d'équivalence) */
+  echalote:      { n: 'Échalote',           e: '🧅', g: 'legume',   k: ['echalote', 'echalion'], t: ['en:shallots'], p: 1, u: 'g', pu: 25, r: 'fl', kc: 72 },
   ail:           { n: 'Ail',                e: '🧄', g: 'legume',   k: ['ail '], t: ['en:garlic'], p: 1, u: 'p', pu: 5, r: 'fl', kc: 130 },
   farine:        { n: 'Farine',             e: '🌾', g: 'epicerie', k: ['farine'], t: ['en:flours', 'en:wheat-flours'], p: 1, u: 'g', r: 'epsu', kc: 350 },
   /* 16/12/2026 : les sortes de sucre ne se confondent plus (le sucre semoule ne coche pas le sucre glace). « Sucre » = sucre blanc en poudre. */
@@ -288,6 +290,7 @@ const ING = {
   bouillon:      { n: 'Bouillon',           e: '🍲', g: 'epicerie', k: ['bouillon', 'fond de volaille', 'fond de veau', 'fond brun'], t: ['en:broths', 'en:stock-cubes'], p: 1, u: 'p', pu: 10, r: 'epis', kc: 250 },
   sauce_soja:    { n: 'Sauce soja',         e: '🥢', g: 'epicerie', k: ['soja', 'soy', 'nuoc mam', 'sauce poisson', 'sauce huitre', 'sauce teriyaki', 'sauce de poisson', 'sauce d huitre', 'sauce de soja'], t: ['en:soy-sauces'], p: 1, u: 'ml', r: 'epis', kc: 60, d: 1.1 },
   levure_maltee: { n: 'Levure maltée (flocons)', e: '🌾', g: 'epicerie', k: ['levure maltee', 'flocons de levure', 'levure nutritionnelle', 'levure en paillettes'], t: ['en:nutritional-yeasts'], u: 'g', r: 'epsu', kc: 340 },
+  bicarbonate:   { n: 'Bicarbonate alimentaire', e: '🧂', g: 'epicerie', k: ['bicarbonate', 'bicarbonate alimentaire', 'bicarbonate de soude', 'bicarbonate de sodium'], t: ['en:baking-sodas'], p: 1, u: 'g', r: 'epsu', kc: 0 },  /* 19/12/2026 */
   levure:        { n: 'Levure chimique',    e: '🧁', g: 'epicerie', k: ['levure', 'levure chimique', 'poudre a lever'], t: ['en:baking-powders'], p: 1, u: 'g', pu: 11, r: 'epsu', kc: 100 },
   levure_boulangere: { n: 'Levure boulangère', e: '🍞', g: 'epicerie', k: ['levure boulangere', 'levure de boulanger', 'levure du boulanger', 'levure deshydratee', 'levure seche', 'levure fraiche', 'levure de biere'], t: ['en:bakers-yeasts'], p: 1, u: 'g', pu: 8, r: 'epsu', kc: 330 },
   chapelure:     { n: 'Chapelure',          e: '🍞', g: 'epicerie', k: ['chapelure', 'panure'], t: ['en:breadcrumbs'], p: 1, u: 'g', r: 'epis', kc: 380 },
@@ -355,9 +358,10 @@ const SUBST = {
    et toute ligne qui cite autre chose (« 1 cube de bouillon dans 50 cl d'eau »). */
 function estEau(t) {
   const n = ' ' + String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe')
+    .replace(/(\d)([a-z])/g, '$1 $2')  /* 19/12/2026 : « 250g », « 60ml » collés */
     .replace(/(cuill?eres?|c)\s*(a|de)\s*(cafe|the|soupe|s|c)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ') + ' ';
   if (!/ eau /.test(n) || /eau (de )?(vie|fleur|rose|coco|mer)|fleur d oranger|gazeuse|petillante/.test(n)) return false;
-  const reste = n.replace(/ (\d+|[a-z]|cl|ml|dl|l|g|gr|kg|litres?|de|du|des|la|le|les|un|une|eau|eaux|froide|chaude|tiede|bouillante|glacee|glacees?|fraiche|salee|temperee|ambiante|temperature|robinet|filtree|minerale|plate|cuisson|pour|peu|filet|verres?|bols?|tasses?|cs|cc|cas|cac|environ|ou|plus|et|si|besoin|necessaire|selon|a|au|volume|quantite|suffisante|qs|tres|bien)(?= )/g, ' ').trim();
+  const reste = n.replace(/ (\d+|[a-z]|cl|ml|dl|l|g|gr|kg|litres?|de|du|des|la|le|les|un|une|eau|eaux|froide|chaude|tiede|bouillante|glacee|glacees?|fraiche|salee|temperee|ambiante|temperature|robinet|filtree|minerale|plate|cuisson|pour|peu|filet|verres?|bols?|tasses?|cs|cc|cas|cac|environ|ou|plus|et|si|besoin|necessaire|selon|a|au|volume|quantite|suffisante|qs|tres|bien|soupe|cafe|the|demi|approximativement|approx|peu|pres)(?= )/g, ' ').trim();
   return !reste;
 }
 
