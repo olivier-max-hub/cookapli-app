@@ -70,6 +70,10 @@ main{padding-block:16px 40px}
 .add:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 /* 08/12/2026 : suggestions maison (le menu d'Android était noir et dans le désordre) */
 .addbox{position:relative}
+/* 19/12/2026 : lien vers la page « Mes produits préférés » (liste à cocher dans Mes réserves) */
+.favs{display:flex;margin:4px 0 12px}
+.favs a{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;background:#fff8e1;border:1px solid #f2d27a;border-radius:16px;padding:10px 14px;color:#000;font-weight:800;text-decoration:none}
+.favs a small{font-weight:600;margin-left:auto;color:#0f6b78}
 .add .micv{flex:none;align-self:center;width:40px;height:40px;border-radius:50%;border:0;background:#f08a24;display:grid;place-items:center;cursor:pointer}
 .add .micv[hidden]{display:none}
 .sugg{position:absolute;left:8px;right:8px;top:calc(100% + 6px);z-index:20;margin:0;padding:6px;list-style:none;max-height:min(55vh,420px);overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.18);overscroll-behavior:contain}
@@ -211,6 +215,7 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
       </form>
       <ul class="sugg" id="sugg" role="listbox" aria-label="Suggestions" hidden></ul>
       </div>
+      <div class="favs" id="favs" hidden></div>
       <div id="groups"></div>
       <div class="actions" id="list-actions" hidden>
         <button class="btn" type="button" id="b-ranger">🧺 Ranger les articles pris dans mes réserves</button>
@@ -240,7 +245,7 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
 <div id="toast" role="status" aria-live="polite"><span id="toast-txt"></span><button type="button" id="toast-undo" hidden>Annuler</button></div>
 
 <!-- Référentiel d'ingrédients partagé avec Friscan (même site) -->
-<script src="../friscan/data.js?v=34"></script>
+<script src="../friscan/data.js?v=36"></script>
 <script src="../friscan/qte.js?v=2"></script>
 <script src="budget.js?v=5"></script>
 <script src="../recettes/calories.js?v=13"></script>
@@ -329,7 +334,15 @@ function addEntry({ name, ing = null, qty = '', src = '', manual = false }) {
   return it;
 }
 
+/* 19/12/2026 : produits préférés (cookapli.favoris) : un lien vers leur page, où on les coche (lisible même avec 80 préférés) */
+function renderFavs() {
+  let l; try { l = JSON.parse(localStorage.getItem('cookapli.favoris') || '[]'); } catch (e) { l = []; }
+  const n = Array.isArray(l) ? l.length : 0;
+  $('#favs').hidden = false;
+  $('#favs').innerHTML = `<a href="../friscan/?retour=courses#preferes">⭐ Mes produits préférés<small>${n ? `${n} · à cocher →` : 'à créer →'}</small></a>`;
+}
 function renderList() {
+  renderFavs();
   const box = $('#groups');
   const todo = list.filter(x => !x.done).length, done = list.length - todo;
   $('#n-liste').textContent = todo;

@@ -26,6 +26,8 @@ html{font-size:14px}
 body{margin:0;color:var(--ink);font:1rem/1.45 var(--font);background:linear-gradient(160deg,var(--wash1),var(--wash2) 55%,var(--wash3)) fixed,var(--bg);min-height:100vh}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--acc);z-index:10}
 body.sheet-on{overflow:hidden}
+/* 19/12/2026 : la barre du bas cachait le bas de la fenêtre (dimanche, dernières recettes) */
+body.sheet-on #ckoBar{display:none!important}
 .wrap{max-width:700px;margin:0 auto}
 .gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 :where(a,button,input,label):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -73,6 +75,17 @@ p{margin:0}
 .c .crs{position:absolute;left:6px;top:6px;z-index:2;font-size:.68rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase;border-radius:8px;padding:3px 7px;background:#fff;color:var(--acc-deep);box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .c .mod{position:absolute;right:6px;top:6px;z-index:3;width:36px;height:36px;border-radius:50%;background:#fff;border:0;display:grid;place-items:center;font-size:1rem;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
 .c.vg .mod{top:36px}
+/* 19/12/2026 : bouton « Déplacer » (choix du jour et du repas dans une liste, pas de glisser-déposer) */
+.c .dep{position:absolute;right:48px;top:6px;z-index:3;width:36px;height:36px;border-radius:50%;background:#fff;border:0;display:grid;place-items:center;font-size:1.05rem;font-weight:800;color:var(--acc-deep);box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
+.c.vg .dep{top:36px}
+.c .dep:last-child{right:6px}
+.mv{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mv li{display:grid;grid-template-columns:5.5em 1fr 1fr;gap:8px;align-items:stretch}
+.mv .jn{align-self:center;font-weight:800;color:var(--acc-deep)}
+.mv button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 8px;font:inherit;font-weight:800;color:var(--ink);cursor:pointer;min-height:52px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.mv button small{font-weight:700;font-size:.78rem;color:#4a5d60;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.mv button.midi{background:#fffbe6}.mv button.soir{background:#f3f0ff}
+.mv button[aria-current="true"]{border:2px solid var(--acc);cursor:default;opacity:.7}
 .c .t{padding:7px 9px 9px;display:flex;flex-direction:column;gap:5px}
 .c .t b{font-weight:800;font-size:.95rem;line-height:1.2;overflow-wrap:anywhere}
 .vegrow{display:flex;justify-content:center;align-items:center;height:30px;background:#fff}
@@ -162,7 +175,7 @@ p{margin:0}
 </div>
 <div id="toast" role="status" aria-live="polite"><span></span></div>
 
-<script src="../friscan/data.js?v=34"></script>
+<script src="../friscan/data.js?v=36"></script>
 <script src="budget.js?v=5"></script>
 <script src="filtres.js?v=3"></script>
 <script src="accueil.js?v=24"></script>
@@ -255,9 +268,9 @@ function carte(d,m,C){var v=slotDe(d,m,C[0]),dm=' data-d="'+d+'" data-m="'+m+'" 
   var x=trouver(v),lib=esc(JOURS[d]+" "+m+", "+C[1].toLowerCase()+" : "+v.n);
   /* recette pas encore chargée : carte simple qui ouvre quand même la recette */
   if(!x&&v.k!=="p")x={k:v.k,n:v.n,url:"../recettes/#"+(v.k==="r"?ANC[v.id]||v.id:v.id),img:"",e:"🍽️",bu:null,sais:false};
-  if(!x)return'<div class="c"><button type="button" class="go"'+dm+' aria-label="'+lib+', modifier"><span class="th" aria-hidden="true">✏️'+crs+'</span><span class="t"><b>'+esc(v.n)+'</b><span class="pills"><span class="pill pe">Plat perso</span></span></span></button></div>';
+  if(!x)return'<div class="c"><button type="button" class="go"'+dm+' aria-label="'+lib+', modifier"><span class="th" aria-hidden="true">✏️'+crs+'</span><span class="t"><b>'+esc(v.n)+'</b><span class="pills"><span class="pill pe">Plat perso</span></span></span></button><button type="button" class="dep" data-dep="1"'+dm+' aria-label="'+lib+', déplacer" title="Déplacer">⇄</button></div>';
   if(x.id)infos(x);var vg=x.vg?'<span class="vegrow"><span class="vegtag'+(x.vg===2?" vegan":"")+'">'+(x.vg===2?"Vegan":"Végétarien")+"</span></span>":"";
-  return'<div class="c'+(vg?" vg":"")+'">'+vg+'<a class="go" href="'+esc(x.url)+'" aria-label="'+lib+', voir la recette"><span class="th" aria-hidden="true">'+(x.e||"🍽️")+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy" onerror="this.remove()">':"")+crs+(x.img&&x.ia?'<span class="iamini">image IA?</span>':"")+'</span><span class="t"><b>'+esc(v.n)+"</b>"+pastilles(x)+'</span></a><button type="button" class="mod"'+dm+' aria-label="'+lib+', modifier">✏️</button></div>'}
+  return'<div class="c'+(vg?" vg":"")+'">'+vg+'<a class="go" href="'+esc(x.url)+'" aria-label="'+lib+', voir la recette"><span class="th" aria-hidden="true">'+(x.e||"🍽️")+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy" onerror="this.remove()">':"")+crs+(x.img&&x.ia?'<span class="iamini">image IA?</span>':"")+'</span><span class="t"><b>'+esc(v.n)+"</b>"+pastilles(x)+'</span></a><button type="button" class="dep" data-dep="1"'+dm+' aria-label="'+lib+', déplacer" title="Déplacer">⇄</button><button type="button" class="mod"'+dm+' aria-label="'+lib+', modifier">✏️</button></div>'}
 function nbPlats(d,m){return PLATS.filter(function(C){return slotDe(d,m,C[0])}).length}
 function dessiner(){var n=0,h="";
   $("days").innerHTML=JOURS.map(function(j,d){var a=!repasVide(d,"midi"),b=!repasVide(d,"soir");n+=(a?1:0)+(b?1:0);
@@ -269,7 +282,7 @@ function choisirJour(d,haut){if(d<0||d>6)return;SEL=d;try{sessionStorage.setItem
   if(haut){var y=$("days").getBoundingClientRect().top;if(y<0||y>innerHeight/2)scrollTo({top:scrollY+$("jour").getBoundingClientRect().top-$("days").offsetHeight-12})}}
 $("days").addEventListener("click",function(e){var b=e.target.closest("[data-j]");if(b)choisirJour(+b.dataset.j,true)});
 $("jour").addEventListener("click",function(e){var n=e.target.closest("[data-nav]");if(n){choisirJour(SEL+ +n.dataset.nav,true);return}
-  var b=e.target.closest("button[data-d]");if(b)ouvrir(+b.dataset.d,b.dataset.m,b.dataset.c)});
+  var b=e.target.closest("button[data-d]");if(b)ouvrir(+b.dataset.d,b.dataset.m,b.dataset.c,!!b.dataset.dep)});
 /* glisser à gauche / à droite pour changer de jour */
 (function(){var x0=null,y0=0;$("jour").addEventListener("touchstart",function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
   $("jour").addEventListener("touchend",function(e){if(x0===null)return;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))choisirJour(SEL+(dx<0?1:-1),true)},{passive:true})})();
@@ -280,22 +293,23 @@ var CATS=[["plat","Plats"],["entree","Entrées"],["accomp","Accompagnements"],["
 var cur=null,catSel="plat",LISTE=[];
 $("cats").innerHTML=CATS.map(function(c){return'<button type="button" class="chip" data-c="'+c[0]+'">'+c[1]+"</button>"}).join("");
 $("cats").addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;catSel=b.dataset.c;resultats()});
-function ouvrir(d,m,c){cur={d:d,m:m,c:c};LISTE=toutes();catSel=nomPlat(c)[3];$("q").value="";
-  $("shT").textContent=JOURS[d]+" · "+(m==="midi"?"Midi":"Soir")+" · "+nomPlat(c)[1];$("sheet").hidden=false;document.body.classList.add("sheet-on");resultats();
+function ouvrir(d,m,c,dep){cur={d:d,m:m,c:c};LISTE=toutes();catSel=nomPlat(c)[3];$("q").value="";
+  $("shT").textContent=JOURS[d]+" · "+(m==="midi"?"Midi":"Soir")+" · "+nomPlat(c)[1];$("sheet").hidden=false;document.body.classList.add("sheet-on");if(dep&&slotDe(d,m,c)){choixDeplacer();setTimeout(function(){$("shX").focus()},60);return}resultats();
   setTimeout(function(){if(!slotDe(d,m,c))$("q").focus();else $("shX").focus()},60)}
 function fermer(){$("sheet").hidden=true;document.body.classList.remove("sheet-on");var b=cur&&document.querySelector('[data-d="'+cur.d+'"][data-m="'+cur.m+'"][data-c="'+cur.c+'"]');cur=null;if(b)b.focus()}
 $("shX").onclick=fermer;
 $("sheet").addEventListener("click",function(e){if(e.target===$("sheet"))fermer()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("sheet").hidden)fermer()});
-$("q").addEventListener("input",resultats);
+$("q").addEventListener("input",function(){if(cur)cur.mv=0;resultats()});
 $("q").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();var t=$("q").value.trim();if(t)choisirPerso(t)}});
 function mots(t){return norm(t).split(/[^a-z0-9]+/).filter(function(w){return w.length>=4&&!/^(avec|pour|sans|sauce|maison|facon|leur|dans)$/.test(w)})}
 function ligne(x,v){var on=v&&v.k===x.k&&v.id===x.id,inf=[];if(x.min)inf.push("⏱️ "+x.min+" min");if(x.kc)inf.push("≈ "+x.kc+" kcal");if(x.bu&&x.bu.niv)inf.push(x.bu.niv.s+" "+x.bu.niv.t.toLowerCase());inf.push(x.k==="l"?"📖 "+x.cat:"⏱️ Recette rapide");
   return'<li><button type="button" data-k="'+x.k+'" data-id="'+esc(x.id)+'"'+(on?' aria-current="true"':"")+">"+vignette(x)+'<span class="tx"><b>'+esc(x.n)+(on?" ✓":"")+"</b>"+(x.sais?" "+CookSaison.BADGE:"")+"<small>"+esc(inf.join(" · "))+"</small></span></button></li>"}
-function resultats(){if(!cur)return;var v=slotDe(cur.d,cur.m,cur.c),q=$("q").value.trim(),nq=norm(q),h="";
+function resultats(){if(!cur)return;if(cur.mv){choixDeplacer();return}  /* liste « Déplacer » ouverte : elle reste après le chargement des recettes */
+  var v=slotDe(cur.d,cur.m,cur.c),q=$("q").value.trim(),nq=norm(q),h="";
   [].forEach.call($("cats").children,function(b){b.setAttribute("aria-pressed",String(b.dataset.c===catSel))});
   if(v){var x=trouver(v);h+='<div class="cur"><span class="note">Actuellement :</span><b>'+esc(v.n)+"</b>"+(v.k==="p"?'<span class="note">C’est ton plat perso. Tu peux le garder, le renommer en écrivant un autre nom ci-dessus, ou le remplacer par une recette Cookapli ci-dessous.</span>':"")+
-    '<div class="acts">'+(x?'<a class="btn alt small" href="'+esc(x.url)+'">Voir la recette</a>':"")+'<button type="button" class="btn danger small" id="retirer">Retirer ce plat</button></div></div>'}
+    '<div class="acts">'+(x?'<a class="btn alt small" href="'+esc(x.url)+'">Voir la recette</a>':"")+'<button type="button" class="btn alt small" id="deplacer">⇄ Déplacer</button><button type="button" class="btn danger small" id="retirer">Retirer ce plat</button></div></div>'}
   if(q)h+='<button type="button" class="perso-btn" id="perso"><span aria-hidden="true" style="font-size:1.4rem">✏️</span><span>Ajouter « '+esc(q)+" » comme plat perso</span></button>";
   else if(!v)h+='<p class="note">Pas dans Cookapli ? Écris son nom dans le champ ci-dessus.</p>';
   var L=LISTE.filter(function(x){return(catSel==="tout"||x.g===catSel)&&(!nq||norm(x.n+" "+x.cat).indexOf(nq)>=0)});
@@ -307,9 +321,23 @@ function resultats(){if(!cur)return;var v=slotDe(cur.d,cur.m,cur.c),q=$("q").val
   $("sb").innerHTML=h;$("sb").scrollTop=0}
 $("sb").addEventListener("click",function(e){if(!cur)return;
   if(e.target.closest("#perso")){choisirPerso($("q").value.trim());return}
+  if(e.target.closest("#deplacer")){choixDeplacer();return}
+  if(e.target.closest("#mvRet")){cur.mv=0;resultats();return}
+  var mv=e.target.closest("[data-mv]");if(mv){if(mv.getAttribute("aria-current")!=="true")deplacer(+mv.dataset.mv,mv.dataset.mm);return}
   if(e.target.closest("#retirer")){var d=cur.d,m=cur.m,c=cur.c,avant=slotDe(d,m,c);poser(d,m,c,null);dessiner();fermer();toast(nomPlat(c)[1]+" retiré"+(c==="e"?"e":""),function(){poser(d,m,c,avant);dessiner()});return}
   var b=e.target.closest("[data-k]");if(!b)return;var L=b.dataset.k==="l"?LIVRE:RAPIDES,x=L.filter(function(y){return y.id===b.dataset.id})[0];if(!x)return;
   enregistrer({k:x.k,id:x.id,n:x.n})});
+/* 19/12/2026 : déplacer un plat vers un autre jour / repas (même place : entrée, plat…). Place prise = les deux plats sont échangés. */
+function choixDeplacer(){if(!cur)return;var v=slotDe(cur.d,cur.m,cur.c),C=nomPlat(cur.c);if(!v){cur.mv=0;resultats();return}cur.mv=1;
+  var h='<div class="cur"><span class="note">Déplacer :</span><b>'+esc(v.n)+'</b><span class="note">Choisis le jour et le repas. Il reste '+(cur.c==="e"?"l’entrée":cur.c==="a"?"l’accompagnement":"le "+C[1].toLowerCase())+' du repas choisi. Si la place est déjà prise, les deux plats sont échangés.</span><div class="acts"><button type="button" class="btn alt small" id="mvRet">‹ Retour</button></div></div><ul class="mv">';
+  JOURS.forEach(function(j,d){h+='<li><span class="jn">'+j+(d===auj?'<br><small style="font-weight:700">aujourd’hui</small>':"")+"</span>";
+    REPAS.forEach(function(R){var ici=d===cur.d&&R[0]===cur.m,o=slotDe(d,R[0],cur.c);
+      h+='<button type="button" class="'+R[0]+'" data-mv="'+d+'" data-mm="'+R[0]+'"'+(ici?' aria-current="true"':"")+' aria-label="'+j+" "+R[2].toLowerCase()+(ici?", place actuelle":o?", échanger avec "+esc(o.n):", libre")+'">'+R[1]+" "+R[2]+"<small>"+(ici?"ici":o?"⇄ "+esc(o.n):"libre")+"</small></button>"});
+    h+="</li>"});
+  $("sb").innerHTML=h+"</ul>";$("sb").scrollTop=0}
+function deplacer(d2,m2){var d=cur.d,m=cur.m,c=cur.c,v=slotDe(d,m,c),o=slotDe(d2,m2,c);if(!v)return;
+  poser(d2,m2,c,v);poser(d,m,c,o);fermer();choisirJour(d2,true);
+  toast(v.n+" → "+JOURS[d2]+" "+(m2==="midi"?"midi":"soir")+(o?" (échangé avec "+o.n+")":""),function(){poser(d,m,c,v);poser(d2,m2,c,o);choisirJour(d,true)})}
 function choisirPerso(t){if(!t)return;enregistrer({k:"p",n:t.slice(0,80)})}
 function enregistrer(v){var d=cur.d,m=cur.m,c=cur.c,avant=slotDe(d,m,c);poser(d,m,c,v);dessiner();fermer();
   toast(JOURS[d]+" "+(m==="midi"?"midi":"soir")+" · "+nomPlat(c)[1].toLowerCase()+" : "+v.n,function(){poser(d,m,c,avant);dessiner()})}

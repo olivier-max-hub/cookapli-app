@@ -298,6 +298,8 @@ body.view-recipe header{display:none}
 .fing .t{flex:1;min-width:0}
 .fing .st{flex:none;font-size:.8rem;font-weight:800;text-align:right;max-width:40%}
 .fing li.ok .st{color:#1f6b3d}.fing li.ko .st{color:#c2410c}
+/* 19/12/2026 : eau du robinet = ligne neutre (ni coche, ni statut, ni bouton) */
+.fing li.neutre .m{visibility:hidden}
 .jenai{flex:none;font:inherit;font-size:.8rem;font-weight:800;color:#1f6b3d;background:#e3f4ea;border:1.5px solid #9fd6b3;border-radius:999px;padding:5px 10px;cursor:pointer;white-space:nowrap}
 .jenai:active{transform:scale(.96)}.jenai.an{color:#5b6b70;background:#f1f5f6;border-color:#d3e0e3}.jenai.liste{color:#9a4a1c;background:#fff1e8;border-color:#f6c9a8}
 /* 09/12/2026 : bouton des courses en orange (différent du bouton du chef), avec le nombre d'ingrédients à acheter */
@@ -380,7 +382,7 @@ header{border-radius:0 0 24px 24px}
 <script src="calories.js?v=13"></script>
 <script src="../cookapli/filtres.js?v=3"></script>
 <script src="../cookapli/batch.js?v=1"></script>
-<script src="../cookapli/restes.js?v=1"></script> <!-- 15/12/2026 : lien Anti-gaspi pour les restes (jaunes/blancs) -->
+<script src="../cookapli/restes.js?v=3"></script> <!-- 15/12/2026 : lien Anti-gaspi pour les restes (jaunes/blancs) -->
 <script src="../cookapli/saison.js?v=2"></script>
 <script src="chef-texte.js?v=2"></script>
 <script>
@@ -681,7 +683,7 @@ var ckIngP=null;
 function ckLoadING(cb){if(typeof ING!=="undefined")return cb();
   /* référentiel d'ingrédients puis calcul des quantités en réserve (communs avec Friscan) */
   var ckSrc=function(u){return new Promise(function(ok,ko){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})};
-  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=34").then(function(){return ckSrc("../friscan/qte.js?v=2").catch(function(){})});
+  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=36").then(function(){return ckSrc("../friscan/qte.js?v=2").catch(function(){})});
   ckIngP.then(cb,function(){cb()})}
 function ckNorm(t){return " "+String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe").replace(/[^a-z0-9]+/g," ").trim()+" "}
 var ckP=null,ckM={};function ckGuess(t){if(typeof ING==="undefined")return null;if(typeof devineIng==="function")return devineIng(t);var txt=ckNorm(t);if(Object.prototype.hasOwnProperty.call(ckM,txt))return ckM[txt];
@@ -802,9 +804,9 @@ function showRecipe(r,silent){
         if(!ul){ul=el("ul","fing");ib.appendChild(ul)}
         /* 11/12/2026 : les ingrédients facultatifs ont aussi « en réserve / à acheter », « + J'en ai » et l'ajout aux courses (un par un,
            jamais avec le bouton orange qui n'ajoute que l'indispensable) */
-        var opt=/facultati|falcultati|optionnel|pour servir/i.test(t),eau=typeof estEau==="function"&&estEau(opt?sansOpt(t):t),h=eau?true:resvIng(t),li=el("li",h===true?"ok":opt?"opt":h===false?"ko":"nc");
+        var opt=/facultati|falcultati|optionnel|pour servir/i.test(t),eau=typeof estEau==="function"&&estEau(opt?sansOpt(t):t),h=eau?true:resvIng(t),li=el("li",eau?"neutre":h===true?"ok":opt?"opt":h===false?"ko":"nc");
         var m=el("span","m");m.setAttribute("aria-hidden","true");li.appendChild(m);li.appendChild(el("span","t",scaleLine(t,k)));
-        li.appendChild(el("span","st",eau?"au robinet":h===true?"en réserve":h===false?(opt?"facultatif":"à acheter"):""));
+        if(!eau)li.appendChild(el("span","st",h===true?"en réserve":h===false?(opt?"facultatif":"à acheter"):""));
         if(opt&&!eau&&h!==true){var tc=sansOpt(scaleLine(t,k));
           if(dansCourses(tc,r.name))li.appendChild(el("span","jenai an","✓ Sur ma liste"));
           else{var ac=el("button","jenai liste","+ Liste");ac.type="button";ac.setAttribute("aria-label","Ajouter "+tc+" à ma liste de courses");
@@ -833,7 +835,7 @@ function showRecipe(r,silent){
     /* 13/12/2026 : retour depuis la pastille du minuteur → le chef reprend à l'étape du minuteur */
     if((f.steps||[]).length&&window.CookMinuteur){var rp=CookMinuteur.reprise(r.slug);if(rp!=null)setTimeout(function(){if(current===r)chefOuvrir(r,f,rp)},250)}
     var st=el("div","rsteps"),k=0;
-    (f.steps||[]).forEach(function(x){var t=net(x.t,r.name);if(!t)return;if(x.l){st.appendChild(el("p","rlabel",t))}else{k++;var d=el("div","rstep");d.appendChild(el("span","rnum",String(k)));d.appendChild(el("p",null,t));st.appendChild(d)}});
+    (f.steps||[]).forEach(function(x){var t=net(x.t,r.name);if(!t)return;if(window.CookRestes&&CookRestes.manuel&&CookRestes.manuel(t))return;if(x.l){st.appendChild(el("p","rlabel",t))}else{k++;var d=el("div","rstep");d.appendChild(el("span","rnum",String(k)));d.appendChild(el("p",null,t));st.appendChild(d)}});
     var skipO=false;
     (f.notes||[]).forEach(function(x){if(typeof x==="string")x={t:x};
       var n=String(x.t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();

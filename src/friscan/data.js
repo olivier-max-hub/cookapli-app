@@ -239,7 +239,9 @@ const ING = {
   /* ancien ingrédient regroupé, gardé pour les réserves déjà enregistrées : plus proposé ni reconnu */
   sel_poivre:    { n: 'Sel et poivre',      e: '🧂', g: 'epicerie', k: [], t: [], old: 1, u: 'g', r: 'epis', kc: 0 },
   huile:         { n: 'Huile',              e: '🫒', g: 'epicerie', k: ['huile', 'huile d olive', 'pepins de raisin', 'huile de pepins'], t: ['en:olive-oils', 'en:vegetable-oils'], p: 1, u: 'ml', r: 'epis', kc: 900, d: 0.92 },
-  oignon:        { n: 'Oignon',             e: '🧅', g: 'legume',   k: ['oignon', 'echalote'], t: ['en:onions'], p: 1, u: 'g', pu: 100, r: 'fl', kc: 40 },
+  oignon:        { n: 'Oignon',             e: '🧅', g: 'legume',   k: ['oignon'], t: ['en:onions'], p: 1, u: 'g', pu: 100, r: 'fl', kc: 40 },
+  /* 19/12/2026 (demande utilisateur) : l'échalote n'est pas un oignon, produit séparé (pas d'équivalence) */
+  echalote:      { n: 'Échalote',           e: '🧅', g: 'legume',   k: ['echalote', 'echalion'], t: ['en:shallots'], p: 1, u: 'g', pu: 25, r: 'fl', kc: 72 },
   ail:           { n: 'Ail',                e: '🧄', g: 'legume',   k: ['ail '], t: ['en:garlic'], p: 1, u: 'p', pu: 5, r: 'fl', kc: 130 },
   farine:        { n: 'Farine',             e: '🌾', g: 'epicerie', k: ['farine'], t: ['en:flours', 'en:wheat-flours'], p: 1, u: 'g', r: 'epsu', kc: 350 },
   /* 16/12/2026 : les sortes de sucre ne se confondent plus (le sucre semoule ne coche pas le sucre glace). « Sucre » = sucre blanc en poudre. */
@@ -266,6 +268,7 @@ const ING = {
   bouillon:      { n: 'Bouillon',           e: '🍲', g: 'epicerie', k: ['bouillon'], t: ['en:broths', 'en:stock-cubes'], p: 1, u: 'p', pu: 10, r: 'epis', kc: 250 },
   sauce_soja:    { n: 'Sauce soja',         e: '🥢', g: 'epicerie', k: ['soja', 'soy', 'nuoc mam', 'sauce poisson', 'sauce huitre', 'sauce teriyaki', 'sauce de poisson', 'sauce d huitre', 'sauce de soja'], t: ['en:soy-sauces'], p: 1, u: 'ml', r: 'epis', kc: 60, d: 1.1 },
   levure_maltee: { n: 'Levure maltée (flocons)', e: '🌾', g: 'epicerie', k: ['levure maltee', 'flocons de levure', 'levure nutritionnelle', 'levure en paillettes'], t: ['en:nutritional-yeasts'], u: 'g', r: 'epsu', kc: 340 },
+  bicarbonate:   { n: 'Bicarbonate alimentaire', e: '🧂', g: 'epicerie', k: ['bicarbonate', 'bicarbonate alimentaire', 'bicarbonate de soude', 'bicarbonate de sodium'], t: ['en:baking-sodas'], p: 1, u: 'g', r: 'epsu', kc: 0 },  /* 19/12/2026 */
   levure:        { n: 'Levure chimique',    e: '🧁', g: 'epicerie', k: ['levure', 'levure chimique', 'poudre a lever'], t: ['en:baking-powders'], p: 1, u: 'g', pu: 11, r: 'epsu', kc: 100 },
   levure_boulangere: { n: 'Levure boulangère', e: '🍞', g: 'epicerie', k: ['levure boulangere', 'levure de boulanger', 'levure du boulanger', 'levure deshydratee', 'levure seche', 'levure fraiche', 'levure de biere'], t: ['en:bakers-yeasts'], p: 1, u: 'g', pu: 8, r: 'epsu', kc: 330 },
   chapelure:     { n: 'Chapelure',          e: '🍞', g: 'epicerie', k: ['chapelure', 'panure'], t: ['en:breadcrumbs'], p: 1, u: 'g', r: 'epis', kc: 380 },
@@ -333,9 +336,10 @@ const SUBST = {
    et toute ligne qui cite autre chose (« 1 cube de bouillon dans 50 cl d'eau »). */
 function estEau(t) {
   const n = ' ' + String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe')
+    .replace(/(\d)([a-z])/g, '$1 $2')  /* 19/12/2026 : « 250g », « 60ml » collés */
     .replace(/(cuill?eres?|c)\s*(a|de)\s*(cafe|the|soupe|s|c)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ') + ' ';
   if (!/ eau /.test(n) || /eau (de )?(vie|fleur|rose|coco|mer)|fleur d oranger|gazeuse|petillante/.test(n)) return false;
-  const reste = n.replace(/ (\d+|[a-z]|cl|ml|dl|l|g|gr|kg|litres?|de|du|des|la|le|les|un|une|eau|eaux|froide|chaude|tiede|bouillante|glacee|glacees?|fraiche|salee|temperee|ambiante|temperature|robinet|filtree|minerale|plate|cuisson|pour|peu|filet|verres?|bols?|tasses?|cs|cc|cas|cac|environ|ou|plus|et|si|besoin|necessaire|selon|a|au|volume|quantite|suffisante|qs|tres|bien)(?= )/g, ' ').trim();
+  const reste = n.replace(/ (\d+|[a-z]|cl|ml|dl|l|g|gr|kg|litres?|de|du|des|la|le|les|un|une|eau|eaux|froide|chaude|tiede|bouillante|glacee|glacees?|fraiche|salee|temperee|ambiante|temperature|robinet|filtree|minerale|plate|cuisson|pour|peu|filet|verres?|bols?|tasses?|cs|cc|cas|cac|environ|ou|plus|et|si|besoin|necessaire|selon|a|au|volume|quantite|suffisante|qs|tres|bien|soupe|cafe|the|demi|approximativement|approx|peu|pres)(?= )/g, ' ').trim();
   return !reste;
 }
 
