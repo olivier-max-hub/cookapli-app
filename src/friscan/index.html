@@ -237,6 +237,17 @@ body.large .wrap{max-width:1100px}
 .edit .qsel{width:auto;margin:0;padding:5px 8px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
 .mini{border:1px solid var(--line);background:#fff;color:var(--deep);padding:3px 11px;border-radius:99px;font-size:.88rem;cursor:pointer}
 .mini:hover{border-color:var(--acc)}
+a.mini{text-decoration:none;display:inline-block}
+/* 19/12/2026 : produits préférés */
+.fav{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.fav:first-child{border-top:0}
+.fav .fpic{flex:0 0 44px;height:44px;border-radius:12px;background:#fff8e1;display:grid;place-items:center;font-size:1.5rem;overflow:hidden}
+.fav .fpic img{width:100%;height:100%;object-fit:cover}
+.fav .ft{flex:1;min-width:0}.fav .ft b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fav .ft small{color:var(--deep)}
+.fav .fb{flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap;padding-left:54px}
+.fav .fx{flex:0 0 auto}
+.fav .fb .mini[aria-disabled="true"]{opacity:.55;cursor:default}
+.etoile{color:#f2a900;margin-left:4px}
 .tag.warn{color:#8a4f00;background:#fff3dc}
 .catb .unk{font-size:.85rem;margin-top:4px}
 .catb .thumb{flex:0 0 76px;height:76px;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.55);display:grid;place-items:center;font-size:2.2rem;position:relative}
@@ -431,6 +442,10 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
   <section id="v-frigo">
   <script>if (/^#(possibles|presque|chrono|recettes)$/.test(location.hash)) document.getElementById("v-frigo").hidden = true;</script>
     <div id="fridgeList"></div>
+    <div class="card" id="favCard">
+      <h3>⭐ Mes produits préférés</h3>
+      <div id="favList"></div>
+    </div>
     <div class="card">
       <h3>Ajout rapide (fruits & légumes sans code-barres)</h3>
       <div class="pills" id="rapides"></div>
@@ -518,8 +533,8 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 </div>
 <div id="toast" role="status" aria-live="polite"><span id="toastTxt"></span><button id="toastUndo" hidden>Annuler</button></div>
 
-<script src="data.js?v=34"></script>
-<script src="livre.js?v=8"></script>
+<script src="data.js?v=35"></script>
+<script src="livre.js?v=9"></script>
 <script src="qte.js?v=2"></script>
 <script src="../cookapli/budget.js?v=5"></script>
 <script src="../cookapli/filtres.js?v=3"></script>
@@ -540,11 +555,29 @@ const store = {
 };
 const pale = g => GROUPS[g] ? GROUPS[g].c + '55' : '#eef8fb';
 
-const VERSION = '79';
+const VERSION = '80';
 let fridge = store.get('fridge', []);
 /* nettoyage : produits reliés à un ingrédient qui n'existe plus */
 if (!Array.isArray(fridge)) fridge = [];
 fridge = fridge.filter(f => f && f.name).map(f => (f.ing && !ING[f.ing] ? { ...f, ing: null } : f));
+/* 19/12/2026 : un même produit n'a qu'une ligne dans les réserves (ex. « Polenta » tapée puis « Polenta Tipiak » scannée).
+   Même ingrédient (ou même nom pour un « autre produit ») = une ligne ; on garde la fiche scannée (marque, photo, code),
+   les quantités s'additionnent, la date la plus proche reste. Deux codes-barres différents = deux produits différents. */
+/* 19/12/2026 : échalote séparée de l'oignon -> les échalotes déjà rangées comme oignon sont corrigées */
+if (ING.echalote) fridge.forEach(f => { if (f.ing === 'oignon' && norm(f.name).includes(' echalot')) f.ing = 'echalote'; });
+const cleF = f => f.ing || 'n:' + norm(f.name);
+function fusion(list) {
+  const out = [];
+  for (const f of list) {
+    const g = out.find(o => cleF(o) === cleF(f) && !(o.code && f.code && o.code !== f.code));
+    if (!g) { out.push({ ...f }); continue; }
+    if (!g.code && f.code) { g.name = f.name; g.code = f.code; if (f.brand) g.brand = f.brand; if (f.img) g.img = f.img; }
+    if (f.qty != null && !qteAdd(g, f.qty, f.unit, g.ing) && g.qty == null) { g.qty = f.qty; g.unit = f.unit; }
+    if (f.dlc && (!g.dlc || f.dlc < g.dlc)) g.dlc = f.dlc;
+  }
+  return out;
+}
+{ const n = fridge.length; fridge = fusion(fridge); if (fridge.length !== n) store.set('fridge', fridge); }
 let placard = store.get('placard', PLACARD_DEFAUT);
 /* v35 : « Sel & poivre » devient deux ingrédients, Sel et Poivre */
 if (Array.isArray(placard) && placard.includes('sel_poivre')) { placard = [...new Set(placard.filter(x => x !== 'sel_poivre').concat(['sel', 'poivre']))]; store.set('placard', placard); }
@@ -553,7 +586,7 @@ if (fridge.some(f => f.ing === 'sel_poivre')) { fridge = fridge.map(f => f.ing =
 let plQte = store.get('placardQte', {});
 if (!plQte || typeof plQte !== 'object' || Array.isArray(plQte)) plQte = {};
 let filter = 'ok';
-const save = () => { vuReset(); store.set('fridge', fridge); store.set('placard', placard); store.set('placardQte', plQte); syncDlc(); };
+const save = () => { vuReset(); fridge = fusion(fridge); store.set('fridge', fridge); store.set('placard', placard); store.set('placardQte', plQte); syncDlc(); };
 /* ---------- rappels de péremption ---------- */
 /* le service worker ne lit pas localStorage : on lui laisse les dates dans le cache */
 function syncDlc() {
@@ -734,6 +767,7 @@ function renderFridge() {
       const open = editing === f.uid, ask = !d && !f.other;
       const panel = open || ask ? `<div class="edit">
           <select data-fix="${f.uid}" aria-label="Quel ingrédient est-ce ?">${ingOptions(f.ing || (f.other ? '_autre' : ''))}</select>
+          ${open ? liensProduit(f) : ''}
           ${open ? qteEditor('f:' + f.uid, f, f.ing) : ''}
           ${open ? `<div class="row2"><label for="dlc-${f.uid}">À consommer avant</label>
             <input type="date" id="dlc-${f.uid}" data-date="${f.uid}" value="${esc(f.dlc || '')}" min="${isoPlus(-30)}"></div>
@@ -742,7 +776,7 @@ function renderFridge() {
         </div>` : '';
       return `<div class="item${open ? ' open' : ''}" data-uid="${f.uid}" style="--pale:${pale(g)}">
         <div class="pic">${pic}</div>
-        <div class="txt" data-edit="${f.uid}" title="Toucher pour modifier"><b>${esc(f.name)}</b>${f.qty != null ? `<span class="qte">${esc(qteTxt(f))}</span>` : ''}${dlcBadge(f)}${meta ? `<small>${esc(meta)}</small>` : ''}
+        <div class="txt" data-edit="${f.uid}" title="Toucher pour modifier"><b>${esc(f.name)}</b>${estFav(f) ? '<span class="etoile" title="Dans mes produits préférés">★</span>' : ''}${f.qty != null ? `<span class="qte">${esc(qteTxt(f))}</span>` : ''}${dlcBadge(f)}${meta ? `<small>${esc(meta)}</small>` : ''}
           ${!open && !ask && !f.dlc ? `<small class="hint">Toucher pour ajouter une date${f.qty == null ? ' ou une quantité' : ''}</small>` : ''}${panel}</div>
         <button class="x" data-del="${f.uid}" aria-label="Retirer ${esc(f.name)}">×</button></div>`;
     }).join('')}</div>`).join('');
@@ -785,6 +819,8 @@ $('#fridgeList').addEventListener('click', e => {
     toast(`${it.name} retiré`, () => { fridge.splice(i, 0, it); save(); renderAll(); });
     return;
   }
+  const fv = e.target.closest('[data-fav]');
+  if (fv) { const f = fridge.find(x => x.uid === fv.dataset.fav); if (f) favToggle(f); return; }
   const ics = e.target.closest('[data-ics]');
   if (ics) { const f = fridge.find(x => x.uid === ics.dataset.ics); if (f) icsFor([f]); return; }
   const rem = e.target.closest('[data-remind]');
@@ -808,6 +844,65 @@ $('#fridgeList').addEventListener('change', e => {
   const s = e.target.closest('[data-fix]'); if (!s || !s.value) return;
   const f = fridge.find(x => x.uid === s.dataset.fix);
   if (f) { if (s.value === '_autre') { f.ing = null; f.other = true; } else { f.ing = s.value; f.other = false; } save(); renderAll(); }
+});
+/* 19/12/2026 : produit scanné -> fiche Open Food Facts (composition, Nutri-Score) et recherche « marque + produit »
+   (le site de la marque sort en général en premier) ; les étiquettes de pesée du magasin n'ont pas de fiche */
+const pesee = c => !/^\d{8,14}$/.test(c) || /^2\d{7}$|^2\d{12}$/.test(c);
+const lienOFF = c => `https://fr.openfoodfacts.org/produit/${c}`;
+const lienMarque = (brand, name) => 'https://www.google.com/search?q=' + encodeURIComponent(`${brand} ${name}`);
+function liensProduit(f) {
+  const off = f.code && !pesee(f.code), web = f.brand;
+  return `<div class="row2">${off ? `<a class="mini" href="${lienOFF(f.code)}" target="_blank" rel="noopener">🥫 Fiche du produit</a>` : ''}
+    ${web ? `<a class="mini" href="${esc(lienMarque(f.brand, f.name))}" target="_blank" rel="noopener">🌐 Site ${esc(f.brand)}</a>` : ''}
+    <button type="button" class="mini" data-fav="${f.uid}">${estFav(f) ? '★ Retirer de mes préférés' : '☆ Ajouter à mes préférés'}</button></div>`;
+}
+/* 19/12/2026 : produits préférés, gardés sur le téléphone (cookapli.favoris, lu aussi par la liste de courses) ;
+   un geste pour les remettre dans les réserves ou dans la liste de courses */
+const favGet = () => { try { const l = JSON.parse(localStorage.getItem('cookapli.favoris') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+const favSet = l => { try { localStorage.setItem('cookapli.favoris', JSON.stringify(l)); } catch (e) {} };
+const cleFav = f => f.code && !pesee(f.code) ? 'c:' + f.code : cleF(f);
+const estFav = f => favGet().some(x => x.k === cleFav(f));
+function favToggle(f) {
+  const l = favGet(), k = cleFav(f), i = l.findIndex(x => x.k === k);
+  if (i >= 0) { l.splice(i, 1); favSet(l); toast(`${f.name} retiré de tes produits préférés`); }
+  else { const o = { k, name: f.name, ing: f.ing || null }; ['brand', 'img', 'code'].forEach(x => { if (f[x]) o[x] = f[x]; }); if (f.qty != null) { o.qty = f.qty; o.unit = f.unit; }
+    l.push(o); favSet(l); toast(`⭐ ${f.name} ajouté à tes produits préférés`); track('friscan-favori', f.name); }
+  renderAll();
+}
+const favEnReserve = x => fridge.some(f => cleFav(f) === x.k || (x.ing && f.ing === x.ing)) || (x.ing && placard.includes(x.ing));
+const favLibelle = x => x.brand && !norm(x.name).includes(norm(x.brand)) ? `${x.name} ${x.brand}` : x.name;
+function coursesLire() { try { const l = JSON.parse(localStorage.getItem('cookapli.courses') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+const favEnCourses = x => coursesLire().some(c => !c.done && (norm(c.name) === norm(favLibelle(x)) || (x.ing && c.ing === x.ing)));
+function favCourses(list) {
+  const l = coursesLire(), before = JSON.stringify(l); let n = 0;
+  for (const x of list) { if (favEnCourses(x)) continue; const name = favLibelle(x);
+    l.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, raw: name, ing: x.ing || null, qty: [], src: [], done: false, added: Date.now(), manual: true }); n++;
+    try { localStorage.setItem('cookapli.courses', JSON.stringify(l)); } catch (e) {} }
+  if (!n) { toast('Déjà dans ta liste de courses'); return; }
+  toast(`🛒 ${n > 1 ? n + ' produits ajoutés' : favLibelle(list[0]) + ' ajouté'} à ta liste de courses`, () => { try { localStorage.setItem('cookapli.courses', before); } catch (e) {} renderFav(); });
+  track('friscan-favori', 'courses'); renderFav();
+}
+function renderFav() {
+  const l = favGet(), box = $('#favList'); if (!box) return;
+  if (!l.length) { box.innerHTML = '<p class="note" style="margin:0">Garde ici les produits que tu achètes souvent : touche un produit de tes réserves, puis « ☆ Ajouter à mes préférés ». Tu pourras le remettre dans tes réserves ou ta liste de courses en un geste.</p>'; return; }
+  const manq = l.filter(x => !favEnReserve(x) && !favEnCourses(x));
+  box.innerHTML = l.map((x, i) => { const r = favEnReserve(x), c = favEnCourses(x), d = x.ing && ING[x.ing];
+    return `<div class="fav"><div class="fpic">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : d ? d.e : '🛒'}</div>
+      <div class="ft"><b>${esc(x.name)}</b><small>${esc([x.brand, x.qty != null ? qteTxt(x) : ''].filter(Boolean).join(' · '))}</small></div>
+      <button type="button" class="mini fx" data-favx="${i}" aria-label="Retirer ${esc(x.name)} de mes préférés">×</button>
+      <div class="fb"><button type="button" class="mini" data-favr="${i}"${r ? ' aria-disabled="true"' : ''}>${r ? '✓ En réserve' : '＋ Réserves'}</button>
+      <button type="button" class="mini" data-favc="${i}"${c ? ' aria-disabled="true"' : ''}>${c ? '✓ Sur la liste' : '＋ Courses'}</button>
+      </div></div>`; }).join('') +
+    (manq.length > 1 ? `<div class="row" style="margin-top:10px"><button type="button" class="btn alt" data-favtout>🛒 Mettre les ${manq.length} qui manquent dans ma liste de courses</button></div>` : '');
+}
+$('#favList').addEventListener('click', e => {
+  const l = favGet(), b = e.target.closest('button'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
+  if (b.dataset.favtout != null) { favCourses(l.filter(x => !favEnReserve(x) && !favEnCourses(x))); return; }
+  const x = l[+(b.dataset.favr ?? b.dataset.favc ?? b.dataset.favx)]; if (!x) return;
+  if (b.dataset.favr != null) { const o = { name: x.name, ing: x.ing, other: !x.ing }; ['brand', 'img', 'code', 'qty', 'unit'].forEach(k => { if (x[k] != null) o[k] = x[k]; });
+    addItem(o); toast(`${x.name} ajouté à tes réserves`); track('friscan-favori', 'réserves'); }
+  else if (b.dataset.favc != null) favCourses([x]);
+  else { const before = l.slice(); l.splice(l.indexOf(x), 1); favSet(l); renderAll(); toast(`${x.name} retiré de tes préférés`, () => { favSet(before); renderAll(); }); }
 });
 function renderPills() {
   /* réserves vides : les produits déjà proposés dans « Démarre en un geste » ne sont pas répétés ici ;
@@ -1187,13 +1282,13 @@ async function startCam() {
   try {
     if ('BarcodeDetector' in window) {
       const f = await BarcodeDetector.getSupportedFormats();
-      const want = ['ean_13', 'ean_8', 'upc_a', 'upc_e'].filter(x => f.includes(x));
+      const want = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'].filter(x => f.includes(x));
       if (want.length) detector = new BarcodeDetector({ formats: want });
     }
     if (!detector) {
       await loadZXing();
       const hints = zxHints = new Map();
-      hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.UPC_E]);
+      hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.UPC_E, ZXing.BarcodeFormat.CODE_128]);
       hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
       zx = new ZXing.MultiFormatReader(); zx.setHints(hints);
     }
@@ -1225,7 +1320,7 @@ async function loop() {
       }
     }
   } catch (e) {}
-  if (code && /^\d{8,14}$/.test(code)) { navigator.vibrate?.(80); stopCam(); lookup(code); return; }
+  if (code && String(code).trim().length >= 4) { code = String(code).trim(); navigator.vibrate?.(80); stopCam(); lookup(code); return; }
   setTimeout(loop, detector ? 200 : 280);
 }
 $('#startCam').onclick = startCam;
@@ -1239,6 +1334,24 @@ async function lookup(code) {
   lastCode = code; $('#cam').hidden = true;
   const res = $('#result');
   res.innerHTML = `<div class="result"><p style="margin:0">Recherche du produit ${esc(code)}…</p></div>`;
+  /* 19/12/2026 : étiquette de pesée ou de prix du magasin (fruits, légumes, fromage à la coupe…) : code propre au magasin,
+     inutile de le chercher dans Open Food Facts -> on propose tout de suite de choisir ou de dire le produit */
+  if (pesee(code)) {
+    track('friscan-scan', 'étiquette magasin');
+    res.innerHTML = `<div class="result"><b>⚖️ Étiquette du magasin</b><p class="note" style="margin:0">Ce code est créé par le magasin au moment de la pesée : il n’existe dans aucune base de produits. Touche le produit ou écris-le (le micro de ton clavier marche aussi).</p>
+      <div class="pills" id="rpills">${RAPIDES.filter(id => ING[id]).map(id => `<button type="button" class="pill" data-rpick="${id}">${ING[id].e} ${esc(ING[id].n)}</button>`).join('')}</div>
+      ${resultForm(code, '', '', null, null, null, true)}</div>`;
+    bindResult(); return;
+  }
+  /* 19/12/2026 : un produit inconnu que tu as déjà nommé est reconnu la fois suivante (gardé sur le téléphone) */
+  const connu = store.get('codes', {})[code];
+  if (connu) {
+    const ing = connu.ing && ING[connu.ing] ? connu.ing : null, g = ing ? ING[ing].g : 'inconnu';
+    res.innerHTML = `<div class="result" style="--pale:${pale(g)}"><div class="top"><div class="pic">${ing ? ING[ing].e : '🛒'}</div>
+      <div><b>${esc(connu.name)}</b><span class="note">${esc([connu.brand, 'déjà nommé par toi'].filter(Boolean).join(' · '))}</span></div></div>
+      ${resultForm(code, connu.name, connu.brand || '', ing, null)}</div>`;
+    bindResult(); return;
+  }
   let p = null;
   try {
     const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_fr,generic_name_fr,brands,categories_tags,image_front_small_url,quantity`);
@@ -1249,7 +1362,7 @@ async function lookup(code) {
   }
   if (!p) {
     track('friscan-scan', 'produit inconnu');
-    res.innerHTML = `<div class="result"><b>Produit inconnu</b><p class="note">Le code ${esc(code)} n’est pas encore dans Open Food Facts. Donne-lui un nom :</p>${resultForm(code, '', '', null, null)}</div>`;
+    res.innerHTML = `<div class="result"><b>Produit inconnu</b><p class="note">Le code ${esc(code)} n’est pas encore dans Open Food Facts. Donne-lui un nom (le micro de ton clavier marche aussi) : Cookapli le reconnaîtra la prochaine fois.</p>${resultForm(code, '', '', null, null)}</div>`;
     bindResult(); return;
   }
   const name = (p.product_name_fr || p.product_name || p.generic_name_fr || 'Produit').trim();
@@ -1263,9 +1376,11 @@ async function lookup(code) {
     ${resultForm(code, name, brand, ing, p.image_front_small_url, qteSomme([p.quantity], ing))}</div>`;
   bindResult();
 }
-function resultForm(code, name, brand, ing, img, qte) {
-  return `<form id="rform" data-code="${esc(code)}" data-brand="${esc(brand)}" data-img="${esc(img || '')}" style="display:grid;gap:10px">
-    ${name ? `<input type="hidden" id="rname" value="${esc(name)}">` : `<label for="rname">Nom du produit</label><input type="text" id="rname" required placeholder="ex. Crème fraîche">`}
+function resultForm(code, name, brand, ing, img, qte, mag) {
+  return `<form id="rform" data-code="${esc(code)}" data-brand="${esc(brand)}" data-img="${esc(img || '')}"${name ? '' : ' data-nommer="1"'}${mag ? ' data-mag="1"' : ''} style="display:grid;gap:10px">
+    ${name ? `<input type="hidden" id="rname" value="${esc(name)}">` : `<label for="rname">Nom du produit</label><input type="text" id="rname" required placeholder="${mag ? 'ex. Pommes Golden' : 'ex. Crème fraîche'}" autocomplete="off">
+      ${mag ? '' : '<label for="rbrand">Marque <span class="note">(facultatif)</span></label><input type="text" id="rbrand" placeholder="ex. Tipiak" autocomplete="off">'}`}
+    ${!name || pesee(code) ? '' : `<div class="row2">${'' + `<a class="mini" href="${lienOFF(code)}" target="_blank" rel="noopener">🥫 Fiche du produit</a>`}${brand ? `<a class="mini" href="${esc(lienMarque(brand, name))}" target="_blank" rel="noopener">🌐 Site ${esc(brand)}</a>` : ''}</div>`}
     <label for="ring">${ing ? 'Reconnu comme' : 'C’est quoi comme ingrédient ?'}</label>
     <select id="ring">${ingOptions(ing)}</select>
     <div class="edit" style="margin:0">${qteEditor('scan', qte, ing).replace('for="q-scan"', 'for="rqn"').replace('id="q-scan" data-qn="scan"', 'id="rqn"').replace(' data-qu="scan"', ' id="rqu"').replace(/<button[^>]*data-qx[^>]*>.*?<\/button>/, '')}</div>
@@ -1279,12 +1394,20 @@ function bindResult() {
     e.preventDefault();
     const name = $('#rname').value.trim() || 'Produit'; const v = $('#ring').value; const ing = v === '_autre' ? null : (v || guessIng(name, []));
     const qv = parseFloat(String($('#rqn').value).replace(',', '.')), qo = isFinite(qv) && qv > 0 ? { qty: qv, unit: $('#rqu').value } : {};
-    addItem({ name, ing, other: v === '_autre', code: f.dataset.code, brand: f.dataset.brand, img: f.dataset.img || null, dlc: $('#rdlc').value || null, ...qo });
+    const brand = ($('#rbrand') && $('#rbrand').value.trim()) || f.dataset.brand;
+    /* produit inconnu nommé à la main : on garde le nom pour le prochain scan (pas les étiquettes du magasin, qui changent à chaque pesée) */
+    if (f.dataset.nommer && !f.dataset.mag) { const c = store.get('codes', {}); c[f.dataset.code] = { name, ing, brand: brand || '' }; store.set('codes', c); }
+    addItem({ name, ing, other: v === '_autre', code: f.dataset.mag ? null : f.dataset.code, brand, img: f.dataset.img || null, dlc: $('#rdlc').value || null, ...qo });
     const coche = FROM_COURSES ? cocherCourses(name, ing) : null;
     toast(coche ? `${name} ajouté à tes réserves, « ${coche} » coché dans ta liste` : `${name} ajouté à tes réserves`);
     $('#result').innerHTML = ''; startCam();
   });
   $('#rescan').onclick = () => { $('#result').innerHTML = ''; startCam(); };
+  /* nom tapé ou dicté -> l'ingrédient se choisit tout seul (tant que tu ne l'as pas choisi toi-même) */
+  let choisi = false; $('#ring').addEventListener('change', () => { choisi = true; });
+  const rn = $('#rname'); if (rn.type === 'text') rn.addEventListener('input', () => { if (choisi) return; const g = guessIng(rn.value, []); if (g && ING[g]) $('#ring').value = g; });
+  const rp = $('#rpills'); if (rp) rp.addEventListener('click', e => { const b = e.target.closest('[data-rpick]'); if (!b) return; const id = b.dataset.rpick;
+    rn.value = ING[id].n; $('#ring').value = id; choisi = true; rp.querySelectorAll('.pill').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   f.addEventListener('click', e => { const b = e.target.closest('[data-rplus]'); if (b) $('#rdlc').value = isoPlus(+b.dataset.rplus); });
 }
 
@@ -1348,7 +1471,7 @@ function updateSub() {
   const ok = mine.list.filter(m => { if (!okM(m)) return false; const a = analyseMine(m); return !a.missing.length && !a.unk && a.used; }).length;
   $('#sub').innerHTML = `<span class="nw">${n} produit${n > 1 ? 's' : ''} dans tes réserves</span> · <span class="nw">${ok} recette${ok > 1 ? 's' : ''} possible${ok > 1 ? 's' : ''}</span>`;
 }
-function renderAll() { renderFridge(); renderPills(); if (!$('#v-rec').hidden) renderRecipes(); updateSub(); }
+function renderAll() { renderFridge(); renderPills(); renderFav(); if (!$('#v-rec').hidden) renderRecipes(); updateSub(); }
 window.addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); });
 

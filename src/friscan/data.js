@@ -239,7 +239,9 @@ const ING = {
   /* ancien ingrédient regroupé, gardé pour les réserves déjà enregistrées : plus proposé ni reconnu */
   sel_poivre:    { n: 'Sel et poivre',      e: '🧂', g: 'epicerie', k: [], t: [], old: 1, u: 'g', r: 'epis', kc: 0 },
   huile:         { n: 'Huile',              e: '🫒', g: 'epicerie', k: ['huile', 'huile d olive', 'pepins de raisin', 'huile de pepins'], t: ['en:olive-oils', 'en:vegetable-oils'], p: 1, u: 'ml', r: 'epis', kc: 900, d: 0.92 },
-  oignon:        { n: 'Oignon',             e: '🧅', g: 'legume',   k: ['oignon', 'echalote'], t: ['en:onions'], p: 1, u: 'g', pu: 100, r: 'fl', kc: 40 },
+  oignon:        { n: 'Oignon',             e: '🧅', g: 'legume',   k: ['oignon'], t: ['en:onions'], p: 1, u: 'g', pu: 100, r: 'fl', kc: 40 },
+  /* 19/12/2026 (demande utilisateur) : l'échalote n'est pas un oignon, produit séparé (pas d'équivalence) */
+  echalote:      { n: 'Échalote',           e: '🧅', g: 'legume',   k: ['echalote', 'echalion'], t: ['en:shallots'], u: 'g', pu: 25, r: 'fl', kc: 72 },
   ail:           { n: 'Ail',                e: '🧄', g: 'legume',   k: ['ail '], t: ['en:garlic'], p: 1, u: 'p', pu: 5, r: 'fl', kc: 130 },
   farine:        { n: 'Farine',             e: '🌾', g: 'epicerie', k: ['farine'], t: ['en:flours', 'en:wheat-flours'], p: 1, u: 'g', r: 'epsu', kc: 350 },
   /* 16/12/2026 : les sortes de sucre ne se confondent plus (le sucre semoule ne coche pas le sucre glace). « Sucre » = sucre blanc en poudre. */
