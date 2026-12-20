@@ -618,7 +618,7 @@ function renderFav(box){box.appendChild(backBar());
   if(!items.length){box.appendChild(el("p","msg","Aucune recette ne correspond."));return}
   box.appendChild(el("p","picksort","La dernière recette ajoutée en premier. Touche le cœur pour la retirer."));
   var g=el("div","grid");items.forEach(function(r){g.appendChild(carteLivre(r,"#f5a3b0"))});box.appendChild(g)}
-addEventListener("cookapli-favoris",function(){if(cat===FAV&&!current&&!EXT&&!pick)renderList()});
+addEventListener("cookapli-favoris",function(){if((cat===FAV||isMobile()&&cat==="Tout"&&!query.trim()&&!sel)&&!current&&!EXT&&!pick)renderList()});
 var fiches={},viaList=false;
 /* 02/12 : calendrier des saisons (#avec-poireau) : synonymes et expressions à ne pas confondre */
 /* 15/12/2026 : texte des ingrédients d'une recette du Livre, pour la recherche (mémorisé tant que la fiche ne change pas) */
@@ -997,6 +997,13 @@ function renderCats(box){
   /* 12/12/2026 : plus de raccourcis ronds (Possibles, Presque prêtes…) : la barre de liens fixe en haut fait la même chose */
   var h=document.createElement("h2");h.className="lh";h.textContent="Toutes les recettes";w.appendChild(h);
   var g=document.createElement("nav");g.className="lcats";g.setAttribute("aria-label","Catégories");
+  /* 20/12/2026 : carte « Mes préférés » en tête des catégories (photo de la dernière recette ajoutée) */
+  var FV=window.CookFavoris?CookFavoris.liste().map(function(x){return recipes.filter(function(r){return r.slug===x})[0]}).filter(Boolean):[];
+  var fa=document.createElement("a");fa.className="lcat lfav";fa.href="#preferes";var fp=document.createElement("span");fp.className="ph";fp.style.background="#ffd6dc";
+  var fph=FV.filter(function(r){return r.img})[0];if(fph){var fi=document.createElement("img");fi.src=imgUrl(fph.img);fi.alt="";fi.loading="lazy";fi.onerror=function(){fi.remove()};fp.appendChild(fi)}
+  var fic=document.createElement("span");fic.className="ic";fic.textContent="❤️";fic.setAttribute("aria-hidden","true");fp.appendChild(fic);
+  var ft=document.createElement("span");ft.className="tx";ft.appendChild(el("b",null,FAV));ft.appendChild(el("small",null,FV.length?FV.length+(FV.length>1?" recettes":" recette"):"Touche ♡ sur une recette"));
+  fa.appendChild(fp);fa.appendChild(ft);g.appendChild(fa);
   var cl=catList().map(function(c,i){return{c:c,i:i}});
   cl.filter(function(x){return!isGaspi(x.c.name)}).forEach(function(x){var c=x.c,i=x.i,ga=isGaspi(c.name);
     var a=document.createElement("a");a.className="lcat";a.href=ga?ANTIGASPI_PAGE:"#categorie-"+slug(c.name);
