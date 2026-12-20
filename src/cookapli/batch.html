@@ -204,6 +204,7 @@ body:has(#e4:not([hidden])) #ckMinut{display:none} /* séance : les minuteurs so
 <script src="budget.js?v=5"></script>
 <script src="filtres.js?v=3"></script>
 <script src="accueil.js?v=24"></script>
+<script src="favoris.js?v=1"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les plats -->
 <script src="saison.js?v=2"></script>
 <script src="../recettes/calories.js?v=13"></script>
 <script src="../recettes/chef-texte.js?v=2"></script>
@@ -372,9 +373,11 @@ function kcal(c){try{if(c.r&&window.CookBudget&&CookBudget.kcalFriscan)return Co
 function budget(c){try{if(!window.CookBudget||!CookBudget.pret())return null;if(c.r)return CookBudget.recetteFriscan(c.r,ING);if(c.f&&window.CookCalc)return CookCalc.budget(c.f,guess)}catch(e){}return null}
 function nomCr(x){return JOURS[x.d]+(S.repas==="dejdin"?(x.m==="midi"?" midi":" soir"):"")}
 function stock(c,x){return x.d<=1||!c.e.congele?"frigo":"cong"}
+/* 20/12/2026 : cœur « Mes préférés » (favoris.js) sur les plats du Livre */
+function favBatch(c){var m=window.CookFavoris&&/recettes\/#(.+)$/.exec(c.url||"");return m?CookFavoris.html(decodeURIComponent(m[1]),c.n).replace('class="ckfav"','class="ckfav petit"'):""}
 function carte(p,i,estSoupe){var c=p.c,e=c.e,port=S.pers*p.sl.length,kc=kcal(c),bu=budget(c);
   var cong=p.sl.some(function(x){return stock(c,x)==="cong"}),fr=p.sl.some(function(x){return stock(c,x)==="frigo"});
-  var h='<article class="card plat'+(PLAN.marque===c.k?' neuf':'')+'"><div class="jrow">'+p.sl.map(function(x){return '<span class="jtag">'+esc(nomCr(x))+'</span>'}).join('')+'</div><div class="ph">'+(c.img?'<img src="'+esc(c.img)+'" alt="" loading="lazy" onerror="this.remove()">'+(c.ia?'<span class="iamini" title="'+(c.ia==="rl"?"L’image du plat est réelle, l’environnement est créé par l’IA.":"Photo d’illustration créée avec l’aide de l’IA, en attendant une vraie photo du plat.")+'">image IA?</span>':''):esc(c.emo||"🍲"))+'</div><div>'+
+  var h='<article class="card plat'+(PLAN.marque===c.k?' neuf':'')+'"><div class="jrow">'+p.sl.map(function(x){return '<span class="jtag">'+esc(nomCr(x))+'</span>'}).join('')+'</div><div class="ph">'+(c.img?'<img src="'+esc(c.img)+'" alt="" loading="lazy" onerror="this.remove()">'+(c.ia?'<span class="iamini" title="'+(c.ia==="rl"?"L’image du plat est réelle, l’environnement est créé par l’IA.":"Photo d’illustration créée avec l’aide de l’IA, en attendant une vraie photo du plat.")+'">image IA?</span>':''):esc(c.emo||"🍲"))+favBatch(c)+'</div><div>'+
     '<h3><a href="'+esc(c.url)+'">'+esc(c.n)+'</a></h3>'+
     '<p class="jours">'+(estSoupe?"En entrée · ":"")+port+' portion'+(port>1?"s":"")+'</p><div class="tags">'+
     (fr?'<span class="tag frigo">🧊 Frigo</span>':'')+(cong?'<span class="tag cong">❄️ Congélateur'+(fr?" ensuite":"")+'</span>':'')+

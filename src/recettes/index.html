@@ -271,6 +271,8 @@ body.view-recipe header{display:none}
 .fhero .veg,.fhero .veg.big{position:absolute;top:auto;left:auto;right:14px;bottom:38px;height:auto;width:auto;z-index:2;transform:none}
 .fhero .iaq{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:12px;z-index:3;border:0;border-radius:99px;background:rgba(0,0,0,.62);color:#fff;font:inherit;font-weight:700;padding:4px 12px}
 .fhero .iabulle{position:absolute;top:56px;right:12px;z-index:3;width:min(300px,calc(100% - 24px));margin:0;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.fhero:has(>.ckfav) .iaq{right:68px} /* 20/12/2026 : cœur « Mes préférés » en haut à droite de la fiche */
+.favvide{text-align:center}.favvide b{display:block;font-size:1.15rem;color:#0b4f59;margin-bottom:6px}
 .fhero .iabulle[hidden]{display:none}
 .fsheet{position:relative;margin:-24px -16px 0;background:#fff;border-radius:24px 24px 0 0;padding:18px 16px 8px;display:flex;flex-direction:column;gap:12px}
 .fsheet .ftitle{margin:0;padding:0;border:0;background:none;font-size:1.9rem;line-height:1.15;font-weight:900;color:#0b4f59;display:block}
@@ -358,7 +360,8 @@ header{border-radius:0 0 24px 24px}
 <script src="../cookapli/planif.js?v=1"></script>
 <script>if(location.hash==="#anti-gaspi")location.replace("../cookapli/anti-gaspi.html");else if(location.hash==="#saison")location.replace("../cookapli/saisons.html")</script> <!-- 13/12/2026 : Anti-gaspi et Calendrier des saisons = pages seules (anciens liens) -->
 <script src="../cookapli/accueil.js?v=24"></script> <!-- 13/12/2026 : CookAccueil.niveau/duree pour « Je débute » -->
-<script src="../cookapli/liens-livre.js?v=10"></script> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
+<script src="../cookapli/liens-livre.js?v=11"></script>
+<script src="../cookapli/favoris.js?v=1"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes et la fiche --> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
 </head>
 <body>
 <header class="livre-tete"><div class="wrap">
@@ -524,7 +527,7 @@ function pickUpdate(){var bar=$("pickgo");if(!pick){bar.textContent="";return}
 function choisir(r){menu[pick.c]={slug:r.slug,name:r.name};saveMenu();track("menu",r.name);pick=null;document.body.classList.remove("picking");pickUpdate();location.replace("#equilibre");toast("C’est noté : « "+r.name+" » est dans ton repas équilibré")}
 function vegStamp(big,vegan){var s=el("span","veg"+(big?" big":"")+(vegan?" vegan":""),vegan?"Vegan":"Végétarien");return s}
 
-function renderChips(){var names=catList().map(function(c){return c.name}),cats=["Tout"].concat(names);if(cats.indexOf(cat)<0&&cat!==CHRONO)cat="Tout";var box=$("chips");box.textContent="";
+function renderChips(){var names=catList().map(function(c){return c.name}),cats=["Tout"].concat(names);if(cats.indexOf(cat)<0&&cat!==CHRONO&&cat!==FAV)cat="Tout";var box=$("chips");box.textContent="";
   function chip(c){if(isGaspi(c)){var g=document.createElement("a");g.className="chip chipgaspi";g.href=ANTIGASPI_PAGE;if(EXT==="anti-gaspi")g.setAttribute("aria-pressed","true");g.textContent="♻️ "+c;g.style.textDecoration="none";box.appendChild(g);return}var b=document.createElement("button");b.className="chip"+(isGaspi(c)?" chipgaspi":"");b.textContent=(isGaspi(c)?"♻️ ":"")+c;b.setAttribute("aria-pressed",c===cat&&!EXT&&!document.body.classList.contains("view-eq"));b.onclick=c==="Tout"?versLivre:function(){sel=null;track("categorie",c);cat=c;renderChips();renderList();toTop()};box.appendChild(b)}
   /* même ordre que les tuiles : Tout, 30 minutes chrono, Équilibre alimentaire, Anti gaspi, puis les catégories */
   chip("Tout");
@@ -533,7 +536,7 @@ function renderChips(){var names=catList().map(function(c){return c.name}),cats=
   /* 12/12/2026 : Équilibre alimentaire et Anti gaspi retirés du menu du Livre (futures options payantes, déjà sur l'accueil) */
   names.filter(function(c){return!isGaspi(c)}).forEach(chip);
   /* 12/12/2026 : sur téléphone, « ‹ page › » + points à la place de la barre (../cookapli/liens-livre.js) */
-  if(window.CookLiens)CookLiens.glisser($("livreSwipe"),EXT==="possibles"?"pos":EXT==="presque"?"pres":EXT==="anti-gaspi"?"gas":document.body.classList.contains("view-eq")?"eq":cat===CHRONO?"chr":sel&&sel.saison?"sai":cat!=="Tout"?"cat:"+cat:"tout")}
+  if(window.CookLiens)CookLiens.glisser($("livreSwipe"),EXT==="possibles"?"pos":EXT==="presque"?"pres":EXT==="anti-gaspi"?"gas":document.body.classList.contains("view-eq")?"eq":cat===CHRONO?"chr":cat===FAV?"fav":sel&&sel.saison?"sai":cat!=="Tout"?"cat:"+cat:"tout")}
 /* informations des pastilles affichées sur chaque miniature (recettes dont les informations sont validées) */
 function infosCarte(r){
   var f=fiches[r.slug];if(!f||!f.m)return null;
@@ -563,6 +566,7 @@ function okRap(r){return!FA.length||CookFiltres.ok(CookFiltres.texteFriscan(r,ty
 function noteFiltres(box){if(!FA.length)return;var p=el("p","fnote","🥗 Recettes "+CookFiltres.libelle(FA)+" · ");var a=el("a",null,"modifier");a.href="../cookapli/perso.html";p.appendChild(a);box.appendChild(p)}
 function renderList(){var box=$("list");box.textContent="";setStatus(null);
   if(cat===CHRONO&&!pick){renderChrono(box);return}
+  if(cat===FAV&&!pick){renderFav(box);return}
   if(pick)box.appendChild(pickBar());
   else if(sel)box.appendChild(selBar());
   else if(isMobile()&&cat==="Tout"&&!query.trim()){renderCats(box);return}
@@ -592,15 +596,29 @@ function renderList(){var box=$("list");box.textContent="";setStatus(null);
   var groups={},order=[];items.forEach(function(r){var k=cat==="Tout"?"":r.cat;if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(r)});
   order.forEach(function(c){
     var g=document.createElement("div");g.className="grid";
-    groups[c].forEach(function(r){var b=document.createElement("button");b.className="card";b.style.borderTop="4px solid hsl("+hue(r.cat||r.name)+" 65% 55%)";
-      if(r.veg){var vr=el("div","vegrow");vr.appendChild(el("span","vegtag"+(r.vegan?" vegan":""),r.vegan?"Vegan":"Végétarien"));b.appendChild(vr)}
-      b.appendChild(thumb(r));
-      var t=document.createElement("div");t.className="t";var n=document.createElement("b");n.textContent=r.name;var inf=infosCarte(r);t.appendChild(n);if(r._s)t.insertAdjacentHTML("beforeend",CookSaison.BADGE);if(inf)t.appendChild(inf);else{var s=document.createElement("small");s.textContent=[r.type,r.region].filter(Boolean).join(", ");t.appendChild(s)}b.appendChild(t);
-      b.dataset.slug=r.slug;
-      b.onclick=function(){if(pick){pick.sel=pick.sel===r.slug?null:r.slug;pickUpdate();return}viaList=true;location.hash=r.slug};g.appendChild(b)});
+    groups[c].forEach(function(r){g.appendChild(carteLivre(r))});
     box.appendChild(g)});
   if(pick)pickUpdate()}
 
+/* carte d'une recette du Livre (toutes les listes du Livre) ; 20/12/2026 : cœur « Mes préférés » en haut à droite */
+function carteLivre(r,bord){var b=document.createElement("button");b.className="card";b.style.borderTop="4px solid "+(bord||"hsl("+hue(r.cat||r.name)+" 65% 55%)");
+  if(r.veg){var vr=el("div","vegrow");vr.appendChild(el("span","vegtag"+(r.vegan?" vegan":""),r.vegan?"Vegan":"Végétarien"));b.appendChild(vr)}
+  b.appendChild(thumb(r));
+  var t=document.createElement("div");t.className="t";var n=document.createElement("b");n.textContent=r.name;var inf=infosCarte(r);t.appendChild(n);if(r._s)t.insertAdjacentHTML("beforeend",CookSaison.BADGE);if(inf)t.appendChild(inf);else{var s=document.createElement("small");s.textContent=[r.type,r.region].filter(Boolean).join(", ");t.appendChild(s)}b.appendChild(t);
+  if(window.CookFavoris&&!pick)b.appendChild(CookFavoris.el(r.slug,r.name));
+  b.dataset.slug=r.slug;
+  b.onclick=function(){if(pick){pick.sel=pick.sel===r.slug?null:r.slug;pickUpdate();return}viaList=true;location.hash=r.slug};return b}
+/* ===== 20/12/2026 : Mes préférés : recettes gardées avec le cœur (dernière ajoutée en premier) ===== */
+var FAV="Mes préférés";
+function renderFav(box){box.appendChild(backBar());
+  var L=window.CookFavoris?CookFavoris.liste():[],q=slug(query).replace(/-/g," "),ok=function(r){return!q||slug(r.name+" "+r.cat+" "+r.type).replace(/-/g," ").indexOf(q)>=0||ingRech(r).indexOf(q)>=0};
+  var items=L.map(function(s){return recipes.filter(function(r){return r.slug===s})[0]}).filter(function(r){return r&&ok(r)});
+  setStatus(items.length);
+  if(!L.length){var p=el("div","msg favvide");p.appendChild(el("b",null,"Tu n’as pas encore de recette préférée"));p.appendChild(el("p",null,"Touche le cœur ♡ en haut à droite d’une recette (sur sa carte ou sur sa fiche) : elle se range ici, pour la retrouver en un instant."));box.appendChild(p);return}
+  if(!items.length){box.appendChild(el("p","msg","Aucune recette ne correspond."));return}
+  box.appendChild(el("p","picksort","La dernière recette ajoutée en premier. Touche le cœur pour la retirer."));
+  var g=el("div","grid");items.forEach(function(r){g.appendChild(carteLivre(r,"#f5a3b0"))});box.appendChild(g)}
+addEventListener("cookapli-favoris",function(){if(cat===FAV&&!current&&!EXT&&!pick)renderList()});
 var fiches={},viaList=false;
 /* 02/12 : calendrier des saisons (#avec-poireau) : synonymes et expressions à ne pas confondre */
 /* 15/12/2026 : texte des ingrédients d'une recette du Livre, pour la recherche (mémorisé tant que la fiche ne change pas) */
@@ -770,6 +788,7 @@ function showRecipe(r,silent){
   if(img){var im=document.createElement("img");im.className="rphoto";im.alt=r.name;im.src=img;im.onerror=function(){im.remove();hero.classList.add("ill")};hero.appendChild(im)}
   var back=el("a","fback");back.href="#";back.setAttribute("aria-label","Retour au Livre de recettes");back.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';back.onclick=function(e){e.preventDefault();leaveRecipe()};hero.appendChild(back);
   if(r.veg)hero.appendChild(vegStamp(true,r.vegan));
+  if(window.CookFavoris){var fv=CookFavoris.el(r.slug,r.name);fv.classList.add("grand");hero.appendChild(fv)} /* 20/12/2026 : cœur « Mes préférés » sur la fiche */
   if(img&&r.ia){var qb=el("button","iaq","image IA?");qb.type="button";qb.setAttribute("aria-expanded","false");var bl=el("p","iabulle",iaTxt(r.ia));bl.hidden=true;qb.onclick=function(e){e.stopPropagation();bl.hidden=!bl.hidden;qb.setAttribute("aria-expanded",!bl.hidden)};hero.appendChild(qb);hero.appendChild(bl)}
   box.appendChild(hero);
   var sh=el("div","fsheet");box.appendChild(sh);
@@ -951,6 +970,7 @@ function renderChrono(box){
     if(it.l){var r=it.l,b=el("button","card");b.style.borderTop="4px solid "+PAL_CHRONO[1];
       if(r.veg){var v2=el("div","vegrow");v2.appendChild(el("span","vegtag"+(r.vegan?" vegan":""),r.vegan?"Vegan":"Végétarien"));b.appendChild(v2)}
       b.appendChild(thumb(r));var t2=el("div","t");t2.appendChild(el("b",null,r.name));if(it._s)t2.insertAdjacentHTML("beforeend",CookSaison.BADGE);var inf2=infosCarte(r);if(inf2)t2.appendChild(inf2);b.appendChild(t2);
+      if(window.CookFavoris)b.appendChild(CookFavoris.el(r.slug,r.name)); /* 20/12/2026 : cœur « Mes préférés » */
       b.dataset.slug=r.slug;b.onclick=function(){viaList=true;location.hash=r.slug};g.appendChild(b);return}
     var r=it.f,a=el("a","card");a.href=FRISCAN+"#r-"+r.id;a.style.borderTop="4px solid "+r.c[1];
     if(/vegetarien/.test(slug(r.cat))){var vr=el("div","vegrow");vr.appendChild(el("span","vegtag","Végétarien"));a.appendChild(vr)}
@@ -1041,6 +1061,7 @@ function route(){var h=decodeURIComponent(location.hash.slice(1));
     if(!pick||pick.c!==mc)pick={c:mc,sel:menu[mc]&&menu[mc].slug||null};cat=cn0;query="";$("q").value="";document.body.classList.add("picking");renderChips();renderList();toTop();return}
   var estRecette=h&&h.indexOf("categorie-")!==0&&recipes.some(function(x){return x.slug===h});
   if(pick&&!estRecette){pick=null;document.body.classList.remove("picking");pickUpdate();renderList()}
+  if(h==="preferes"){if(current)hideRecipe();if(cat!==FAV||sel){sel=null;track("categorie",FAV);cat=FAV;query="";$("q").value="";renderChips();renderList();toTop()}return}
   if(h==="chrono"){if(current)hideRecipe();if(cat!==CHRONO||sel){sel=null;track("categorie",CHRONO);cat=CHRONO;renderChips();renderList();toTop()}return}
   if(h.indexOf("categorie-")===0){var cn=catList().filter(function(c){return"categorie-"+slug(c.name)===h})[0];
     if(current)hideRecipe();
