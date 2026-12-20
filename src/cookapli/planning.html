@@ -179,6 +179,7 @@ p{margin:0}
 <script src="budget.js?v=5"></script>
 <script src="filtres.js?v=3"></script>
 <script src="accueil.js?v=24"></script>
+<script src="favoris.js?v=1"></script> <!-- 20/12/2026 : cœur et rubrique « Mes préférés » dans le choix des plats -->
 <script src="saison.js?v=2"></script>
 <script src="../recettes/calories.js?v=13"></script>
 <script>
@@ -289,7 +290,10 @@ $("jour").addEventListener("click",function(e){var n=e.target.closest("[data-nav
 $("vider").onclick=function(){var avant=JSON.stringify(P);P={v:2,j:{}};sauver();dessiner();toast("La semaine est vidée",function(){P=JSON.parse(avant);sauver();dessiner()})};
 
 /* ---------- fenêtre de choix d'un plat ---------- */
-var CATS=[["plat","Plats"],["entree","Entrées"],["accomp","Accompagnements"],["dessert","Desserts"],["tout","Tout"]];
+var CATS=[["plat","Plats"],["entree","Entrées"],["accomp","Accompagnements"],["dessert","Desserts"],["fav","❤️ Mes préférés"],["tout","Tout"]];
+/* 20/12/2026 : recette du Livre gardée dans « Mes préférés » (favoris.js) */
+function estFav(x){return x.k==="l"&&!!window.CookFavoris&&CookFavoris.a(x.id)}
+addEventListener("cookapli-favoris",function(){if(cur&&!cur.mv&&catSel==="fav")resultats()});
 var cur=null,catSel="plat",LISTE=[];
 $("cats").innerHTML=CATS.map(function(c){return'<button type="button" class="chip" data-c="'+c[0]+'">'+c[1]+"</button>"}).join("");
 $("cats").addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;catSel=b.dataset.c;resultats()});
@@ -304,7 +308,7 @@ $("q").addEventListener("input",function(){if(cur)cur.mv=0;resultats()});
 $("q").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();var t=$("q").value.trim();if(t)choisirPerso(t)}});
 function mots(t){return norm(t).split(/[^a-z0-9]+/).filter(function(w){return w.length>=4&&!/^(avec|pour|sans|sauce|maison|facon|leur|dans)$/.test(w)})}
 function ligne(x,v){var on=v&&v.k===x.k&&v.id===x.id,inf=[];if(x.min)inf.push("⏱️ "+x.min+" min");if(x.kc)inf.push("≈ "+x.kc+" kcal");if(x.bu&&x.bu.niv)inf.push(x.bu.niv.s+" "+x.bu.niv.t.toLowerCase());inf.push(x.k==="l"?"📖 "+x.cat:"⏱️ Recette rapide");
-  return'<li><button type="button" data-k="'+x.k+'" data-id="'+esc(x.id)+'"'+(on?' aria-current="true"':"")+">"+vignette(x)+'<span class="tx"><b>'+esc(x.n)+(on?" ✓":"")+"</b>"+(x.sais?" "+CookSaison.BADGE:"")+"<small>"+esc(inf.join(" · "))+"</small></span></button></li>"}
+  return'<li><button type="button" data-k="'+x.k+'" data-id="'+esc(x.id)+'"'+(on?' aria-current="true"':"")+">"+vignette(x)+'<span class="tx"><b>'+esc(x.n)+(on?" ✓":"")+"</b>"+(x.sais?" "+CookSaison.BADGE:"")+"<small>"+esc(inf.join(" · "))+"</small></span>"+(x.k==="l"&&window.CookFavoris?CookFavoris.html(x.id,x.n).replace('class="ckfav"','class="ckfav ligne"'):"")+"</button></li>"}
 function resultats(){if(!cur)return;if(cur.mv){choixDeplacer();return}  /* liste « Déplacer » ouverte : elle reste après le chargement des recettes */
   var v=slotDe(cur.d,cur.m,cur.c),q=$("q").value.trim(),nq=norm(q),h="";
   [].forEach.call($("cats").children,function(b){b.setAttribute("aria-pressed",String(b.dataset.c===catSel))});
@@ -312,12 +316,12 @@ function resultats(){if(!cur)return;if(cur.mv){choixDeplacer();return}  /* liste
     '<div class="acts">'+(x?'<a class="btn alt small" href="'+esc(x.url)+'">Voir la recette</a>':"")+'<button type="button" class="btn alt small" id="deplacer">⇄ Déplacer</button><button type="button" class="btn danger small" id="retirer">Retirer ce plat</button></div></div>'}
   if(q)h+='<button type="button" class="perso-btn" id="perso"><span aria-hidden="true" style="font-size:1.4rem">✏️</span><span>Ajouter « '+esc(q)+" » comme plat perso</span></button>";
   else if(!v)h+='<p class="note">Pas dans Cookapli ? Écris son nom dans le champ ci-dessus.</p>';
-  var L=LISTE.filter(function(x){return(catSel==="tout"||x.g===catSel)&&(!nq||norm(x.n+" "+x.cat).indexOf(nq)>=0)});
+  var L=LISTE.filter(function(x){return(catSel==="tout"||(catSel==="fav"?estFav(x):x.g===catSel))&&(!nq||norm(x.n+" "+x.cat).indexOf(nq)>=0)});
   /* plat perso : recettes Cookapli proches de son nom, pour le remplacer facilement */
   if(v&&v.k==="p"&&!q){var W=mots(v.n),pr=W.length?LISTE.filter(function(x){var n=norm(x.n);return W.some(function(w){return n.indexOf(w)>=0})}).slice(0,6):[];
     if(pr.length)h+='<p class="sec">Recettes Cookapli proches de « '+esc(v.n)+" »</p><ul class=\"res\">"+pr.map(function(x){return ligne(x,v)}).join("")+"</ul>"}
   h+='<p class="sec">'+(q?"Recettes Cookapli":"Recettes Cookapli · "+CATS.filter(function(c){return c[0]===catSel})[0][1])+(L.length?" ("+L.length+")":"")+"</p>"+(DEBUTANT&&L.length?'<p class="note">👶 Je débute : les plus simples et rapides d’abord</p>':"")+(PETIT_BUDGET&&L.length?'<p class="note">💶 Petit budget : de la moins chère à la plus chère</p>':EQUILIBRE&&L.length?'<p class="note">⚖️ De saison d’abord, puis de la moins à la plus calorique</p>':"");
-  h+=L.length?'<ul class="res">'+L.slice(0,80).map(function(x){return ligne(x,v)}).join("")+"</ul>":'<p class="vide">'+(LISTE.length?"Aucune recette Cookapli ne correspond."+(q?" Ajoute-le comme plat perso.":""):"Chargement des recettes…")+"</p>";
+  h+=L.length?'<ul class="res">'+L.slice(0,80).map(function(x){return ligne(x,v)}).join("")+"</ul>":'<p class="vide">'+(LISTE.length&&catSel==="fav"&&!q?"Pas encore de recette dans Mes préférés : touche le cœur ♡ d’une recette pour l’ajouter.":LISTE.length?"Aucune recette Cookapli ne correspond."+(q?" Ajoute-le comme plat perso.":""):"Chargement des recettes…")+"</p>";
   $("sb").innerHTML=h;$("sb").scrollTop=0}
 $("sb").addEventListener("click",function(e){if(!cur)return;
   if(e.target.closest("#perso")){choisirPerso($("q").value.trim());return}

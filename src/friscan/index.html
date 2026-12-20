@@ -410,7 +410,8 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 <link rel="stylesheet" href="../cookapli/vignettes.css?v=1">
 <script src="../cookapli/onglets.js?v=16"></script>
 <script src="../cookapli/planif.js?v=1"></script>
-<script src="../cookapli/liens-livre.js?v=10"></script> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
+<script src="../cookapli/liens-livre.js?v=11"></script>
+<script src="../cookapli/favoris.js?v=1"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes du Livre --> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
 </head>
 <body>
 <header>
@@ -1274,7 +1275,7 @@ function carteLivre(m, tag) {
   const [c1, c2] = MINE_COLORS[m.cat] || ['#d6f0e6', '#8fd6bd'];
   const img = m.img ? `<img src="${esc(MES_RECETTES.site + encodeURI(m.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
   return `<a class="ccard" href="${esc(MES_RECETTES.site + '#' + m.slug)}" data-mine-name="${esc(m.n)}">${mineVeg(m) ? '<span class="vegrow">' + tagMine(m) + '</span>' : ''}<span class="cimg" style="--c1:${c1};--c2:${c2}">${img || '📖'}${img && m.ia ? `<i class="iamini" title="${m.ia === 'rl' ? 'L’image du plat est réelle, l’environnement est créé par l’IA.' : IA_TXT}">image IA?</i>` : ''}</span>
-      <span class="ctxt"><b>${esc(m.n)}</b><small>📖 Livre de recettes · ${esc(m.cat)}</small>${liteLivre(m)}${tag}</span></a>`;
+      <span class="ctxt"><b>${esc(m.n)}</b><small>📖 Livre de recettes · ${esc(m.cat)}</small>${liteLivre(m)}${tag}</span>${window.CookFavoris ? CookFavoris.html(m.slug, m.n) : ''}</a>`; /* 20/12/2026 : cœur « Mes préférés » */
 }
 /* calories et budget sur les cartes de Max 30 min (../cookapli/budget.js) */
 function nutri(r) {
