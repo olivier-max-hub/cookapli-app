@@ -16,7 +16,7 @@
   /* options payantes, dans l'ordre de la vitrine */
   var PAYANT = { plus: ['equilibre', 'planif'], premium: ['calendrier', 'batch'] };
   /* tout ce que contient le profil de base (gratuit), dans l'ordre de la vitrine */
-  var INCLUS = ['Courses auto', 'Scanne chez toi ou en magasin', 'Commande à la voix', 'Un chef qui te guide', 'De vraies recettes testées', 'Niveau de difficulté', 'Une recette avec ce que tu as', 'Budget par personne', 'Calories par personne', '30 min chrono', 'Inspiration de saison', 'Anti-gaspi', 'Profil personnalisé', 'Principales allergies'];
+  var INCLUS = ['Courses auto', 'Scanne chez toi ou en magasin', 'Commande à la voix', 'Tes produits préférés', 'Étiquettes de pesée', 'Fiche de chaque produit', 'Un chef qui te guide', 'De vraies recettes testées', 'Niveau de difficulté', 'Une recette avec ce que tu as', 'Mes préférés', 'Budget par personne', 'Calories par personne', '30 min chrono', 'Inspiration de saison', 'Anti-gaspi', 'Profil personnalisé', 'Principales allergies'];
   function bdg(id) { return window.CookFormules ? CookFormules.badge(id) : ''; }
   var ICF = { vege: '🥕', vegan: '🌱', gluten: '🌾', coque: '🌰', arachide: '🥜', poisson: '🐟', fruitsmer: '🦐' };
   var CSS = '.mo h2{margin:0 0 8px;font-size:1.25rem;color:#0b4f59;font-weight:900}.mo section{margin:0 0 14px;background:#fff;border-radius:18px;box-shadow:0 2px 8px rgba(15,107,120,.1);padding:14px}' +
