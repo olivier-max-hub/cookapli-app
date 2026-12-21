@@ -628,6 +628,15 @@ async function enableNotif() {
 /* fichier agenda (.ics) : rappel la veille à 9 h, valable sur iPhone, Android et ordinateur */
 function icsFor(list) {
   if (!list.length) return;
+  /* 21/12/2026 : dans l'appli Android, une fenêtre s'ouvre pour choisir l'agenda (MainActivity.Agenda) ; sur le site, fichier .ics */
+  if (window.CookAgendaNatif) {
+    try {
+      CookAgendaNatif.ajouter(JSON.stringify(list.map(f => { const [y, m, d] = f.dlc.split('-').map(Number), v = new Date(y, m - 1, d - 1, 9, 0);
+        return { titre: `⏰ ${f.name} à consommer avant le ${new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`,
+          description: 'Rappel Cookapli. Ouvre tes réserves dans Cookapli pour voir les recettes anti-gaspi.', debut: v.getTime(), fin: v.getTime() + 15 * 60000 }; })));
+      track('friscan-rappels', 'agenda'); return;
+    } catch (e) {}
+  }
   const pad = n => String(n).padStart(2, '0'), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const ev = list.map(f => {
     const [y, m, d] = f.dlc.split('-').map(Number); const v = new Date(y, m - 1, d - 1, 9, 0);

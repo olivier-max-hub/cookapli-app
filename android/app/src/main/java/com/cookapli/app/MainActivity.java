@@ -1,6 +1,14 @@
 package com.cookapli.app;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.net.Uri;
+import android.provider.CalendarContract;
+import android.webkit.JavascriptInterface;
+import android.widget.Toast;
+import java.util.ArrayDeque;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import android.os.Bundle;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -31,6 +39,8 @@ public class MainActivity extends BridgeActivity {
             public void onPageLoaded(WebView webView) { iconesFoncees(); }
         });
         iconesFoncees();
+        // 21/12/2026 : « Rappel dans mon agenda » ouvre une fenêtre pour choisir l'agenda (voir Agenda plus bas)
+        bridge.getWebView().addJavascriptInterface(new Agenda(), "CookAgendaNatif");
 
         // Touche retour : page précédente ; s'il n'y en a pas, l'accueil ; depuis l'accueil, on quitte l'appli
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -50,6 +60,42 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         iconesFoncees();
+        // retour de l'agenda : rappel suivant de « Tout ajouter à mon agenda »
+        if (agendaOuvert) { agendaOuvert = false; getWindow().getDecorView().postDelayed(this::rappelSuivant, 400); }
+    }
+
+    /* ---------- Rappels dans l'agenda (21/12/2026) ----------
+       Chaque rappel ouvre l'écran « Nouvel événement » de l'agenda choisi par l'utilisateur (fenêtre de choix d'Android),
+       où il choisit aussi le compte / l'agenda avant d'enregistrer. Plusieurs rappels : l'un après l'autre. */
+    private final ArrayDeque<JSONObject> rappels = new ArrayDeque<>();
+    private boolean agendaOuvert = false;
+
+    class Agenda {
+        @JavascriptInterface
+        public void ajouter(String json) {
+            try {
+                JSONArray a = new JSONArray(json);
+                runOnUiThread(() -> {
+                    rappels.clear();
+                    for (int i = 0; i < a.length(); i++) { JSONObject o = a.optJSONObject(i); if (o != null) rappels.add(o); }
+                    rappelSuivant();
+                });
+            } catch (Exception e) { /* JSON illisible : rien */ }
+        }
+    }
+
+    private void rappelSuivant() {
+        JSONObject o = rappels.poll();
+        if (o == null) return;
+        Intent i = new Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
+                .putExtra(CalendarContract.Events.TITLE, o.optString("titre"))
+                .putExtra(CalendarContract.Events.DESCRIPTION, o.optString("description"))
+                .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, o.optLong("debut"))
+                .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, o.optLong("fin"))
+                .putExtra(CalendarContract.Events.HAS_ALARM, 1);
+        String t = rappels.isEmpty() ? "Ajouter le rappel à quel agenda ?" : "Ajouter le rappel à quel agenda ? (encore " + rappels.size() + " après)";
+        try { agendaOuvert = true; startActivity(Intent.createChooser(i, t)); }
+        catch (ActivityNotFoundException e) { agendaOuvert = false; rappels.clear(); Toast.makeText(this, "Aucun agenda trouvé sur ce téléphone", Toast.LENGTH_LONG).show(); }
     }
 
     @Override
