@@ -110,6 +110,12 @@ main{padding-block:16px 40px}
 
 .actions{display:flex;flex-wrap:wrap;gap:8px}
 .actions .btn{white-space:normal;text-align:left;max-width:100%}
+.sharebox{border:0;border-radius:18px;padding:18px;width:min(340px,calc(100% - 40px));box-shadow:0 10px 28px rgba(15,107,120,.3);color:var(--ink)}
+.sharebox[open]{display:grid;gap:10px}
+.sharebox::backdrop{background:rgba(11,79,89,.45)}
+.sharebox h2{margin:0 0 4px;font-size:1.3rem;color:var(--acc-deep)}
+.sharebox .btn{justify-content:center;min-height:46px}
+.sharebox .btn[hidden]{display:none}
 .empty{background:var(--veil);border-radius:18px;padding:22px 18px;text-align:center;color:var(--mute)}
 .empty b{display:block;color:var(--ink);font-size:1.2rem;margin-bottom:4px}
 .empty .actions{justify-content:center;margin-top:12px}
@@ -218,7 +224,8 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
       <div class="favs" id="favs" hidden></div>
       <div id="groups"></div>
       <div class="actions" id="list-actions" hidden>
-        <button class="btn" type="button" id="b-ranger">🧺 Ranger les articles pris dans mes réserves</button>
+        <button class="btn" type="button" id="b-share">📤 Envoyer la liste</button>
+        <button class="btn alt" type="button" id="b-ranger">🧺 Ranger les articles pris dans mes réserves</button>
         <button class="btn alt" type="button" id="b-copy">Copier la liste</button>
         <button class="btn alt" type="button" id="b-clear">Retirer les articles pris</button>
       </div>
@@ -241,6 +248,15 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
 </main>
 
 <nav class="scanbar" aria-label="Scanner"><a id="b-scan" href="../friscan/?depuis=courses#scan"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#e3f6f8"/><path d="M11 13v14M14 13v14M16.5 13v14M20 13v14M23 13v14M25.5 13v14M29 13v14" stroke="#0f6b78" stroke-width="1.8"/><path d="M8 20h24" stroke="#ff8a65" stroke-width="2"/></svg>Scanner un code-barres à la maison ou en magasin</a></nav>
+
+<dialog class="sharebox" id="share-box" aria-labelledby="sh-t">
+  <h2 id="sh-t">Envoyer la liste</h2>
+  <a class="btn" id="sh-wa" target="_blank" rel="noopener">WhatsApp</a>
+  <a class="btn" id="sh-sms">SMS</a>
+  <a class="btn" id="sh-mail">E-mail</a>
+  <button class="btn alt" type="button" id="sh-copy">Copier la liste</button>
+  <button class="btn alt" type="button">Fermer</button>
+</dialog>
 
 <div id="toast" role="status" aria-live="polite"><span id="toast-txt"></span><button type="button" id="toast-undo" hidden>Annuler</button></div>
 
@@ -350,6 +366,7 @@ function renderList() {
   $('#list-actions').hidden = !list.length;
   $('#b-reset').hidden = !list.length;
   $('#b-ranger').disabled = $('#b-clear').disabled = !done;
+  $('#b-share').disabled = $('#b-copy').disabled = !todo;
   if (!list.length) {
     box.innerHTML = `<div class="empty"><img class="mz-empty" src="mascotte/caddie.webp" alt="" width="429" height="509"><b>Rien à acheter pour l'instant</b>Ajoute un article ci-dessus, ou pioche les ingrédients d'une recette.
       <div class="actions"><a class="btn" href="#recette">Depuis une recette</a><a class="btn alt" href="#presque">Recettes presque prêtes</a></div></div>`;
@@ -432,13 +449,48 @@ $('#b-ranger').onclick = () => {
   list = list.filter(x => !x.done); save(); renderList(); renderPresque();
   toast(`${pl(taken.length, 'article rangé', 'articles rangés')} dans tes réserves`, () => { store.set('friscan.fridge', beforeF); store.set('friscan.placardQte', beforeQ); list = beforeL; save(); renderList(); renderPresque(); });
 };
-$('#b-copy').onclick = async () => {
+/* 21/12/2026 : envoyer la liste (WhatsApp, SMS, e-mail…) : seulement ce qui reste à prendre, rangé par rayon.
+   Appli Android : fenêtre de partage du téléphone (MainActivity.Partage) ; iPhone et navigateurs mobiles : navigator.share ;
+   sinon (ordinateur) : petite fenêtre WhatsApp / SMS / e-mail / copier. Rien ne passe par un serveur Cookapli. */
+function qteCourte(it) {
+  const qs = it.qty.filter(q => norm(q) !== norm(it.name)); if (!qs.length) return '';
+  const tot = qs.length > 1 && typeof qteSomme === 'function' ? qteSomme(qs, it.ing) : null;
+  if (tot) {
+    /* total seulement si toutes les quantités s'additionnent, sinon on les garde toutes */
+    const un = qs.map(q => qteSomme([q], it.ing)), t = un.every(Boolean) ? un.reduce((o, u) => o && qteAdd(o, u.qty, u.unit, it.ing) ? o : null, {}) : null;
+    if (t) return qteTxt(t);
+  }
+  return qs.join(' + ');
+}
+function texteListe() {
   const groups = {};
   for (const it of list.filter(x => !x.done)) (groups[rayonOf(it)] ||= []).push(it);
-  const txt = 'Liste de courses (Cookapli)\n' + ORDER.filter(k => groups[k]).map(k => `\n${(RAYONS[k] || RAYONS.autre).n}\n` + groups[k].map(it => `- ${it.name}${it.qty.length ? ' (' + it.qty.join(' + ') + ')' : ''}`).join('\n')).join('\n');
-  try { await navigator.clipboard.writeText(txt); toast('Liste copiée, colle-la où tu veux'); }
+  const keys = [...ORDER.filter(k => groups[k]), ...Object.keys(groups).filter(k => !ORDER.includes(k))];
+  if (!keys.length) return '';
+  return '🛒 Liste de courses\n' + keys.map(k => `\n${(RAYONS[k] || RAYONS.autre).n}\n` + groups[k].sort((a, b) => a.name.localeCompare(b.name, 'fr')).map(it => { const q = qteCourte(it); return `- ${it.name}${q ? ' (' + q + ')' : ''}`; }).join('\n')).join('\n') + '\n\nEnvoyé avec Cookapli';
+}
+async function copierListe() {
+  try { await navigator.clipboard.writeText(texteListe()); toast('Liste copiée, colle-la où tu veux'); }
   catch (e) { toast('Copie impossible sur cet appareil'); }
+}
+$('#b-copy').onclick = copierListe;
+$('#b-share').onclick = async () => {
+  const txt = texteListe(); if (!txt) return;
+  if (window.CookPartageNatif) { try { CookPartageNatif.partager('Liste de courses', txt); return; } catch (e) {} }
+  if (navigator.share && SCAN_OK) {
+    try { await navigator.share({ title: 'Liste de courses', text: txt }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }      /* fenêtre fermée par l'utilisateur */
+  }
+  const t = encodeURIComponent(txt);
+  $('#sh-wa').href = 'https://wa.me/?text=' + t;
+  $('#sh-sms').href = 'sms:?&body=' + t; $('#sh-sms').hidden = !SCAN_OK;
+  $('#sh-mail').href = 'mailto:?subject=' + encodeURIComponent('Liste de courses') + '&body=' + encodeURIComponent(txt.replace(/\n/g, '\r\n'));
+  $('#share-box').showModal();
 };
+$('#share-box').addEventListener('click', e => {
+  if (e.target.id === 'sh-copy') copierListe();
+  if (e.target.id === 'share-box' || e.target.closest('a,button')) $('#share-box').close();
+});
 
 /* ---------- recettes : Mes recettes (feuille + fiches) et recettes Friscan ---------- */
 const SRC = HAS && typeof MES_RECETTES !== 'undefined' ? MES_RECETTES : null;
