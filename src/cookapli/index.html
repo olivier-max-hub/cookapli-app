@@ -27,6 +27,7 @@ a{color:var(--acc)}
 .top b.logo{display:block;font-size:1.6rem;font-weight:900;letter-spacing:-.3px;line-height:1.1}
 .top small{display:block;font-size:.95rem;opacity:.9;font-weight:600}
 .moi{flex:none;cursor:pointer;font:inherit;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;font-weight:800;text-decoration:none;font-size:.95rem}
+.moi.av{font-size:1.6rem;background:#fff;border-color:#fff}
 .jai{position:relative;display:flex;align-items:center;gap:8px;height:52px;padding:0 6px 0 14px;border-radius:26px;background:#fff}
 .jai input{flex:1;min-width:0;border:0;background:transparent;font:700 1.08rem Nunito,sans-serif;color:var(--ink);outline:none;height:100%}
 .jai input::placeholder{color:#6a7c78}
@@ -200,6 +201,8 @@ var now=new Date(),jour=(now.getDay()+6)%7;
 /* ---------- en-tête ---------- */
 var st=window.CookAccueil?CookAccueil.lire():null,OPT=window.CookAccueil?CookAccueil.options():{},optN=window.CookAccueil?CookAccueil.OPTIONS.filter(function(o){return OPT[o.id]}).map(function(o){return o.n}):[];
 var h=now.getHours(),salut=h<5?"Bonsoir":h<18?"Bonjour":"Bonsoir";
+/* 21/12/2026 : avatar choisi dans Mon profil (gratuit) à la place de la silhouette */
+(function(){var a="";try{a=localStorage.getItem("cookapli.avatar")||""}catch(e){}if(!a||a.length>8)return;var m=document.querySelector(".top .moi");m.textContent=a;m.classList.add("av")})();
 /* 21/12/2026 : conseil affiché tant qu'il n'est pas fermé et que les 2 étapes ne sont pas faites (cookapli.conseil = 1 une fois fermé) */
 (function(){var f=lg("friscan.fridge",[]),e1=Array.isArray(f)&&f.length>0,e2=!!(st&&st.choisi);
   if(lg("cookapli.conseil",0)||(e1&&e2))return;

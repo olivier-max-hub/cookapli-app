@@ -16,7 +16,11 @@
   /* options payantes, dans l'ordre de la vitrine */
   var PAYANT = { plus: ['equilibre', 'planif'], premium: ['calendrier', 'batch'] };
   /* tout ce que contient le profil de base (gratuit), dans l'ordre de la vitrine */
-  var INCLUS = ['Courses auto', 'Scanne chez toi ou en magasin', 'Commande à la voix', 'Tes produits préférés', 'Étiquettes de pesée', 'Fiche de chaque produit', 'Un chef qui te guide', 'De vraies recettes testées', 'Niveau de difficulté', 'Une recette avec ce que tu as', 'Mes préférés', 'Budget par personne', 'Calories par personne', '30 min chrono', 'Inspiration de saison', 'Anti-gaspi', 'Profil en fonction de tes besoins', 'Principales allergies'];
+  var INCLUS = ['Courses auto', 'Scanne chez toi ou en magasin', 'Commande à la voix', 'Tes produits préférés', 'Étiquettes de pesée', 'Fiche de chaque produit', 'Un chef qui te guide', 'De vraies recettes testées', 'Niveau de difficulté', 'Une recette avec ce que tu as', 'Mes préférés', 'Budget par personne', 'Calories par personne', '30 min chrono', 'Inspiration de saison', 'Anti-gaspi', 'Profil en fonction de tes besoins', 'Ton avatar', 'Principales allergies'];
+  /* 21/12/2026 : avatar de base (gratuit), gardé dans localStorage « cookapli.avatar » ; affiché dans le rond du profil de l'accueil */
+  var AVATARS = ['🧑‍🍳', '👩‍🍳', '👨‍🍳', '🥕', '🍅', '🥑', '🍋', '🍓', '🧁', '🍕', '🐱', '🐻'];
+  function avatar() { try { var a = localStorage.getItem('cookapli.avatar'); return AVATARS.indexOf(a) >= 0 ? a : ''; } catch (e) { return ''; } }
+  window.CookAvatar = { lire: avatar, liste: AVATARS };
   function bdg(id) { return window.CookFormules ? CookFormules.badge(id) : ''; }
   var ICF = { vege: '🥕', vegan: '🌱', gluten: '🌾', coque: '🌰', arachide: '🥜', poisson: '🐟', fruitsmer: '🦐' };
   var CSS = '.mo h2{margin:0 0 8px;font-size:1.25rem;color:#0b4f59;font-weight:900}.mo section{margin:0 0 14px;background:#fff;border-radius:18px;box-shadow:0 2px 8px rgba(15,107,120,.1);padding:14px}' +
@@ -31,6 +35,7 @@
     '.mo-t small{font-size:.86rem;color:#3d5559;font-weight:600}.mo-c{flex:none;width:26px;height:26px;margin:0;accent-color:#1f9d55;cursor:pointer}' +
     '.mo-avert{background:#fff6e0;border:1px solid #e9c44a;border-radius:14px;padding:10px 12px;font-size:.92rem;color:#3a2a00;margin:8px 0 0}' +
     '.mo-btns{display:grid;gap:10px}.mo-btn{display:flex;align-items:center;justify-content:center;min-height:48px;border:2px solid #0f6b78;border-radius:99px;background:#0f6b78;color:#fff;font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer;text-decoration:none}' +
+    '.mo-av{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.mo-av button{aspect-ratio:1;border:3px solid #e3f6f8;background:#e3f6f8;border-radius:50%;font-size:1.6rem;line-height:1;cursor:pointer;padding:0}.mo-av button[aria-pressed="true"]{border-color:#0f6b78;background:#fff;box-shadow:0 0 0 2px #fff inset}' +
     '.mo-btn.alt{background:#fff;color:#0f6b78}.mo-vit{display:block;text-align:center;margin-top:4px;color:#0b4f59;font-weight:800;text-underline-offset:3px}.mo [hidden]{display:none!important}' +
     '#moToast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);width:min(520px,calc(100% - 32px));display:flex;align-items:center;gap:12px;background:#fff;color:#1f2a24;border:1px solid #d3e6ea;border-left:6px solid #0f6b78;border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60}' +
     '#moToast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#moToast::before{content:"✓";flex:none;width:28px;height:28px;border-radius:50%;background:#0f6b78;color:#fff;display:grid;place-items:center;font-weight:700}' +
@@ -60,12 +65,21 @@
     /* 13/12/2026 : Mon profil = tous les outils gratuits (détaillés en texte fin) ; seules options à cocher : Je débute, Petit budget,
        Équilibre alimentaire, puis les options Cookapli+ et Premium (grisées si la formule de l'utilisateur ne les donne pas).
        Plus de rubrique « Bientôt disponible ». */
-    var sp = el('section', null, '<h2>Choisis tes options personnalisées</h2><div class="mo-base"><span class="mo-i" aria-hidden="true">🧑‍🍳</span><span class="mo-t"><b>Mon profil</b><small>Tous les outils essentiels, prêts à cuisiner</small></span><span class="mo-actif">Actif</span></div><p class="mo-inc-t">Inclus dans ton profil :</p><ul class="mo-inc">' + INCLUS.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul><p class="mo-note">Ajoute les options qui te ressemblent. Tu peux en cocher plusieurs.</p><ul class="mo-list"></ul>'),
+    var sa = el('section', null, '<h2>Ton avatar</h2><p class="mo-note" style="margin:0 2px 10px">Choisis l\'image de ton profil, elle s\'affiche en haut de l\'accueil.</p><div class="mo-av" role="group" aria-label="Choisis ton avatar"></div>');
+    var sp = el('section', null, '<h2>Choisis tes options personnalisées</h2><div class="mo-base"><span class="mo-i" aria-hidden="true">' + (avatar() || '🧑‍🍳') + '</span><span class="mo-t"><b>Mon profil</b><small>Tous les outils essentiels, prêts à cuisiner</small></span><span class="mo-actif">Actif</span></div><p class="mo-inc-t">Inclus dans ton profil :</p><ul class="mo-inc">' + INCLUS.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul><p class="mo-note">Ajoute les options qui te ressemblent. Tu peux en cocher plusieurs.</p><ul class="mo-list"></ul>'),
       sc = el('section', null, '<h2>Options ' + bdg('plus') + '</h2><ul class="mo-list"></ul>'),
       sq = el('section', null, '<h2>Options ' + bdg('premium') + '</h2><ul class="mo-list"></ul>'),
       sf = el('section', null, '<h2>Régime et allergies</h2><ul class="mo-list"></ul><p class="mo-avert"><b>⚠️ Allergies :</b> Cookapli repère les ingrédients des recettes, mais ne connaît pas la composition exacte des produits que tu achètes (traces, bouillons, sauces…). Vérifie toujours les étiquettes.</p>'),
       bt = el('div', 'mo-btns');
-    [sp, sf, sc, sq, bt].forEach(function (x) { box.appendChild(x); });
+    var AV = sa.querySelector('.mo-av');
+    AVATARS.forEach(function (a, i) {
+      var b = el('button'); b.type = 'button'; b.textContent = a; b.setAttribute('aria-label', 'Avatar ' + (i + 1)); b.setAttribute('aria-pressed', String(avatar() === a));
+      b.onclick = function () { try { localStorage.setItem('cookapli.avatar', a); } catch (e) {}
+        AV.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        sp.querySelector('.mo-base .mo-i').textContent = a; toast('Avatar choisi'); signal('avatar'); };
+      AV.appendChild(b);
+    });
+    [sa, sp, sf, sc, sq, bt].forEach(function (x) { box.appendChild(x); });
     function signal(k) { if (opt.change) opt.change(k); }
     var ICO = { debutant: '👶', budget: '💶', equilibre: '⚖️' };
     function dessiner() {
