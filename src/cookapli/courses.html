@@ -337,9 +337,9 @@ function addEntry({ name, ing = null, qty = '', src = '', manual = false }) {
 /* 19/12/2026 : produits préférés (cookapli.favoris) : un lien vers leur page, où on les coche (lisible même avec 80 préférés) */
 function renderFavs() {
   let l; try { l = JSON.parse(localStorage.getItem('cookapli.favoris') || '[]'); } catch (e) { l = []; }
-  const n = Array.isArray(l) ? l.length : 0;
+  const n = Array.isArray(l) ? l.filter(x => x && typeof x === 'object' && x.k && x.name).length : 0; /* 21/12/2026 : produits seulement (pas les recettes préférées) */
   $('#favs').hidden = false;
-  $('#favs').innerHTML = `<a href="../friscan/?retour=courses#preferes">⭐ Mes produits préférés<small>${n ? `${n} · à cocher →` : 'à créer →'}</small></a>`;
+  $('#favs').innerHTML = `<a href="../friscan/?retour=courses#preferes">⭐ Mes produits préférés<small>${n ? `${n} produit${n > 1 ? 's' : ''} →` : 'à créer →'}</small></a>`;
 }
 function renderList() {
   renderFavs();

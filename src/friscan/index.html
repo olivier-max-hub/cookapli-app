@@ -411,7 +411,7 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 <script src="../cookapli/onglets.js?v=16"></script>
 <script src="../cookapli/planif.js?v=1"></script>
 <script src="../cookapli/liens-livre.js?v=11"></script>
-<script src="../cookapli/favoris.js?v=1"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes du Livre --> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
+<script src="../cookapli/favoris.js?v=2"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes du Livre --> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
 </head>
 <body>
 <header>
@@ -868,7 +868,8 @@ function liensProduit(f) {
 }
 /* 19/12/2026 : produits préférés, gardés sur le téléphone (cookapli.favoris, lu aussi par la liste de courses) ;
    un geste pour les remettre dans les réserves ou dans la liste de courses */
-const favGet = () => { try { const l = JSON.parse(localStorage.getItem('cookapli.favoris') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+/* 21/12/2026 : seulement les produits (objets) : les recettes préférées ont leur propre clé (favoris.js) */
+const favGet = () => { try { const l = JSON.parse(localStorage.getItem('cookapli.favoris') || '[]'); return Array.isArray(l) ? l.filter(x => x && typeof x === 'object' && x.k && x.name) : []; } catch (e) { return []; } };
 const favSet = l => { try { localStorage.setItem('cookapli.favoris', JSON.stringify(l)); } catch (e) {} };
 const cleFav = f => f.code && !pesee(f.code) ? 'c:' + f.code : cleF(f);
 const estFav = f => favGet().some(x => x.k === cleFav(f));
