@@ -50,8 +50,8 @@ h2{margin:0;font-size:1.3rem;font-weight:900;color:var(--deep)}
 .soir.vide{flex-direction:column;align-items:stretch;gap:10px;padding:14px}
 .soir.vide p{margin:0;color:var(--mute);font-weight:600}
 .soir.chr{padding:0;border-radius:16px}.soir.chr .pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-/* 21/12/2026 : bouton « Changer » sous la carte « Ce soir » (hors de la photo, demande utilisateur) */
-.soirw{display:flex;flex-direction:column;gap:8px}
+/* 21/12/2026 : bouton « Changer » dans la carte « Ce soir », sous la photo et le nom (pas sur la photo) */
+.soirw{display:flex;flex-direction:column;gap:6px;padding:10px}.soirw .soir{padding:0}.soirw .autre{min-height:34px;padding:3px 16px}
 .autre{align-self:center;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:99px;padding:6px 16px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;min-height:40px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--acc);background:var(--acc);color:#fff;font-weight:900;text-decoration:none;font-size:.98rem}
@@ -290,10 +290,10 @@ function dessinerSoir(){var s=ceSoir(),el=$("soir");
   var brancher=function(){var b1=$("soirChg");
     if(b1)b1.onclick=function(){if(ch&&ch.d===cle)chronoDuJour(true);ls(KC,{d:cle});dessinerSoir()};
   };
-  if(c2){el.innerHTML='<div class="soirw"><a class="card soir" href="'+esc(c2.url)+'">'+img(c2).replace('<img ','<img class="ph" ')+'<span style="min-width:0"><span class="k">'+(MOM==="midi"?"Ce midi":"Ce soir")+'</span><b>'+esc(c2.n)+'</b><span class="st">⏱ '+c2.min+' min · idée 30 min chrono</span></span></a>'+chg()+'</div>';brancher();return}
+  if(c2){el.innerHTML='<div class="card soirw"><a class="soir" href="'+esc(c2.url)+'">'+img(c2).replace('<img ','<img class="ph" ')+'<span style="min-width:0"><span class="k">'+(MOM==="midi"?"Ce midi":"Ce soir")+'</span><b>'+esc(c2.n)+'</b><span class="st">⏱ '+c2.min+' min · idée 30 min chrono</span></span></a>'+chg()+'</div>';brancher();return}
   var nom=s.n;
   if(!nom&&s.nk){nom="Ton plat batch";fetch("batch.json?v=4").then(function(r){return r.json()}).then(function(j){var e=(j.recettes||[]).filter(function(e){return norm(e.n)===s.nk})[0];if(e){var b=el.querySelector("b");if(b)b.textContent=e.n}}).catch(function(){})}
-  el.innerHTML='<div class="soirw"><a class="card soir" href="'+esc(s.url)+'">'+(s.r&&s.r.img?'<img class="ph" src="'+esc(s.r.img)+'" alt="">':'<span class="ph" aria-hidden="true">'+esc(s.r&&s.r.e||"🍲")+'</span>')+'<span style="min-width:0"><span class="k">'+(MOM==="midi"?"Ce midi":"Ce soir")+'</span><b>'+esc(nom)+'</b><span class="st '+s.cls+'">'+esc(s.st)+'</span></span></a>'+chg()+'</div>';brancher()}
+  el.innerHTML='<div class="card soirw"><a class="soir" href="'+esc(s.url)+'">'+(s.r&&s.r.img?'<img class="ph" src="'+esc(s.r.img)+'" alt="">':'<span class="ph" aria-hidden="true">'+esc(s.r&&s.r.e||"🍲")+'</span>')+'<span style="min-width:0"><span class="k">'+(MOM==="midi"?"Ce midi":"Ce soir")+'</span><b>'+esc(nom)+'</b><span class="st '+s.cls+'">'+esc(s.st)+'</span></span></a>'+chg()+'</div>';brancher()}
 
 /* ---------- tu peux cuisiner maintenant (recettes rapides) ---------- */
 function dessinerPoss(){var el=$("poss");if(!HAS){el.innerHTML="";return}
