@@ -18,9 +18,10 @@
   /* 21/12/2026 : options à venir, montrées sans case à cocher (Cookapli évolue) */
   var BIENTOT = { plus: [], premium: [['🧾', 'Scan du ticket de caisse']] };
   /* 21/12/2026 : options payantes sans case à cocher (toujours là dès que la formule les donne) : [icône, nom, détail, niveau dans onglets.js] */
-  var DONNE = { plus: [['📸', 'Image de profil perso', 'ta propre photo à la place de l\'avatar', 'photoprofil'], ['📓', 'Mes recettes perso sans limite', 'autant de recettes que tu veux', 'persoillimite'], ['📤', 'Partager une recette', 'une carte avec photo, temps et budget', 'partagerecette']], premium: [] };
+  var DONNE = { plus: [['📸', 'Image de profil perso', 'ta propre photo à la place de l\'avatar', 'photoprofil'], ['📓', 'Mes recettes perso sans limite', 'autant de recettes que tu veux', 'persoillimite'], ['📤', 'Partager une recette', 'une carte avec photo, temps et budget', 'partagerecette']] };
+  DONNE.premium = DONNE.plus; /* Premium contient les mêmes : affichées dans les deux, comme sur la vitrine */
   /* tout ce que contient le profil de base (gratuit), dans l'ordre de la vitrine */
-  var INCLUS = ['Courses auto', 'Envoie ta liste de courses', 'Scanne chez toi ou en magasin', 'Commande à la voix', 'Tes produits préférés', 'Étiquettes de pesée', 'Fiche de chaque produit', 'Un chef qui te guide', 'De vraies recettes testées', 'Niveau de difficulté', 'Une recette avec ce que tu as', 'Principales allergies', 'Mes préférés', '5 recettes perso', 'Budget par personne', 'Calories par personne', '30 min chrono', 'Inspiration de saison', 'Anti-gaspi', 'Profil en fonction de tes besoins', 'Ton avatar'];
+  var INCLUS = ['Courses auto', 'Envoie ta liste de courses', 'Scanne chez toi ou en magasin', 'Commande à la voix', 'Tes produits préférés', 'Étiquettes de pesée', 'Fiche de chaque produit', 'Un chef qui te guide', 'De vraies recettes testées', 'Niveau de difficulté', 'Une recette avec ce que tu as', 'Principales allergies', 'Mes préférés', 'Mes recettes perso (limité à 5)', 'Budget par personne', 'Calories par personne', '30 min chrono', 'Inspiration de saison', 'Anti-gaspi', 'Profil en fonction de tes besoins', 'Ton avatar'];
   /* 21/12/2026 : avatar de base (gratuit), gardé dans localStorage « cookapli.avatar » ; affiché dans le rond du profil de l'accueil */
   var AVATARS = ['🧑‍🍳', '👩‍🍳', '👨‍🍳', '🥕', '🍅', '🥑', '🍋', '🍓', '🧁', '🍕', '🐱', '🐻'];
   function avatar() { try { var a = localStorage.getItem('cookapli.avatar'); return AVATARS.indexOf(a) >= 0 ? a : ''; } catch (e) { return ''; } }
@@ -96,7 +97,7 @@
       function choix(v) { try { if (v) localStorage.setItem('cookapli.avatar', v); else localStorage.removeItem('cookapli.avatar'); } catch (e) {}
         AV.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.textContent === v)); }); sp.querySelector('.mo-base .mo-i').innerHTML = imgProfil(); dessinerPhoto(); signal('avatar'); }
       z.appendChild(el('p', 'mo-ph-t', '<b>Ou ta propre photo</b> ' + bdg('photoprofil')));
-      if (!photoOk()) { z.appendChild(el('p', 'mo-note', 'Avec la formule ' + CookFormules.NOM.plus + '.')); return; }
+      if (!photoOk()) { z.appendChild(el('p', 'mo-note', 'Avec Cookapli+ ou Premium.')); return; }
       if (ph) { var r = el('button', 'mo-ph-r', '<img src="' + ph + '" alt="">'); r.type = 'button'; r.setAttribute('aria-pressed', String(on)); r.setAttribute('aria-label', on ? 'Ta photo est affichée' : 'Afficher ta photo'); r.onclick = function () { choix('photo'); toast('Ta photo est affichée'); }; z.appendChild(r); }
       bouton(ph ? 'Changer ma photo' : '📸 Choisir une photo', function () {
         CookPhoto.choisir({ carre: 256 }).then(function (u) { if (!u) return; try { localStorage.setItem('cookapli.photo', u); } catch (e) { toast('Plus assez de place sur cet appareil'); return; } choix('photo'); toast('Ta photo est affichée'); },
@@ -127,7 +128,7 @@
           ul.appendChild(li); });
         DONNE[g[0] === sc ? 'plus' : 'premium'].forEach(function (b) {
           var ok = !window.CookFormules || CookFormules.actif(b[3]), li = el('li', ok ? '' : 'mo-gris'), l = el('div', 'mo-l', '<span class="mo-i" aria-hidden="true"></span><span class="mo-t"><b></b><small></small></span>' + (ok ? '<span class="mo-soon">Inclus</span>' : ''));
-          l.style.cursor = 'default'; l.querySelector('.mo-i').textContent = b[0]; l.querySelector('b').textContent = b[1]; l.querySelector('small').textContent = ok ? b[2] : 'Avec la formule ' + CookFormules.NOM[CookFormules.niveau(b[3])]; li.appendChild(l); ul.appendChild(li); });
+          l.style.cursor = 'default'; l.querySelector('.mo-i').textContent = b[0]; l.querySelector('b').textContent = b[1]; l.querySelector('small').textContent = ok ? b[2] : 'Avec Cookapli+ ou Premium'; li.appendChild(l); ul.appendChild(li); });
         (BIENTOT[g[0] === sc ? 'plus' : 'premium'] || []).forEach(function (b) {
           var li = el('li', 'mo-bientot'), l = el('div', 'mo-l', '<span class="mo-i" aria-hidden="true"></span><span class="mo-t"><b></b><small>bientôt disponible</small></span><span class="mo-soon">Bientôt</span>');
           l.querySelector('.mo-i').textContent = b[0]; l.querySelector('b').textContent = b[1]; li.appendChild(l); ul.appendChild(li); });
