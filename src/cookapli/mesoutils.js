@@ -15,6 +15,8 @@
   };
   /* options payantes, dans l'ordre de la vitrine */
   var PAYANT = { plus: ['equilibre', 'planif'], premium: ['calendrier', 'batch'] };
+  /* 21/12/2026 : options à venir, montrées sans case à cocher (Cookapli évolue) */
+  var BIENTOT = { plus: [['📸', 'Image de profil perso']], premium: [['📸', 'Image de profil perso'], ['🧾', 'Scan du ticket de caisse']] };
   /* tout ce que contient le profil de base (gratuit), dans l'ordre de la vitrine */
   var INCLUS = ['Courses auto', 'Scanne chez toi ou en magasin', 'Commande à la voix', 'Tes produits préférés', 'Étiquettes de pesée', 'Fiche de chaque produit', 'Un chef qui te guide', 'De vraies recettes testées', 'Niveau de difficulté', 'Une recette avec ce que tu as', 'Principales allergies', 'Mes préférés', 'Budget par personne', 'Calories par personne', '30 min chrono', 'Inspiration de saison', 'Anti-gaspi', 'Profil en fonction de tes besoins', 'Ton avatar'];
   /* 21/12/2026 : avatar de base (gratuit), gardé dans localStorage « cookapli.avatar » ; affiché dans le rond du profil de l'accueil */
@@ -98,6 +100,9 @@
           var li = ligne(o[0], o[1], ok ? o[2] : 'Avec la formule ' + CookFormules.NOM[CookFormules.niveau(id)], ok && x.on, function (v) { x.on = v; s.perso = true; s.choisi = true; vierge = false; A.ecrire(s); toast(v ? "C'est noté. « " + o[1] + ' » est sur ton accueil' : "C'est noté. « " + o[1] + ' » est retiré de ton accueil'); signal('outil'); });
           if (!ok) { li.classList.add('mo-gris'); li.querySelector('input').disabled = true; }
           ul.appendChild(li); });
+        (BIENTOT[g[0] === sc ? 'plus' : 'premium'] || []).forEach(function (b) {
+          var li = el('li', 'mo-bientot'), l = el('div', 'mo-l', '<span class="mo-i" aria-hidden="true"></span><span class="mo-t"><b></b><small>bientôt disponible</small></span><span class="mo-soon">Bientôt</span>');
+          l.querySelector('.mo-i').textContent = b[0]; l.querySelector('b').textContent = b[1]; li.appendChild(l); ul.appendChild(li); });
       });
     }
     function filtres() { if (!F) { sf.hidden = true; return; } var ul = sf.querySelector('ul'), f = F.lire(); ul.textContent = '';
