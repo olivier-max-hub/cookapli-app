@@ -1,5 +1,6 @@
 /* Cookapli — « Mes préférés » (20/12/2026) : cœur sur les cartes et les fiches des recettes du Livre,
-   liste gardée sur l'appareil (localStorage cookapli.favoris = slugs du Livre, la dernière ajoutée en premier).
+   liste gardée sur l'appareil (localStorage cookapli.recettesFavorites = slugs du Livre, la dernière ajoutée en premier).
+   21/12/2026 : clé séparée ; cookapli.favoris reste aux PRODUITS préférés (réserves + courses), les deux listes se mélangeaient.
    Définition unique, chargée par toutes les pages qui montrent des recettes :
    CookFavoris.html(slug, nom) -> cœur en texte HTML (cartes dessinées en innerHTML)
    CookFavoris.el(slug, nom)   -> cœur en élément (cartes dessinées avec createElement)
@@ -7,7 +8,17 @@
    Le cœur se pose en haut à droite de la carte (classe ckfav) ; un appui ne l'ouvre pas, il ajoute ou retire la recette. */
 (function () {
   if (window.CookFavoris) return;
-  var K = 'cookapli.favoris';
+  var K = 'cookapli.recettesFavorites', P = 'cookapli.favoris';
+  /* 21/12/2026 : les recettes mises en préférés le 20/12 étaient rangées avec les produits préférés (P) : on les déplace ici, les produits restent dans P */
+  try {
+    var m = JSON.parse(localStorage.getItem(P) || '[]');
+    if (Array.isArray(m) && m.some(function (x) { return typeof x === 'string'; })) {
+      var r = []; try { r = JSON.parse(localStorage.getItem(K) || '[]'); } catch (e) {} if (!Array.isArray(r)) r = [];
+      m.forEach(function (x) { if (typeof x === 'string' && x && r.indexOf(x) < 0) r.push(x); });
+      localStorage.setItem(K, JSON.stringify(r));
+      localStorage.setItem(P, JSON.stringify(m.filter(function (x) { return x && typeof x === 'object' && x.k; })));
+    }
+  } catch (e) {}
   function lire() { try { var a = JSON.parse(localStorage.getItem(K) || '[]'); return Array.isArray(a) ? a.filter(function (s) { return typeof s === 'string' && s; }) : []; } catch (e) { return []; } }
   function ecrire(l) { try { localStorage.setItem(K, JSON.stringify(l)); } catch (e) {} }
   function a(s) { return !!s && lire().indexOf(s) >= 0; }
