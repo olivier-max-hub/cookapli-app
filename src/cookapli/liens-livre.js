@@ -12,6 +12,7 @@
     + '.lchips .chip.cchr{background:#c9e1fb;border-color:#9cc6f2;color:#0b4f59;font-weight:700}'
     + '.lchips .chip.csai{background:#ffe3c2;border-color:#ffc98a;color:#000;font-weight:700}'
     + '.lchips .chip.cfav{background:#ffd6dc;border-color:#f5a3b0;color:#0b4f59;font-weight:700}'
+    + '.lchips .chip.cper{background:#d6f0e6;border-color:#8fd6bd;color:#0b4f59;font-weight:700}'
     + '.lchips .chip.cgas{background:#cdeccb;border-color:#9fd89a;color:#0b4f59;font-weight:700}'
     + '.lchips .chip[aria-current]{box-shadow:0 0 0 3px #fff inset;outline:2px solid #fff}'
     + '.lchips .chip:focus-visible{outline:3px solid #fff;outline-offset:2px}';
@@ -59,7 +60,7 @@
   function pages() {
     return [{ k: 'tout', h: L + '#tout', t: 'Tout', e: '📖' }, { k: 'pos', h: L + '#possibles', t: 'Recettes possibles', e: '✅', c: 'cpos' },
       { k: 'pres', h: L + '#presque', t: 'Presque prêtes', e: '🤏', c: 'cpres' }, { k: 'chr', h: L + '#chrono', t: '30 min chrono', e: '⏱️', c: 'cchr' },
-      { k: 'fav', h: L + '#preferes', t: 'Mes préférés', e: '❤️', c: 'cfav' }] /* 20/12/2026 : Mes préférés (cœur des cartes, ../cookapli/favoris.js) */ /* 12/12/2026 : sans Équilibre alimentaire ni Anti gaspi (pages seules) ; 13/12/2026 : sans Recettes de saison (Calendrier des saisons, page seule) */
+      { k: 'fav', h: L + '#preferes', t: 'Mes préférés', e: '❤️', c: 'cfav' }, { k: 'per', h: L + '#mes-recettes', t: 'Mes recettes perso', e: '📓', c: 'cper' }] /* 21/12/2026 : recettes perso (mesrecettes.js) */ /* 20/12/2026 : Mes préférés (cœur des cartes, ../cookapli/favoris.js) */ /* 12/12/2026 : sans Équilibre alimentaire ni Anti gaspi (pages seules) ; 13/12/2026 : sans Recettes de saison (Calendrier des saisons, page seule) */
       .concat(categories().map(function (c) { return { k: 'cat:' + c, h: L + '#categorie-' + slug(c), t: c, e: catIcon(c) }; }));
   }
   var P = [], ICI = -1;

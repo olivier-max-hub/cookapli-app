@@ -9,7 +9,8 @@
      Cascade : chaque nouvelle option sort d'abord en Premium, et fait alors descendre une option Premium en Cookapli+
      (ex. nouvelle option Premium → Calendrier des saisons passe en Cookapli+). Pour faire descendre une option : changer son niveau ici.
      Pas de rubrique « À venir » : un nouvel outil est annoncé par la newsletter, puis par un message dans l'appli à son activation. */
-  var NIV = { planif: 'plus', equilibre: 'plus', batch: 'premium', calendrier: 'premium', celebrations: 'premium', voixrecettes: 'premium', partage: 'premium' };
+  var NIV = { planif: 'plus', equilibre: 'plus', batch: 'premium', calendrier: 'premium', celebrations: 'premium', voixrecettes: 'premium', partage: 'premium',
+    photoprofil: 'plus', persoillimite: 'plus', partagerecette: 'plus' }; /* 21/12/2026 : photo de profil, recettes perso sans limite (5 en Gratuit), carte d'une recette à partager */
   var NOM = { plus: 'Cookapli+', premium: 'Premium' };
   var COU = '<svg class="crs" width="14" height="12" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 6l5 5 5-8 5 8 5-5-2 12H4z" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   function niveau(id) { return NOM[id] ? id : (NIV[id] || ''); }
@@ -38,7 +39,7 @@
   var top1 = true; try { top1 = window.top === window; } catch (e) { top1 = false; }
   if (top1 && !window.CookMinuteur && !document.getElementById('ckMinutJs')) { var sm = document.createElement('script'); sm.id = 'ckMinutJs'; sm.src = u('minuteur.js?v=2'); (document.head || document.documentElement).appendChild(sm); }
   var path = location.pathname, hash = location.hash;
-  var page = /\/recettes\//.test(path) ? 'recettes'
+  var page = /\/recettes\/|\/ma-recette\.html/.test(path) ? 'recettes'
     : /\/friscan\//.test(path) ? 'reserves'
     : /\/(planning|batch)\.html/.test(path) ? 'semaine'
     : /\/courses\.html/.test(path) ? 'courses'

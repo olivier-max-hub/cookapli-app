@@ -1,11 +1,15 @@
 package com.cookapli.app;
 
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
 import android.provider.CalendarContract;
+import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.widget.Toast;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.ArrayDeque;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -17,6 +21,7 @@ import android.content.res.Configuration;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.SystemBarStyle;
+import androidx.core.content.FileProvider;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.Bridge;
@@ -94,6 +99,30 @@ public class MainActivity extends BridgeActivity {
                 Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain")
                         .putExtra(Intent.EXTRA_SUBJECT, titre)
                         .putExtra(Intent.EXTRA_TEXT, texte);
+                startActivity(Intent.createChooser(i, titre));
+            });
+        }
+
+        /** « Partager une recette » : image (JPEG en base64) + texte. L'image est écrite dans le cache de l'appli, prêtée à l'appli choisie. */
+        @JavascriptInterface
+        public void partagerImage(String titre, String texte, String jpegBase64) {
+            Uri image = null;
+            try {
+                File dossier = new File(getCacheDir(), "partage");
+                dossier.mkdirs();
+                File f = new File(dossier, "recette-cookapli.jpg");
+                try (FileOutputStream s = new FileOutputStream(f)) { s.write(Base64.decode(jpegBase64, Base64.DEFAULT)); }
+                image = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", f);
+            } catch (Exception e) { /* image impossible : le texte part seul */ }
+            if (image == null) { partager(titre, texte); return; }
+            final Uri u = image;
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND).setType("image/jpeg")
+                        .putExtra(Intent.EXTRA_SUBJECT, titre)
+                        .putExtra(Intent.EXTRA_TEXT, texte)
+                        .putExtra(Intent.EXTRA_STREAM, u)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                i.setClipData(ClipData.newRawUri(titre, u));
                 startActivity(Intent.createChooser(i, titre));
             });
         }

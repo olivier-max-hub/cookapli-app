@@ -125,17 +125,30 @@ function charger(force) {
 /* fiches mises à jour par l'appli (copie gardée puis réseau) : le Livre est relu */
 addEventListener('cookapli-fiches', () => { charger(true).catch(() => {}); });
 
-function liste() { const o = lire(); return o && Array.isArray(o.list) ? o.list : []; }
+/* 21/12/2026 : recettes perso (../cookapli/mesrecettes.js) ajoutées à la lecture, jamais écrites dans la copie du Livre */
+function perso() {
+  if (!window.CookPerso) return [];
+  return CookPerso.liste().map(r => {
+    const f = CookPerso.fiche(r), ings = new Set(), iq = {}; let unk = 0;
+    for (const l of f.ing) { if (l.l) continue; const x = lineIng(l.t); if (x.id) { ings.add(x.id); if (!(x.id in iq)) iq[x.id] = l.t; } else if (x.unk) unk++; }
+    const tp = f.m.prep ? dureeMin(f.m.prep) : null, tc = dureeMin(f.m.cuisson);
+    return { n: r.n, cat: r.cat, veg: !!r.veg, vegan: r.veg === 'vegan', type: CookPerso.type(r), slug: r.slug, img: CookPerso.photo(r), ia: '', perso: 1, cuisson: f.cuisson, min: +r.cuis || 0,
+      tot: tp == null ? null : tp + tc, pers: f.m.pers, ings: [...ings], iq, unk, prep: f.m.prep, cuis: f.m.cuisson, diff: f.m.diff, f: { ing: f.ing, m: { pers: f.m.pers } } };
+  }).filter(m => m.ings.length);
+}
+/* adresse de la photo d'une recette du Livre (« images/… ») ou d'une recette perso (data:image/jpeg) */
+function imgUrl(u) { return !u ? '' : /^data:/.test(u) ? u : '../recettes/' + encodeURI(u); }
+function liste() { const o = lire(); return (o && Array.isArray(o.list) ? o.list : []).concat(perso()); }
 /* une recette du Livre au format utilisé par l'accueil (ing = [[id, quantité]] ; la page recette est celle du Livre) */
 const estPrep = m => /preparation/.test(norm(m.cat || ''));
 function recette(m) {
   return { id: m.slug, n: m.n, e: '🍽️', cat: m.cat, min: m.tot, pers: parseInt(m.pers, 10) || 0, ok: 1, ia: m.ia ? 1 : 0, livre: 1,
-    img: m.img ? '../recettes/' + encodeURI(m.img) : '', url: '../recettes/#' + m.slug, veg: m.veg, ing: (m.ings || []).map(i => [i, (m.iq || {})[i] || '']), unk: m.unk || 0, diff: m.diff || '', f: m.f }; /* 12/12/2026 : fiche jointe -> calories et budget calculés comme dans la fiche (CookCalc) */ /* iq : ligne de la fiche, pour les calories et le budget (11/12/2026) */ /* unk : ingrédients non reconnus, comptés comme manquants (11/12/2026) */
+    img: imgUrl(m.img), url: '../recettes/#' + m.slug, veg: m.veg, ing: (m.ings || []).map(i => [i, (m.iq || {})[i] || '']), unk: m.unk || 0, diff: m.diff || '', f: m.f }; /* 12/12/2026 : fiche jointe -> calories et budget calculés comme dans la fiche (CookCalc) */ /* iq : ligne de la fiche, pour les calories et le budget (11/12/2026) */ /* unk : ingrédients non reconnus, comptés comme manquants (11/12/2026) */
 }
 function recettes() { return liste().filter(m => !estPrep(m)).map(recette); }
 /* une ancienne recette intégrée (id de data.js) ou une fiche (slug) -> adresse de la fiche du Livre */
 function slugDe(id) { return (typeof RECETTES_ANCIENNES !== 'undefined' && RECETTES_ANCIENNES[id]) || id; }
 function url(id) { return '../recettes/#' + slugDe(id); }
 
-window.CookLivre = { charger, liste, recettes, recette, slugDe, url, guessIng, lineIng, dureeMin, csvRows, slugify, imgCol, iaCol, MINE_V };
+window.CookLivre = { charger: f => charger(f).then(l => l.concat(perso())), imgUrl, perso, liste, recettes, recette, slugDe, url, guessIng, lineIng, dureeMin, csvRows, slugify, imgCol, iaCol, MINE_V };
 })();
