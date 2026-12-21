@@ -234,8 +234,10 @@ function pills(r){var kc=kcalDe(r),bu=budgetDe(r);
 function img(r){return r.img?'<img src="'+esc(r.img)+'" alt="" loading="lazy">':'<span class="ph" aria-hidden="true">'+esc(r.e||"🍽️")+'</span>'}
 
 /* ---------- recette « 30 min chrono » proposée quand rien n'est prévu (gardée pour le repas en cours) ---------- */
+/* 21/12/2026 : uniquement des plats (catégories « Plat », « Plat unique », « Plat unique Végétarien ») : pas d'apéritif, d'entrée, d'accompagnement ni de dessert */
+function estPlat(r){return /^plat(-|$)/.test(String(r.cat||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-"))}
 function chronoDuJour(autre){if(!HAS)return null;var S=window.CookSaison,K="cookapli.chronoJour",cle=now.toDateString()+MOM,m=lg(K,null);
-  var L=LIVRE.filter(function(r){return r.img&&r.min&&r.min<=30&&okR(r)});if(!L.length)return null;
+  var L=LIVRE.filter(function(r){return r.img&&r.min&&r.min<=30&&estPlat(r)&&okR(r)});if(!L.length)return null;
   if(!autre&&m&&m.d===cle){var r0=L.filter(function(r){return r.id===m.id})[0];if(r0)return r0}
   var sc=function(r){var miss=r.ing.filter(function(x){return !x[2]&&!have(x[0])}).length+(r.unk||0);return (miss?miss>1?2:1:0)*2+(S&&S.ok(S.texteRapide(r,ING))?0:1)};
   var C=melange(L.slice()).filter(function(r){return !(m&&r.id===m.id&&autre)}).sort(function(a,b){return sc(a)-sc(b)}),best=sc(C[0]),T=C.filter(function(r){return sc(r)===best});
