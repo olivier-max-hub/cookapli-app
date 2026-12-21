@@ -41,6 +41,8 @@ public class MainActivity extends BridgeActivity {
         iconesFoncees();
         // 21/12/2026 : « Rappel dans mon agenda » ouvre une fenêtre pour choisir l'agenda (voir Agenda plus bas)
         bridge.getWebView().addJavascriptInterface(new Agenda(), "CookAgendaNatif");
+        // 21/12/2026 : « Envoyer la liste » (courses) ouvre la fenêtre de partage du téléphone (voir Partage plus bas)
+        bridge.getWebView().addJavascriptInterface(new Partage(), "CookPartageNatif");
 
         // Touche retour : page précédente ; s'il n'y en a pas, l'accueil ; depuis l'accueil, on quitte l'appli
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -81,6 +83,19 @@ public class MainActivity extends BridgeActivity {
                     rappelSuivant();
                 });
             } catch (Exception e) { /* JSON illisible : rien */ }
+        }
+    }
+
+    /* ---------- Partage d'un texte (21/12/2026) : WhatsApp, SMS, e-mail… au choix de l'utilisateur ---------- */
+    class Partage {
+        @JavascriptInterface
+        public void partager(String titre, String texte) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(Intent.EXTRA_SUBJECT, titre)
+                        .putExtra(Intent.EXTRA_TEXT, texte);
+                startActivity(Intent.createChooser(i, titre));
+            });
         }
     }
 
