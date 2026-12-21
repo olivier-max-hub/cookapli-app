@@ -84,10 +84,20 @@ h2{margin:0;font-size:1.3rem;font-weight:900;color:var(--deep)}
 .sais .pills{margin:-4px 10px 10px}
 .sais b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink);font-size:.9rem;line-height:1.25;margin:8px 10px 10px}
 .vide2{padding:14px;color:var(--mute);font-weight:700}
-.bienv{padding:16px;display:flex;flex-direction:column;gap:10px;border:2px solid var(--acc)}
-.bienv ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
-.bienv li{font-weight:600;color:var(--mute)}
-.bienv li b{color:var(--ink)}
+/* 21/12/2026 : conseil de première ouverture en 2 étapes (réserves puis profil), fermable par la croix */
+.bienv{position:relative;padding:16px;display:flex;flex-direction:column;gap:12px;border:2px solid var(--acc)}
+.bienv h2{padding-right:40px}
+.bienv .x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:var(--pale);color:var(--deep);font:900 1.3rem/1 Nunito,sans-serif;cursor:pointer}
+.bienv ol{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.bienv li{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:var(--pale)}
+.bienv li p{margin:0;font-weight:600;color:var(--mute)}
+.bienv li p b{color:var(--ink)}
+.bienv li .btn{align-self:flex-start}
+.bienv li.fait{background:#e9f6e2}
+.bienv li.fait .btn{display:none}
+.bienv li .ok{display:none;font-weight:900;color:#1f6b3d}
+.bienv li.fait .ok{display:block}
+.bienv .dec{font-weight:800;text-align:center}
 footer{text-align:center;color:var(--mute);font-size:.88rem;padding:6px 0 10px;display:flex;flex-direction:column;gap:8px;align-items:center}
 footer a{font-weight:800}
 #toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);width:min(520px,calc(100% - 32px));background:#fff;border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
@@ -128,12 +138,12 @@ footer a{font-weight:800}
 <main class="gut"><div class="wrap" style="display:flex;flex-direction:column;gap:18px">
   <section class="card bienv" id="bienv" aria-labelledby="hBienv" hidden>
     <h2 id="hBienv">Bienvenue sur Cookapli&nbsp;!</h2>
-    <ul>
-      <li><b>De vraies recettes testées</b> en cuisine</li>
-      <li><b>Avec ce que tu as</b> : indique ce qu'il y a dans tes réserves</li>
-      <li><b>Ta semaine prête</b> : planificateur, batch cooking 3 h, courses auto</li>
-    </ul>
-    <div class="btns"><a class="btn" href="perso.html">Choisir mes options</a><a class="btn alt" href="presentation.html?vitrine=1">Découvrir Cookapli</a></div>
+    <button type="button" class="x" id="bienvX" aria-label="Fermer ce conseil">×</button>
+    <ol>
+      <li id="et1"><p><b>Étape 1 : remplis tes réserves.</b> Cookapli te propose des recettes avec ce que tu as déjà. Renseigne ton frigo et tes placards, au clavier, à la voix ou en scannant. Ajoute les dates pour ne rien jeter.</p><a class="btn" href="../friscan/#frigo">Remplir mes réserves</a><span class="ok">✓ C'est fait</span></li>
+      <li id="et2"><p><b>Étape 2 : crée ton profil personnalisé</b> en appuyant sur ton icône en haut à droite.</p><a class="btn" href="perso.html">Créer mon profil</a><span class="ok">✓ C'est fait</span></li>
+    </ol>
+    <a class="dec" href="presentation.html?vitrine=1">Découvrir Cookapli</a>
   </section>
   <section aria-label="Ce soir"><div id="soir"></div></section>
 
@@ -190,7 +200,11 @@ var now=new Date(),jour=(now.getDay()+6)%7;
 /* ---------- en-tête ---------- */
 var st=window.CookAccueil?CookAccueil.lire():null,OPT=window.CookAccueil?CookAccueil.options():{},optN=window.CookAccueil?CookAccueil.OPTIONS.filter(function(o){return OPT[o.id]}).map(function(o){return o.n}):[];
 var h=now.getHours(),salut=h<5?"Bonsoir":h<18?"Bonjour":"Bonsoir";
-if(!st||!st.choisi)$("bienv").hidden=false;
+/* 21/12/2026 : conseil affiché tant qu'il n'est pas fermé et que les 2 étapes ne sont pas faites (cookapli.conseil = 1 une fois fermé) */
+(function(){var f=lg("friscan.fridge",[]),e1=Array.isArray(f)&&f.length>0,e2=!!(st&&st.choisi);
+  if(lg("cookapli.conseil",0)||(e1&&e2))return;
+  $("et1").classList.toggle("fait",e1);$("et2").classList.toggle("fait",e2);$("bienv").hidden=false;
+  $("bienvX").addEventListener("click",function(){ls("cookapli.conseil",1);$("bienv").hidden=true})})();
 $("sousTitre").textContent=salut+" · "+JOURS[now.getDay()].replace(/^./,function(c){return c.toUpperCase()})+(optN.length?" · "+optN.join(", "):"");
 
 /* ---------- réserves ---------- */
