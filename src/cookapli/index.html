@@ -50,6 +50,11 @@ h2{margin:0;font-size:1.3rem;font-weight:900;color:var(--deep)}
 .soir.vide{flex-direction:column;align-items:stretch;gap:10px;padding:14px}
 .soir.vide p{margin:0;color:var(--mute);font-weight:600}
 .soir.chr{padding:0;border-radius:16px}.soir.chr .pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+/* 21/12/2026 : bouton « Changer » posé sur la photo de la carte « Ce soir » (pas de hauteur en plus) */
+.soirw{position:relative}
+.soirw .chg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:84px;height:84px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 0;box-sizing:border-box;pointer-events:none}
+.soirw .chg button{pointer-events:auto;border:0;background:rgba(255,255,255,.94);color:var(--acc);border-radius:99px;padding:3px 9px;font:inherit;font-weight:900;font-size:.78rem;cursor:pointer;min-height:28px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.soirw .chg .sp{flex:1}
 .autre{align-self:center;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:99px;padding:6px 16px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;min-height:40px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--acc);background:var(--acc);color:#fff;font-weight:900;text-decoration:none;font-size:.98rem}
@@ -275,9 +280,16 @@ function dessinerSoir(){var s=ceSoir(),el=$("soir");
   /* 13/12/2026 : rien de prévu -> toujours une recette « 30 min chrono » (de préférence faisable avec tes réserves, de saison), sans parler des formules payantes */
   if(!s){var c=chronoDuJour(false);el.innerHTML='<div class="card soir vide"><b style="font-size:1.2rem">Rien de prévu '+(MOM==="midi"?"ce midi":"ce soir")+'</b>'+(c?'<p>Une idée prête en 30 minutes :</p><a class="soir chr" href="'+esc(c.url)+'">'+img(c).replace('<img ','<img class="ph" ')+'<span style="min-width:0"><span class="k">30 min chrono</span><b>'+esc(c.n)+'</b><span class="pills">'+pills(c)+'</span></span>'+FAVH(c)+'</a><button type="button" class="autre" id="autreChr">Une autre idée</button>':'<p>Cuisine avec ce que tu as : ajoute tes produits dans le champ « J\'ai… ».</p>')+'</div>';
     var ba=$("autreChr");if(ba)ba.onclick=function(){chronoDuJour(true);dessinerSoir()};return}
+  /* 21/12/2026 : « Changer » remplace le plat prévu par une idée 30 min chrono pour ce repas seulement (le planificateur et le batch ne changent pas) ; « Prévu » revient au plat prévu */
+  var KC="cookapli.soirChange",cle=now.toDateString()+MOM,ch=lg(KC,null),c2=ch&&ch.d===cle?chronoDuJour(false):null;
+  var chg=function(prevu){return '<span class="chg">'+(prevu?'<button type="button" id="soirPrevu" aria-label="Revenir au plat prévu">↩ Prévu</button>':'<span class="sp"></span>')+(HAS?'<button type="button" id="soirChg" aria-label="Proposer une autre idée">↻ Changer</button>':'')+'</span>'};
+  var brancher=function(){var b1=$("soirChg"),b2=$("soirPrevu");
+    if(b1)b1.onclick=function(){if(ch&&ch.d===cle)chronoDuJour(true);ls(KC,{d:cle});dessinerSoir()};
+    if(b2)b2.onclick=function(){ls(KC,null);dessinerSoir()}};
+  if(c2){el.innerHTML='<div class="soirw"><a class="card soir" href="'+esc(c2.url)+'">'+img(c2).replace('<img ','<img class="ph" ')+'<span style="min-width:0"><span class="k">'+(MOM==="midi"?"Ce midi":"Ce soir")+'</span><b>'+esc(c2.n)+'</b><span class="st">⏱ '+c2.min+' min · idée 30 min chrono</span></span></a>'+chg(true)+'</div>';brancher();return}
   var nom=s.n;
   if(!nom&&s.nk){nom="Ton plat batch";fetch("batch.json?v=4").then(function(r){return r.json()}).then(function(j){var e=(j.recettes||[]).filter(function(e){return norm(e.n)===s.nk})[0];if(e){var b=el.querySelector("b");if(b)b.textContent=e.n}}).catch(function(){})}
-  el.innerHTML='<a class="card soir" href="'+esc(s.url)+'">'+(s.r&&s.r.img?'<img class="ph" src="'+esc(s.r.img)+'" alt="">':'<span class="ph" aria-hidden="true">'+esc(s.r&&s.r.e||"🍲")+'</span>')+'<span style="min-width:0"><span class="k">'+(MOM==="midi"?"Ce midi":"Ce soir")+'</span><b>'+esc(nom)+'</b><span class="st '+s.cls+'">'+esc(s.st)+'</span></span></a>'}
+  el.innerHTML='<div class="soirw"><a class="card soir" href="'+esc(s.url)+'">'+(s.r&&s.r.img?'<img class="ph" src="'+esc(s.r.img)+'" alt="">':'<span class="ph" aria-hidden="true">'+esc(s.r&&s.r.e||"🍲")+'</span>')+'<span style="min-width:0"><span class="k">'+(MOM==="midi"?"Ce midi":"Ce soir")+'</span><b>'+esc(nom)+'</b><span class="st '+s.cls+'">'+esc(s.st)+'</span></span></a>'+chg(false)+'</div>';brancher()}
 
 /* ---------- tu peux cuisiner maintenant (recettes rapides) ---------- */
 function dessinerPoss(){var el=$("poss");if(!HAS){el.innerHTML="";return}
