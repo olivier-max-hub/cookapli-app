@@ -1,5 +1,6 @@
 /* Cookapli — la « coque » commune à toutes les pages (06/12/2026) : barre d'onglets en bas,
-   police Nunito, fonds unis (sans papier peint). Onglets : Accueil · Recettes · Réserves (gros bouton, devient « Scanner » sur Mes réserves) · Semaine · Courses. */
+   police Nunito, fonds unis (sans papier peint). Onglets : Accueil · Recettes · Réserves · Scanner (téléphone seulement) · Semaine · Courses.
+   21/12/2026 : Réserves et Scanner = deux onglets séparés (le gros bouton rond cachait « Réserves » et ouvrait parfois le scanner). */
 /* Formules (feuille de route, 01/12/2026) : options payantes marquées d'une couronne argent (Cookapli+) ou or (Premium),
    toujours avec le nom de la formule. Pour l'instant tout reste accessible : la couronne annonce seulement la future formule.
    CookFormules.badge('planif') → HTML de la pastille ; CookFormules.niveau(id) → 'plus' | 'premium' | ''. */
@@ -48,6 +49,7 @@
   var I = {
     accueil: '<path d="M4 11l8-7 8 7v9H4z"/>',
     recettes: '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 8h6M9 12h6"/>',
+    reserves: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 10h12M9 6v2M9 13v3"/>',
     scan: '<path d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/>',
     semaine: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',
     courses: '<path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>'
@@ -55,11 +57,8 @@
   function ic(k) { return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[k] + '</svg>'; }
   /* 09/12/2026 : pas de scanner sur ordinateur (comme le micro) — seulement sur téléphone/tablette ou dans l'appli */
   var TACT = window.COOK_TACTILE = !!(window.Capacitor || (window.matchMedia && matchMedia('(pointer:coarse)').matches));
-  /* le gros bouton du milieu : Mes réserves, ou le scanner quand on y est déjà (ou depuis la liste de courses) */
-  var milieu = !TACT ? { href: u('../friscan/#frigo'), t: 'Réserves' }
-    : page === 'reserves' && !/#scan/.test(hash) ? { href: u('../friscan/#scan'), t: 'Scanner' }
-    : page === 'courses' ?{ href: u('../friscan/?depuis=courses#scan'), t: 'Scanner' }
-    : { href: u('../friscan/#frigo'), t: 'Réserves' };
+  /* onglet Scanner (téléphone/appli seulement) : depuis la liste de courses, le scan revient à la liste */
+  var scanHref = page === 'courses' ? u('../friscan/?depuis=courses#scan') : u('../friscan/#scan');
   var police = 'Nunito,"Segoe UI",Arial,sans-serif';
   var css = 'html.ckth{font-size:15px!important}body.cko,body.cko button,body.cko input,body.cko select,body.cko textarea,body.cko h1,body.cko h2,body.cko h3,body.cko h4{font-family:' + police + '!important}' +
     'body.cko{--deco:none!important}' +
@@ -72,16 +71,17 @@
     'body.cko a.home[href$="cookapli/"],body.cko a.back[href="./"],body.cko a.retour[href="./"]{display:none!important}' +
     'body.cko .ckc-fab,body.cko .chef-f,body.cko #toqueH,body.cko .ckc-toque,body.cko .ckc-tete{display:none!important}' +
     /* fiche recette : la barre « aux courses / mode cuisine » s'ajoute au-dessus des onglets */
-    'body.cko.view-recipe,body.cko:has(#v-recette:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important;background:#fff!important}' +
+    'body.cko.view-recipe,body.cko:has(#v-recette:not([hidden])),body.cko:has(#v-fav:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important;background:#fff!important}' +
     'body.cko.view-recipe .ckc-fab,body.cko.view-recipe .chef-f,body.cko:has(#v-recette:not([hidden])) .ckc-fab,body.cko:has(#v-recette:not([hidden])) .chef-f,body.cko.view-recipe #toast,body.cko:has(#v-recette:not([hidden])) #toast{bottom:calc(156px + env(safe-area-inset-bottom,0px))!important}' +
     '#ckoBar{display:block!important;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #d3e6ea;box-shadow:0 -2px 12px rgba(15,107,120,.08);padding:0 4px env(safe-area-inset-bottom,0px);font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
-    '#ckoBar .in{max-width:700px;margin:0 auto;height:66px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}' +
-    '#ckoBar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;text-decoration:none;color:#5d6f6b;font-size:.8rem;font-weight:700;-webkit-tap-highlight-color:transparent}' +
+    '#ckoBar .in{max-width:700px;margin:0 auto;height:66px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}#ckoBar .in.n6{grid-template-columns:repeat(6,minmax(0,1fr))}' +
+    '#ckoBar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;text-decoration:none;color:#5d6f6b;font-size:.8rem;font-weight:700;-webkit-tap-highlight-color:transparent;white-space:nowrap}#ckoBar .n6 a{font-size:.74rem}' +
     '#ckoBar a[aria-current="page"]{color:#0f6b78;font-weight:900}' +
     '#ckoBar a[aria-current="page"] svg{stroke-width:2.4}' +
-    '#ckoBar a.mid{margin-top:-30px;color:#0f6b78;font-weight:900}' +
-    '#ckoBar a.mid .rond{width:60px;height:60px;border-radius:50%;background:#0f6b78;color:#fff;display:grid;place-items:center;border:4px solid #fff;box-shadow:0 6px 14px rgba(15,107,120,.35)}' +
-    '#ckoBar a.mid .rond svg{width:28px;height:28px}' +
+    /* Scanner : petit rond plein, à la hauteur des autres onglets (ne déborde plus sur « Réserves ») */
+    '#ckoBar a.scan{gap:4px}' +
+    '#ckoBar a.scan .rond{width:32px;height:28px;border-radius:14px;background:#0f6b78;color:#fff;display:grid;place-items:center}' +
+    '#ckoBar a.scan .rond svg{width:20px;height:20px}#ckoBar a.scan[aria-current="page"] .rond{box-shadow:0 0 0 3px #bfe8ee}' +
     '#ckoBar .pas{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#c2410c;color:#fff;font-size:.68rem;font-weight:900;display:grid;place-items:center}' +
     /* 06/12/2026 : guidage vocal des chefs, juste sous « Préparation » dans toutes les fiches */
     '.fchef{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 10px;background:#e3f6f8;border:0;border-radius:16px;padding:12px 14px;text-align:left;cursor:pointer;font-family:Nunito,"Segoe UI",Arial,sans-serif;color:#1f2a24}' +
@@ -118,21 +118,22 @@
     var T = [
       { k: 'accueil', href: u('./'), t: 'Accueil' },
       { k: 'recettes', href: u('../recettes/'), t: 'Recettes' },
-      { k: 'mid' },
+      { k: 'reserves', href: u('../friscan/#frigo'), t: 'Réserves' }
+    ].concat(TACT ? [{ k: 'scan', href: scanHref, t: 'Scanner' }] : []).concat([
       { k: 'semaine', href: u('planning.html'), t: 'Semaine' },
       { k: 'courses', href: u('courses.html'), t: 'Courses' }
-    ];
+    ]);
+    function courant(k) { var sc = page === 'reserves' && /#scan/.test(location.hash); return k === 'scan' ? sc : k === 'reserves' ? page === 'reserves' && !sc : page === k; }
     /* une div (pas une balise nav) : certaines pages cachent leurs « nav » selon la vue */
     var n = document.createElement('div'); n.id = 'ckoBar'; n.setAttribute('role', 'navigation'); n.setAttribute('aria-label', 'Navigation Cookapli');
-    n.innerHTML = '<div class="in">' + T.map(function (x) {
-      if (x.k === 'mid') return '<a class="mid" href="' + milieu.href + '"' + (page === 'reserves' && milieu.t === 'Réserves' ? ' aria-current="page"' : '') + '><span class="rond">' + ic('scan') + '</span>' + milieu.t + '</a>';
-      return '<a href="' + x.href + '"' + (page === x.k ? ' aria-current="page"' : '') + '>' + ic(x.k) + x.t + (x.k === 'courses' && nb ? '<span class="pas" aria-label="' + nb + ' articles">' + (nb > 99 ? '99+' : nb) + '</span>' : '') + '</a>';
+    n.innerHTML = '<div class="in' + (T.length > 5 ? ' n6' : '') + '">' + T.map(function (x) {
+      if (x.k === 'scan') return '<a class="scan" data-k="scan" href="' + x.href + '"' + (courant('scan') ? ' aria-current="page"' : '') + '><span class="rond">' + ic('scan') + '</span>' + x.t + '</a>';
+      return '<a data-k="' + x.k + '" href="' + x.href + '"' + (courant(x.k) ? ' aria-current="page"' : '') + '>' + ic(x.k) + x.t + (x.k === 'courses' && nb ? '<span class="pas" aria-label="' + nb + ' articles">' + (nb > 99 ? '99+' : nb) + '</span>' : '') + '</a>';
     }).join('') + '</div>';
     document.body.appendChild(n);
-    /* Mes réserves est une seule page à plusieurs vues : le bouton du milieu suit la vue */
-    if (page === 'reserves' && TACT) addEventListener('hashchange', function () {
-      var a = n.querySelector('a.mid'), sc = /#scan/.test(location.hash);
-      a.href = sc ? u('../friscan/#frigo') : u('../friscan/#scan'); a.lastChild.textContent = sc ? 'Réserves' : 'Scanner';
+    /* Mes réserves est une seule page à plusieurs vues : l'onglet en surbrillance suit la vue (Réserves ou Scanner) */
+    if (page === 'reserves') addEventListener('hashchange', function () {
+      ['reserves', 'scan'].forEach(function (k) { var a = n.querySelector('a[data-k="' + k + '"]'); if (a) { if (courant(k)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); } });
     });
     /* 14/12/2026 : plus de barre Planificateur · Batch · Ton repas équilibré : chaque page est seule (ouverte depuis l'accueil / les profils) */
   }
