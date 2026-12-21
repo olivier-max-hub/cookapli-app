@@ -54,6 +54,8 @@
     try { window.dispatchEvent(new CustomEvent('cookapli-favoris', { detail: { slug: s, on: on } })); } catch (e) {}
     return on;
   }
+  /* recette perso supprimée : retirée sans message (mesrecettes.js, 21/12/2026) */
+  function retirer(s) { var l = lire(), i = l.indexOf(s); if (i >= 0) { l.splice(i, 1); ecrire(l); } }
   /* appui sur un cœur : capturé avant la carte (lien ou bouton), qui ne s'ouvre donc pas */
   function appui(e) {
     var b = e.target && e.target.closest && e.target.closest('.ckfav'); if (!b) return;
@@ -78,5 +80,5 @@
     + '#ckfavToast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:9999;background:#0b4f59;color:#fff;font:700 .95rem/1.3 Nunito,Arial,sans-serif;padding:10px 16px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}'
     + '#ckfavToast.on{opacity:1;transform:translate(-50%,0)}';
   var st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
-  window.CookFavoris = { liste: lire, a: a, basculer: basculer, html: html, el: el, maj: maj };
+  window.CookFavoris = { liste: lire, a: a, basculer: basculer, retirer: retirer, html: html, el: el, maj: maj };
 })();

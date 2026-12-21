@@ -179,7 +179,8 @@ p{margin:0}
 <script src="budget.js?v=5"></script>
 <script src="filtres.js?v=3"></script>
 <script src="accueil.js?v=24"></script>
-<script src="favoris.js?v=2"></script> <!-- 20/12/2026 : cœur et rubrique « Mes préférés » dans le choix des plats -->
+<script src="mesrecettes.js?v=1"></script>
+<script src="favoris.js?v=3"></script> <!-- 20/12/2026 : cœur et rubrique « Mes préférés » dans le choix des plats -->
 <script src="saison.js?v=2"></script>
 <script src="../recettes/calories.js?v=13"></script>
 <script>
@@ -219,10 +220,13 @@ function groupe(cat){var c=norm(cat);if(/preparation/.test(c))return null;if(/ap
 function lireCsv(t){LIVRE=[];var cur="";rows(t||"").slice(5).forEach(function(r){var n=(r[2]||"").trim();cur=(r[1]||"").trim()||cur;if(!n)return;var im="",ia="";
   for(var k=5;k<r.length;k++){var cx=(r[k]||"").trim();if(!im&&/\.(jpe?g|png|webp|gif)$/i.test(cx))im=cx.replace(/^(images\/.+)\.(jpe?g|png)$/i,"$1.webp");if(/^(rl\s*\/\s*ia|ia)$/i.test(cx))ia=1}
   var g=groupe(cur);if(!g)return;var ty=(r[3]||"").trim(),all=slug(cur)+"-"+slug(ty)+"-"+slug(n);
-  LIVRE.push({k:"l",id:slug(n),n:n,cat:/^plat(-|$)/.test(slug(cur))?"Plat":cur,g:g,t:ty,img:im?"../recettes/"+encodeURI(im):"",ia:ia,vg:/(^|-)vegan(-|$)/.test(slug(ty)+"-"+slug(n))?2:/vegetarien|vegan|(^|-)vege(-|$)/.test(all)?1:0,url:"../recettes/#"+slug(n)})})}
+  LIVRE.push({k:"l",id:slug(n),n:n,cat:/^plat(-|$)/.test(slug(cur))?"Plat":cur,g:g,t:ty,img:im?"../recettes/"+encodeURI(im):"",ia:ia,vg:/(^|-)vegan(-|$)/.test(slug(ty)+"-"+slug(n))?2:/vegetarien|vegan|(^|-)vege(-|$)/.test(all)?1:0,url:"../recettes/#"+slug(n)})});ajoutPerso()}
+/* 21/12/2026 : recettes perso (mesrecettes.js), proposées comme celles du Livre */
+function ajoutPerso(){if(!window.CookPerso)return;CookPerso.liste().forEach(function(r){var g=groupe(r.cat);if(!g)return;
+  LIVRE.push({k:"l",id:r.slug,n:r.n,cat:r.cat,g:g,t:CookPerso.type(r),img:CookPerso.photo(r),ia:"",vg:r.veg==="vegan"?2:r.veg?1:0,url:"../recettes/#"+r.slug,perso:CookPerso.fiche(r)})})}
 if(CSV)lireCsv(CSV);
 function dureeMin(v){var n=norm(v).replace(/[^a-z0-9+]+/g," ").trim();if(!n||/^(sans cuisson|0( min| mn)?)$/.test(n))return 0;var tot=0,ok=false;String(v).split("+").forEach(function(p){p=norm(p).replace(/(\d+) ?(?:a|à|ou) ?(\d+)/g,"$2");var m=p.match(/(\d+) ?h(?:eures?)?(?: ?(\d+))?/);if(m){tot+=m[1]*60+(+m[2]||0);ok=true;return}m=p.match(/(\d+)/);if(m){tot+=+m[1];ok=true}});return ok?tot:null}
-function infosLivre(r){var f=FICHES[r.id];r.f=f;r.min=null;r.kc=0;if(f&&f.m){var a=dureeMin(f.m.prep),b=dureeMin(f.m.cuisson);if(a!=null&&b!=null)r.min=a+b}
+function infosLivre(r){var f=r.perso||FICHES[r.id];r.f=f;r.min=null;r.kc=0;if(f&&f.m){var a=dureeMin(f.m.prep),b=dureeMin(f.m.cuisson);if(a!=null&&b!=null)r.min=a+b}
   if(f&&window.CookCalc)try{r.kc=CookCalc.kcal(f)||0}catch(e){}return r}
 function nrm(t){return" "+norm(t).replace(/[^a-z0-9]+/g," ").trim()+" "}
 var _gP=null,_gM={};function guess(t){if(!HAS)return null;if(typeof devineIng==="function")return devineIng(t);var txt=nrm(t);if(Object.prototype.hasOwnProperty.call(_gM,txt))return _gM[txt];
@@ -237,7 +241,7 @@ function okLivre(r){if(DEBUTANT&&r.f&&r.f.m&&/difficile/i.test(r.f.m.diff||""))r
 var RAPIDES=[],ANC=typeof RECETTES_ANCIENNES!=="undefined"?RECETTES_ANCIENNES:{};
 function okRapide(x){return !FA.length||!window.CookFiltres||CookFiltres.ok(CookFiltres.texteFriscan(x.src,ING),FA)}
 function toutes(){var L=LIVRE.map(infosLivre).filter(okLivre),R=RAPIDES.filter(okRapide),vus={};
-  var T=L.concat(R).filter(function(x){var k=norm(x.n);if(vus[k])return false;vus[k]=1;return true});
+  var T=L.concat(R).filter(function(x){var k=(x.perso?"perso ":"")+norm(x.n);if(vus[k])return false;vus[k]=1;return true});
   T.forEach(function(x){x.bu=budgetDe(x);x.pp=x.bu&&x.bu.pp?x.bu.pp:Infinity});
   /* profil « Petit budget » : de la moins chère à la plus chère */
   /* 13/12/2026 : « Je débute » = les plus simples d'abord (puis l'ordre de l'option, sinon les plus rapides) */
@@ -290,7 +294,7 @@ $("jour").addEventListener("click",function(e){var n=e.target.closest("[data-nav
 $("vider").onclick=function(){var avant=JSON.stringify(P);P={v:2,j:{}};sauver();dessiner();toast("La semaine est vidée",function(){P=JSON.parse(avant);sauver();dessiner()})};
 
 /* ---------- fenêtre de choix d'un plat ---------- */
-var CATS=[["plat","Plats"],["entree","Entrées"],["accomp","Accompagnements"],["dessert","Desserts"],["fav","❤️ Mes préférés"],["tout","Tout"]];
+var CATS=[["plat","Plats"],["entree","Entrées"],["accomp","Accompagnements"],["dessert","Desserts"],["fav","❤️ Mes préférés"],["perso","📓 Mes recettes perso"],["tout","Tout"]];
 /* 20/12/2026 : recette du Livre gardée dans « Mes préférés » (favoris.js) */
 function estFav(x){return x.k==="l"&&!!window.CookFavoris&&CookFavoris.a(x.id)}
 addEventListener("cookapli-favoris",function(){if(cur&&!cur.mv&&catSel==="fav")resultats()});
@@ -316,12 +320,12 @@ function resultats(){if(!cur)return;if(cur.mv){choixDeplacer();return}  /* liste
     '<div class="acts">'+(x?'<a class="btn alt small" href="'+esc(x.url)+'">Voir la recette</a>':"")+'<button type="button" class="btn alt small" id="deplacer">⇄ Déplacer</button><button type="button" class="btn danger small" id="retirer">Retirer ce plat</button></div></div>'}
   if(q)h+='<button type="button" class="perso-btn" id="perso"><span aria-hidden="true" style="font-size:1.4rem">✏️</span><span>Ajouter « '+esc(q)+" » comme plat perso</span></button>";
   else if(!v)h+='<p class="note">Pas dans Cookapli ? Écris son nom dans le champ ci-dessus.</p>';
-  var L=LISTE.filter(function(x){return(catSel==="tout"||(catSel==="fav"?estFav(x):x.g===catSel))&&(!nq||norm(x.n+" "+x.cat).indexOf(nq)>=0)});
+  var L=LISTE.filter(function(x){return(catSel==="tout"||(catSel==="fav"?estFav(x):catSel==="perso"?!!x.perso:x.g===catSel))&&(!nq||norm(x.n+" "+x.cat).indexOf(nq)>=0)});
   /* plat perso : recettes Cookapli proches de son nom, pour le remplacer facilement */
   if(v&&v.k==="p"&&!q){var W=mots(v.n),pr=W.length?LISTE.filter(function(x){var n=norm(x.n);return W.some(function(w){return n.indexOf(w)>=0})}).slice(0,6):[];
     if(pr.length)h+='<p class="sec">Recettes Cookapli proches de « '+esc(v.n)+" »</p><ul class=\"res\">"+pr.map(function(x){return ligne(x,v)}).join("")+"</ul>"}
   h+='<p class="sec">'+(q?"Recettes Cookapli":"Recettes Cookapli · "+CATS.filter(function(c){return c[0]===catSel})[0][1])+(L.length?" ("+L.length+")":"")+"</p>"+(DEBUTANT&&L.length?'<p class="note">👶 Je débute : les plus simples et rapides d’abord</p>':"")+(PETIT_BUDGET&&L.length?'<p class="note">💶 Petit budget : de la moins chère à la plus chère</p>':EQUILIBRE&&L.length?'<p class="note">⚖️ De saison d’abord, puis de la moins à la plus calorique</p>':"");
-  h+=L.length?'<ul class="res">'+L.slice(0,80).map(function(x){return ligne(x,v)}).join("")+"</ul>":'<p class="vide">'+(LISTE.length&&catSel==="fav"&&!q?"Pas encore de recette dans Mes préférés : touche le cœur ♡ d’une recette pour l’ajouter.":LISTE.length?"Aucune recette Cookapli ne correspond."+(q?" Ajoute-le comme plat perso.":""):"Chargement des recettes…")+"</p>";
+  h+=L.length?'<ul class="res">'+L.slice(0,80).map(function(x){return ligne(x,v)}).join("")+"</ul>":'<p class="vide">'+(LISTE.length&&catSel==="fav"&&!q?"Pas encore de recette dans Mes préférés : touche le cœur ♡ d’une recette pour l’ajouter.":LISTE.length&&catSel==="perso"&&!q?"Pas encore de recette perso : ajoute la tienne depuis Recettes, page « Mes recettes perso ».":LISTE.length?"Aucune recette Cookapli ne correspond."+(q?" Ajoute-le comme plat perso.":""):"Chargement des recettes…")+"</p>";
   $("sb").innerHTML=h;$("sb").scrollTop=0}
 $("sb").addEventListener("click",function(e){if(!cur)return;
   if(e.target.closest("#perso")){choisirPerso($("q").value.trim());return}
@@ -358,7 +362,7 @@ if(window.CookBudget&&CookBudget.charger)CookBudget.charger().then(function(){if
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
 <script src="commentaire.js?v=7" data-context="Cookapli · Planificateur semaine" defer></script>
-<script src="onglets.js?v=17"></script>
+<script src="onglets.js?v=18"></script>
 <script>(function(){var e=document.getElementById("crf");if(e&&window.CookFormules)e.innerHTML=CookTete("plus")})();</script>
 </body>
 </html>

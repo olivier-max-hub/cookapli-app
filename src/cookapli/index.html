@@ -27,7 +27,7 @@ a{color:var(--acc)}
 .top b.logo{display:block;font-size:1.6rem;font-weight:900;letter-spacing:-.3px;line-height:1.1}
 .top small{display:block;font-size:.95rem;opacity:.9;font-weight:600}
 .moi{flex:none;cursor:pointer;font:inherit;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;font-weight:800;text-decoration:none;font-size:.95rem}
-.moi.av{font-size:1.6rem;background:#fff;border-color:#fff}
+.moi.av{font-size:1.6rem;background:#fff;border-color:#fff}.moi.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .jai{position:relative;display:flex;align-items:center;gap:8px;height:52px;padding:0 6px 0 14px;border-radius:26px;background:#fff}
 .jai input{flex:1;min-width:0;border:0;background:transparent;font:700 1.08rem Nunito,sans-serif;color:var(--ink);outline:none;height:100%}
 .jai input::placeholder{color:#6a7c78}
@@ -178,14 +178,15 @@ footer a{font-weight:800}
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="../friscan/data.js?v=37"></script>
-<script src="../friscan/livre.js?v=10"></script>
+<script src="mesrecettes.js?v=1"></script>
+<script src="../friscan/livre.js?v=11"></script>
 <script src="../recettes/calories.js?v=13"></script>
 <script src="budget.js?v=5"></script>
 <script src="filtres.js?v=3"></script>
 <script src="accueil.js?v=24"></script>
-<script src="favoris.js?v=2"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes -->
+<script src="favoris.js?v=3"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes -->
 <script src="saison.js?v=2"></script>
-<script src="onglets.js?v=17"></script>
+<script src="onglets.js?v=18"></script>
 <script src="../friscan/qte.js?v=2"></script>
 <script>
 (function(){
@@ -206,7 +207,10 @@ var now=new Date(),jour=(now.getDay()+6)%7;
 var st=window.CookAccueil?CookAccueil.lire():null,OPT=window.CookAccueil?CookAccueil.options():{},optN=window.CookAccueil?CookAccueil.OPTIONS.filter(function(o){return OPT[o.id]}).map(function(o){return o.n}):[];
 var h=now.getHours(),salut=h<5?"Bonsoir":h<18?"Bonjour":"Bonsoir";
 /* 21/12/2026 : avatar choisi dans Mon profil (gratuit) à la place de la silhouette */
-(function(){var a="";try{a=localStorage.getItem("cookapli.avatar")||""}catch(e){}if(!a||a.length>8)return;var m=document.querySelector(".top .moi");m.textContent=a;m.classList.add("av")})();
+/* 21/12/2026 : ou sa photo (« photo », option Cookapli+) */
+(function(){var a="";try{a=localStorage.getItem("cookapli.avatar")||""}catch(e){}
+  if(a==="photo"){var p="";try{p=localStorage.getItem("cookapli.photo")||""}catch(e){}if(!p||(window.CookFormules&&!CookFormules.actif("photoprofil")))return;var mp=document.querySelector(".top .moi"),ip=document.createElement("img");ip.src=p;ip.alt="";mp.textContent="";mp.appendChild(ip);mp.classList.add("av");return}
+  if(!a||a.length>8)return;var m=document.querySelector(".top .moi");m.textContent=a;m.classList.add("av")})();
 /* 21/12/2026 : guide de bienvenue (cookapli.guide) : "etape1" = remplir les réserves (Mes réserves demande « tu as terminé ? ») ;
    "etape2" = réserves faites, bouton « Créer mon profil et commencer » ; "fini" = plus jamais affiché (croix ou étape 2). */
 (function(){var G="";try{G=localStorage.getItem("cookapli.guide")||""}catch(e){}

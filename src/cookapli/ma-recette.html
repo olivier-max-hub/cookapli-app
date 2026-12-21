@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b78">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Ma recette · Cookapli</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,"Segoe UI",Arial,sans-serif;color:#1f2a24;background:#f4fafb;min-height:100vh}
+main{max-width:700px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+main [hidden],main[hidden]{display:none!important}
+section{background:#fff;border-radius:18px;box-shadow:0 2px 8px rgba(15,107,120,.1);padding:14px;display:grid;gap:12px}
+label,.lab{display:grid;gap:5px;font-weight:800;color:#0b4f59}
+input,select,textarea{width:100%;font:700 1rem/1.35 Nunito,"Segoe UI",Arial,sans-serif;color:#1f2a24;background:#fff;border:2px solid #c9e2e6;border-radius:14px;padding:11px 12px;min-height:48px}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid #bfe8ee;border-color:#0f6b78}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+small{font-weight:700;color:#3d5559;font-size:.88rem;line-height:1.35}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:2px solid #0f6b78;border-radius:99px;background:#0f6b78;color:#fff;font:900 1.05rem Nunito,"Segoe UI",Arial,sans-serif;cursor:pointer;text-decoration:none;padding:0 16px;width:100%}
+.btn.alt{background:#fff;color:#0f6b78}.btn.sup{background:#fff;color:#b3261e;border-color:#b3261e}.btn.sup.sur{background:#b3261e;color:#fff}
+.photo{display:grid;place-items:center;height:190px;border:2px dashed #8fc6cf;border-radius:16px;background:#e3f6f8;color:#0b4f59;font:800 1.05rem Nunito,"Segoe UI",Arial,sans-serif;cursor:pointer;overflow:hidden;padding:0;width:100%}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}.photo.on{border-style:solid;border-color:#fff}
+.lien{justify-self:start;background:none;border:0;padding:8px 0;color:#0f6b78;font:800 .95rem Nunito,"Segoe UI",Arial,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+.lh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mic{flex:none;min-height:44px;border:2px solid #0f6b78;border-radius:99px;background:#e3f6f8;color:#0b4f59;font:800 .95rem Nunito,"Segoe UI",Arial,sans-serif;padding:0 14px;cursor:pointer}.mic.on{background:#c2410c;border-color:#c2410c;color:#fff}
+.err{margin:0;background:#fff1e8;border:1px solid #f2a77c;border-radius:14px;padding:10px 12px;font-weight:800;color:#93400f}
+.nr{color:#93400f}
+</style>
+<script src="onglets.js?v=18"></script>
+</head>
+<body>
+<header class="ps-tete"><div>
+  <h1 id="titre">Ma recette</h1>
+  <p class="sub ps-sub">Privée : elle reste sur ton téléphone</p>
+</div></header>
+<main id="plein" hidden>
+  <section>
+    <b style="font-size:1.15rem;color:#0b4f59" id="pl-t"></b>
+    <small id="pl-s"></small>
+    <a class="btn" href="../recettes/#mes-recettes">Voir mes recettes perso</a>
+  </section>
+</main>
+<main id="form" hidden>
+  <section>
+    <button class="photo" type="button" id="photo" aria-label="Ajouter une photo de la recette">📷 Ajouter une photo</button>
+    <button class="lien" type="button" id="photo-x" hidden>Retirer la photo</button>
+    <label>Nom de la recette <input id="n" maxlength="80" autocomplete="off" placeholder="Ex. : Gratin de mamie"></label>
+    <div class="duo">
+      <label>Catégorie <select id="cat"></select></label>
+      <label>Difficulté <select id="diff"><option>Facile</option><option>Moyen</option><option>Difficile</option></select></label>
+      <label>Préparation (min) <input id="prep" type="number" inputmode="numeric" min="0" max="999" placeholder="20"></label>
+      <label>Cuisson (min) <input id="cuis" type="number" inputmode="numeric" min="0" max="999" placeholder="0"></label>
+      <label>Personnes <input id="pers" type="number" inputmode="numeric" min="1" max="30" placeholder="4"></label>
+      <label>Régime <select id="veg"><option value="">Aucun</option><option value="vege">Végétarien</option><option value="vegan">Vegan</option></select></label>
+    </div>
+  </section>
+  <section>
+    <div class="lh"><label for="ing" style="display:block">Ingrédients</label><button class="mic" type="button" data-mic="ing" hidden>🎤 Dicter</button></div>
+    <textarea id="ing" rows="7" placeholder="Un ingrédient par ligne, avec sa quantité&#10;200 g de farine&#10;3 œufs&#10;50 cl de lait"></textarea>
+    <small id="ing-i" aria-live="polite">Un ingrédient par ligne : Cookapli les compare à tes réserves.</small>
+  </section>
+  <section>
+    <div class="lh"><label for="steps" style="display:block">Préparation</label><button class="mic" type="button" data-mic="steps" hidden>🎤 Dicter</button></div>
+    <textarea id="steps" rows="7" placeholder="Une étape par ligne&#10;Mélange la farine et les œufs.&#10;Ajoute le lait petit à petit."></textarea>
+    <small>Une étape par ligne : Louise ou Gabriel te guide avec la voix de ton téléphone.</small>
+    <label>Note (facultatif) <textarea id="note" rows="2" maxlength="600" placeholder="Une astuce, d'où vient la recette…"></textarea></label>
+  </section>
+  <p class="err" id="err" role="alert" hidden></p>
+  <button class="btn" type="button" id="ok">Enregistrer ma recette</button>
+  <button class="btn sup" type="button" id="sup" hidden>Supprimer cette recette</button>
+  <small>Tes recettes perso sont gardées sur cet appareil seulement. Si tu désinstalles Cookapli ou si tu effaces ses données, elles sont perdues.</small>
+</main>
+<script src="../friscan/data.js?v=37"></script>
+<script src="favoris.js?v=3"></script>
+<script src="mesrecettes.js?v=1"></script>
+<script src="../friscan/livre.js?v=11"></script>
+<script src="photo.js?v=1"></script>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)},P=window.CookPerso,B="cookapli.persoBrouillon";
+var slug=new URLSearchParams(location.search).get("id")||"",r=slug?P.get(slug):null,img;
+if(slug&&!r){location.replace("../recettes/#mes-recettes");return}
+if(!r&&P.plein()){$("plein").hidden=false;
+  $("pl-t").textContent="Tu as déjà tes "+P.MAX_GRATUIT+" recettes perso";
+  $("pl-s").innerHTML="Supprime une recette pour en ajouter une autre, ou garde-en autant que tu veux avec "+CookFormules.badge("plus")+".";return}
+$("form").hidden=false;
+$("titre").textContent=r?"Modifier ma recette":"Nouvelle recette perso";
+P.CATS.forEach(function(c){var o=document.createElement("option");o.textContent=c;$("cat").appendChild(o)});$("cat").value="Plat";
+var CH=["n","cat","diff","prep","cuis","pers","veg","ing","steps","note"];
+function remplir(o){CH.forEach(function(k){if(o[k]!=null)$(k).value=Array.isArray(o[k])?o[k].join("\n"):o[k]})}
+function lire(){var o={};CH.forEach(function(k){o[k]=$(k).value.trim()});return o}
+/* nouvelle recette : la saisie en cours est gardée si on quitte la page sans enregistrer */
+if(r)remplir(r);else try{var b=JSON.parse(localStorage.getItem(B)||"null");if(b)remplir(b)}catch(e){}
+function brouillon(){if(!r)try{localStorage.setItem(B,JSON.stringify(lire()))}catch(e){}}
+function voirPhoto(u){var p=$("photo");p.textContent="";p.classList.toggle("on",!!u);$("photo-x").hidden=!u;
+  if(u){var i=document.createElement("img");i.src=u;i.alt="";p.appendChild(i);p.setAttribute("aria-label","Changer la photo de la recette")}else{p.textContent="📷 Ajouter une photo";p.setAttribute("aria-label","Ajouter une photo de la recette")}}
+if(r)voirPhoto(P.photo(r));
+$("photo").onclick=function(){CookPhoto.choisir({max:640}).then(function(u){if(u){img=u;voirPhoto(u);err("")}},function(){err("Cette photo n’a pas pu être lue. Essaie avec une autre.")})};
+$("photo-x").onclick=function(){img="";voirPhoto("")};
+function err(t){$("err").textContent=t;$("err").hidden=!t;if(t)$("err").scrollIntoView({block:"center"})}
+function lignes(t){return t.split(/\n+/).map(function(x){return x.replace(/^\s*(?:[-•*]\s+|\d+[.)]\s+)/,"").trim()}).filter(Boolean)}
+function verif(){var L=lignes($("ing").value),ok=0,non=[];L.forEach(function(t){var x=CookLivre.lineIng(t);if(x.id)ok++;else if(x.unk)non.push(t)});
+  var e=$("ing-i");e.textContent=!L.length?"Un ingrédient par ligne : Cookapli les compare à tes réserves.":"✓ "+ok+(ok>1?" ingrédients reconnus":" ingrédient reconnu");
+  if(non.length){var s=document.createElement("span");s.className="nr";s.textContent=" · Non reconnu"+(non.length>1?"s":"")+" : "+non.join(", ")+" (gardé"+(non.length>1?"s":"")+" quand même dans ta recette)";e.appendChild(s)}}
+var tv;$("form").addEventListener("input",function(e){brouillon();if(e.target.id==="ing"){clearTimeout(tv);tv=setTimeout(verif,400)}});verif();
+/* dictée : une phrase = une ligne */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR&&window.COOK_TACTILE)document.querySelectorAll("[data-mic]").forEach(function(b){b.hidden=false;var rec=null;
+  b.onclick=function(){if(rec){rec.stop();return}
+    var z=$(b.dataset.mic);rec=new SR();rec.lang="fr-FR";rec.interimResults=false;rec.maxAlternatives=1;b.classList.add("on");b.textContent="Je t’écoute…";err("");
+    rec.onresult=function(e){var t=(e.results[e.resultIndex||0][0].transcript||"").trim();if(!t)return;t=t.charAt(0).toUpperCase()+t.slice(1);z.value=(z.value.trim()?z.value.replace(/\s+$/,"")+"\n":"")+t;brouillon();if(z.id==="ing")verif()};
+    rec.onerror=function(e){if(e.error==="not-allowed")err("Autorise le micro pour dicter.")};
+    rec.onend=function(){rec=null;b.classList.remove("on");b.textContent="🎤 Dicter"};
+    try{rec.start()}catch(x){rec.onend()}}});
+$("ok").onclick=function(){var o=lire();o.ing=lignes(o.ing);o.steps=lignes(o.steps);
+  if(!o.n){err("Donne un nom à ta recette.");return}
+  if(!o.ing.length){err("Ajoute au moins un ingrédient.");return}
+  ["prep","cuis","pers"].forEach(function(k){var v=parseInt(o[k],10);o[k]=v>0?Math.min(v,k==="pers"?30:999):""});
+  if(r)o.slug=r.slug;
+  var x=P.enregistrer(o,img);
+  if(!x.ok){err(x.plein?"Tu as déjà tes "+P.MAX_GRATUIT+" recettes perso.":"Il n’y a plus assez de place sur cet appareil pour cette recette.");return}
+  if(!r)try{localStorage.removeItem(B)}catch(e){}
+  if(x.sansPhoto){err("Ta recette est enregistrée, mais sans la photo : il n’y a plus assez de place sur cet appareil.");$("ok").textContent="Voir ma recette";$("ok").onclick=function(){location.replace("../recettes/#"+x.slug)};return}
+  location.replace("../recettes/#"+x.slug)};
+if(r){var s=$("sup");s.hidden=false;s.onclick=function(){if(!s.classList.contains("sur")){s.classList.add("sur");s.textContent="Touche encore pour supprimer";setTimeout(function(){s.classList.remove("sur");s.textContent="Supprimer cette recette"},4000);return}
+  if(P.supprimer(r.slug))location.replace("../recettes/#mes-recettes");else err("La suppression n’a pas pu se faire.")}}
+})();
+</script>
+<script src="commentaire.js?v=7" data-context="Cookapli · Ma recette perso" defer></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
+</body>
+</html>
