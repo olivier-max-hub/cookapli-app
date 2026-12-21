@@ -72,7 +72,7 @@ small{font-weight:700;color:#3d5559;font-size:.88rem;line-height:1.35}
   <p class="err" id="err" role="alert" hidden></p>
   <button class="btn" type="button" id="ok">Enregistrer ma recette</button>
   <button class="btn sup" type="button" id="sup" hidden>Supprimer cette recette</button>
-  <small>Tes recettes perso sont gardées sur cet appareil seulement. Si tu désinstalles Cookapli ou si tu effaces ses données, elles sont perdues.</small>
+  <small>Tes recettes perso sont gardées sur cet appareil. Si tu désinstalles Cookapli ou si tu effaces ses données, tu peux les perdre.</small>
 </main>
 <script src="../friscan/data.js?v=37"></script>
 <script src="favoris.js?v=3"></script>
@@ -87,7 +87,7 @@ var slug=new URLSearchParams(location.search).get("id")||"",r=slug?P.get(slug):n
 if(slug&&!r){location.replace("../recettes/#mes-recettes");return}
 if(!r&&P.plein()){$("plein").hidden=false;
   $("pl-t").textContent="Tu as déjà tes "+P.MAX_GRATUIT+" recettes perso";
-  $("pl-s").innerHTML="Supprime une recette pour en ajouter une autre, ou garde-en autant que tu veux avec "+CookFormules.badge("plus")+".";return}
+  $("pl-s").innerHTML="Supprime une recette pour en ajouter une autre, ou garde-en autant que tu veux avec "+CookFormules.badge("plus")+" ou "+CookFormules.badge("premium")+".";return}
 $("form").hidden=false;
 $("titre").textContent=r?"Modifier ma recette":"Nouvelle recette perso";
 P.CATS.forEach(function(c){var o=document.createElement("option");o.textContent=c;$("cat").appendChild(o)});$("cat").value="Plat";

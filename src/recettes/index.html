@@ -630,11 +630,12 @@ function ajoutePerso(L){if(!window.CookPerso)return L;L=L.filter(function(r){ret
 function renderPerso(box){box.appendChild(backBar());
   var L=recipes.filter(function(r){return r.perso}),q=slug(query).replace(/-/g," "),items=L.filter(function(r){return!q||slug(r.name+" "+r.cat+" "+r.type).replace(/-/g," ").indexOf(q)>=0||ingRech(r).indexOf(q)>=0});
   setStatus(items.length);
-  if(CookPerso.plein()){var pl=el("p","picksort");pl.innerHTML="Tu as tes "+CookPerso.MAX_GRATUIT+" recettes perso. Pour en ajouter autant que tu veux : "+CookFormules.badge("plus");box.appendChild(pl)}
-  else{var a=el("a","btn padd","＋ Ajouter une recette");a.href=MA_RECETTE;box.appendChild(a)}
+  if(CookPerso.plein()){var pl=el("p","picksort");pl.innerHTML="Tu as tes "+CookPerso.MAX_GRATUIT+" recettes perso. Pour en ajouter autant que tu veux : "+CookFormules.badge("plus")+" ou "+CookFormules.badge("premium");box.appendChild(pl)}
+  else{var a=el("a","btn padd","＋ Ajouter une recette");a.href=MA_RECETTE;box.appendChild(a);
+    /* 21/12/2026 : la limite du profil gratuit est toujours écrite */
+    var lm=el("p","picksort");lm.innerHTML=(CookPerso.max()===Infinity?"Profil gratuit : limité à "+CookPerso.MAX_GRATUIT+" recettes":L.length+" sur "+CookPerso.MAX_GRATUIT+" recettes perso")+" · sans limite avec "+CookFormules.badge("plus")+" et "+CookFormules.badge("premium");box.appendChild(lm)}
   if(!L.length){var p=el("div","msg favvide");p.appendChild(el("b",null,"Tu n’as pas encore de recette perso"));p.appendChild(el("p",null,"Écris ou dicte tes propres recettes : elles profitent de tes réserves, de ta liste de courses et du guidage des chefs. Elles restent sur ton appareil, personne d’autre ne les voit."));box.appendChild(p);return}
   if(!items.length){box.appendChild(el("p","msg","Aucune recette ne correspond."));return}
-  if(CookPerso.max()!==Infinity&&!CookPerso.plein())box.appendChild(el("p","picksort",L.length+" sur "+CookPerso.MAX_GRATUIT+" recettes perso"));
   var g=el("div","grid");items.forEach(function(r){g.appendChild(carteLivre(r,"#8fd6bd"))});box.appendChild(g)}
 /* retour arrière du navigateur sur une page gardée en mémoire : la liste perso a pu changer */
 addEventListener("pageshow",function(e){if(!e.persisted||!recipes.length)return;recipes=ajoutePerso(recipes);fiches=avecPerso(fiches);if(!current)renderList()});
