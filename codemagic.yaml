@@ -1,5 +1,6 @@
 # Cookapli iPhone : compilation en ligne sur Mac (Codemagic), puis envoi sur TestFlight.
-# Lancement à la main depuis codemagic.io (aucun déclenchement automatique).
+# Lancement automatique à chaque push sur main qui touche l'appli (comme l'APK Android) ; reste possible à la main.
+# Pour sauter un build : mettre [skip ci] dans le message du commit de fusion.
 # À régler une fois dans Codemagic : intégration App Store Connect nommée « Cookapli ASC » (clé API d'App Store Connect)
 # et signature automatique (Code signing identities > iOS, profil App Store pour com.cookapli.app).
 workflows:
@@ -7,6 +8,25 @@ workflows:
     name: Cookapli iPhone vers TestFlight
     instance_type: mac_mini_m2
     max_build_duration: 60
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+      cancel_previous_builds: true
+    when:
+      changeset:
+        includes:
+          - 'src/'
+          - 'ios/'
+          - 'natif/'
+          - 'scripts/'
+          - 'package.json'
+          - 'package-lock.json'
+          - 'capacitor.config.json'
+          - 'codemagic.yaml'
     integrations:
       app_store_connect: Cookapli ASC
     environment:
@@ -38,3 +58,5 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
+        beta_groups:
+          - Testeurs iPhone
