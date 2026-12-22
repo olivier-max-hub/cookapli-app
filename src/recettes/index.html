@@ -1022,16 +1022,16 @@ function renderCats(box){
   /* 12/12/2026 : plus de raccourcis ronds (Possibles, Presque prêtes…) : la barre de liens fixe en haut fait la même chose */
   var h=document.createElement("h2");h.className="lh";h.textContent="Toutes les recettes";w.appendChild(h);
   var g=document.createElement("nav");g.className="lcats";g.setAttribute("aria-label","Catégories");
-  /* 20/12/2026 : carte « Mes préférés » en tête des catégories (photo de la dernière recette ajoutée) */
+  /* 20/12/2026 : carte « Mes préférés » en tête des catégories. 22/12/2026 : image fixe choisie par Olivier (mes-preferes.webp, à côté de cette page) */
   var FV=window.CookFavoris?CookFavoris.liste().map(function(x){return recipes.filter(function(r){return r.slug===x})[0]}).filter(Boolean):[];
   var fa=document.createElement("a");fa.className="lcat lfav";fa.href="#preferes";var fp=document.createElement("span");fp.className="ph";fp.style.background="#ffd6dc";
-  var fph=FV.filter(function(r){return r.img})[0];if(fph){var fi=document.createElement("img");fi.src=imgUrl(fph.img);fi.alt="";fi.loading="lazy";fi.onerror=function(){fi.remove()};fp.appendChild(fi)}
+  var fi=document.createElement("img");fi.src="mes-preferes.webp";fi.alt="";fi.onerror=function(){fi.remove()};fp.appendChild(fi);
   var fic=document.createElement("span");fic.className="ic";fic.textContent="❤️";fic.setAttribute("aria-hidden","true");fp.appendChild(fic);
   var ft=document.createElement("span");ft.className="tx";ft.appendChild(el("b",null,FAV));ft.appendChild(el("small",null,FV.length?FV.length+(FV.length>1?" recettes":" recette"):"Touche ♡ sur une recette"));
   fa.appendChild(fp);fa.appendChild(ft);g.appendChild(fa);
-  /* 21/12/2026 : carte « Mes recettes perso » à côté de « Mes préférés » */
+  /* 21/12/2026 : carte « Mes recettes perso » à côté de « Mes préférés ». 22/12/2026 : image fixe (mes-recettes-perso.webp) */
   if(window.CookPerso){var PR=recipes.filter(function(r){return r.perso}),pa=el("a","lcat lperso");pa.href="#mes-recettes";var pp=el("span","ph");pp.style.background="#d6f0e6";
-    var pph=PR.filter(function(r){return r.img})[0];if(pph){var pi=document.createElement("img");pi.src=pph.img;pi.alt="";pp.appendChild(pi)}
+    var pi=document.createElement("img");pi.src="mes-recettes-perso.webp";pi.alt="";pi.onerror=function(){pi.remove()};pp.appendChild(pi);
     var pc=el("span","ic","📓");pc.setAttribute("aria-hidden","true");pp.appendChild(pc);
     var pt=el("span","tx");pt.appendChild(el("b",null,PERSO));pt.appendChild(el("small",null,PR.length?PR.length+(PR.length>1?" recettes":" recette"):"Ajoute les tiennes"));pa.appendChild(pp);pa.appendChild(pt);g.appendChild(pa)}
   var cl=catList().map(function(c,i){return{c:c,i:i}});
