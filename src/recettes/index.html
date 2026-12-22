@@ -361,7 +361,7 @@ header{border-radius:0 0 24px 24px}
 <script src="../cookapli/planif.js?v=1"></script>
 <script>if(location.hash==="#anti-gaspi")location.replace("../cookapli/anti-gaspi.html");else if(location.hash==="#saison")location.replace("../cookapli/saisons.html")</script> <!-- 13/12/2026 : Anti-gaspi et Calendrier des saisons = pages seules (anciens liens) -->
 <script src="../cookapli/accueil.js?v=24"></script> <!-- 13/12/2026 : CookAccueil.niveau/duree pour « Je débute » -->
-<script src="../cookapli/liens-livre.js?v=12"></script>
+<script src="../cookapli/liens-livre.js?v=13"></script>
 <script src="../cookapli/mesrecettes.js?v=1"></script> <!-- 21/12/2026 : recettes perso -->
 <script src="../cookapli/partage.js?v=1"></script>
 <script src="../cookapli/favoris.js?v=3"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes et la fiche --> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
@@ -454,9 +454,6 @@ var PETIT_BUDGET=(function(){try{var a=JSON.parse(localStorage.getItem("cookapli
 var DEBUTANT=(function(){try{var a=JSON.parse(localStorage.getItem("cookapli.accueil")||"null");return!!(a&&((a.options&&a.options.debutant)||a.profil==="debutant"))}catch(e){return false}})();
 var EQUILIBRE=(function(){try{var a=JSON.parse(localStorage.getItem("cookapli.accueil")||"null");return!!(a&&((a.options&&a.options.equilibre)||a.profil==="equilibre"))}catch(e){return false}})();
 function kcLivre(r){var k=kcalRecette(r);return k&&k.pp?k.pp:Infinity}
-/* 09/12/2026 : ordre d'un repas (apéritif, entrée, plat, accompagnement, dessert, biscuits, puis les préparations de base) ; tri stable, l'ordre précédent est gardé dans chaque groupe */
-function rangRepas(c){c=slug(c||"");return/aper[oi]/.test(c)?0:/entree/.test(c)?1:/^plat/.test(c)?2:/accompagn/.test(c)?3:/dessert/.test(c)?4:/biscuit/.test(c)?5:/salee/.test(c)?6:/sucree/.test(c)?7:8}
-function ordreRepas(L,cat){return L.slice().sort(function(a,b){return rangRepas(cat(a))-rangRepas(cat(b))})}
 function saisonDabord(L,txt){if(!window.CookSaison)return L;L.forEach(function(x){var s=CookSaison.ok(txt(x));x._s=s;if(x.l)x.l._s=s});return L.filter(function(x){return x._s}).concat(L.filter(function(x){return !x._s}))}
 function ppLivre(r){var b=budgetRecette(r);return b&&b.pp?b.pp:Infinity}
 function budgetRecette(r){if(typeof CookBudget==="undefined"||!CookBudget.pret()||typeof ING==="undefined"){BU_ATTENTE=true;return null}
@@ -596,12 +593,11 @@ function renderList(){var box=$("list");box.textContent="";setStatus(null);
     box.appendChild(el("p","picksort","De saison d’abord, puis de la moins à la plus calorique"))}
   else if(PETIT_BUDGET){items=items.slice().sort(function(a,b){return ppLivre(a)-ppLivre(b)});box.appendChild(el("p","picksort","Petit budget : de la moins chère à la plus chère"))}
   /* recettes de saison d'abord (l'ordre ci-dessus est gardé dans chaque groupe) */
-  items=saisonDabord(items,function(r){return CookSaison.texteFiche(r.name,fiches[r.slug])});items=ordreRepas(items,function(r){return r.cat});
-  var groups={},order=[];items.forEach(function(r){var k=cat==="Tout"?"":r.cat;if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(r)});
-  order.forEach(function(c){
-    var g=document.createElement("div");g.className="grid";
-    groups[c].forEach(function(r){g.appendChild(carteLivre(r))});
-    box.appendChild(g)});
+  items=saisonDabord(items,function(r){return CookSaison.texteFiche(r.name,fiches[r.slug])});
+  /* 22/12/2026 : une catégorie après l'autre, avec son titre (pas sur la page d'une seule catégorie) */
+  CookLiens.groupes(items,function(r){return r.cat}).forEach(function(c){
+    if(cat==="Tout")box.insertAdjacentHTML("beforeend",CookLiens.titre(c));
+    var g=el("div","grid");c.l.forEach(function(r){g.appendChild(carteLivre(r))});box.appendChild(g)});
   if(pick)pickUpdate()}
 
 /* carte d'une recette du Livre (toutes les listes du Livre) ; 20/12/2026 : cœur « Mes préférés » en haut à droite */
@@ -985,13 +981,14 @@ function renderChrono(box){
     items.forEach(function(it){it.pp=ppR(it)});items.sort(function(a,b){return a.pp-b.pp||a.min-b.min})}
   else if(EQUILIBRE){var kcR=function(it){if(it.l)return kcLivre(it.l);var k=it.f.ing&&typeof ING!=="undefined"&&typeof CookBudget!=="undefined"&&CookBudget.kcalFriscan?CookBudget.kcalFriscan(it.f,ING):null;return k||Infinity};
     items.forEach(function(it){it.kc=kcR(it)});items.sort(function(a,b){return a.kc-b.kc||a.min-b.min})}
-  items=saisonDabord(items,function(it){return it.l?CookSaison.texteFiche(it.l.name,fiches[it.l.slug]):CookSaison.texteRapide(it.f,typeof ING!=="undefined"?ING:null)});items=ordreRepas(items,function(it){return it.l?it.l.cat:it.f.cat});
+  items=saisonDabord(items,function(it){return it.l?CookSaison.texteFiche(it.l.name,fiches[it.l.slug]):CookSaison.texteRapide(it.f,typeof ING!=="undefined"?ING:null)});
   if(rapides||items.length)setStatus(items.length);
   box.appendChild(el("p","picksort",(PETIT_BUDGET?"Petit budget : de la moins chère à la plus chère. ":EQUILIBRE?"De saison d’abord, puis de la moins à la plus calorique. ":"")+"Des recettes prêtes en 30 minutes au maximum, préparation et cuisson comprises : celles du Livre et les recettes rapides de Cookapli, qui s’ouvrent dans « Mes réserves »."));
   if(!rapides&&!items.length){box.appendChild(el("p","msg","Chargement des recettes rapides…"));return}
   if(!items.length){box.appendChild(el("p","msg","Aucune recette ne correspond."));return}
-  var g=el("div","grid");
-  items.forEach(function(it){
+  CookLiens.groupes(items,function(it){return it.l?it.l.cat:it.f.cat}).forEach(function(c){
+  box.insertAdjacentHTML("beforeend",CookLiens.titre(c));var g=el("div","grid");
+  c.l.forEach(function(it){
     if(it.l){var r=it.l,b=el("button","card");b.style.borderTop="4px solid "+PAL_CHRONO[1];
       if(r.veg){var v2=el("div","vegrow");v2.appendChild(el("span","vegtag"+(r.vegan?" vegan":""),r.vegan?"Vegan":"Végétarien"));b.appendChild(v2)}
       b.appendChild(thumb(r));var t2=el("div","t");t2.appendChild(el("b",null,r.name));if(it._s)t2.insertAdjacentHTML("beforeend",CookSaison.BADGE);var inf2=infosCarte(r);if(inf2)t2.appendChild(inf2);b.appendChild(t2);
@@ -1008,7 +1005,7 @@ function renderChrono(box){
       var kf=CookBudget.kcalFriscan(r,ING);if(kf){var dk=el("span","pill kc vg-kc","≈ "+kf+" kcal");dk.title=AVERT_KCAL;inf.appendChild(dk)}
       var bf=CookBudget.pret()?CookBudget.recetteFriscan(r,ING):null;if(bf){var db=el("span","pill bu bu"+bf.niv.n+" vg-bu"+bf.niv.n,bf.niv.s);db.title=CookBudget.AVERT;inf.appendChild(db)}}
     t.appendChild(inf);a.appendChild(t);g.appendChild(a)});
-  box.appendChild(g)}
+  box.appendChild(g)})}
 function catList(){var list=[],n={};recipes.forEach(function(r){if(!r.cat)return;if(!n[r.cat]){n[r.cat]=0;list.push(r.cat)}n[r.cat]++});
   if(recipes.length&&!list.some(isGaspi)){list.push(ANTIGASPI);n[ANTIGASPI]=0}
   return list.map(function(c){return{name:c,n:n[c]}})}

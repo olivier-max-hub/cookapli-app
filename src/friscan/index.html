@@ -410,7 +410,7 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 <link rel="stylesheet" href="../cookapli/vignettes.css?v=1">
 <script src="../cookapli/onglets.js?v=18"></script>
 <script src="../cookapli/planif.js?v=1"></script>
-<script src="../cookapli/liens-livre.js?v=12"></script>
+<script src="../cookapli/liens-livre.js?v=13"></script>
 <script src="../cookapli/favoris.js?v=3"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes du Livre --> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
 </head>
 <body>
@@ -1080,8 +1080,8 @@ function recCard(r, a) {
 /* ---------- Max 30 min : recettes rapides validées + recettes du Livre prêtes en 30 min (préparation + cuisson) ---------- */
 /* « 1 h 20 » → 80, « 20 à 25 min » → 25 (la plus longue), « 1 h 15 + 10 min » → 85, « 0 » ou « Sans cuisson » → 0, illisible → null */
 const dureeMin = CookLivre.dureeMin;
-/* 09/12/2026 : ordre d'un repas (apéritif, entrée, plat, accompagnement, dessert, biscuits, préparations) ; tri stable */
-const rangRepas = c => { c = norm(c || ''); return /aper[oi]/.test(c) ? 0 : /entree/.test(c) ? 1 : /plat/.test(c) ? 2 : /accompagn/.test(c) ? 3 : /dessert/.test(c) ? 4 : /biscuit/.test(c) ? 5 : /salee/.test(c) ? 6 : /sucree/.test(c) ? 7 : 8; };
+/* 22/12/2026 : cartes rangées par catégorie, avec un titre (../cookapli/liens-livre.js, comme dans le Livre) */
+const parCategorie = (list, cat, html) => CookLiens.groupes(list, cat).map(g => CookLiens.titre(g) + '<div class="cgin">' + g.l.map(html).join('') + '</div>').join('');
 const mineChrono = m => m.tot != null && m.tot <= 30 && !/preparation/.test(norm(m.cat));
 const IA_TXT = 'Photo d’illustration créée avec l’aide de l’IA, en attendant une vraie photo du plat. La recette, elle, est bien réelle.';
 /* préférences alimentaires choisies dans Cookapli (végétarien, sans gluten…) */
@@ -1114,10 +1114,9 @@ function renderChrono() {
   if (PETIT_BUDGET) { list.forEach(x => { x.pp = x.m ? ppM(x.m) : ppR(x.r); }); list.sort((x, y) => x.pp - y.pp || x.min - y.min); }
   /* recettes de saison d'abord */
   if (window.CookSaison) { list.forEach(x => { x.s = CookSaison.ok(x.r ? CookSaison.texteRapide(x.r, ING) : x.m.n + ' ' + (x.m.ings || []).map(i => i + ' ' + (ING[i] ? ING[i].n : '')).join(' ')); }); list.splice(0, list.length, ...list.filter(x => x.s), ...list.filter(x => !x.s)); }
-  list.sort((x, y) => rangRepas(x.r ? x.r.cat : x.m.cat) - rangRepas(y.r ? y.r.cat : y.m.cat));
   nbPage = list.length; updateSub();
   if (!list.length) { $('#chronoList').innerHTML = noteFiltres() + '<p class="note">Aucune recette ne correspond à cette recherche.</p>'; return; }
-  $('#chronoList').innerHTML = noteFiltres() + noteBudget() + '<div class="cgin">' + list.map(({ r, m, s: sa }) => { const b = sa ? ' ' + CookSaison.BADGE : ''; return m ? carteLivre(m, tagCompte(analyseMine(m)) + b) : carteRapide(r, tagCompte(analyse(r)) + b); }).join('') + '</div>';
+  $('#chronoList').innerHTML = noteFiltres() + noteBudget() + parCategorie(list, x => (x.r || x.m).cat, ({ r, m, s: sa }) => { const b = sa ? ' ' + CookSaison.BADGE : ''; return m ? carteLivre(m, tagCompte(analyseMine(m)) + b) : carteRapide(r, tagCompte(analyse(r)) + b); });
 }
 let fromChrono = false;
 function mineCard(m, a) {
@@ -1143,7 +1142,6 @@ function renderRecipes() {
     ? (x, y) => urg(y) - urg(x) || gap(x) - gap(y) || x.min - y.min
     : PETIT_BUDGET ? (x, y) => x.pp - y.pp || gap(x) - gap(y) || x.min - y.min
     : (x, y) => gap(x) - gap(y) || urg(y) - urg(x) || y.a.used - x.a.used || x.min - y.min);
-  if (filter !== 'gaspi') list.sort((x, y) => rangRepas(x.cat) - rangRepas(y.cat));
   const box = $('#recList');
   const status = noteFiltres() + (mine.state ? `<p class="note src">${mine.state}</p>` : '');
   if (!list.length) {
@@ -1159,7 +1157,7 @@ function renderRecipes() {
     return;
   }
   /* 07/12/2026 : plus de limite à 80 cartes, sinon une partie des recettes n'était jamais visible */
-  box.innerHTML = status + noteBudget() + '<div class="cgin">' + list.map(x => x.html(x.a)).join('') + '</div>';
+  box.innerHTML = status + noteBudget() + (filter === 'gaspi' ? '<div class="cgin">' + list.map(x => x.html(x.a)).join('') + '</div>' : parCategorie(list, x => x.cat, x => x.html(x.a)));
   nbPage = list.length; updateSub();
 }
 function missingOf(key) {
