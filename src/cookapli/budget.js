@@ -11,17 +11,39 @@
   var SEUILS = [[1.5, '€', 'Petit budget'], [3, '€€', 'Budget moyen'], [Infinity, '€€€', 'Plus cher']]; /* euros par personne */
   var AVERT = 'Estimation indicative : le budget est calculé automatiquement à partir des ingrédients et de prix moyens relevés en France. Les prix varient selon le magasin, la région et la marque.';
 
-  /* 11/12/2026 : prix gardés sur l'appareil (un mois) -> le budget est prêt dès l'affichage, sans second dessin de la page */
-  var MOIS = new Date().toISOString().slice(0, 7), CLE = 'cookapli.prix';
-  try { var c = JSON.parse(localStorage.getItem(CLE) || 'null'); if (c && c.m === MOIS && c.d && c.d.p) PRIX = c.d; } catch (e) {}
-  function charger() {
-    if (!attente) attente = PRIX ? Promise.resolve(null) /* déjà prêt : rien à redessiner */
-      : fetch(base + 'prix.json?m=' + MOIS)
+  /* 11/12/2026 : prix gardés sur l'appareil -> le budget est prêt dès l'affichage, sans second dessin de la page.
+     22/12/2026 : l'appli installée lit les prix en ligne (sans nouvel APK) ; hors ligne : derniers prix reçus, sinon ceux de l'appli.
+     Prix du mois déjà reçus : aucun appel. Sinon un essai par jour, jusqu'à la mise à jour du 2 du mois. */
+  var JOUR = new Date().toISOString().slice(0, 10), MOIS = JOUR.slice(0, 7), CLE = 'cookapli.prix', frais = false;
+  var EN_LIGNE = 'https://olivier-max-hub.github.io/cookapli-app/src/cookapli/', DELAI = 5000;
+  var INSTALLEE = /^(capacitor:|https:\/\/localhost\/)/.test(base);
+  try {
+    var c = JSON.parse(localStorage.getItem(CLE) || 'null');
+    if (c && c.d && c.d.p) { PRIX = c.d; frais = !!c.j && (c.j === JOUR || String(c.d.maj).slice(0, 7) === MOIS); }
+  } catch (e) {}
+  function lire(url) {
+    var ctl = window.AbortController ? new AbortController() : null, t = ctl && setTimeout(function () { ctl.abort(); }, DELAI);
+    return fetch(url, ctl ? { signal: ctl.signal } : {})
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (d) { PRIX = d; try { localStorage.setItem(CLE, JSON.stringify({ m: MOIS, d: d })); } catch (e) {} return d; })
+      .then(function (d) { clearTimeout(t); if (!d || !d.p) throw 0; return d; }, function (e) { clearTimeout(t); throw e; });
+  }
+  /* donne les prix s'ils viennent de changer (page à redessiner), sinon null */
+  function charger() {
+    if (!attente) attente = frais ? Promise.resolve(null)
+      : lire((INSTALLEE ? EN_LIGNE : base) + 'prix.json?j=' + JOUR)
+      .then(function (d) {
+        var neuf = !PRIX || PRIX.maj !== d.maj; PRIX = d;
+        try { localStorage.setItem(CLE, JSON.stringify({ m: MOIS, j: JOUR, d: d })); } catch (e) {}
+        return neuf ? d : null;
+      })
+      .catch(function () {
+        if (PRIX || !INSTALLEE) return null;
+        return lire(base + 'prix.json').then(function (d) { PRIX = d; return d; }); /* prix livrés avec l'appli, pas gardés : on réessaie en ligne à la page suivante */
+      })
       .catch(function () { return null; });
     return attente;
   }
+  function version() { return PRIX ? String(PRIX.maj) : null; }
   function pret() { return !!PRIX; }
   function prixKg(id) { var p = PRIX && PRIX.p && PRIX.p[id]; return p && p.e > 0 ? p.e : null; }
   function niveau(pp) {
@@ -108,5 +130,5 @@
     return Math.max(10, Math.round(tot / r.pers / 10) * 10);
   }
 
-  window.CookBudget = { kcalFriscan: kcalFriscan, charger: charger, pret: pret, prixKg: prixKg, niveau: niveau, fourchette: fourchette, dateMaj: dateMaj, euros: euros, grammes: grammes, recetteFriscan: recetteFriscan, AVERT: AVERT };
+  window.CookBudget = { version: version, kcalFriscan: kcalFriscan, charger: charger, pret: pret, prixKg: prixKg, niveau: niveau, fourchette: fourchette, dateMaj: dateMaj, euros: euros, grammes: grammes, recetteFriscan: recetteFriscan, AVERT: AVERT };
 })();
