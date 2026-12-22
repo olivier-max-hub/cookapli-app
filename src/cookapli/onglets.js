@@ -159,7 +159,7 @@
     try { sessionStorage.setItem('cookapli.avantProfil', d); } catch (x) {}
   }, true);
   /* page gardée en mémoire par le navigateur et retrouvée après Mon profil : image à jour, et page relue si les réglages ont changé */
-  function reglages() { return ['cookapli.accueil', 'cookapli.filtres', 'cookapli.formule'].map(lsv).join('|'); }
+  function reglages() { return ['cookapli.accueil', 'cookapli.filtres', 'cookapli.formule', 'cookapli.guide'].map(lsv).join('|'); }
   var regl0 = reglages();
   addEventListener('pageshow', function (e) { if (!e.persisted) return; if (reglages() !== regl0) location.reload(); else dessinerMoi(); });
   /* bouton « Retour » de Mon profil : revient dans l'historique (page et défilement retrouvés) si on en vient directement */
@@ -171,13 +171,19 @@
     a.addEventListener('click', function (e) { if (direct && history.length === n && n > 1) { e.preventDefault(); history.back(); } });
   }
   window.CookProfil = { titre: ajusterTitre, maj: dessinerMoi, retour: retourProfil };
+  /* 22/12/2026 : guide de bienvenue = étape obligée (choix d'Olivier). Tant qu'il n'est pas fini (cookapli.guide) :
+     Mes réserves n'a que les onglets Réserves et Scanner, sans image de profil ; toute autre page ouverte depuis l'appli ramène à la fiche.
+     Un lien reçu (recette partagée) s'ouvre normalement. */
+  var guide = /^etape[12]$/.test(lsv('cookapli.guide')) && top1;
+  var interne = false; try { interne = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+  if (guide && interne && page !== 'accueil' && page !== 'reserves') location.replace(u('./'));
   function monter() {
     if (document.getElementById('ckoBar')) return;
     if (!document.querySelector('link[href*="family=Nunito"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap'; document.head.appendChild(l); }
     if (/Economica/.test(getComputedStyle(document.body).fontFamily)) document.documentElement.classList.add('ckth');
     var s = document.createElement('style'); s.id = 'ckoCss'; s.textContent = css + '@supports (-webkit-touch-callout:none){input,select,textarea{font-size:max(16px,1em)!important}}';  /* iPhone : un champ en moins de 16 px fait zoomer la page */ document.head.appendChild(s);
     document.body.classList.add('cko');
-    poserMoi();
+    if (!(guide && page === 'reserves')) poserMoi();
     var T = [
       { k: 'accueil', href: u('./'), t: 'Accueil' },
       { k: 'recettes', href: u('../recettes/'), t: 'Recettes' },
@@ -186,6 +192,7 @@
       { k: 'semaine', href: u('planning.html'), t: 'Semaine' },
       { k: 'courses', href: u('courses.html'), t: 'Courses' }
     ]);
+    if (guide && page === 'reserves') { T = T.filter(function (x) { return x.k === 'reserves' || x.k === 'scan'; }); if (T.length < 2) T = []; }
     function courant(k) { var sc = page === 'reserves' && /#scan/.test(location.hash); return k === 'scan' ? sc : k === 'reserves' ? page === 'reserves' && !sc : page === k; }
     /* une div (pas une balise nav) : certaines pages cachent leurs « nav » selon la vue */
     var n = document.createElement('div'); n.id = 'ckoBar'; n.setAttribute('role', 'navigation'); n.setAttribute('aria-label', 'Navigation Cookapli');
@@ -193,6 +200,7 @@
       if (x.k === 'scan') return '<a class="scan" data-k="scan" href="' + x.href + '"' + (courant('scan') ? ' aria-current="page"' : '') + '><span class="rond">' + ic('scan') + '</span>' + x.t + '</a>';
       return '<a data-k="' + x.k + '" href="' + x.href + '"' + (courant(x.k) ? ' aria-current="page"' : '') + '>' + ic(x.k) + x.t + (x.k === 'courses' && nb ? '<span class="pas" aria-label="' + nb + ' articles">' + (nb > 99 ? '99+' : nb) + '</span>' : '') + '</a>';
     }).join('') + '</div>';
+    if (T.length < 5) { n.firstChild.style.gridTemplateColumns = 'repeat(' + (T.length || 1) + ',minmax(0,1fr))'; if (!T.length) n.style.setProperty('display', 'none', 'important'); }
     document.body.appendChild(n);
     /* Mes réserves est une seule page à plusieurs vues : l'onglet en surbrillance suit la vue (Réserves ou Scanner) */
     if (page === 'reserves') addEventListener('hashchange', function () {
