@@ -334,6 +334,9 @@ header{border-radius:0 0 24px 24px}
 .lcat .tx{padding:8px 12px 12px;display:flex;flex-direction:column}
 .lcat b{font-size:1.05rem;font-weight:900;color:#0b4f59;line-height:1.2}
 .lcat small{font-size:.85rem;color:#3d5559;font-weight:700}
+/* 22/12/2026 : sur ordinateur aussi, la première page du Livre = les rubriques seules (demande d'Olivier), sur plusieurs colonnes */
+@media (min-width:700px){.lcats{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}.lcat .ph{height:140px}.lcat{transition:box-shadow .15s}.lcat:hover{box-shadow:0 4px 14px rgba(15,107,120,.22)}}
+.lcat:focus-visible{outline:3px solid #0f6b78;outline-offset:2px}
 
 /* 06/12/2026 : plus de bouton commentaire en haut de page ni flottant (le lien est en bas de page) */
 #toqueH,#toqueF,.chefpop{display:none!important}
@@ -570,13 +573,13 @@ function renderList(){var box=$("list");box.textContent="";setStatus(null);
   if(cat===PERSO&&!pick&&window.CookPerso){renderPerso(box);return}
   if(pick)box.appendChild(pickBar());
   else if(sel)box.appendChild(selBar());
-  else if(isMobile()&&cat==="Tout"&&!query.trim()){renderCats(box);return}
+  else if(cat==="Tout"&&!query.trim()){renderCats(box);return}
   else if(cat!=="Tout")box.appendChild(backBar()); /* 12/12/2026 : nom de la page sous l'en-tête aussi sur ordinateur */
-  else box.appendChild(lhead(query.trim()?"Recherche":"Toutes les recettes"));
+  else box.appendChild(lhead("Recherche"));
   /* recherche : « bœuf » = « boeuf », « cœur » = « coeur » (les ligatures œ/æ sont dépliées des deux côtés) */
   var srch=function(t){return slug(String(t||"").replace(/œ/g,"oe").replace(/Œ/g,"Oe").replace(/æ/g,"ae").replace(/Æ/g,"Ae")).replace(/-/g," ")};
   var q=srch(query);
-  if(!(isMobile()&&cat==="Tout"&&!query.trim()&&!pick))noteFiltres(box);
+  if(cat!=="Tout"||query.trim()||sel||pick)noteFiltres(box);
   /* 15/12/2026 : la recherche trouve aussi les recettes par leurs ingrédients (ex. « topinambour ») : titres d'abord, puis ingrédients */
   var ingTxt=ingRech;
   var parNom=function(r){return srch(r.name+" "+r.type+" "+r.region).indexOf(q)>=0};
@@ -618,7 +621,7 @@ function renderFav(box){box.appendChild(backBar());
   if(!items.length){box.appendChild(el("p","msg","Aucune recette ne correspond."));return}
   box.appendChild(el("p","picksort","La dernière recette ajoutée en premier. Touche le cœur pour la retirer."));
   var g=el("div","grid");items.forEach(function(r){g.appendChild(carteLivre(r,"#f5a3b0"))});box.appendChild(g)}
-addEventListener("cookapli-favoris",function(){if((cat===FAV||isMobile()&&cat==="Tout"&&!query.trim()&&!sel)&&!current&&!EXT&&!pick)renderList()});
+addEventListener("cookapli-favoris",function(){if((cat===FAV||cat==="Tout"&&!query.trim()&&!sel)&&!current&&!EXT&&!pick)renderList()});
 /* ===== 21/12/2026 : Mes recettes perso (../cookapli/mesrecettes.js) : recettes privées gardées sur l'appareil ===== */
 var PERSO="Mes recettes perso",MA_RECETTE="../cookapli/ma-recette.html";
 function avecPerso(f){return window.CookPerso?CookPerso.avecFiches(f):f}
@@ -910,7 +913,7 @@ function kcalDetail(kc){var d=el("details","kdet"),sm=el("summary",null,kc.pp?"C
 function hideRecipe(){current=null;document.body.classList.remove("view-recipe");$("recipe").hidden=true}
 function leaveRecipe(){
   if(viaList){viaList=false;history.back();return}
-  hideRecipe();var keep=isMobile()&&cat!=="Tout"?"#categorie-"+slug(cat):"";history.replaceState(null,"",location.pathname+location.search+keep)
+  hideRecipe();var keep=cat!=="Tout"?"#categorie-"+slug(cat):"";history.replaceState(null,"",location.pathname+location.search+keep)
 }
 function commentBox(r){var w=document.createElement("form");w.className="cm";
   var h=document.createElement("button");h.type="button";h.className="cm-toggle";h.setAttribute("aria-expanded","false");h.setAttribute("aria-controls","cmBody");h.innerHTML='<span aria-hidden="true">💬</span> Laisser un commentaire <span class="chev" aria-hidden="true">▾</span>';
@@ -1102,12 +1105,11 @@ function route(){var h=decodeURIComponent(location.hash.slice(1));
     if(current)hideRecipe();
     if(cn)sel=null;if(cn&&cat!==cn.name){track("categorie",cn.name);cat=cn.name;renderChips();renderList();toTop()}return}
   if(!h){if(current)hideRecipe();
-    if(isMobile()&&cat!=="Tout"){cat="Tout";renderChips();renderList();toTop()}return}
+    if(cat!=="Tout"){cat="Tout";renderChips();renderList();toTop()}return}
   var r=recipes.filter(function(x){return x.slug===h})[0];if(r&&(!current||current.slug!==h))showRecipe(r)}
 window.addEventListener("hashchange",route);
 /* budget estimé : référentiel Friscan + prix moyens, puis on redessine la vue en cours */
 if(typeof CookBudget!=="undefined")ckLoadING(function(){CookBudget.charger().then(function(d){if(typeof ING==="undefined"||!CookBudget.pret()||(!d&&!BU_ATTENTE))return;BU_ATTENTE=false;BU={};if(current&&!$("recipe").hidden)showRecipe(current,true);else renderList()})});
-(function(){var mq=window.matchMedia&&matchMedia("(max-width:699px)");if(!mq)return;var f=function(){renderChips();renderList()};if(mq.addEventListener)mq.addEventListener("change",f);else if(mq.addListener)mq.addListener(f)})();
 $("q").addEventListener("input",function(e){if(EXT){try{var f=EXT_F[EXT==="anti-gaspi"?"ag":"fr"],qi=f.contentDocument.getElementById("q");qi.value=e.target.value;qi.dispatchEvent(new Event("input",{bubbles:true}))}catch(x){}return}query=e.target.value;if(document.body.classList.contains("view-eq")){hideEq();cat="Tout";history.replaceState(null,"",location.pathname+location.search);renderChips()}renderList()}); /* 12/12/2026 : recherche aussi depuis Équilibre alimentaire (en-tête identique partout) */
 
 function setup(){var p=document.createElement("div");p.className="msg";
