@@ -48,6 +48,9 @@ button,input{font:inherit;color:inherit}
 .hdr .top{display:flex;align-items:center;gap:12px}
 .reset{flex:none;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:.95rem;padding:6px 12px;border-radius:99px;cursor:pointer}
 .reset:focus-visible{outline-color:#fff}
+/* 22/12/2026 : place de l'image de profil à droite ; sur téléphone, « Réinitialiser » passe sous le titre */
+.hdr .top{padding-right:56px}body header.ckav .top h1{padding-right:0!important}
+@media (max-width:479px){.hdr .top{flex-wrap:wrap;gap:0 12px}.hdr .top>div{display:contents}.hdr .top h1{flex:1 0 100%}.hdr .top p{flex:1}.reset{margin-top:2px}}
 @media (max-width:420px){.hdr h1{font-size:1.5rem}.reset{padding:5px 10px;font-size:.9rem}}
 .back{color:var(--on);text-decoration:none;font-size:1.5rem;line-height:1;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.12);flex:none}
 .back:focus-visible,.tabs a:focus-visible{outline-color:var(--on)}
@@ -781,6 +784,6 @@ window.VOIX_HOTE = {
 <script src="../friscan/voix.js?v=9"></script>
 <script>if (document.documentElement.classList.contains('voix-mobile')) document.getElementById('micv').hidden = false;</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
-<script src="onglets.js?v=18"></script>
+<script src="onglets.js?v=19"></script>
 </body>
 </html>

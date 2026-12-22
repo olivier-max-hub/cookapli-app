@@ -76,7 +76,7 @@
     /* 13/12/2026 : Mon profil = tous les outils gratuits (détaillés en texte fin) ; seules options à cocher : Je débute, Petit budget,
        Équilibre alimentaire, puis les options Cookapli+ et Premium (grisées si la formule de l'utilisateur ne les donne pas).
        Plus de rubrique « Bientôt disponible ». */
-    var sa = el('section', null, '<h2>Ton avatar</h2><p class="mo-note" style="margin:0 2px 10px">Choisis l\'image de ton profil, elle s\'affiche en haut de l\'accueil.</p><div class="mo-av" role="group" aria-label="Choisis ton avatar"></div><div class="mo-ph"></div>');
+    var sa = el('section', null, '<h2>Ton avatar</h2><p class="mo-note" style="margin:0 2px 10px">Choisis l\'image de ton profil, elle s\'affiche en haut de chaque page.</p><div class="mo-av" role="group" aria-label="Choisis ton avatar"></div><div class="mo-ph"></div>');
     var sp = el('section', null, '<h2>Choisis tes options personnalisées</h2><div class="mo-base"><span class="mo-i" aria-hidden="true">' + imgProfil() + '</span><span class="mo-t"><b>Mon profil</b><small>Tous les outils essentiels, prêts à cuisiner</small></span><span class="mo-actif">Actif</span></div><p class="mo-inc-t">Inclus dans ton profil :</p><ul class="mo-inc">' + INCLUS.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul><p class="mo-note">Ajoute les options qui te ressemblent. Tu peux en cocher plusieurs.</p><ul class="mo-list"></ul>'),
       sc = el('section', null, '<h2>Options ' + bdg('plus') + '</h2><ul class="mo-list"></ul>'),
       sq = el('section', null, '<h2>Options ' + bdg('premium') + '</h2><ul class="mo-list"></ul>'),

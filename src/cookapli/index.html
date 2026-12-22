@@ -23,11 +23,9 @@ a{color:var(--acc)}
 .wrap{max-width:700px;margin:0 auto}
 .gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .top{background:var(--acc);color:#fff;border-radius:0 0 24px 24px;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:18px}
-.top .l1{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.top .l1{min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .top b.logo{display:block;font-size:1.6rem;font-weight:900;letter-spacing:-.3px;line-height:1.1}
 .top small{display:block;font-size:.95rem;opacity:.9;font-weight:600}
-.moi{flex:none;cursor:pointer;font:inherit;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;font-weight:800;text-decoration:none;font-size:.95rem}
-.moi.av{font-size:1.6rem;background:#fff;border-color:#fff}.moi.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .jai{position:relative;display:flex;align-items:center;gap:8px;height:52px;padding:0 6px 0 14px;border-radius:26px;background:#fff}
 .jai input{flex:1;min-width:0;border:0;background:transparent;font:700 1.08rem Nunito,sans-serif;color:var(--ink);outline:none;height:100%}
 .jai input::placeholder{color:#6a7c78}
@@ -89,8 +87,13 @@ h2{margin:0;font-size:1.3rem;font-weight:900;color:var(--deep)}
 .vide2{padding:14px;color:var(--mute);font-weight:700}
 /* 21/12/2026 : conseil de première ouverture en 2 étapes (réserves puis profil), fermable par la croix */
 .bienv{position:relative;padding:16px;display:flex;flex-direction:column;gap:12px;border:2px solid var(--acc)}
-.bienv h2{padding-right:40px}
-.bienv .x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:var(--pale);color:var(--deep);font:900 1.3rem/1 Nunito,sans-serif;cursor:pointer}
+/* 22/12/2026 (choix d'Olivier) : la fiche est SEULE à l'écran : ni bandeau, ni outils, ni onglets, tant que les 2 étapes ne sont pas faites, sans moyen de la passer */
+html body:has(#bienv:not([hidden])){padding-bottom:0!important}
+body:has(#bienv:not([hidden]))>:not(main),body:has(#bienv:not([hidden])) main>.wrap>:not(#bienv){display:none!important}
+body:has(#bienv:not([hidden])) main{min-height:100vh;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+body:has(#bienv:not([hidden])) main>.wrap{width:100%;max-width:520px}
+.bienv .chef{display:block;margin:0 auto;width:auto;height:120px}
+.bienv h2{text-align:center;font-size:1.5rem}
 .bienv ol{margin:0;padding:0;list-style:none;display:grid;gap:12px}
 .bienv li{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:var(--pale)}
 .bienv li p{margin:0;font-weight:600;color:var(--mute)}
@@ -102,7 +105,6 @@ h2{margin:0;font-size:1.3rem;font-weight:900;color:var(--deep)}
 .bienv li.attente .btn{display:none}
 .bienv li .ok{display:none;font-weight:900;color:#1f6b3d}
 .bienv li.fait .ok{display:block}
-.bienv .dec{font-weight:800;text-align:center}
 footer{text-align:center;color:var(--mute);font-size:.88rem;padding:6px 0 10px;display:flex;flex-direction:column;gap:8px;align-items:center}
 footer a{font-weight:800}
 #toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);width:min(520px,calc(100% - 32px));background:#fff;border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
@@ -128,7 +130,6 @@ footer a{font-weight:800}
   <div class="wrap">
     <div class="l1">
       <div><b class="logo">Cookapli</b><small id="sousTitre">Bonjour</small></div>
-      <span style="display:flex;gap:8px"><a class="moi" href="perso.html" aria-label="Mes outils et mon profil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></a></span>
     </div>
     <form class="jai" id="jai" role="search" autocomplete="off">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f6b78" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -142,13 +143,12 @@ footer a{font-weight:800}
 
 <main class="gut"><div class="wrap" style="display:flex;flex-direction:column;gap:18px">
   <section class="card bienv" id="bienv" aria-labelledby="hBienv" hidden>
+    <img class="chef" src="mascotte/pouce.webp" alt="" width="105" height="120">
     <h2 id="hBienv">Bienvenue sur Cookapli&nbsp;!</h2>
-    <button type="button" class="x" id="bienvX" aria-label="Fermer ce conseil">×</button>
     <ol>
       <li id="et1"><p><b>Étape 1 : remplis tes réserves.</b> Cookapli te propose des recettes avec ce que tu as déjà. Renseigne ton frigo et tes placards, au clavier, à la voix ou en scannant. Ajoute les dates pour ne rien jeter.</p><a class="btn" href="../friscan/#frigo">Remplir mes réserves</a><span class="ok">✓ C'est fait</span></li>
-      <li id="et2"><p><b>Étape 2 : crée ton profil</b> en appuyant sur ton icône en haut à droite.</p><a class="btn" id="et2Btn" href="perso.html">Créer mon profil et commencer</a></li>
+      <li id="et2"><p><b>Étape 2 : crée ton profil</b> pour des recettes qui te ressemblent.</p><a class="btn" id="et2Btn" href="perso.html">Créer mon profil et commencer</a></li>
     </ol>
-    <a class="dec" href="presentation.html?vitrine=1">Découvrir Cookapli</a>
   </section>
   <section aria-label="Ce soir"><div id="soir"></div></section>
   <!-- 21/12/2026 : produit à consommer vite juste sous « Ce soir », avant « Tu peux cuisiner maintenant » -->
@@ -186,7 +186,7 @@ footer a{font-weight:800}
 <script src="accueil.js?v=24"></script>
 <script src="favoris.js?v=3"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes -->
 <script src="saison.js?v=2"></script>
-<script src="onglets.js?v=18"></script>
+<script src="onglets.js?v=19"></script>
 <script src="../friscan/qte.js?v=2"></script>
 <script>
 (function(){
@@ -206,21 +206,16 @@ var now=new Date(),jour=(now.getDay()+6)%7;
 /* ---------- en-tête ---------- */
 var st=window.CookAccueil?CookAccueil.lire():null,OPT=window.CookAccueil?CookAccueil.options():{},optN=window.CookAccueil?CookAccueil.OPTIONS.filter(function(o){return OPT[o.id]}).map(function(o){return o.n}):[];
 var h=now.getHours(),salut=h<5?"Bonsoir":h<18?"Bonjour":"Bonsoir";
-/* 21/12/2026 : avatar choisi dans Mon profil (gratuit) à la place de la silhouette */
-/* 21/12/2026 : ou sa photo (« photo », option Cookapli+) */
-(function(){var a="";try{a=localStorage.getItem("cookapli.avatar")||""}catch(e){}
-  if(a==="photo"){var p="";try{p=localStorage.getItem("cookapli.photo")||""}catch(e){}if(!p||(window.CookFormules&&!CookFormules.actif("photoprofil")))return;var mp=document.querySelector(".top .moi"),ip=document.createElement("img");ip.src=p;ip.alt="";mp.textContent="";mp.appendChild(ip);mp.classList.add("av");return}
-  if(!a||a.length>8)return;var m=document.querySelector(".top .moi");m.textContent=a;m.classList.add("av")})();
+/* 22/12/2026 : image de profil = commune à toutes les pages (onglets.js, CookProfil) */
 /* 21/12/2026 : guide de bienvenue (cookapli.guide) : "etape1" = remplir les réserves (Mes réserves demande « tu as terminé ? ») ;
-   "etape2" = réserves faites, bouton « Créer mon profil et commencer » ; "fini" = plus jamais affiché (croix ou étape 2). */
+   "etape2" = réserves faites, bouton « Créer mon profil et commencer » ; "fini" = plus jamais affiché (étape 2 faite). */
 (function(){var G="";try{G=localStorage.getItem("cookapli.guide")||""}catch(e){}
   function fin(){try{localStorage.setItem("cookapli.guide","fini")}catch(e){}}
   /* utilisateurs d'avant le guide (conseil déjà fermé, ou réserves et profil déjà faits) : rien à montrer */
   if(!G){var f=lg("friscan.fridge",[]);if(lg("cookapli.conseil",0)||(Array.isArray(f)&&f.length&&st&&st.choisi)){fin();return}G="etape1";try{localStorage.setItem("cookapli.guide",G)}catch(e){}}
   if(G==="fini")return;
   var e2=G==="etape2";$("et1").classList.toggle("fait",e2);$("et2").classList.toggle("attente",!e2);$("bienv").hidden=false;
-  $("et2Btn").addEventListener("click",fin);
-  $("bienvX").addEventListener("click",function(){fin();$("bienv").hidden=true})})();
+  $("et2Btn").addEventListener("click",fin)})();
 $("sousTitre").textContent=salut+" · "+JOURS[now.getDay()].replace(/^./,function(c){return c.toUpperCase()})+(optN.length?" · "+optN.join(", "):"");
 
 /* ---------- réserves ---------- */
