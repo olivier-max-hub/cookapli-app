@@ -754,10 +754,11 @@
    "ref": 22
   },
   "truite": {
-   "e": 43.75,
-   "src": "op",
+   "e": 18,
+   "src": "ref",
    "n": 75,
-   "ref": 18
+   "ref": 18,
+   "fixe": true
   },
   "dorade": {
    "e": 16,
@@ -1381,10 +1382,11 @@
    "ref": 60
   },
   "magret": {
-   "e": 57.79,
-   "src": "op",
+   "e": 25,
+   "src": "ref",
    "n": 7,
-   "ref": 25
+   "ref": 25,
+   "fixe": true
   },
   "confit_canard": {
    "e": 18,
