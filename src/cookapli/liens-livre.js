@@ -45,6 +45,9 @@
   if (EMB) document.documentElement.classList.add('lc-embed');
   css += 'html.lc-embed header,html.lc-embed #ckoBar,html.lc-embed #ckoSeg,html.lc-embed body>nav,html.lc-embed footer:not(#legal),html.lc-embed .chef,html.lc-embed .ckc-fab,html.lc-embed .ckc-toque{display:none!important}'
     + 'html.lc-embed body{padding-bottom:16px!important;background:transparent!important}html.lc-embed .wrap{max-width:1100px!important}';
+  /* 22/12/2026 : titre de chaque catégorie dans les listes de recettes (Toutes les recettes, 30 min chrono, Possibles, Presque prêtes) */
+  css += '.lgrp{display:flex!important;align-items:baseline;gap:8px;grid-column:1/-1;margin:26px 0 12px!important;padding:0 0 6px!important;border:0!important;border-bottom:2px solid #bfe3e8!important;border-radius:0!important;background:none!important;color:#0b4f59!important;font:900 1.25rem/1.2 Nunito,"Segoe UI",Arial,sans-serif!important}'
+    + '.lgrp::before,.lgrp::after{display:none!important}.lgrp small{font-weight:700;font-size:.85rem;color:#3d5559}.picksort+.lgrp,.ckhead+.lgrp{margin-top:8px!important}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   function slug(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -108,5 +111,15 @@
     var sw = box.nextElementSibling; if (!sw || !sw.classList.contains('lc-sw')) { sw = document.createElement('div'); sw.className = 'lc-sw'; box.parentNode.insertBefore(sw, box.nextSibling); }
     glisser(sw, cur);
   }
-  window.CookLiens = { remplir: remplir, glisser: glisser, va: va, aller: aller };
+  /* 22/12/2026 : ordre d'un repas (apéritif, entrée, plat, accompagnement, dessert, biscuits, puis les préparations de base), défini ici seulement */
+  function rang(c) { c = slug(c || ''); return /aper[oi]/.test(c) ? 0 : /entree/.test(c) ? 1 : /plat/.test(c) ? 2 : /accompagn/.test(c) ? 3 : /dessert/.test(c) ? 4 : /biscuit/.test(c) ? 5 : /salee/.test(c) ? 6 : /sucree/.test(c) ? 7 : 8; }
+  /* liste rangée par catégorie : [{ t: catégorie, l: recettes }] ; l'ordre reçu (saison, « Je débute », budget…) est gardé dans chaque catégorie */
+  function groupes(liste, cat) {
+    var g = {}, out = [];
+    liste.forEach(function (x) { var c = String(cat(x) || '').trim(); c = /^plat(-|$)/.test(slug(c)) ? 'Plat' : c || 'Autres recettes';
+      if (!g[c]) out.push(g[c] = { t: c, l: [] }); g[c].l.push(x); });
+    return out.sort(function (a, b) { return rang(a.t) - rang(b.t); });
+  }
+  function titre(g) { return '<h2 class="lgrp">' + catIcon(g.t) + ' ' + esc(g.t) + ' <small>' + g.l.length + (g.l.length > 1 ? ' recettes' : ' recette') + '</small></h2>'; }
+  window.CookLiens = { groupes: groupes, titre: titre, remplir: remplir, glisser: glisser, va: va, aller: aller };
 })();
