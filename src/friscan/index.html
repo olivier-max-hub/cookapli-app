@@ -547,7 +547,7 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 <script src="../cookapli/mesrecettes.js?v=1"></script> <!-- 21/12/2026 : recettes perso, avant livre.js -->
 <script src="livre.js?v=11"></script>
 <script src="qte.js?v=2"></script>
-<script src="../cookapli/budget.js?v=5"></script>
+<script src="../cookapli/budget.js?v=6"></script>
 <script src="../cookapli/filtres.js?v=3"></script>
 <script src="../cookapli/batch.js?v=1"></script>
 <script src="../recettes/calories.js?v=13"></script>
@@ -1098,7 +1098,9 @@ const PP = (() => { const o = store.get('mine', null), cle = (o && o.t) + ':' + 
   let c = null; try { c = JSON.parse(localStorage.getItem('cookapli.pp') || 'null'); } catch (e) {}
   return c && c.k === cle ? c : { k: cle, d: {} }; })();
 let ppSave = null;
-const ppM = m => { if (m.slug && m.slug in PP.d) return PP.d[m.slug] == null ? Infinity : PP.d[m.slug];
+const ppM = m => { const vp = window.CookBudget && CookBudget.version();
+  if (vp && PP.v !== vp) { PP.v = vp; PP.d = {}; } /* 22/12/2026 : nouveaux prix -> budgets recalculés */
+  if (m.slug && m.slug in PP.d) return PP.d[m.slug] == null ? Infinity : PP.d[m.slug];
   if (!(window.CookBudget && CookBudget.pret())) return Infinity;
   const b = m.f && window.CookCalc ? CookCalc.budget(m.f, t => guessIng(t)) : null, v = b && b.pp ? b.pp : Infinity;
   if (m.slug) { PP.d[m.slug] = v === Infinity ? null : v; if (!ppSave) ppSave = setTimeout(() => { ppSave = null; try { localStorage.setItem('cookapli.pp', JSON.stringify(PP)); } catch (e) {} }, 500); }
