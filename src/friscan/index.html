@@ -41,6 +41,8 @@ small,.hint,.note,.sub,.meta{font-weight:700}
 .home:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .sub{color:rgba(255,255,255,.92);font-size:1.02rem;margin:2px 0 10px}
 .sub .nw{white-space:nowrap}
+/* 22/12/2026 : l'image de profil prend 56 px à droite : textes un peu plus petits sur téléphone pour garder la même hauteur de bandeau */
+@media (max-width:479px){header:not(.livre-tete) .sub{font-size:.9rem;line-height:1.55rem}header:has(#hdrFav:not([hidden])) h1{font-size:1.6rem;line-height:2.1rem}header:has(#hdrFav:not([hidden])) h1 svg{display:none}}
 .field{position:relative}
 .field input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .field input:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -408,7 +410,7 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 #toqueH,#toqueF,.chefpop{display:none!important}
 </style>
 <link rel="stylesheet" href="../cookapli/vignettes.css?v=1">
-<script src="../cookapli/onglets.js?v=18"></script>
+<script src="../cookapli/onglets.js?v=19"></script>
 <script src="../cookapli/planif.js?v=1"></script>
 <script src="../cookapli/liens-livre.js?v=13"></script>
 <script src="../cookapli/favoris.js?v=3"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes du Livre --> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->

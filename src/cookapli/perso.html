@@ -30,8 +30,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--acc);color:var(--on);box-shadow:var(--sh-header);padding-block:10px 14px}
 .hdr a.back{display:inline-flex;align-items:center;min-height:44px;color:var(--on);font-weight:700;font-size:1.1rem;text-underline-offset:3px}
 .hdr a.back:focus-visible{outline-color:var(--on)}
+.hdr .wrap{min-height:46px;display:flex;align-items:center}
 .hdr h1{margin:0;font-size:1.9rem;line-height:1.1}
 main{padding-block:16px 40px}
+#retourP:not(:empty){margin:0 0 14px}
 section{display:grid;gap:10px;margin-bottom:22px}
 h2{margin:0;font-size:1.45rem;color:var(--acc)}
 p{margin:0}
@@ -95,16 +97,16 @@ section[hidden]{display:none}
   </div>
 </header>
 <main class="gut">
-  <div class="wrap" id="mesOutils"></div>
+  <div class="wrap"><div id="retourP"></div><div id="mesOutils"></div></div>
 </main>
-<script src="onglets.js?v=18"></script>
+<script src="onglets.js?v=19"></script>
 <script src="accueil.js?v=24"></script>
 <script src="filtres.js?v=3"></script>
 <script src="photo.js?v=1"></script>
-<script src="mesoutils.js?v=26"></script>
+<script src="mesoutils.js?v=27"></script>
 <script src="../friscan/data.js?v=37"></script>
 <script src="commentaire.js?v=7" data-context="Cookapli · Mes outils" defer></script>
-<script>CookMesOutils.monter(document.getElementById("mesOutils"))</script>
+<script>CookProfil.retour(document.getElementById("retourP"));CookMesOutils.monter(document.getElementById("mesOutils"),{change:function(k){if(k==="avatar")CookProfil.maj()}})</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
 </body>
 </html>

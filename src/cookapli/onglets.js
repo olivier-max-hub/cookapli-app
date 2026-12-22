@@ -103,19 +103,79 @@
     + 'body header.ps-tete .ps-sub{display:flex!important;align-items:center;gap:6px;height:24px!important;margin:4px 0 0!important;padding:0!important;color:rgba(255,255,255,.92)!important;font:700 14px/24px Nunito,"Segoe UI",Arial,sans-serif!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     + 'body header.ps-tete a.back,body header.ps-tete a.home,body header.ps-tete .top{display:none!important}';
   /* couronne À DROITE du titre, sur la même ligne (choix 14/12) ; la ligne « accessible à tous » est temporaire */
+  function ajusterTitre() {
+    var h = document.querySelector('header.ps-tete h1'); if (!h || !h.firstChild) return;
+    if (!h.querySelector('.ps-t')) { var s = document.createElement('span'); s.className = 'ps-t'; while (h.firstChild) s.appendChild(h.firstChild); h.appendChild(s); }
+    var t = h.querySelector('.ps-t'); h.style.removeProperty('font-size');
+    var r = document.createRange(); r.selectNodeContents(t); /* largeur réelle du texte, au centième de pixel (scrollWidth arrondit) */
+    for (var f = 26; f > 20 && r.getBoundingClientRect().width > t.getBoundingClientRect().width + .01; f--) h.style.setProperty('font-size', (f - 1) + 'px', 'important');
+  }
   window.CookTete = function (id) {
     var b = CookFormules.badge(id), h = document.querySelector('header.ps-tete h1');
+    /* 22/12/2026 : sur téléphone, l'image de profil prend la place à droite : la couronne passe au début de la 2e ligne, le titre reste entier */
+    if (b && window.matchMedia && matchMedia('(max-width:479px)').matches) { ajusterTitre(); return b + '<span>gratuit pour l’instant</span>'; }
     if (h && b && !h.querySelector('.cr')) { if (!h.querySelector('.ps-t')) h.innerHTML = '<span class="ps-t">' + h.innerHTML + '</span>'; h.insertAdjacentHTML('beforeend', b); }
     /* titre trop long pour tenir avec la couronne : on réduit un peu la taille (26 → 20 px au plus) plutôt que de le couper */
-    var t = h && h.querySelector('.ps-t'); if (t) for (var f = 26; f > 20 && t.scrollWidth > t.clientWidth; f--) h.style.setProperty('font-size', (f - 1) + 'px', 'important');
+    ajusterTitre();
     return b ? '<span>accessible à tous pour l’instant</span>' : '';
   };
+  /* 22/12/2026 : image de profil (avatar ou photo) en haut à droite du bandeau de TOUTES les pages ; la toucher ouvre Mon profil.
+     Une seule définition ici : posée en absolu, elle ne change pas la hauteur du bandeau ; les titres lui laissent la place (56 px).
+     Absente de la séance guidée du Batch (#e4) et du chef plein écran, pour ne pas quitter la recette par erreur.
+     CookProfil.maj() : redessine l'image (Mon profil l'appelle quand on change d'avatar). */
+  var SILH = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>';
+  css += '.ckmoi-in{position:relative!important}'
+    + '.ckmoi{position:absolute;top:var(--moi-y,0px);right:0;z-index:2;width:46px;height:46px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;font:400 22px/1 Nunito,"Segoe UI",Arial,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent}'
+    + '.ckmoi.av{background:#fff;border-color:#fff}.ckmoi img{width:100%!important;height:100%!important;margin:0!important;border-radius:50%;object-fit:cover;display:block}'
+    + '.ckmoi:focus-visible{outline:3px solid #f2b84b;outline-offset:2px}'
+    /* même hauteur à l'écran partout : marges hautes des bandeaux = 14 px (accueil, Livre, Réserves), 12 (pages seules), 16 (.hdr) */
+    + 'header.ps-tete{--moi-y:2px}header.hdr{--moi-y:-2px}'
+    + 'body header.ckav h1,body header.ckav .sub,body header.ckav .ps-sub{padding-right:56px!important}'
+    + 'body:has(#e4:not([hidden])) .ckmoi{display:none}';
+  var moi = null;
+  function lsv(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function dessinerMoi() {
+    if (!moi) return; var a = lsv('cookapli.avatar'), p = a === 'photo' && CookFormules.actif('photoprofil') ? lsv('cookapli.photo') : '';
+    moi.textContent = '';
+    if (p) { var i = document.createElement('img'); i.src = p; i.alt = ''; moi.appendChild(i); }
+    else if (a && a !== 'photo' && a.length <= 8) moi.textContent = a;
+    else { moi.innerHTML = SILH; a = ''; }
+    moi.classList.toggle('av', !!(p || a));
+  }
+  function poserMoi() {
+    var h = document.querySelector('header'), w = h && (h.querySelector('.wrap') || h.firstElementChild); if (!w || moi) return;
+    var ici = /\/perso\.html$/.test(path); /* sur Mon profil : l'image seule, sans lien vers la page où l'on est déjà */
+    moi = document.createElement(ici ? 'span' : 'a'); moi.className = 'ckmoi';
+    if (ici) moi.setAttribute('aria-hidden', 'true'); else { moi.href = u('perso.html'); moi.setAttribute('aria-label', 'Mon profil'); }
+    h.classList.add('ckav'); w.classList.add('ckmoi-in'); w.appendChild(moi); dessinerMoi();
+    ajusterTitre(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajusterTitre); /* la police arrive parfois après */
+  }
+  /* tout lien vers Mon profil retient la page de départ : Mon profil affiche « Retour » vers elle */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="perso.html"]'); if (!a) return;
+    var d = location.href; try { if (window.top !== window) d = window.top.location.href; } catch (x) {}
+    try { sessionStorage.setItem('cookapli.avantProfil', d); } catch (x) {}
+  }, true);
+  /* page gardée en mémoire par le navigateur et retrouvée après Mon profil : image à jour, et page relue si les réglages ont changé */
+  function reglages() { return ['cookapli.accueil', 'cookapli.filtres', 'cookapli.formule'].map(lsv).join('|'); }
+  var regl0 = reglages();
+  addEventListener('pageshow', function (e) { if (!e.persisted) return; if (reglages() !== regl0) location.reload(); else dessinerMoi(); });
+  /* bouton « Retour » de Mon profil : revient dans l'historique (page et défilement retrouvés) si on en vient directement */
+  function retourProfil(box) {
+    var d = ''; try { d = sessionStorage.getItem('cookapli.avantProfil') || ''; } catch (e) {}
+    try { if (!d || new URL(d).origin !== location.origin || /\/perso\.html/.test(d)) return; } catch (e) { return; }
+    var n = history.length, direct = document.referrer && document.referrer.split('#')[0] === d.split('#')[0];
+    box.insertAdjacentHTML('afterbegin', CookRetour('Retour', '')); var a = box.firstElementChild; a.href = d;
+    a.addEventListener('click', function (e) { if (direct && history.length === n && n > 1) { e.preventDefault(); history.back(); } });
+  }
+  window.CookProfil = { titre: ajusterTitre, maj: dessinerMoi, retour: retourProfil };
   function monter() {
     if (document.getElementById('ckoBar')) return;
     if (!document.querySelector('link[href*="family=Nunito"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap'; document.head.appendChild(l); }
     if (/Economica/.test(getComputedStyle(document.body).fontFamily)) document.documentElement.classList.add('ckth');
     var s = document.createElement('style'); s.id = 'ckoCss'; s.textContent = css + '@supports (-webkit-touch-callout:none){input,select,textarea{font-size:max(16px,1em)!important}}';  /* iPhone : un champ en moins de 16 px fait zoomer la page */ document.head.appendChild(s);
     document.body.classList.add('cko');
+    poserMoi();
     var T = [
       { k: 'accueil', href: u('./'), t: 'Accueil' },
       { k: 'recettes', href: u('../recettes/'), t: 'Recettes' },
