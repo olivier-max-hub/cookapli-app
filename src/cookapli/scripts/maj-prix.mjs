@@ -5,21 +5,22 @@
    on les ramène en euros par kilo (ou par litre), puis on prend la médiane après avoir écarté
    les 10 % les plus bas et les 10 % les plus hauts. S'il y a moins de 5 relevés, on garde la
    valeur précédente. Un ingrédient marqué « fixe » dans prix.json n'est jamais modifié.
-   Lancement : node scripts/maj-prix.mjs (Node 20 ou plus, aucune dépendance). */
+   Lancé le 2 de chaque mois par .github/workflows/prix.yml.
+   Lancement : node src/cookapli/scripts/maj-prix.mjs (Node 20 ou plus, aucune dépendance). */
 import { readFile, writeFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const API = 'https://prices.openfoodfacts.org/api/v1/prices';
-const DATA_URL = 'https://raw.githubusercontent.com/olivier-max-hub/friscan/main/data.js';
+const DATA = new URL('../../friscan/data.js', import.meta.url); /* 22/12/2026 : référentiel de ce dépôt (avant : ancien dépôt friscan) */
 const FICHIER = new URL('../prix.json', import.meta.url);
 const MIN_RELEVES = 5;
 const PAGES_MAX = 3;
-const UA = 'Cookapli/1.0 (+https://github.com/olivier-max-hub/cookapli)';
+const UA = 'prix-cuisine/1.0';
 
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
 async function lireING() {
-  const src = await (await fetch(DATA_URL)).text();
+  const src = await readFile(DATA, 'utf8');
   const ctx = {};
   vm.runInNewContext(src + ';this.ING = ING;', ctx);
   return ctx.ING;
@@ -110,6 +111,8 @@ for (const [id, d] of Object.entries(ING)) {
   }
   console.log(id.padEnd(20), String(releves.length).padStart(4), 'relevés →', ancien.p[id].e, '€/kg', ancien.p[id].src);
 }
+/* aucun prix trouvé = Open Prices en panne : on garde le fichier tel quel */
+if (!maj) { console.error('Aucun relevé reçu : prix.json inchangé.'); process.exit(1); }
 ancien.maj = new Date().toISOString().slice(0, 10);
 await writeFile(FICHIER, JSON.stringify(ancien, null, 1) + '\n', 'utf8');
 console.log(`${maj} ingrédients mis à jour avec Open Prices.`);
