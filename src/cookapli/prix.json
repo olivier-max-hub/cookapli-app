@@ -1,12 +1,12 @@
 {
- "maj": "2026-12-02",
+ "maj": "2026-12-22",
  "note": "Prix moyens indicatifs en euros par kilo (ou par litre). Valeurs de départ estimées, remplacées chaque mois par la médiane des prix relevés en France dans Open Prices (Open Food Facts, licence ODbL) quand il y a au moins 5 relevés sur les 12 derniers mois. Les ingrédients marqués « fixe » ont un prix fixé à la main (ex. bouillon prêt à l'emploi, café préparé).",
  "source": "Open Prices – Open Food Facts (ODbL)",
  "p": {
   "foie_gras": {
-   "e": 77.72,
+   "e": 83.5,
    "src": "op",
-   "n": 176,
+   "n": 228,
    "ref": 60
   },
   "rillettes": {
@@ -16,27 +16,27 @@
    "ref": 12
   },
   "saucisson": {
-   "e": 24.08,
+   "e": 23.73,
    "src": "op",
    "n": 294,
    "ref": 18
   },
   "truite_fumee": {
-   "e": 44.17,
+   "e": 43.96,
    "src": "op",
-   "n": 65,
+   "n": 68,
    "ref": 35
   },
   "saumon_fume": {
-   "e": 48.28,
+   "e": 44.9,
    "src": "op",
-   "n": 124,
+   "n": 131,
    "ref": 40
   },
   "saumon": {
-   "e": 31.44,
+   "e": 32.68,
    "src": "op",
-   "n": 204,
+   "n": 209,
    "ref": 22
   },
   "saint_jacques": {
@@ -52,15 +52,15 @@
    "ref": 9
   },
   "crevettes": {
-   "e": 26.3,
+   "e": 26.25,
    "src": "op",
-   "n": 159,
+   "n": 160,
    "ref": 18
   },
   "moules": {
-   "e": 11.83,
+   "e": 12.12,
    "src": "op",
-   "n": 38,
+   "n": 37,
    "ref": 5
   },
   "calamar": {
@@ -70,45 +70,45 @@
    "ref": 14
   },
   "sardines": {
-   "e": 19.04,
+   "e": 19.11,
    "src": "op",
    "n": 245,
    "ref": 10
   },
   "maquereau": {
-   "e": 14.2,
+   "e": 14.28,
    "src": "op",
-   "n": 159,
+   "n": 166,
    "ref": 12
   },
   "poisson_blanc": {
-   "e": 17.4,
+   "e": 17.36,
    "src": "op",
-   "n": 318,
+   "n": 325,
    "ref": 18
   },
   "thon": {
-   "e": 16.67,
+   "e": 16.96,
    "src": "op",
-   "n": 274,
+   "n": 285,
    "ref": 14
   },
   "surimi": {
-   "e": 12.18,
+   "e": 12.09,
    "src": "op",
    "n": 90,
    "ref": 9
   },
   "lardons": {
-   "e": 11.68,
+   "e": 11.9,
    "src": "op",
-   "n": 240,
+   "n": 235,
    "ref": 11
   },
   "jambon": {
-   "e": 22.22,
+   "e": 22.57,
    "src": "op",
-   "n": 271,
+   "n": 268,
    "ref": 15
   },
   "chorizo": {
@@ -118,9 +118,9 @@
    "ref": 16
   },
   "saucisse": {
-   "e": 11.74,
+   "e": 11.79,
    "src": "op",
-   "n": 181,
+   "n": 194,
    "ref": 10
   },
   "boudin": {
@@ -136,21 +136,21 @@
    "ref": 12
   },
   "dinde": {
-   "e": 14.53,
+   "e": 14.54,
    "src": "op",
-   "n": 111,
+   "n": 109,
    "ref": 12
   },
   "canard": {
-   "e": 16.98,
+   "e": 17.43,
    "src": "op",
-   "n": 91,
+   "n": 82,
    "ref": 14
   },
   "porc": {
-   "e": 11.2,
+   "e": 12.39,
    "src": "op",
-   "n": 263,
+   "n": 259,
    "ref": 9
   },
   "veau": {
@@ -166,9 +166,9 @@
    "ref": 20
   },
   "boeuf": {
-   "e": 16.64,
+   "e": 17.06,
    "src": "op",
-   "n": 273,
+   "n": 279,
    "ref": 20
   },
   "lapin": {
@@ -178,13 +178,13 @@
    "ref": 13
   },
   "poulet": {
-   "e": 12.15,
+   "e": 12.3,
    "src": "op",
-   "n": 321,
+   "n": 314,
    "ref": 10
   },
   "gnocchi": {
-   "e": 6.36,
+   "e": 6.42,
    "src": "op",
    "n": 199,
    "ref": 4.5
@@ -192,13 +192,13 @@
   "raviolis": {
    "e": 10.4,
    "src": "op",
-   "n": 266,
+   "n": 270,
    "ref": 9
   },
   "pate_pizza": {
-   "e": 6,
-   "src": "ref",
-   "n": 0,
+   "e": 8.49,
+   "src": "op",
+   "n": 11,
    "ref": 6
   },
   "pate_brisee": {
@@ -214,9 +214,9 @@
    "ref": 6
   },
   "pizza": {
-   "e": 7.78,
+   "e": 7.89,
    "src": "op",
-   "n": 144,
+   "n": 128,
    "ref": 7
   },
   "frites": {
@@ -226,9 +226,9 @@
    "ref": 2.5
   },
   "legumes_surgeles": {
-   "e": 3.52,
+   "e": 3.53,
    "src": "op",
-   "n": 181,
+   "n": 202,
    "ref": 3
   },
   "quinoa": {
@@ -238,15 +238,15 @@
    "ref": 7
   },
   "avoine": {
-   "e": 3.98,
+   "e": 3.86,
    "src": "op",
-   "n": 90,
+   "n": 74,
    "ref": 2.5
   },
   "cereales": {
-   "e": 8,
+   "e": 7.6,
    "src": "op",
-   "n": 275,
+   "n": 193,
    "ref": 6
   },
   "polenta": {
@@ -256,21 +256,21 @@
    "ref": 3
   },
   "nouilles": {
-   "e": 11.69,
+   "e": 10.76,
    "src": "op",
-   "n": 183,
+   "n": 192,
    "ref": 5
   },
   "pates": {
-   "e": 3.32,
+   "e": 3.4,
    "src": "op",
-   "n": 339,
+   "n": 365,
    "ref": 2
   },
   "riz": {
-   "e": 4.7,
+   "e": 4.77,
    "src": "op",
-   "n": 226,
+   "n": 232,
    "ref": 2.5
   },
   "semoule": {
@@ -282,61 +282,61 @@
   "tortilla": {
    "e": 17,
    "src": "op",
-   "n": 181,
+   "n": 176,
    "ref": 7
   },
   "pain_mie": {
-   "e": 3.8,
+   "e": 3.77,
    "src": "op",
-   "n": 246,
+   "n": 251,
    "ref": 4
   },
   "pain": {
-   "e": 7.96,
+   "e": 6.73,
    "src": "op",
-   "n": 97,
+   "n": 94,
    "ref": 4
   },
   "patate_douce": {
-   "e": 2.99,
+   "e": 2.79,
    "src": "op",
-   "n": 28,
+   "n": 45,
    "ref": 3
   },
   "biscottes": {
    "e": 7.51,
    "src": "op",
-   "n": 182,
+   "n": 180,
    "ref": 5
   },
   "pdt": {
-   "e": 2.29,
+   "e": 1.99,
    "src": "op",
-   "n": 84,
+   "n": 94,
    "ref": 1.5
   },
   "fromage_rape": {
-   "e": 10.9,
+   "e": 10.77,
    "src": "op",
-   "n": 251,
+   "n": 250,
    "ref": 11
   },
   "mascarpone": {
-   "e": 9.21,
+   "e": 9.33,
    "src": "op",
-   "n": 44,
+   "n": 45,
    "ref": 10
   },
   "ricotta": {
-   "e": 7.52,
+   "e": 7.84,
    "src": "op",
-   "n": 31,
+   "n": 32,
    "ref": 10
   },
   "raclette": {
-   "e": 13.91,
+   "e": 14.2,
    "src": "op",
-   "n": 188,
+   "n": 181,
    "ref": 15
   },
   "bleu": {
@@ -346,39 +346,39 @@
    "ref": 18
   },
   "mozzarella": {
-   "e": 9.12,
+   "e": 9.24,
    "src": "op",
-   "n": 165,
+   "n": 161,
    "ref": 9
   },
   "feta": {
-   "e": 16.87,
+   "e": 13.61,
    "src": "op",
    "n": 45,
    "ref": 13
   },
   "chevre": {
-   "e": 16.88,
+   "e": 17.79,
    "src": "op",
-   "n": 274,
+   "n": 271,
    "ref": 16
   },
   "parmesan": {
    "e": 27.6,
    "src": "op",
-   "n": 67,
+   "n": 65,
    "ref": 28
   },
   "fromage_frais": {
    "e": 10.72,
    "src": "op",
-   "n": 239,
+   "n": 235,
    "ref": 9
   },
   "fromage": {
-   "e": 13.36,
+   "e": 12.36,
    "src": "op",
-   "n": 186,
+   "n": 201,
    "ref": 14
   },
   "tofu": {
@@ -396,49 +396,49 @@
   "dessert_lacte": {
    "e": 4.88,
    "src": "op",
-   "n": 426,
+   "n": 453,
    "ref": 3.5
   },
   "creme": {
-   "e": 5.94,
+   "e": 6,
    "src": "op",
-   "n": 261,
+   "n": 267,
    "ref": 4.5
   },
   "yaourt": {
-   "e": 5.52,
+   "e": 5.66,
    "src": "op",
-   "n": 165,
+   "n": 514,
    "ref": 2.5
   },
   "pate_tartiner": {
-   "e": 11.03,
+   "e": 10.76,
    "src": "op",
-   "n": 387,
+   "n": 397,
    "ref": 7
   },
   "confiture": {
-   "e": 7.94,
+   "e": 7.59,
    "src": "op",
-   "n": 315,
+   "n": 322,
    "ref": 6
   },
   "biscuits": {
-   "e": 11.82,
+   "e": 12.23,
    "src": "op",
-   "n": 262,
+   "n": 248,
    "ref": 6
   },
   "glace": {
-   "e": 12.48,
+   "e": 12.67,
    "src": "op",
-   "n": 371,
+   "n": 357,
    "ref": 6
   },
   "amandes": {
    "e": 23.22,
    "src": "op",
-   "n": 166,
+   "n": 158,
    "ref": 15
   },
   "noix_coco": {
@@ -448,45 +448,45 @@
    "ref": 10
   },
   "fruits_secs": {
-   "e": 10.6,
+   "e": 9.95,
    "src": "op",
-   "n": 602,
+   "n": 622,
    "ref": 14
   },
   "noisettes": {
-   "e": 20,
-   "src": "ref",
-   "n": 0,
+   "e": 28.72,
+   "src": "op",
+   "n": 41,
    "ref": 20
   },
   "chocolat": {
-   "e": 27.13,
+   "e": 25.4,
    "src": "op",
-   "n": 312,
+   "n": 322,
    "ref": 10
   },
   "lait_coco": {
-   "e": 4.93,
+   "e": 5.06,
    "src": "op",
-   "n": 20,
+   "n": 27,
    "ref": 4.5
   },
   "lait": {
-   "e": 1.55,
+   "e": 1.65,
    "src": "op",
-   "n": 163,
+   "n": 172,
    "ref": 1.1
   },
   "beurre": {
-   "e": 12.2,
+   "e": 12.36,
    "src": "op",
-   "n": 244,
+   "n": 258,
    "ref": 10
   },
   "oeuf": {
-   "e": 5.59,
+   "e": 5.14,
    "src": "op",
-   "n": 56,
+   "n": 55,
    "ref": 5.5
   },
   "brick": {
@@ -502,19 +502,19 @@
    "ref": 6
   },
   "olives": {
-   "e": 12.68,
+   "e": 12.66,
    "src": "op",
-   "n": 332,
+   "n": 334,
    "ref": 10
   },
   "cornichons": {
    "e": 7,
    "src": "ref",
-   "n": 1,
+   "n": 0,
    "ref": 7
   },
   "mayonnaise": {
-   "e": 7.98,
+   "e": 8.05,
    "src": "op",
    "n": 200,
    "ref": 6
@@ -522,7 +522,7 @@
   "ketchup": {
    "e": 5.62,
    "src": "op",
-   "n": 236,
+   "n": 234,
    "ref": 4
   },
   "tahini": {
@@ -532,27 +532,27 @@
    "ref": 14
   },
   "beurre_cacahuete": {
-   "e": 11.14,
+   "e": 11.17,
    "src": "op",
-   "n": 207,
+   "n": 196,
    "ref": 9
   },
   "pesto": {
-   "e": 13.68,
+   "e": 13.54,
    "src": "op",
-   "n": 215,
+   "n": 218,
    "ref": 14
   },
   "sauce_tomate": {
    "e": 4.81,
    "src": "op",
-   "n": 386,
+   "n": 389,
    "ref": 3
   },
   "haricots_blancs": {
    "e": 4.34,
    "src": "op",
-   "n": 158,
+   "n": 155,
    "ref": 3.5
   },
   "haricots_rouges": {
@@ -562,27 +562,27 @@
    "ref": 3.5
   },
   "pois_chiches": {
-   "e": 4.72,
+   "e": 5.03,
    "src": "op",
-   "n": 206,
+   "n": 208,
    "ref": 3
   },
   "lentilles": {
-   "e": 5.7,
+   "e": 5.91,
    "src": "op",
-   "n": 279,
+   "n": 276,
    "ref": 3.5
   },
   "mais": {
    "e": 5.02,
    "src": "op",
-   "n": 195,
+   "n": 193,
    "ref": 4
   },
   "aubergine": {
-   "e": 4.8,
+   "e": 4.6,
    "src": "op",
-   "n": 31,
+   "n": 35,
    "ref": 3
   },
   "brocoli": {
@@ -594,7 +594,7 @@
   "chou_fleur": {
    "e": 3.74,
    "src": "op",
-   "n": 11,
+   "n": 13,
    "ref": 2.5
   },
   "chou": {
@@ -606,7 +606,7 @@
   "poireau": {
    "e": 2.99,
    "src": "op",
-   "n": 37,
+   "n": 38,
    "ref": 2.5
   },
   "haricots_verts": {
@@ -618,13 +618,13 @@
   "petits_pois": {
    "e": 3.57,
    "src": "op",
-   "n": 69,
+   "n": 67,
    "ref": 3.5
   },
   "butternut": {
-   "e": 2.44,
+   "e": 2.31,
    "src": "op",
-   "n": 13,
+   "n": 16,
    "ref": 2
   },
   "betterave": {
@@ -712,51 +712,51 @@
    "ref": 8
   },
   "clementine": {
-   "e": 3,
-   "src": "ref",
-   "n": 0,
+   "e": 3.79,
+   "src": "op",
+   "n": 59,
    "ref": 3
   },
   "pamplemousse": {
    "e": 2.8,
    "src": "ref",
-   "n": 0,
+   "n": 2,
    "ref": 2.8
   },
   "fraise": {
-   "e": 8,
-   "src": "ref",
-   "n": 0,
+   "e": 9.98,
+   "src": "op",
+   "n": 19,
    "ref": 8
   },
   "framboise": {
-   "e": 18,
-   "src": "ref",
-   "n": 0,
+   "e": 15.92,
+   "src": "op",
+   "n": 5,
    "ref": 18
   },
   "myrtille": {
-   "e": 16,
-   "src": "ref",
-   "n": 0,
+   "e": 27.92,
+   "src": "op",
+   "n": 7,
    "ref": 16
   },
   "cerise": {
-   "e": 9,
-   "src": "ref",
-   "n": 0,
+   "e": 9.98,
+   "src": "op",
+   "n": 13,
    "ref": 9
   },
   "cabillaud": {
-   "e": 22,
-   "src": "ref",
-   "n": 0,
+   "e": 20.17,
+   "src": "op",
+   "n": 111,
    "ref": 22
   },
   "truite": {
-   "e": 18,
-   "src": "ref",
-   "n": 0,
+   "e": 43.75,
+   "src": "op",
+   "n": 75,
    "ref": 18
   },
   "dorade": {
@@ -814,93 +814,93 @@
    "ref": 15
   },
   "tomate": {
-   "e": 5.08,
+   "e": 4.99,
    "src": "op",
-   "n": 106,
+   "n": 126,
    "ref": 3
   },
   "courgette": {
-   "e": 2.95,
+   "e": 2.89,
    "src": "op",
-   "n": 52,
+   "n": 60,
    "ref": 2.5
   },
   "champignon": {
    "e": 11.99,
    "src": "op",
-   "n": 26,
+   "n": 27,
    "ref": 5
   },
   "epinard": {
-   "e": 6.6,
+   "e": 6.67,
    "src": "op",
-   "n": 11,
+   "n": 12,
    "ref": 6
   },
   "poivron": {
-   "e": 4.15,
+   "e": 3.99,
    "src": "op",
-   "n": 5,
+   "n": 7,
    "ref": 4
   },
   "carotte": {
-   "e": 2.2,
+   "e": 2.09,
    "src": "op",
-   "n": 67,
+   "n": 93,
    "ref": 1.5
   },
   "avocat": {
-   "e": 9.93,
+   "e": 8.27,
    "src": "op",
-   "n": 48,
+   "n": 78,
    "ref": 6
   },
   "concombre": {
-   "e": 5.9,
+   "e": 4.97,
    "src": "op",
-   "n": 38,
+   "n": 50,
    "ref": 2.5
   },
   "salade": {
-   "e": 4.63,
+   "e": 4.57,
    "src": "op",
-   "n": 50,
+   "n": 52,
    "ref": 3.5
   },
   "citron": {
-   "e": 4.77,
+   "e": 4.5,
    "src": "op",
-   "n": 94,
+   "n": 102,
    "ref": 3
   },
   "orange": {
    "e": 2.99,
    "src": "op",
-   "n": 96,
+   "n": 74,
    "ref": 2.5
   },
   "poire": {
-   "e": 3.95,
+   "e": 3.45,
    "src": "op",
-   "n": 40,
+   "n": 55,
    "ref": 3
   },
   "fruits_rouges": {
-   "e": 13.84,
-   "src": "op",
-   "n": 31,
+   "e": 12,
+   "src": "ref",
+   "n": 0,
    "ref": 12
   },
   "raisin": {
-   "e": 5.95,
+   "e": 5.49,
    "src": "op",
-   "n": 21,
+   "n": 23,
    "ref": 4
   },
   "kiwi": {
-   "e": 8.01,
+   "e": 7.4,
    "src": "op",
-   "n": 42,
+   "n": 43,
    "ref": 4
   },
   "ananas": {
@@ -910,21 +910,21 @@
    "ref": 2.5
   },
   "mangue": {
-   "e": 4.97,
+   "e": 4.79,
    "src": "op",
-   "n": 26,
+   "n": 43,
    "ref": 4
   },
   "peche": {
-   "e": 6.73,
+   "e": 5.5,
    "src": "op",
-   "n": 82,
+   "n": 98,
    "ref": 3.5
   },
   "melon": {
-   "e": 3.43,
+   "e": 2.9,
    "src": "op",
-   "n": 34,
+   "n": 49,
    "ref": 2.5
   },
   "rhubarbe": {
@@ -948,13 +948,13 @@
   "pomme": {
    "e": 3.01,
    "src": "op",
-   "n": 97,
+   "n": 101,
    "ref": 2.5
   },
   "banane": {
-   "e": 2.07,
+   "e": 1.99,
    "src": "op",
-   "n": 102,
+   "n": 118,
    "ref": 2
   },
   "sel": {
@@ -965,81 +965,81 @@
    "fixe": true
   },
   "poivre": {
-   "e": 71.27,
+   "e": 72.37,
    "src": "op",
    "n": 133,
    "ref": 40
   },
   "huile": {
-   "e": 10.65,
+   "e": 11.12,
    "src": "op",
-   "n": 319,
+   "n": 329,
    "ref": 6
   },
   "oignon": {
-   "e": 2.47,
+   "e": 2.44,
    "src": "op",
-   "n": 18,
+   "n": 21,
    "ref": 1.8
   },
   "echalote": {
-   "e": 6,
-   "src": "ref",
-   "n": 0,
+   "e": 5.96,
+   "src": "op",
+   "n": 21,
    "ref": 6
   },
   "ail": {
-   "e": 14.97,
+   "e": 14.95,
    "src": "op",
-   "n": 18,
+   "n": 19,
    "ref": 7
   },
   "farine": {
-   "e": 2.16,
+   "e": 2.19,
    "src": "op",
-   "n": 231,
+   "n": 242,
    "ref": 1.2
   },
   "sucre": {
-   "e": 2.89,
+   "e": 2.84,
    "src": "op",
-   "n": 245,
+   "n": 272,
    "ref": 1.3
   },
   "epices": {
-   "e": 60.62,
+   "e": 56.32,
    "src": "op",
-   "n": 206,
+   "n": 198,
    "ref": 40
   },
   "curry": {
-   "e": 40,
-   "src": "ref",
-   "n": 0,
+   "e": 35.75,
+   "src": "op",
+   "n": 74,
    "ref": 40
   },
   "cumin": {
-   "e": 40,
-   "src": "ref",
-   "n": 0,
+   "e": 74.67,
+   "src": "op",
+   "n": 70,
    "ref": 40
   },
   "paprika": {
-   "e": 35,
-   "src": "ref",
-   "n": 0,
+   "e": 52,
+   "src": "op",
+   "n": 37,
    "ref": 35
   },
   "cannelle": {
-   "e": 40,
-   "src": "ref",
-   "n": 0,
+   "e": 66.57,
+   "src": "op",
+   "n": 73,
    "ref": 40
   },
   "curcuma": {
-   "e": 35,
-   "src": "ref",
-   "n": 0,
+   "e": 46.81,
+   "src": "op",
+   "n": 60,
    "ref": 35
   },
   "muscade": {
@@ -1049,15 +1049,15 @@
    "ref": 60
   },
   "piment_poudre": {
-   "e": 80,
-   "src": "ref",
-   "n": 0,
+   "e": 149.75,
+   "src": "op",
+   "n": 23,
    "ref": 80
   },
   "ras_el_hanout": {
-   "e": 40,
-   "src": "ref",
-   "n": 0,
+   "e": 62.98,
+   "src": "op",
+   "n": 24,
    "ref": 40
   },
   "moutarde": {
@@ -1067,9 +1067,9 @@
    "ref": 5
   },
   "vinaigre": {
-   "e": 6.68,
+   "e": 6.65,
    "src": "op",
-   "n": 200,
+   "n": 201,
    "ref": 3
   },
   "bouillon": {
@@ -1080,9 +1080,9 @@
    "fixe": true
   },
   "sauce_soja": {
-   "e": 18.53,
+   "e": 18.05,
    "src": "op",
-   "n": 143,
+   "n": 142,
    "ref": 8
   },
   "bicarbonate": {
@@ -1110,9 +1110,9 @@
    "ref": 4
   },
   "cacao": {
-   "e": 7.88,
+   "e": 7.96,
    "src": "op",
-   "n": 96,
+   "n": 98,
    "ref": 12
   },
   "cafe": {
@@ -1123,9 +1123,9 @@
    "fixe": true
   },
   "vin_blanc": {
-   "e": 9.27,
+   "e": 9.14,
    "src": "op",
-   "n": 33,
+   "n": 40,
    "ref": 5
   },
   "herbes_seches": {
@@ -1137,13 +1137,13 @@
   "vanille": {
    "e": 300,
    "src": "ref",
-   "n": 36,
+   "n": 38,
    "ref": 300
   },
   "maizena": {
-   "e": 4.76,
+   "e": 5.54,
    "src": "op",
-   "n": 29,
+   "n": 30,
    "ref": 5
   },
   "gelatine": {
@@ -1153,9 +1153,9 @@
    "ref": 60
   },
   "alcool": {
-   "e": 24.56,
+   "e": 25.33,
    "src": "op",
-   "n": 131,
+   "n": 159,
    "ref": 20
   },
   "eau_fleur": {
@@ -1165,27 +1165,27 @@
    "ref": 8
   },
   "miel": {
-   "e": 18,
+   "e": 17.88,
    "src": "op",
-   "n": 209,
+   "n": 202,
    "ref": 12
   },
   "margarine": {
-   "e": 8.51,
+   "e": 8.52,
    "src": "op",
-   "n": 212,
+   "n": 216,
    "ref": 6
   },
   "sirop_erable": {
-   "e": 14.09,
+   "e": 12.83,
    "src": "op",
-   "n": 51,
+   "n": 53,
    "ref": 25
   },
   "miso": {
-   "e": 25.88,
+   "e": 25.9,
    "src": "op",
-   "n": 16,
+   "n": 17,
    "ref": 14
   },
   "algues": {
@@ -1215,7 +1215,7 @@
   "chataigne": {
    "e": 9,
    "src": "ref",
-   "n": 0,
+   "n": 3,
    "ref": 9
   },
   "coing": {
@@ -1285,15 +1285,15 @@
    "ref": 6
   },
   "sucre_glace": {
-   "e": 3.5,
-   "src": "ref",
-   "n": 0,
+   "e": 3.19,
+   "src": "op",
+   "n": 10,
    "ref": 3.5
   },
   "cassonade": {
-   "e": 4,
-   "src": "ref",
-   "n": 0,
+   "e": 3.65,
+   "src": "op",
+   "n": 108,
    "ref": 4
   },
   "vergeoise": {
@@ -1305,7 +1305,7 @@
   "sucre_vanille": {
    "e": 12,
    "src": "ref",
-   "n": 0,
+   "n": 25,
    "ref": 12
   },
   "sucre_perle": {
@@ -1323,7 +1323,7 @@
   "edulcorant": {
    "e": 40,
    "src": "ref",
-   "n": 0,
+   "n": 230,
    "ref": 40
   },
   "coulis_fruits": {
@@ -1345,15 +1345,15 @@
    "ref": 12
   },
   "gesiers_volaille": {
-   "e": 7,
-   "src": "ref",
-   "n": 0,
+   "e": 12.67,
+   "src": "op",
+   "n": 5,
    "ref": 7
   },
   "gesiers_canard": {
-   "e": 20,
-   "src": "ref",
-   "n": 0,
+   "e": 19.51,
+   "src": "op",
+   "n": 17,
    "ref": 20
   },
   "coeurs_volaille": {
@@ -1377,13 +1377,13 @@
   "magret_fume": {
    "e": 60,
    "src": "ref",
-   "n": 0,
+   "n": 2,
    "ref": 60
   },
   "magret": {
-   "e": 25,
-   "src": "ref",
-   "n": 0,
+   "e": 57.79,
+   "src": "op",
+   "n": 7,
    "ref": 25
   },
   "confit_canard": {
@@ -1401,7 +1401,7 @@
   "cuisse_canard": {
    "e": 12,
    "src": "ref",
-   "n": 0,
+   "n": 2,
    "ref": 12
   },
   "graisse_canard": {
@@ -1451,6 +1451,26 @@
    "src": "ref",
    "n": 0,
    "ref": 10
+  },
+  "capres": {
+   "e": null,
+   "src": "ref",
+   "n": 0
+  },
+  "blette": {
+   "e": null,
+   "src": "ref",
+   "n": 0
+  },
+  "grenade": {
+   "e": 8.33,
+   "src": "op",
+   "n": 9
+  },
+  "vin_rouge": {
+   "e": 8.29,
+   "src": "op",
+   "n": 37
   }
  }
 }
