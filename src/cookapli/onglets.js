@@ -121,6 +121,7 @@
   };
   /* 22/12/2026 : image de profil (avatar ou photo) en haut à droite du bandeau de TOUTES les pages ; la toucher ouvre Mon profil.
      Une seule définition ici : posée en absolu, elle ne change pas la hauteur du bandeau ; les titres lui laissent la place (56 px).
+     Absente de la vitrine et tant que la carte « Bienvenue » (#bienv) est affichée (choix du 22/12/2026).
      Absente de la séance guidée du Batch (#e4) et du chef plein écran, pour ne pas quitter la recette par erreur.
      CookProfil.maj() : redessine l'image (Mon profil l'appelle quand on change d'avatar). */
   var SILH = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>';
@@ -131,7 +132,7 @@
     /* même hauteur à l'écran partout : marges hautes des bandeaux = 14 px (accueil, Livre, Réserves), 12 (pages seules), 16 (.hdr) */
     + 'header.ps-tete{--moi-y:2px}header.hdr{--moi-y:-2px}'
     + 'body header.ckav h1,body header.ckav .sub,body header.ckav .ps-sub{padding-right:56px!important}'
-    + 'body:has(#e4:not([hidden])) .ckmoi{display:none}';
+    + 'body:has(#e4:not([hidden])) .ckmoi,body:has(#bienv:not([hidden])) .ckmoi{display:none}';
   var moi = null;
   function lsv(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function dessinerMoi() {
@@ -143,6 +144,7 @@
     moi.classList.toggle('av', !!(p || a));
   }
   function poserMoi() {
+    if (/\/presentation\.html$/.test(path)) return; /* pas sur la vitrine (choix d'Olivier, 22/12) */
     var h = document.querySelector('header'), w = h && (h.querySelector('.wrap') || h.firstElementChild); if (!w || moi) return;
     var ici = /\/perso\.html$/.test(path); /* sur Mon profil : l'image seule, sans lien vers la page où l'on est déjà */
     moi = document.createElement(ici ? 'span' : 'a'); moi.className = 'ckmoi';
