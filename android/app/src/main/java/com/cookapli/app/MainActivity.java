@@ -3,6 +3,10 @@ package com.cookapli.app;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.util.Base64;
@@ -22,7 +26,9 @@ import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.SystemBarStyle;
 import androidx.core.content.FileProvider;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
@@ -35,15 +41,15 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Poelita a toujours un fond clair : barres du téléphone transparentes avec icônes foncées, même en mode sombre
-        int transparent = android.graphics.Color.TRANSPARENT;
-        EdgeToEdge.enable(this, SystemBarStyle.light(transparent, transparent), SystemBarStyle.light(transparent, transparent));
+        // Barres du téléphone transparentes, même en mode sombre : en haut, icônes claires sur la bande bleu-vert des pages (onglets.js) ; en bas, icônes foncées sur fond blanc
+        int transparent = Color.TRANSPARENT;
+        EdgeToEdge.enable(this, SystemBarStyle.dark(transparent), SystemBarStyle.light(transparent, transparent));
         bridge.setWebViewClient(new DossierWebViewClient(bridge));
         bridge.addWebViewListener(new WebViewListener() {
             @Override
-            public void onPageLoaded(WebView webView) { iconesFoncees(); }
+            public void onPageLoaded(WebView webView) { barresLisibles(); }
         });
-        iconesFoncees();
+        barresLisibles();
         // 21/12/2026 : « Rappel dans mon agenda » ouvre une fenêtre pour choisir l'agenda (voir Agenda plus bas)
         bridge.getWebView().addJavascriptInterface(new Agenda(), "CookAgendaNatif");
         // 21/12/2026 : « Envoyer la liste » (courses) ouvre la fenêtre de partage du téléphone (voir Partage plus bas)
@@ -66,7 +72,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
-        iconesFoncees();
+        barresLisibles();
         // retour de l'agenda : rappel suivant de « Tout ajouter à mon agenda »
         if (agendaOuvert) { agendaOuvert = false; getWindow().getDecorView().postDelayed(this::rappelSuivant, 400); }
     }
@@ -145,22 +151,42 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        // passage en mode sombre pendant que l'appli est ouverte : on remet les icônes foncées après les réglages de Capacitor
-        getWindow().getDecorView().post(this::iconesFoncees);
+        // passage en mode sombre pendant que l'appli est ouverte : on remet nos barres après les réglages de Capacitor
+        getWindow().getDecorView().post(this::barresLisibles);
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) iconesFoncees();
+        if (hasFocus) barresLisibles();
     }
 
-    private void iconesFoncees() {
+    private void barresLisibles() {
         runOnUiThread(() -> {
             WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-            c.setAppearanceLightStatusBars(true);
+            c.setAppearanceLightStatusBars(false);
             c.setAppearanceLightNavigationBars(true);
+            // Capacitor remet un fond gris en mode sombre : il se verrait derrière les barres (WebView ancienne, page sans viewport-fit=cover)
+            if (!(getWindow().getDecorView().getBackground() instanceof FondBarres)) getWindow().getDecorView().setBackground(new FondBarres());
         });
+    }
+
+    /** Fond de la fenêtre, visible seulement si la page ne passe pas sous les barres : bleu-vert derrière l'heure, blanc ailleurs. */
+    class FondBarres extends ColorDrawable {
+        private final Paint bleuVert = new Paint();
+
+        FondBarres() {
+            super(Color.WHITE);
+            bleuVert.setColor(Color.parseColor("#0F6B78"));
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            super.draw(canvas);
+            WindowInsetsCompat i = ViewCompat.getRootWindowInsets(getWindow().getDecorView());
+            int haut = i == null ? 0 : i.getInsets(WindowInsetsCompat.Type.statusBars() | WindowInsetsCompat.Type.displayCutout()).top;
+            canvas.drawRect(getBounds().left, 0, getBounds().right, haut, bleuVert);
+        }
     }
 
     /**

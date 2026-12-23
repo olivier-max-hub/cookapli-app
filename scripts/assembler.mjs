@@ -106,7 +106,7 @@ for (const f of textes()) {
 
 // Page d'entrée : ouvre l'accueil Poelita. Sur iPhone, l'appli démarre directement sur cookapli/index.html
 // (server.appStartPath ajouté par codemagic.yaml) ; cette page ne sert que de secours, avec un bouton visible.
-ecrire(path.join(www, 'index.html'), `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ecrire(path.join(www, 'index.html'), `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Poelita</title>
 <style>html,body{margin:0;height:100%;background:#0f6b78;color:#fff;font:700 1.1rem system-ui,sans-serif}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}

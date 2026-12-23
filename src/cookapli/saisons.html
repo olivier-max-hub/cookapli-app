@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Poelita">
@@ -11,6 +11,7 @@
 <style>
 :root{--canard:#0f6b78;--vert-fonce:#1f7a43}
 *{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;font-family:Nunito,system-ui,sans-serif;color:#000;background:linear-gradient(180deg,#eef8ed 0%,#fff 60%);min-height:100vh}
 a{color:var(--canard)}
 .wrap{max-width:980px;margin:0 auto;padding:14px 16px 40px}
@@ -95,7 +96,7 @@ document.getElementById("onglets").addEventListener("click", e => {
 </script>
 <script src="../friscan/data.js?v=38"></script>
 <script src="commentaire.js?v=8" data-context="Poelita · Calendrier des saisons" defer></script>
-<script src="onglets.js?v=21"></script>
+<script src="onglets.js?v=22"></script>
 <script>(function(){var e=document.getElementById("crf");if(e&&window.CookTete)e.innerHTML=CookTete("calendrier")})();</script>
 </body>
 </html>

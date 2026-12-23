@@ -23,7 +23,6 @@ html{font-size:112.5%}
 *,*::before,*::after{box-sizing:border-box}
 small,.note{font-weight:700;color:#000}
 body{margin:0;color:var(--ink);font:1rem/1.5 var(--font);background:linear-gradient(160deg,var(--wash1),var(--wash2) 55%,var(--wash3)) fixed,var(--bg)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--acc);z-index:10}
 .wrap{max-width:700px;margin:0 auto}
 .gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 :where(a,button):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -99,7 +98,7 @@ section[hidden]{display:none}
 <main class="gut">
   <div class="wrap"><div id="retourP"></div><div id="mesOutils"></div></div>
 </main>
-<script src="onglets.js?v=21"></script>
+<script src="onglets.js?v=22"></script>
 <script src="accueil.js?v=25"></script>
 <script src="filtres.js?v=3"></script>
 <script src="photo.js?v=1"></script>

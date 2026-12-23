@@ -37,7 +37,6 @@ body{
   margin:0;color:var(--ink);font:1rem/1.45 var(--font);min-height:100vh;
   background:linear-gradient(160deg,var(--wash1),var(--wash2) 55%,var(--wash3)) fixed,var(--bg);
 }
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--acc);z-index:10}
 .wrap{max-width:760px;margin:0 auto}
 .gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 button,input{font:inherit;color:inherit}
@@ -784,6 +783,6 @@ window.VOIX_HOTE = {
 <script src="../friscan/voix.js?v=10"></script>
 <script>if (document.documentElement.classList.contains('voix-mobile')) document.getElementById('micv').hidden = false;</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
-<script src="onglets.js?v=21"></script>
+<script src="onglets.js?v=22"></script>
 </body>
 </html>
