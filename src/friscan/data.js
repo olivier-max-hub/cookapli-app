@@ -470,7 +470,7 @@ const devineIng = (() => {
     return b;
   }
   return function (t, sansAnciens) {
-    const so = sansAnciens ? 1 : 0, txt = ' ' + nz(t) + ' ';
+    const so = sansAnciens ? 1 : 0, txt = ' ' + nz(t).replace(/\b(?:c|cuil[a-z]*) a cafe\b/g, ' ').replace(/ +/g, ' ').trim() + ' ';   /* « 1 cuillère à café de cumin » n'est pas du café (23/12/2026) */
     const m = memo[so]; if (m.has(txt)) return m.get(txt);
     const b = idx[so] || (idx[so] = index(so));
     let best = null;
