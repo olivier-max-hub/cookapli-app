@@ -19,9 +19,11 @@ a{color:var(--canard)}
 header h1{margin:16px 0 2px;font-size:1.7rem;font-weight:900;color:var(--canard)}
 header p{margin:0 0 14px;font-weight:700}
 .intro{margin:0 0 10px;font-weight:700}
-.onglets{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px;padding-bottom:2px}
-.onglet{flex:none;font:inherit;font-weight:800;font-size:.95rem;border:2px solid var(--canard);background:#fff;color:var(--canard);border-radius:999px;padding:6px 14px;cursor:pointer}
+/* 23/12/2026 : deux lignes de deux sur téléphone, une seule ligne sur ordinateur ; si le texte est très agrandi, un bouton passe à la ligne au lieu d'être coupé */
+.onglets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.onglet{flex:1 1 calc(50% - 4px);white-space:nowrap;font:inherit;font-weight:800;font-size:.95rem;border:2px solid var(--canard);background:#fff;color:var(--canard);border-radius:999px;padding:6px 14px;cursor:pointer}
 .onglet[aria-selected="true"]{background:var(--canard);color:#fff}
+@media (min-width:760px){.onglet{flex:none}}
 .saisons{display:grid;gap:14px}
 @media (min-width:760px){.saisons{grid-template-columns:1fr 1fr}}
 .saison{border-radius:18px;padding:14px 16px 16px;border:2px solid rgba(0,0,0,.06);scroll-margin-top:12px}
