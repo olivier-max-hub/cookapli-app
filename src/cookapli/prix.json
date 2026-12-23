@@ -1,12 +1,12 @@
 {
- "maj": "2026-12-22",
+ "maj": "2026-12-23",
  "note": "Prix moyens indicatifs en euros par kilo (ou par litre). Valeurs de départ estimées, remplacées chaque mois par la médiane des prix relevés en France dans Open Prices (Open Food Facts, licence ODbL) quand il y a au moins 5 relevés sur les 12 derniers mois. Les ingrédients marqués « fixe » ont un prix fixé à la main (ex. bouillon prêt à l'emploi, café préparé).",
  "source": "Open Prices – Open Food Facts (ODbL)",
  "p": {
   "foie_gras": {
-   "e": 83.5,
+   "e": 83.51,
    "src": "op",
-   "n": 228,
+   "n": 220,
    "ref": 60
   },
   "rillettes": {
@@ -90,7 +90,7 @@
   "thon": {
    "e": 16.96,
    "src": "op",
-   "n": 285,
+   "n": 291,
    "ref": 14
   },
   "surimi": {
@@ -120,7 +120,7 @@
   "saucisse": {
    "e": 11.79,
    "src": "op",
-   "n": 194,
+   "n": 195,
    "ref": 10
   },
   "boudin": {
@@ -142,15 +142,15 @@
    "ref": 12
   },
   "canard": {
-   "e": 17.43,
+   "e": 16.97,
    "src": "op",
-   "n": 82,
+   "n": 78,
    "ref": 14
   },
   "porc": {
-   "e": 12.39,
+   "e": 12.36,
    "src": "op",
-   "n": 259,
+   "n": 260,
    "ref": 9
   },
   "veau": {
@@ -178,9 +178,9 @@
    "ref": 13
   },
   "poulet": {
-   "e": 12.3,
+   "e": 12.25,
    "src": "op",
-   "n": 314,
+   "n": 310,
    "ref": 10
   },
   "gnocchi": {
@@ -238,15 +238,15 @@
    "ref": 7
   },
   "avoine": {
-   "e": 3.86,
+   "e": 3.98,
    "src": "op",
-   "n": 74,
+   "n": 78,
    "ref": 2.5
   },
   "cereales": {
    "e": 7.6,
    "src": "op",
-   "n": 193,
+   "n": 196,
    "ref": 6
   },
   "polenta": {
@@ -268,9 +268,9 @@
    "ref": 2
   },
   "riz": {
-   "e": 4.77,
+   "e": 4.78,
    "src": "op",
-   "n": 232,
+   "n": 233,
    "ref": 2.5
   },
   "semoule": {
@@ -292,9 +292,9 @@
    "ref": 4
   },
   "pain": {
-   "e": 6.73,
+   "e": 6.8,
    "src": "op",
-   "n": 94,
+   "n": 96,
    "ref": 4
   },
   "patate_douce": {
@@ -358,9 +358,9 @@
    "ref": 13
   },
   "chevre": {
-   "e": 17.79,
+   "e": 17.73,
    "src": "op",
-   "n": 271,
+   "n": 270,
    "ref": 16
   },
   "parmesan": {
@@ -376,7 +376,7 @@
    "ref": 9
   },
   "fromage": {
-   "e": 12.36,
+   "e": 12.33,
    "src": "op",
    "n": 201,
    "ref": 14
@@ -402,19 +402,19 @@
   "creme": {
    "e": 6,
    "src": "op",
-   "n": 267,
+   "n": 268,
    "ref": 4.5
   },
   "yaourt": {
-   "e": 5.66,
+   "e": 5.64,
    "src": "op",
-   "n": 514,
+   "n": 515,
    "ref": 2.5
   },
   "pate_tartiner": {
-   "e": 10.76,
+   "e": 10.73,
    "src": "op",
-   "n": 397,
+   "n": 398,
    "ref": 7
   },
   "confiture": {
@@ -424,13 +424,13 @@
    "ref": 6
   },
   "biscuits": {
-   "e": 12.23,
+   "e": 12.1,
    "src": "op",
-   "n": 248,
+   "n": 250,
    "ref": 6
   },
   "glace": {
-   "e": 12.67,
+   "e": 12.57,
    "src": "op",
    "n": 357,
    "ref": 6
@@ -448,9 +448,9 @@
    "ref": 10
   },
   "fruits_secs": {
-   "e": 9.95,
+   "e": 9.92,
    "src": "op",
-   "n": 622,
+   "n": 625,
    "ref": 14
   },
   "noisettes": {
@@ -460,9 +460,9 @@
    "ref": 20
   },
   "chocolat": {
-   "e": 25.4,
+   "e": 25.28,
    "src": "op",
-   "n": 322,
+   "n": 325,
    "ref": 10
   },
   "lait_coco": {
@@ -478,9 +478,9 @@
    "ref": 1.1
   },
   "beurre": {
-   "e": 12.36,
+   "e": 12.32,
    "src": "op",
-   "n": 258,
+   "n": 259,
    "ref": 10
   },
   "oeuf": {
@@ -502,9 +502,9 @@
    "ref": 6
   },
   "olives": {
-   "e": 12.66,
+   "e": 12.68,
    "src": "op",
-   "n": 334,
+   "n": 333,
    "ref": 10
   },
   "cornichons": {
@@ -580,9 +580,9 @@
    "ref": 4
   },
   "aubergine": {
-   "e": 4.6,
+   "e": 4.49,
    "src": "op",
-   "n": 35,
+   "n": 36,
    "ref": 3
   },
   "brocoli": {
@@ -823,13 +823,13 @@
   "courgette": {
    "e": 2.89,
    "src": "op",
-   "n": 60,
+   "n": 61,
    "ref": 2.5
   },
   "champignon": {
-   "e": 11.99,
+   "e": 11.47,
    "src": "op",
-   "n": 27,
+   "n": 28,
    "ref": 5
   },
   "epinard": {
@@ -845,9 +845,9 @@
    "ref": 4
   },
   "carotte": {
-   "e": 2.09,
+   "e": 2.04,
    "src": "op",
-   "n": 93,
+   "n": 92,
    "ref": 1.5
   },
   "avocat": {
@@ -877,7 +877,7 @@
   "orange": {
    "e": 2.99,
    "src": "op",
-   "n": 74,
+   "n": 73,
    "ref": 2.5
   },
   "poire": {
@@ -1008,9 +1008,9 @@
    "ref": 1.3
   },
   "epices": {
-   "e": 56.32,
+   "e": 54.67,
    "src": "op",
-   "n": 198,
+   "n": 201,
    "ref": 40
   },
   "curry": {
@@ -1020,9 +1020,9 @@
    "ref": 40
   },
   "cumin": {
-   "e": 74.67,
+   "e": 73.85,
    "src": "op",
-   "n": 70,
+   "n": 69,
    "ref": 40
   },
   "paprika": {
@@ -1154,9 +1154,9 @@
    "ref": 60
   },
   "alcool": {
-   "e": 25.33,
+   "e": 25.22,
    "src": "op",
-   "n": 159,
+   "n": 160,
    "ref": 20
   },
   "eau_fleur": {
@@ -1470,9 +1470,9 @@
    "n": 9
   },
   "vin_rouge": {
-   "e": 8.29,
+   "e": 8.35,
    "src": "op",
-   "n": 37
+   "n": 38
   }
  }
 }
