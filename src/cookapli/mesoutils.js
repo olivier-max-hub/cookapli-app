@@ -21,7 +21,7 @@
   var DONNE = { plus: [['📸', 'Image de profil perso', 'ta propre photo à la place de l\'avatar', 'photoprofil'], ['📓', 'Mes recettes perso sans limite', 'autant de recettes que tu veux', 'persoillimite'], ['📤', 'Partager une recette', 'une carte avec photo, temps et budget', 'partagerecette']] };
   DONNE.premium = DONNE.plus; /* Premium contient les mêmes : affichées dans les deux, comme sur la vitrine */
   /* tout ce que contient le profil de base (gratuit), dans l'ordre de la vitrine */
-  var INCLUS = ['Courses auto', 'Envoie ta liste de courses', 'Scanne chez toi ou en magasin', 'Commande à la voix', 'Tes produits préférés', 'Étiquettes de pesée', 'Fiche de chaque produit', 'Un chef qui te guide', 'De vraies recettes testées', 'Niveau de difficulté', 'Une recette avec ce que tu as', 'Principales allergies', 'Mes préférés', 'Mes recettes perso (limité à 5)', 'Budget par personne', 'Calories par personne', '30 min chrono', 'Inspiration de saison', 'Anti-gaspi', 'Profil en fonction de tes besoins', 'Ton avatar'];
+  var INCLUS = ['Ton avatar', 'Courses auto', 'Envoie ta liste de courses', 'Scanne chez toi ou en magasin', 'Commande à la voix', 'Tes produits préférés', 'Étiquettes de pesée', 'Fiche de chaque produit', 'Une recette avec ce que tu as', 'De vraies recettes testées', '30 min chrono', 'Anti-gaspi', 'Un chef qui te guide', 'Profil en fonction de tes besoins', 'Principales allergies', 'Budget par personne', 'Calories par personne', 'Niveau de difficulté', 'Mes recettes perso (limité à 5)', 'Mes préférés', 'Inspirations de saison'];
   /* 21/12/2026 : avatar de base (gratuit), gardé dans localStorage « cookapli.avatar » ; affiché dans le rond du profil de l'accueil */
   var AVATARS = ['🧑‍🍳', '👩‍🍳', '👨‍🍳', '🥕', '🍅', '🥑', '🍋', '🍓', '🧁', '🍕', '🐱', '🐻'];
   function avatar() { try { var a = localStorage.getItem('cookapli.avatar'); return AVATARS.indexOf(a) >= 0 ? a : ''; } catch (e) { return ''; } }
@@ -121,14 +121,17 @@
       });
       [[sc, PAYANT.plus], [sq, PAYANT.premium]].forEach(function (g) {
         var ul = g[0].querySelector('ul'); ul.textContent = '';
+        var inclus = DONNE[g[0] === sc ? 'plus' : 'premium'];
+        inclus.slice(0, 1).forEach(donne); /* l'image de profil perso en premier, comme sur la vitrine */
         g[1].forEach(function (id) { var o = OUTILS[id], x = s.blocs.filter(function (y) { return y.id === id; })[0]; if (!o || !x) return;
           var ok = !window.CookFormules || CookFormules.actif(id);
           var li = ligne(o[0], o[1], ok ? o[2] : 'Avec la formule ' + CookFormules.NOM[CookFormules.niveau(id)], ok && x.on, function (v) { x.on = v; s.perso = true; s.choisi = true; vierge = false; A.ecrire(s); toast(v ? "C'est noté. « " + o[1] + ' » est sur ton accueil' : "C'est noté. « " + o[1] + ' » est retiré de ton accueil'); signal('outil'); });
           if (!ok) { li.classList.add('mo-gris'); li.querySelector('input').disabled = true; }
           ul.appendChild(li); });
-        DONNE[g[0] === sc ? 'plus' : 'premium'].forEach(function (b) {
+        inclus.slice(1).forEach(donne);
+        function donne(b) {
           var ok = !window.CookFormules || CookFormules.actif(b[3]), li = el('li', ok ? '' : 'mo-gris'), l = el('div', 'mo-l', '<span class="mo-i" aria-hidden="true"></span><span class="mo-t"><b></b><small></small></span>' + (ok ? '<span class="mo-soon">Inclus</span>' : ''));
-          l.style.cursor = 'default'; l.querySelector('.mo-i').textContent = b[0]; l.querySelector('b').textContent = b[1]; l.querySelector('small').textContent = ok ? b[2] : 'Avec Poelita+ ou Premium'; li.appendChild(l); ul.appendChild(li); });
+          l.style.cursor = 'default'; l.querySelector('.mo-i').textContent = b[0]; l.querySelector('b').textContent = b[1]; l.querySelector('small').textContent = ok ? b[2] : 'Avec Poelita+ ou Premium'; li.appendChild(l); ul.appendChild(li); }
         (BIENTOT[g[0] === sc ? 'plus' : 'premium'] || []).forEach(function (b) {
           var li = el('li', 'mo-bientot'), l = el('div', 'mo-l', '<span class="mo-i" aria-hidden="true"></span><span class="mo-t"><b></b><small>bientôt disponible</small></span><span class="mo-soon">Bientôt</span>');
           l.querySelector('.mo-i').textContent = b[0]; l.querySelector('b').textContent = b[1]; li.appendChild(l); ul.appendChild(li); });
