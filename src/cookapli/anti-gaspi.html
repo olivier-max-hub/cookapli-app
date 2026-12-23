@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Poelita">
@@ -59,6 +59,7 @@ header p{margin:0 0 14px;font-weight:700}
 .btn.inverse{background:#fff;color:var(--canard)}
 .fermer{float:right;border:0;background:#fff;border-radius:999px;width:36px;height:36px;font-size:1.2rem;cursor:pointer;margin:10px;position:relative;z-index:2}
 /* 06/12/2026 : au design de l'appli */
+html{padding-top:env(safe-area-inset-top,0px)}
 body{background:#f4f9fa!important}
 header{background:#0f6b78;color:#fff;padding:14px 16px 10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 .lt-in{max-width:1100px;margin:0 auto}
@@ -285,7 +286,7 @@ if(location.hash.length>1) ouvrir(location.hash.slice(1));
 </script>
 <script src="../friscan/data.js?v=38"></script>
 <script src="commentaire.js?v=8" data-context="Poelita · Anti-gaspi" defer></script>
-<script src="onglets.js?v=21"></script>
+<script src="onglets.js?v=22"></script>
 
 </body>
 </html>

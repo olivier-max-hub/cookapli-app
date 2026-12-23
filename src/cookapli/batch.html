@@ -24,7 +24,6 @@ html{font-size:14px}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;color:var(--ink);font:1rem/1.45 var(--font);background:linear-gradient(160deg,var(--wash1),var(--wash2) 55%,var(--wash3)) fixed,var(--bg);min-height:100vh}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--acc);z-index:10}
 .wrap{max-width:700px;margin:0 auto}
 .gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 :where(a,button,input,label):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -582,7 +581,7 @@ if(window.CookBudget)CookBudget.charger().then(function(d){if(d&&PLAN&&etape===2
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
 <script src="commentaire.js?v=8" data-context="Poelita · Batch cooking 3 h" defer></script>
-<script src="onglets.js?v=21"></script>
+<script src="onglets.js?v=22"></script>
 <script>(function(){var e=document.getElementById("crf");if(e&&window.CookFormules)e.innerHTML=CookTete("premium")})();</script>
 </body>
 </html>

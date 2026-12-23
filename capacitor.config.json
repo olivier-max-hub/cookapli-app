@@ -10,7 +10,8 @@
   },
   "plugins": {
     "SystemBars": {
-      "style": "LIGHT"
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
     },
     "LocalNotifications": {
       "smallIcon": "ic_stat_minuteur",

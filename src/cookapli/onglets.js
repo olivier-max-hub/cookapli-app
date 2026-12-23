@@ -63,7 +63,11 @@
   /* onglet Scanner (téléphone/appli seulement) : depuis la liste de courses, le scan revient à la liste */
   var scanHref = page === 'courses' ? u('../friscan/?depuis=courses#scan') : u('../friscan/#scan');
   var police = 'Nunito,"Segoe UI",Arial,sans-serif';
-  var css = 'html.ckth{font-size:15px!important}body.cko,body.cko button,body.cko input,body.cko select,body.cko textarea,body.cko h1,body.cko h2,body.cko h3,body.cko h4{font-family:' + police + '!important}' +
+  /* 23/12/2026 : bande bleu-vert derrière l'heure, le wifi et la batterie du téléphone (icônes claires : MainActivity.java, capacitor.config.json).
+     Une seule définition pour toutes les pages : toujours au-dessus, même après défilement, sur une photo ou une fenêtre ouverte.
+     Hauteur 0 sur ordinateur et dans un navigateur. Chaque page garde viewport-fit=cover, sinon Android ajoute une bande grise. */
+  var bande = 'html:not(.lc-embed)::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#0f6b78;z-index:2147483000;pointer-events:none}';
+  var css = bande + 'html.ckth{font-size:15px!important}body.cko,body.cko button,body.cko input,body.cko select,body.cko textarea,body.cko h1,body.cko h2,body.cko h3,body.cko h4{font-family:' + police + '!important}' +
     'body.cko{--deco:none!important}' +
     'body.cko{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;--bar:66px!important}' +
     'body.cko nav[aria-label="Navigation"],body.cko .scanbar,body.cko #sharebar{display:none!important}' +

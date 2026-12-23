@@ -24,7 +24,6 @@ html{font-size:14px}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;color:var(--ink);font:1rem/1.45 var(--font);background:linear-gradient(160deg,var(--wash1),var(--wash2) 55%,var(--wash3)) fixed,var(--bg);min-height:100vh}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--acc);z-index:10}
 body.sheet-on{overflow:hidden}
 /* 19/12/2026 : la barre du bas cachait le bas de la fenêtre (dimanche, dernières recettes) */
 body.sheet-on #ckoBar{display:none!important}
@@ -362,7 +361,7 @@ if(window.CookBudget&&CookBudget.charger)CookBudget.charger().then(function(){if
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
 <script src="commentaire.js?v=8" data-context="Poelita · Planificateur semaine" defer></script>
-<script src="onglets.js?v=21"></script>
+<script src="onglets.js?v=22"></script>
 <script>(function(){var e=document.getElementById("crf");if(e&&window.CookFormules)e.innerHTML=CookTete("plus")})();</script>
 </body>
 </html>
