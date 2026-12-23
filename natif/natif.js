@@ -1,4 +1,4 @@
-/* Cookapli app (Android) : relie le code du site aux fonctions natives du téléphone.
+/* Poelita app (Android) : relie le code du site aux fonctions natives du téléphone.
    Dans la WebView Android, la reconnaissance vocale et la synthèse vocale du navigateur ne marchent pas.
    Ce fichier recrée window.SpeechRecognition et window.speechSynthesis à partir des plugins natifs
    (@capacitor-community/speech-recognition et text-to-speech), pour que voix.js et chef-video.js marchent sans changement.

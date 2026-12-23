@@ -1,4 +1,4 @@
-/* Cookapli — budget estimé des recettes (outil indicatif)
+/* Poelita — budget estimé des recettes (outil indicatif)
    Les prix moyens viennent de prix.json (euros par kilo ou par litre), mis à jour chaque mois
    avec Open Prices (Open Food Facts, licence ODbL). Le coût d'une recette = somme des
    ingrédients (grammes × prix au kilo), divisée par le nombre de personnes.

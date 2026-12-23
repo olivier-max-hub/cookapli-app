@@ -17,7 +17,7 @@ android {
     namespace = "com.cookapli.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.cookapli.app"
+        applicationId "com.poelita.app"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"

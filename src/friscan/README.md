@@ -27,8 +27,8 @@ Rappels (version 10) :
 - « Activer les rappels » : notification la veille et le jour même. Sur Android avec l'appli installée, la vérification se fait chaque jour même appli fermée ; ailleurs, à l'ouverture de l'appli.
 - « 📅 Rappel dans mon agenda » : fichier .ics avec une alarme la veille à 9 h (iPhone, Android, ordinateur).
 
-## Liste de courses Cookapli
-Dans « Recettes », le bouton « 🛒 Ajouter … à ma liste » envoie les ingrédients manquants dans la liste de courses de Cookapli
+## Liste de courses Poelita
+Dans « Recettes », le bouton « 🛒 Ajouter … à ma liste » envoie les ingrédients manquants dans la liste de courses de Poelita
 (`../cookapli/courses.html`, même site, même stockage local).
 
 ## Fonctionnement

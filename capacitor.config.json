@@ -1,6 +1,6 @@
 {
   "appId": "com.cookapli.app",
-  "appName": "Cookapli",
+  "appName": "Poelita",
   "webDir": "www",
   "android": {
     "allowMixedContent": false

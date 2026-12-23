@@ -1,4 +1,4 @@
-/* Cookapli — restes d'une recette (15/12/2026) : repère ce qu'une recette laisse de côté (ex. jaunes sans les blancs)
+/* Poelita — restes d'une recette (15/12/2026) : repère ce qu'une recette laisse de côté (ex. jaunes sans les blancs)
    et propose la fiche Anti-gaspi dédiée. Partagé : une seule table RESTES pour toute l'appli.
    Ajouter un cas = une ligne dans RESTES (fiche = id d'une fiche de cookapli/anti-gaspi.html). */
 (function () {

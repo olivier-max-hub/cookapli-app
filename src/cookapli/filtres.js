@@ -1,4 +1,4 @@
-/* Cookapli — préférences alimentaires (partagé par l'accueil, Friscan et le Livre de recettes).
+/* Poelita — préférences alimentaires (partagé par l'accueil, Friscan et le Livre de recettes).
    Réglage gardé sur le téléphone (localStorage « cookapli.filtres »), choisi dans perso.html.
    Le repérage se fait à partir des ingrédients des recettes. Il est volontairement prudent
    (une recette douteuse est écartée), mais il ne remplace pas la lecture des étiquettes. */

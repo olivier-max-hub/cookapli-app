@@ -35,7 +35,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Cookapli a toujours un fond clair : barres du téléphone transparentes avec icônes foncées, même en mode sombre
+        // Poelita a toujours un fond clair : barres du téléphone transparentes avec icônes foncées, même en mode sombre
         int transparent = android.graphics.Color.TRANSPARENT;
         EdgeToEdge.enable(this, SystemBarStyle.light(transparent, transparent), SystemBarStyle.light(transparent, transparent));
         bridge.setWebViewClient(new DossierWebViewClient(bridge));
@@ -110,7 +110,7 @@ public class MainActivity extends BridgeActivity {
             try {
                 File dossier = new File(getCacheDir(), "partage");
                 dossier.mkdirs();
-                File f = new File(dossier, "recette-cookapli.jpg");
+                File f = new File(dossier, "recette-poelita.jpg");
                 try (FileOutputStream s = new FileOutputStream(f)) { s.write(Base64.decode(jpegBase64, Base64.DEFAULT)); }
                 image = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", f);
             } catch (Exception e) { /* image impossible : le texte part seul */ }

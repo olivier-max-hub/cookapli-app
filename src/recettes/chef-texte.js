@@ -45,7 +45,7 @@ function nettoyerLigne_(t, nom) {
   }
   return s;
 }
-function net(t,nom){var u=noLinks(t);return u?nettoyerLigne_(u,nom):""}
+function net(t,nom){var u=noLinks(t);return u?nettoyerLigne_(u,nom).replace(/Cookapli/g,"Poelita"):""} /* 23/12/2026 : ancien nom encore présent dans des fiches */
 /* Vouvoiement -> tutoiement dans le texte lu par les chefs (impératif « -ez », votre/vos/vous) */
 var TU_IRREG = {pouvez:"peux",voulez:"veux",devez:"dois",savez:"sais",avez:"as",faites:"fais",dites:"dis",mettez:"mets",battez:"bats",prenez:"prends",
   attendez:"attends",rendez:"rends",servez:"sers",partez:"pars",sortez:"sors",teignez:"teins",joignez:"joins",éteignez:"éteins",tenez:"tiens",venez:"viens",

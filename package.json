@@ -2,7 +2,7 @@
   "name": "cookapli-app",
   "version": "0.1.0",
   "private": true,
-  "description": "Cookapli en appli mobile (Capacitor, Android et iPhone) : code dans src/ (cookapli, friscan, recettes)",
+  "description": "Poelita en appli mobile (Capacitor, Android et iPhone) : code dans src/ (cookapli, friscan, recettes)",
   "scripts": {
     "assembler": "powershell -ExecutionPolicy Bypass -File scripts/assembler.ps1",
     "sync": "npm run assembler && npx cap sync android",

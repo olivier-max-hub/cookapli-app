@@ -1,4 +1,4 @@
-# Cookapli
+# Poelita
 
 La suite d'outils de cuisine : de vraies recettes, avec ce que tu as.
 

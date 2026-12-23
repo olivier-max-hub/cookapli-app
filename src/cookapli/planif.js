@@ -1,7 +1,7 @@
-/* Cookapli — « Ajouter au planificateur » depuis une fiche recette (09/12/2026).
+/* Poelita — « Ajouter au planificateur » depuis une fiche recette (09/12/2026).
    Utilisé par le Livre de recettes et Mes réserves. Écrit dans la même semaine que planning.html
    (localStorage « cookapli.planning » : P.j[jour 0-6][midi|soir][e|p|a|d] = {k, id, n}).
-   Le planificateur est une option Cookapli+ : le bouton n'apparaît que si CookFormules.actif('planif'). */
+   Le planificateur est une option Poelita+ : le bouton n'apparaît que si CookFormules.actif('planif'). */
 (function () {
   var KEY = 'cookapli.planning';
   var JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];

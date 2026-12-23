@@ -1,7 +1,7 @@
-/* Cookapli — ajouter ou retirer des produits des réserves à la voix (29/11/2026)
+/* Poelita — ajouter ou retirer des produits des réserves à la voix (29/11/2026)
    « ajoute 250 g de beurre », « j'ai acheté 2 litres de lait et 6 œufs », « il n'y a plus de farine »…
    Reconnaissance vocale du navigateur (Chrome, Safari), puis une fenêtre de confirmation avant tout changement.
-   Utilisé par Friscan (Mes réserves) et par l'accueil Cookapli (pages de profil).
+   Utilisé par Friscan (Mes réserves) et par l'accueil Poelita (pages de profil).
    Il faut data.js (ING) et qte.js. La page peut fournir window.VOIX_HOTE = { lire, ecrire, toast, track, guessIng } ;
    sinon les réserves sont lues et écrites directement dans le stockage du téléphone (mêmes clés que Friscan).
    Tout bouton portant l'attribut data-voix ouvre l'écoute. */
@@ -85,7 +85,7 @@
 
   function parse(text) {
     let t = ' ' + text.toLowerCase().replace(/[’`]/g, "'").replace(/[.!?;:]+/g, ' ').replace(/\s+/g, ' ') + ' ';
-    t = t.replace(/\b(s'il te pla[iî]t|s'il vous pla[iî]t|merci|stp|svp|cookapli)\b/g, ' ');
+    t = t.replace(/\b(s'il te pla[iî]t|s'il vous pla[iî]t|merci|stp|svp|cookapli|poelita|poêlita|poélita)\b/g, ' ');
     t = t.replace(/(\d)\s*(kg|g|gr|l|cl|ml)(?=\s)/g, '$1 $2');                                   /* « 250g » → « 250 g » */
     /* 07/12/2026 : « six œufs », « des œufs » se prononcent « si-zeu », « dé-zeu » ; la reconnaissance vocale écrit parfois
        « 6 eux », « des yeux », « 6 eufs », « 2 heures »… Après un nombre ou un article, on comprend « œufs ». */

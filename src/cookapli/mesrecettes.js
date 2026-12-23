@@ -1,8 +1,8 @@
-/* Cookapli — « Mes recettes perso » (21/12/2026) : recettes privées de l'utilisateur, gardées sur son appareil, jamais envoyées.
+/* Poelita — « Mes recettes perso » (21/12/2026) : recettes privées de l'utilisateur, gardées sur son appareil, jamais envoyées.
    Définition unique, à charger AVANT ../friscan/livre.js (qui les ajoute aux recettes du Livre) ; saisie : ma-recette.html.
    localStorage : cookapli.recettesPerso = [{slug, n, cat, prep, cuis, pers, diff, veg, ing:[ligne], steps:[ligne], note, photo, t}]
                   cookapli.persoPhoto.<slug> = photo réduite (data:image/jpeg)
-   Profil Gratuit : 5 recettes (choix du 21/12/2026) ; illimité en Cookapli+ et Premium (niveau « persoillimite » dans onglets.js).
+   Profil Gratuit : 5 recettes (choix du 21/12/2026) ; illimité en Poelita+ et Premium (niveau « persoillimite » dans onglets.js).
    Évènement « cookapli-perso » sur window à chaque changement. */
 (function () {
   if (window.CookPerso) return;

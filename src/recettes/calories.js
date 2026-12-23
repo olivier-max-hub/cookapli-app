@@ -1,5 +1,5 @@
-/* Livre de recettes / Cookapli — moteur d'estimation des calories (outil indicatif, sans aucune valeur médicale)
-   Partagé par le Livre de recettes (index.html) et l'accueil Cookapli (carrousel « Besoin d'inspiration ? »).
+/* Livre de recettes / Poelita — moteur d'estimation des calories (outil indicatif, sans aucune valeur médicale)
+   Partagé par le Livre de recettes (index.html) et l'accueil Poelita (carrousel « Besoin d'inspiration ? »).
    Chaque ligne d'ingrédient est lue (quantité + unité + aliment), convertie en grammes, puis multipliée par une valeur
    moyenne en kcal pour 100 g (ordres de grandeur inspirés de la table Ciqual). Pour corriger une valeur ou ajouter
    un aliment, il suffit de modifier la liste ALIM ci-dessous. */

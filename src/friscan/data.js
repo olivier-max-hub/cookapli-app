@@ -4,7 +4,7 @@
    k = mots-clés cherchés dans le nom du produit (sans accents, minuscules)
    t = catégories Open Food Facts (categories_tags)
    L'ordre compte : les plus spécifiques d'abord.
-   Socle commun Cookapli (15/11/2026) :
+   Socle commun Poelita (15/11/2026) :
    u  = unité de base des quantités : 'g', 'ml' ou 'p' (pièce)
    pu = poids moyen d'une pièce, d'une tranche ou d'une gousse, en g
    r  = rayon du magasin (voir RAYONS_COURSES), pour trier la liste de courses

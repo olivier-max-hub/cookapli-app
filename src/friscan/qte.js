@@ -1,4 +1,4 @@
-/* Cookapli — quantités en réserve, communes à Friscan (Mes réserves) et à la liste de courses (29/11/2026)
+/* Poelita — quantités en réserve, communes à Friscan (Mes réserves) et à la liste de courses (29/11/2026)
    Une quantité est un objet { qty, unit } ; unit = 'g', 'kg', 'ml', 'cl', 'l', 'p' (pièce) ou une unité libre (boîte, sachet…).
    Conversions avec la densité (d) et le poids d'une pièce (pu) du référentiel ING (data.js). */
 var QTE_METRIC = { g: ['g', 1], kg: ['g', 1000], ml: ['ml', 1], cl: ['ml', 10], l: ['ml', 1000] };
