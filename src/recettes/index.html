@@ -920,7 +920,7 @@ function commentBox(r){var w=document.createElement("form");w.className="cm";
   var e=document.createElement("input");e.type="email";e.required=true;e.maxLength=200;e.autocomplete="email";e.placeholder="Ton adresse e-mail";e.setAttribute("aria-label","Adresse e-mail");
   var t=document.createElement("textarea");t.required=true;t.rows=4;t.maxLength=1000;t.placeholder="Ton commentaire";t.setAttribute("aria-label","Commentaire");
   var hp=document.createElement("input");hp.type="text";hp.tabIndex=-1;hp.autocomplete="off";hp.className="hp";hp.setAttribute("aria-hidden","true");
-  var n=document.createElement("p");n.className="cm-privacy";n.innerHTML="Confidentialité : ton commentaire et ton adresse e-mail restent privés, aucun autre visiteur ne les voit. Ton adresse sert uniquement à te répondre et à t’envoyer un e-mail de remerciement, puis elle est supprimée après 24 heures. Tu peux demander la suppression de ton message à tout moment. Le site mesure aussi sa fréquentation de façon anonyme (pages consultées, type d’appareil), sans cookie ni donnée personnelle. Pour toute autre question, tu peux envoyer un message à <a href=\"mailto:contact@poelita.com\">contact@poelita.com</a>.";
+  var n=document.createElement("p");n.className="cm-privacy";n.innerHTML="Ton adresse sert uniquement à répondre à ton commentaire. <a href=\"../cookapli/confidentialite.html\">Politique de confidentialité</a>";
   var b=document.createElement("button");b.className="btn";b.type="submit";b.textContent="Envoyer";
   var s=document.createElement("p");s.className="note";s.setAttribute("role","status");
   [e,t,hp,b,s,n].forEach(function(x){bd.appendChild(x)});w.appendChild(h);w.appendChild(bd);
