@@ -423,7 +423,7 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 #toqueH,#toqueF,.chefpop{display:none!important}
 </style>
 <link rel="stylesheet" href="../cookapli/vignettes.css?v=1">
-<script src="../cookapli/onglets.js?v=19"></script>
+<script src="../cookapli/onglets.js?v=20"></script>
 <script src="../cookapli/planif.js?v=1"></script>
 <script src="../cookapli/liens-livre.js?v=13"></script>
 <script src="../cookapli/favoris.js?v=3"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes du Livre --> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
@@ -611,9 +611,12 @@ if (fridge.some(f => f.ing === 'sel_poivre')) { fridge = fridge.map(f => f.ing =
 /* 29/11 : quantité de chaque ingrédient du placard, { id: { qty, unit } } (les produits des réserves ont qty / unit directement) */
 let plQte = store.get('placardQte', {});
 if (!plQte || typeof plQte !== 'object' || Array.isArray(plQte)) plQte = {};
-let filter = 'ok';
-const save = () => { vuReset(); fridge = fusion(fridge); store.set('fridge', fridge); store.set('placard', placard); store.set('placardQte', plQte); syncDlc(); guideQuestion(); };
+let filter = new URLSearchParams(location.search).has('gaspi') ? 'gaspi' : 'ok'; /* ?gaspi : lien de la fenêtre « À consommer vite » (rappels.js) */
+const save = () => { vuReset(); fridge = fusion(fridge); store.set('fridge', fridge); store.set('placard', placard); store.set('placardQte', plQte); syncDlc(); if (window.CookRappels) CookRappels.maj(); guideQuestion(); };
 /* ---------- rappels de péremption ---------- */
+/* dans l'appli Android / iPhone : notifications du téléphone, pas d'agenda (23/12/2026) */
+const NATIF_RAPPELS = () => !!(window.CookRappels && CookRappels.natif);
+window.addEventListener('cookapli-rappels', () => renderFridge());
 /* le service worker ne lit pas localStorage : on lui laisse les dates dans le cache */
 function syncDlc() {
   if (!('caches' in window)) return;
@@ -786,9 +789,13 @@ function renderFridge() {
   const canNotif = 'Notification' in window && 'serviceWorker' in navigator;
   /* 23/12/2026 : le bouton agenda est dans la carte « À consommer vite » ; sans produit urgent, il reste seul au même endroit.
      Toute la carte ouvre l'anti-gaspi (lien étiré), sauf les boutons de rappel. */
-  const rappels = dated ? `<button type="button" class="tag ko" data-remind="ics"><i>📅</i><span>Ajouter les rappels <u>à mon agenda</u></span></button>
-    ${canNotif && Notification.permission !== 'granted' && Notification.permission !== 'denied' ? '<button type="button" class="tag ko" data-remind="notif"><i>🔔</i>Activer les rappels</button>' : ''}
-    ${canNotif && Notification.permission === 'granted' ? '<span class="tag ok">✓ Rappels activés</span>' : ''}` : '';
+  /* appli : un seul bouton, notification la veille à 9 h (cookapli/rappels.js) ; site : agenda (et notifications du navigateur) */
+  const bt = (r, i, t, attr = '') => `<button type="button" class="tag ko" data-remind="${r}"${attr}><i>${i}</i><span>${t}</span></button>`;
+  const rappels = !dated ? '' : NATIF_RAPPELS()
+    ? (CookRappels.actif() ? bt('off', '✅', 'Rappels activés <u>la veille</u>', ' aria-pressed="true" title="Toucher pour couper les rappels"') : bt('app', '🔔', 'Me prévenir <u>la veille</u>', ' aria-pressed="false"'))
+    : `${bt('ics', '📅', 'Ajouter les rappels <u>à mon agenda</u>')}
+    ${canNotif && Notification.permission !== 'granted' && Notification.permission !== 'denied' ? bt('notif', '🔔', 'Activer les rappels') : ''}
+    ${canNotif && Notification.permission === 'granted' ? '<span class="tag ok">✓ Rappels activés</span>' : ''}`;
   const banner = urg.length ? `<div class="cats" style="margin-bottom:6px"><div class="catb urg" style="--c1:#ffe0b3;--c2:#fbc16b"><span><b>À consommer vite</b>
     <small>${urg.slice(0, 4).map(f => `${esc(f.name)} (${dlcLabel(daysLeft(f), f.dlc)})`).join(' · ')}${urg.length > 4 ? ` · +${urg.length - 4}` : ''}</small></span><span class="ill">⏰</span>
     <span class="acts"><a class="tag ko" href="#recettes" data-gaspi><i>♻️</i><span>Voir les recettes <u>anti-gaspi</u></span></a>${rappels}</span></div></div>`
@@ -808,7 +815,7 @@ function renderFridge() {
           ${open ? `<div class="row2"><label for="dlc-${f.uid}">À consommer avant</label>
             <input type="date" id="dlc-${f.uid}" data-date="${f.uid}" value="${esc(f.dlc || '')}" min="${isoPlus(-30)}"></div>
             <div class="row2">${dlcButtons('data-plus')}${f.dlc ? '<button type="button" class="mini" data-plus="x">Sans date</button>' : ''}</div>
-            ${f.dlc ? `<div class="row2"><button type="button" class="mini" data-ics="${f.uid}">📅 Rappel dans mon agenda</button></div>` : ''}` : ''}
+            ${f.dlc && !NATIF_RAPPELS() ? `<div class="row2"><button type="button" class="mini" data-ics="${f.uid}">📅 Rappel dans mon agenda</button></div>` : ''}` : ''}
         </div>` : '';
       return `<div class="item${open ? ' open' : ''}" data-uid="${f.uid}" style="--pale:${pale(g)}">
         <div class="pic">${pic}</div>
@@ -860,6 +867,11 @@ $('#fridgeList').addEventListener('click', e => {
   const ics = e.target.closest('[data-ics]');
   if (ics) { const f = fridge.find(x => x.uid === ics.dataset.ics); if (f) icsFor([f]); return; }
   const rem = e.target.closest('[data-remind]');
+  if (rem && rem.dataset.remind === 'app') {
+    CookRappels.activer().then(ok => { toast(ok ? '🔔 Rappels activés : tu seras prévenu la veille à 9 h' : 'Notifications refusées. Autorise-les pour Cookapli dans les réglages du téléphone.'); if (ok) track('friscan-rappels', 'appli'); });
+    return;
+  }
+  if (rem && rem.dataset.remind === 'off') { CookRappels.couper(); toast('Rappels coupés', () => CookRappels.activer()); return; }
   if (rem) { if (rem.dataset.remind === 'notif') enableNotif(); else icsFor(fridge.filter(x => x.dlc && daysLeft(x) >= 0)); return; }
   const plus = e.target.closest('[data-plus]');
   if (plus) { const f = itemOf(plus); if (f) { f.dlc = plus.dataset.plus === 'x' ? null : isoPlus(+plus.dataset.plus); save(); renderAll(); } return; }
