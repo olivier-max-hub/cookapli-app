@@ -96,11 +96,16 @@ h2:first-child{margin-top:4px}
 .remind .rbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .remind .rbtns .mini,.remind .rbtns .tag{white-space:nowrap}
 .remind .rbtns .mini{color:#000}
+.remind .rbtns .tag i{font-style:normal;margin-right:6px}
+[data-gaspi] u,[data-remind] u{text-decoration:none;white-space:nowrap}
 button.tag{border:0;font-family:inherit;line-height:inherit;cursor:pointer}
 .catb.urg{position:relative;flex-wrap:wrap;row-gap:8px}
 .catb.urg>span:first-child{flex:1;min-width:0}
-.catb.urg .acts{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:0 0 100%}
-.catb.urg .acts .tag{margin-top:0;white-space:nowrap;text-decoration:none}
+.catb.urg .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:0 1 580px} /* deux boutons de même taille, côte à côte */
+.catb.urg .acts .tag{margin-top:0;padding:4px 10px;display:flex;align-items:center;justify-content:center;gap:7px;text-align:left;line-height:1.2;text-decoration:none}
+.catb.urg .acts .tag>i{font-style:normal;font-size:1.15rem}
+.catb.urg .acts .tag:nth-child(3){grid-column:1/-1}
+@media (max-width:699px){.catb.urg{padding:10px 14px 12px;row-gap:6px}.catb.urg .ill{font-size:2.8rem}.catb.urg .acts{flex-basis:100%;gap:6px}.catb.urg .acts .tag{padding:4px 6px;gap:5px;font-size:.82rem;letter-spacing:-.01em}}
 .catb.urg a.tag::after{content:"";position:absolute;inset:0;border-radius:24px}
 .catb.urg button.tag{position:relative;z-index:1}
 
@@ -780,12 +785,12 @@ function renderFridge() {
   const canNotif = 'Notification' in window && 'serviceWorker' in navigator;
   /* 23/12/2026 : le bouton agenda est dans la carte « À consommer vite » ; sans produit urgent, il reste seul au même endroit.
      Toute la carte ouvre l'anti-gaspi (lien étiré), sauf les boutons de rappel. */
-  const rappels = dated ? `<button type="button" class="tag ko" data-remind="ics">📅 Ajouter les rappels à mon agenda</button>
-    ${canNotif && Notification.permission !== 'granted' && Notification.permission !== 'denied' ? '<button type="button" class="tag ko" data-remind="notif">🔔 Activer les rappels</button>' : ''}
+  const rappels = dated ? `<button type="button" class="tag ko" data-remind="ics"><i>📅</i><span>Ajouter les rappels <u>à mon agenda</u></span></button>
+    ${canNotif && Notification.permission !== 'granted' && Notification.permission !== 'denied' ? '<button type="button" class="tag ko" data-remind="notif"><i>🔔</i>Activer les rappels</button>' : ''}
     ${canNotif && Notification.permission === 'granted' ? '<span class="tag ok">✓ Rappels activés</span>' : ''}` : '';
   const banner = urg.length ? `<div class="cats" style="margin-bottom:6px"><div class="catb urg" style="--c1:#ffe0b3;--c2:#fbc16b"><span><b>À consommer vite</b>
     <small>${urg.slice(0, 4).map(f => `${esc(f.name)} (${dlcLabel(daysLeft(f), f.dlc)})`).join(' · ')}${urg.length > 4 ? ` · +${urg.length - 4}` : ''}</small></span><span class="ill">⏰</span>
-    <span class="acts"><a class="tag ko" href="#recettes" data-gaspi>Voir les recettes anti-gaspi →</a>${rappels}</span></div></div>`
+    <span class="acts"><a class="tag ko" href="#recettes" data-gaspi><i>♻️</i><span>Voir les recettes <u>anti-gaspi</u></span></a>${rappels}</span></div></div>`
     : rappels ? `<div class="remind"><div class="rbtns">${rappels}</div></div>` : '';
   box.innerHTML = seul + banner + Object.keys(GROUPS).filter(g => byG[g]).map(g => `
     <h2 style="--cat:${GROUPS[g].c}">${GROUPS[g].n} · ${byG[g].length}</h2>
