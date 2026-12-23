@@ -100,5 +100,15 @@
      niveau : 0 facile, 1 moyen ou non renseigné, 2 difficile ; duree : minutes, inconnue = à la fin. */
   function niveau(d) { d = String(d || ''); return /difficile/i.test(d) ? 2 : /moyen/i.test(d) ? 1 : /facile/i.test(d) ? 0 : 1; }
   function duree(m) { return m == null || !(m >= 0) ? 9999 : +m; }
-  window.CookAccueil = { niveau: niveau, duree: duree, BLOCS: BLOCS, PROFILS: PROFILS, OPTIONS: OPTIONS, options: options, neuf: neuf, bloc: bloc, profil: profil, preset: preset, lire: lire, ecrire: ecrire, choisirProfil: choisirProfil, nouveautes: nouveautes, marquerConnu: marquerConnu };
+  /* 23/12/2026 : lien « Présentation de Poelita » vers la vitrine : même texte et même format partout (accueil, Mes outils) */
+  function lienVitrine() {
+    if (!document.getElementById('vitCss')) {
+      var st = document.createElement('style'); st.id = 'vitCss';
+      st.textContent = 'a.lien-vit{display:block;text-align:center;margin-top:4px;color:#0b4f59;font-size:1rem;line-height:1.5;font-weight:800;text-underline-offset:3px}';
+      document.head.appendChild(st);
+    }
+    var a = document.createElement('a'); a.className = 'lien-vit'; a.href = 'presentation.html?vitrine=1'; a.textContent = '👀 Présentation de Poelita';
+    return a;
+  }
+  window.CookAccueil = { lienVitrine: lienVitrine, niveau: niveau, duree: duree, BLOCS: BLOCS, PROFILS: PROFILS, OPTIONS: OPTIONS, options: options, neuf: neuf, bloc: bloc, profil: profil, preset: preset, lire: lire, ecrire: ecrire, choisirProfil: choisirProfil, nouveautes: nouveautes, marquerConnu: marquerConnu };
 })();

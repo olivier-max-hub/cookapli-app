@@ -47,7 +47,7 @@
     '.mo-btns{display:grid;gap:10px}.mo-btn{display:flex;align-items:center;justify-content:center;min-height:48px;border:2px solid #0f6b78;border-radius:99px;background:#0f6b78;color:#fff;font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer;text-decoration:none}' +
     '.mo-av{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.mo-av button{aspect-ratio:1;border:3px solid #e3f6f8;background:#e3f6f8;border-radius:50%;font-size:1.6rem;line-height:1;cursor:pointer;padding:0}.mo-av button[aria-pressed="true"]{border-color:#0f6b78;background:#fff;box-shadow:0 0 0 2px #fff inset}' +
     '.mo-i img{width:32px;height:32px;margin:-3px 0 0 -2px;border-radius:50%;object-fit:cover;display:block}.mo-ph{display:grid;gap:10px;margin-top:14px;justify-items:center}.mo-ph .mo-btn{width:100%}.mo-ph-t{margin:0;justify-self:start;color:#0b4f59;font-size:1.05rem}.mo-ph-r{width:96px;height:96px;padding:0;border:4px solid #e3f6f8;border-radius:50%;overflow:hidden;cursor:pointer;background:#e3f6f8}.mo-ph-r img{width:100%;height:100%;object-fit:cover;display:block}.mo-ph-r[aria-pressed="true"]{border-color:#0f6b78}' +
-    '.mo-btn.alt{background:#fff;color:#0f6b78}.mo-vit{display:block;text-align:center;margin-top:4px;color:#0b4f59;font-weight:800;text-underline-offset:3px}.mo [hidden]{display:none!important}' +
+    '.mo-btn.alt{background:#fff;color:#0f6b78}.mo [hidden]{display:none!important}' +
     '#moToast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);width:min(520px,calc(100% - 32px));display:flex;align-items:center;gap:12px;background:#fff;color:#1f2a24;border:1px solid #d3e6ea;border-left:6px solid #0f6b78;border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60}' +
     '#moToast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#moToast::before{content:"✓";flex:none;width:28px;height:28px;border-radius:50%;background:#0f6b78;color:#fff;display:grid;place-items:center;font-weight:700}' +
     '#moToast>span{flex:1}#moToast button{flex:none;border:1px solid #0f6b78;background:#e3f6f8;color:#0b4f59;border-radius:99px;padding:6px 14px;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer}';
@@ -146,7 +146,7 @@
     reset.onclick = function () { var avant = JSON.stringify(s); s = A.neuf(s.options); A.ecrire(s); vierge = false; dessiner();
       toast('Les outils de ton accueil sont rétablis', function () { s = JSON.parse(avant); A.ecrire(s); dessiner(); signal('outil'); }); signal('outil'); };
     bt.appendChild(voir); bt.appendChild(reset);
-    var vit = el('a', 'mo-vit', '👀 Revoir la présentation de Poelita'); vit.href = 'presentation.html?vitrine=1'; bt.appendChild(vit);
+    bt.appendChild(A.lienVitrine());
     dessiner(); filtres();
   }
   window.CookMesOutils = { monter: monter, toast: toast };
