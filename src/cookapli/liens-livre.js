@@ -1,4 +1,4 @@
-/* Cookapli — barre de liens du Livre de recettes (Tout, Possibles, Presque prêtes, 30 min chrono, saison, équilibre,
+/* Poelita — barre de liens du Livre de recettes (Tout, Possibles, Presque prêtes, 30 min chrono, saison, équilibre,
    anti-gaspi, catégories), partagée par les pages qui ne sont pas dans le Livre lui-même : Friscan (Possibles,
    Presque prêtes, 30 min chrono) et Anti-gaspi. Même ordre et mêmes couleurs que les puces du Livre (12/12/2026).
    CookLiens.remplir(element, cle) : cle = 'pos' | 'pres' | 'chr' | 'gas' | '' (page en cours, mise en évidence). */

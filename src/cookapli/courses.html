@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f6b78">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Cookapli">
+<meta name="apple-mobile-web-app-title" content="Poelita">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="application-name" content="Cookapli">
-<title>Liste de courses · Cookapli</title>
+<meta name="application-name" content="Poelita">
+<title>Liste de courses · Poelita</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Economica:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
-/* Cookapli · Liste de courses. Design system « Mes recettes » : cadre bleu canard, rayons en pastel, cartes blanches. */
+/* Poelita · Liste de courses. Design system « Mes recettes » : cadre bleu canard, rayons en pastel, cartes blanches. */
 :root{
   --bg:#eef8fb;--wash1:#f1fafc;--wash2:#e6f6f7;--wash3:#eaf5fb;
   --card:#ffffff;--veil:rgba(255,255,255,.8);
@@ -200,7 +200,7 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
 <header class="hdr gut">
   <div class="wrap">
     <div class="top">
-      <a class="back" href="./" aria-label="Retour à l'accueil Cookapli">←</a>
+      <a class="back" href="./" aria-label="Retour à l'accueil Poelita">←</a>
       <div style="min-width:0;flex:1"><h1>Liste de courses</h1><p id="sub">Chargement…</p></div>
       <button type="button" class="reset" id="b-reset" hidden>↺ Réinitialiser</button>
     </div>
@@ -269,7 +269,7 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
 <script src="mesrecettes.js?v=1"></script>
 <script src="budget.js?v=6"></script>
 <script src="../recettes/calories.js?v=13"></script>
-<script src="commentaire.js?v=7" data-context="Cookapli · Liste de courses" data-extra="Ta liste de courses reste sur ton téléphone." defer></script>
+<script src="commentaire.js?v=8" data-context="Poelita · Liste de courses" data-extra="Ta liste de courses reste sur ton téléphone." defer></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -455,7 +455,7 @@ $('#b-ranger').onclick = () => {
 };
 /* 21/12/2026 : envoyer la liste (WhatsApp, SMS, e-mail…) : seulement ce qui reste à prendre, rangé par rayon.
    Appli Android : fenêtre de partage du téléphone (MainActivity.Partage) ; iPhone et navigateurs mobiles : navigator.share ;
-   sinon (ordinateur) : petite fenêtre WhatsApp / SMS / e-mail / copier. Rien ne passe par un serveur Cookapli. */
+   sinon (ordinateur) : petite fenêtre WhatsApp / SMS / e-mail / copier. Rien ne passe par un serveur Poelita. */
 function qteCourte(it) {
   const qs = it.qty.filter(q => norm(q) !== norm(it.name)); if (!qs.length) return '';
   const tot = qs.length > 1 && typeof qteSomme === 'function' ? qteSomme(qs, it.ing) : null;
@@ -471,7 +471,7 @@ function texteListe() {
   for (const it of list.filter(x => !x.done)) (groups[rayonOf(it)] ||= []).push(it);
   const keys = [...ORDER.filter(k => groups[k]), ...Object.keys(groups).filter(k => !ORDER.includes(k))];
   if (!keys.length) return '';
-  return '🛒 Liste de courses\n' + keys.map(k => `\n${(RAYONS[k] || RAYONS.autre).n}\n` + groups[k].sort((a, b) => a.name.localeCompare(b.name, 'fr')).map(it => { const q = qteCourte(it); return `- ${it.name}${q ? ' (' + q + ')' : ''}`; }).join('\n')).join('\n') + '\n\nEnvoyé avec Cookapli';
+  return '🛒 Liste de courses\n' + keys.map(k => `\n${(RAYONS[k] || RAYONS.autre).n}\n` + groups[k].sort((a, b) => a.name.localeCompare(b.name, 'fr')).map(it => { const q = qteCourte(it); return `- ${it.name}${q ? ' (' + q + ')' : ''}`; }).join('\n')).join('\n') + '\n\nEnvoyé avec Poelita';
 }
 async function copierListe() {
   try { await navigator.clipboard.writeText(texteListe()); toast('Liste copiée, colle-la où tu veux'); }
@@ -781,9 +781,9 @@ window.VOIX_HOTE = {
   }
 };
 </script>
-<script src="../friscan/voix.js?v=9"></script>
+<script src="../friscan/voix.js?v=10"></script>
 <script>if (document.documentElement.classList.contains('voix-mobile')) document.getElementById('micv').hidden = false;</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
-<script src="onglets.js?v=20"></script>
+<script src="onglets.js?v=21"></script>
 </body>
 </html>

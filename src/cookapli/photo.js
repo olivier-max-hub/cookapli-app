@@ -1,4 +1,4 @@
-/* Cookapli — choisir une photo sur l'appareil et la réduire (21/12/2026). Rien n'est envoyé : tout se passe sur le téléphone.
+/* Poelita — choisir une photo sur l'appareil et la réduire (21/12/2026). Rien n'est envoyé : tout se passe sur le téléphone.
    CookPhoto.choisir({carre: 256}) ou CookPhoto.choisir({max: 640}) → Promise<data:image/jpeg>  ; sans réponse si l'utilisateur ferme la fenêtre. */
 (function () {
   function reduire(fichier, o) {

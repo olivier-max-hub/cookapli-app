@@ -8,8 +8,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Cookapli">
-<title>Cookapli</title>
+<meta name="apple-mobile-web-app-title" content="Poelita">
+<title>Poelita</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
 <style>
@@ -24,7 +24,7 @@ a{color:var(--acc)}
 .gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .top{background:var(--acc);color:#fff;border-radius:0 0 24px 24px;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:18px}
 .top .l1{min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.top b.logo{display:block;font-size:1.6rem;font-weight:900;letter-spacing:-.3px;line-height:1.1}
+.top .logo{display:block;height:38px;width:auto;margin-bottom:2px}
 .top small{display:block;font-size:.95rem;opacity:.9;font-weight:600}
 .jai{position:relative;display:flex;align-items:center;gap:8px;height:52px;padding:0 6px 0 14px;border-radius:26px;background:#fff}
 .jai input{flex:1;min-width:0;border:0;background:transparent;font:700 1.08rem Nunito,sans-serif;color:var(--ink);outline:none;height:100%}
@@ -129,7 +129,7 @@ footer a{font-weight:800}
 <header class="top gut">
   <div class="wrap">
     <div class="l1">
-      <div><b class="logo">Cookapli</b><small id="sousTitre">Bonjour</small></div>
+      <div><img class="logo" src="logo-blanc.svg" alt="Poelita" width="156" height="38"><small id="sousTitre">Bonjour</small></div>
     </div>
     <form class="jai" id="jai" role="search" autocomplete="off">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f6b78" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -144,9 +144,9 @@ footer a{font-weight:800}
 <main class="gut"><div class="wrap" style="display:flex;flex-direction:column;gap:18px">
   <section class="card bienv" id="bienv" aria-labelledby="hBienv" hidden>
     <img class="chef" src="mascotte/pouce.webp" alt="" width="105" height="120">
-    <h2 id="hBienv">Bienvenue sur Cookapli&nbsp;!</h2>
+    <h2 id="hBienv">Bienvenue sur Poelita&nbsp;!</h2>
     <ol>
-      <li id="et1"><p><b>Étape 1 : remplis tes réserves.</b> Cookapli te propose des recettes avec ce que tu as déjà. Renseigne ton frigo et tes placards, au clavier, à la voix ou en scannant. Ajoute les dates pour ne rien jeter.</p><a class="btn" href="../friscan/#frigo">Remplir mes réserves</a><span class="ok">✓ C'est fait</span></li>
+      <li id="et1"><p><b>Étape 1 : remplis tes réserves.</b> Poelita te propose des recettes avec ce que tu as déjà. Renseigne ton frigo et tes placards, au clavier, à la voix ou en scannant. Ajoute les dates pour ne rien jeter.</p><a class="btn" href="../friscan/#frigo">Remplir mes réserves</a><span class="ok">✓ C'est fait</span></li>
       <li id="et2"><p><b>Étape 2 : crée ton profil</b> pour des recettes qui te ressemblent.</p><a class="btn" id="et2Btn" href="perso.html">Créer mon profil et commencer</a></li>
     </ol>
   </section>
@@ -170,9 +170,9 @@ footer a{font-weight:800}
   </section>
 
   <footer>
-    <span>Cookapli ne propose que des recettes réelles, testées en cuisine.</span>
-    <a href="presentation.html?vitrine=1">Découvrir Cookapli en images</a>
-    <span>Cookapli · version 130</span>
+    <span>Poelita ne propose que des recettes réelles, testées en cuisine.</span>
+    <a href="presentation.html?vitrine=1">Découvrir Poelita en images</a>
+    <span>Poelita · version 131</span>
   </footer>
 </div></main>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -186,7 +186,7 @@ footer a{font-weight:800}
 <script src="accueil.js?v=24"></script>
 <script src="favoris.js?v=3"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes -->
 <script src="saison.js?v=2"></script>
-<script src="onglets.js?v=20"></script>
+<script src="onglets.js?v=21"></script>
 <script src="../friscan/qte.js?v=2"></script>
 <script>
 (function(){
@@ -302,7 +302,7 @@ function dessinerSoir(){var s=ceSoir(),el=$("soir");
 /* ---------- tu peux cuisiner maintenant (recettes rapides) ---------- */
 function dessinerPoss(){var el=$("poss");if(!HAS){el.innerHTML="";return}
   if(!fridge.length){$("voirPoss").href="../friscan/#frigo";$("voirPoss").textContent="Mes réserves";
-    el.innerHTML='<div class="card vide2">Ajoute ce que tu as dans le champ « J\'ai… »'+(window.COOK_TACTILE===false?'':' ou scanne tes produits')+' : Cookapli te montre aussitôt ce que tu peux cuisiner.</div>';return}
+    el.innerHTML='<div class="card vide2">Ajoute ce que tu as dans le champ « J\'ai… »'+(window.COOK_TACTILE===false?'':' ou scanne tes produits')+' : Poelita te montre aussitôt ce que tu peux cuisiner.</div>';return}
   var R=LIVRE.filter(function(r){return r.img&&okR(r)}).map(function(r){var req=r.ing.filter(function(x){return !x[2]}),miss=req.filter(function(x){return !have(x[0])});
     return{r:r,miss:miss.length+(r.unk||0),urg:r.ing.some(function(x){return urgents.indexOf(x[0])>=0}),used:r.ing.filter(function(x){return inFridge(x[0])}).length}});
   var poss=R.filter(function(x){return !x.miss&&x.used}),presque=R.filter(function(x){return x.miss===1&&x.used});
@@ -377,8 +377,8 @@ setTimeout(montrerMicro,300);
 if(window.CookBudget)CookBudget.charger().then(function(d){if(d)dessinerSoir();/* 22/12/2026 : budget aussi sur Ce soir / Rien de prévu */dessinerPoss();dessinerSaison()}).catch(function(){});
 })();
 </script>
-<script src="../friscan/voix.js?v=9"></script>
-<script src="commentaire.js?v=7" data-context="Cookapli · Accueil" defer></script>
+<script src="../friscan/voix.js?v=10"></script>
+<script src="commentaire.js?v=8" data-context="Poelita · Accueil" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
 </body>
 </html>

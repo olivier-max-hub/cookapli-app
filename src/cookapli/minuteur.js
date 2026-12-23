@@ -1,4 +1,4 @@
-/* Cookapli — minuteur commun à toute l'appli (13/12/2026).
+/* Poelita — minuteur commun à toute l'appli (13/12/2026).
    Un minuteur lancé dans une recette (lecteur des chefs) ou dans la séance de Batch cooking continue quand on ferme
    la recette ou qu'on change de page : son heure de fin est gardée (localStorage « cookapli.minuteurs »).
    Pastille en bas de toutes les pages : temps restant, ✕ pour arrêter, toucher la pastille = retour à la recette (à la bonne étape).
@@ -91,7 +91,7 @@
         if (ok) return true;
         var deja = false; try { deja = localStorage.getItem('cookapli.minuteur.exact') === '1'; localStorage.setItem('cookapli.minuteur.exact', '1'); } catch (e) {}
         if (deja) return false;
-        avis('Pour que le minuteur sonne pile à l’heure, même écran éteint : active « Alarmes et rappels » pour Cookapli, puis reviens.');
+        avis('Pour que le minuteur sonne pile à l’heure, même écran éteint : active « Alarmes et rappels » pour Poelita, puis reviens.');
         return new Promise(function (ok2) { setTimeout(function () { ok2(true); }, 2500); });   /* true : le plugin ouvre le réglage */
       });
   }

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f6b78">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Ma recette · Cookapli</title>
+<title>Ma recette · Poelita</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -30,7 +30,7 @@ small{font-weight:700;color:#3d5559;font-size:.88rem;line-height:1.35}
 .err{margin:0;background:#fff1e8;border:1px solid #f2a77c;border-radius:14px;padding:10px 12px;font-weight:800;color:#93400f}
 .nr{color:#93400f}
 </style>
-<script src="onglets.js?v=20"></script>
+<script src="onglets.js?v=21"></script>
 </head>
 <body>
 <header class="ps-tete"><div>
@@ -61,7 +61,7 @@ small{font-weight:700;color:#3d5559;font-size:.88rem;line-height:1.35}
   <section>
     <div class="lh"><label for="ing" style="display:block">Ingrédients</label><button class="mic" type="button" data-mic="ing" hidden>🎤 Dicter</button></div>
     <textarea id="ing" rows="7" placeholder="Un ingrédient par ligne, avec sa quantité&#10;200 g de farine&#10;3 œufs&#10;50 cl de lait"></textarea>
-    <small id="ing-i" aria-live="polite">Un ingrédient par ligne : Cookapli les compare à tes réserves.</small>
+    <small id="ing-i" aria-live="polite">Un ingrédient par ligne : Poelita les compare à tes réserves.</small>
   </section>
   <section>
     <div class="lh"><label for="steps" style="display:block">Préparation</label><button class="mic" type="button" data-mic="steps" hidden>🎤 Dicter</button></div>
@@ -72,7 +72,7 @@ small{font-weight:700;color:#3d5559;font-size:.88rem;line-height:1.35}
   <p class="err" id="err" role="alert" hidden></p>
   <button class="btn" type="button" id="ok">Enregistrer ma recette</button>
   <button class="btn sup" type="button" id="sup" hidden>Supprimer cette recette</button>
-  <small>Tes recettes perso sont gardées sur cet appareil. Si tu désinstalles Cookapli ou si tu effaces ses données, tu peux les perdre.</small>
+  <small>Tes recettes perso sont gardées sur cet appareil. Si tu désinstalles Poelita ou si tu effaces ses données, tu peux les perdre.</small>
 </main>
 <script src="../friscan/data.js?v=37"></script>
 <script src="favoris.js?v=3"></script>
@@ -105,7 +105,7 @@ $("photo-x").onclick=function(){img="";voirPhoto("")};
 function err(t){$("err").textContent=t;$("err").hidden=!t;if(t)$("err").scrollIntoView({block:"center"})}
 function lignes(t){return t.split(/\n+/).map(function(x){return x.replace(/^\s*(?:[-•*]\s+|\d+[.)]\s+)/,"").trim()}).filter(Boolean)}
 function verif(){var L=lignes($("ing").value),ok=0,non=[];L.forEach(function(t){var x=CookLivre.lineIng(t);if(x.id)ok++;else if(x.unk)non.push(t)});
-  var e=$("ing-i");e.textContent=!L.length?"Un ingrédient par ligne : Cookapli les compare à tes réserves.":"✓ "+ok+(ok>1?" ingrédients reconnus":" ingrédient reconnu");
+  var e=$("ing-i");e.textContent=!L.length?"Un ingrédient par ligne : Poelita les compare à tes réserves.":"✓ "+ok+(ok>1?" ingrédients reconnus":" ingrédient reconnu");
   if(non.length){var s=document.createElement("span");s.className="nr";s.textContent=" · Non reconnu"+(non.length>1?"s":"")+" : "+non.join(", ")+" (gardé"+(non.length>1?"s":"")+" quand même dans ta recette)";e.appendChild(s)}}
 var tv;$("form").addEventListener("input",function(e){brouillon();if(e.target.id==="ing"){clearTimeout(tv);tv=setTimeout(verif,400)}});verif();
 /* dictée : une phrase = une ligne */
@@ -131,7 +131,7 @@ if(r){var s=$("sup");s.hidden=false;s.onclick=function(){if(!s.classList.contain
   if(P.supprimer(r.slug))location.replace("../recettes/#mes-recettes");else err("La suppression n’a pas pu se faire.")}}
 })();
 </script>
-<script src="commentaire.js?v=7" data-context="Cookapli · Ma recette perso" defer></script>
+<script src="commentaire.js?v=8" data-context="Poelita · Ma recette perso" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
 </body>
 </html>

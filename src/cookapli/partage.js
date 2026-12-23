@@ -1,7 +1,7 @@
-/* Cookapli — « Partager une recette » (21/12/2026), option Cookapli+ (niveau « partagerecette » dans onglets.js).
+/* Poelita — « Partager une recette » (21/12/2026), option Poelita+ (niveau « partagerecette » dans onglets.js).
    Dessine une carte (photo, temps, budget, difficulté), la montre, puis l'envoie avec le lien de la recette :
    appli Android : fenêtre de partage du téléphone (MainActivity.Partage) ; iPhone et navigateurs mobiles : navigator.share ;
-   sinon (ordinateur) : WhatsApp / e-mail / copier / enregistrer l'image. Rien ne passe par un serveur Cookapli.
+   sinon (ordinateur) : WhatsApp / e-mail / copier / enregistrer l'image. Rien ne passe par un serveur Poelita.
    Recette perso : pas de lien (elle n'existe que sur l'appareil), le texte contient la recette entière.
    CookPartage.bouton(rec) → bouton de la fiche, ou null si l'option n'est pas active.
    rec = {slug, n, img, temps, pers, bu:{niv,txt}|null, diff, perso, fiche} */
@@ -54,20 +54,20 @@
       /* bas : marque */
       x.fillStyle = '#0f6b78'; x.fillRect(0, H - 140, W, 140);
       if (z[1]) { x.save(); rond(x, 60, H - 118, 96, 96, 24); x.clip(); x.drawImage(z[1], 60, H - 118, 96, 96); x.restore(); }
-      x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = '900 50px ' + police; x.fillText('Cookapli', 180, H - 88); x.font = '700 32px ' + police; x.fillText('Quoi cuisiner aujourd’hui ?', 180, H - 44);
+      x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = '900 50px ' + police; x.fillText('Poelita', 180, H - 88); x.font = '700 32px ' + police; x.fillText('Quoi cuisiner aujourd’hui ?', 180, H - 44);
       return c.toDataURL('image/jpeg', 0.88);
     });
   }
   function texte(r) {
     var t = '🍽️ ' + r.n, inf = pastilles(r).map(function (p) { return p[1]; }).join(' · '); if (inf) t += '\n' + inf;
-    if (!r.perso) return t + '\n\nLa recette : ' + LIEN + r.slug + '\n\nEnvoyé avec Cookapli';
+    if (!r.perso) return t + '\n\nLa recette : ' + LIEN + r.slug + '\n\nEnvoyé avec Poelita';
     var f = r.fiche || {}, k = 0;
     t += '\n\nIngrédients\n' + (f.ing || []).map(function (i) { return i.l ? '\n' + i.t : '- ' + i.t; }).join('\n');
     if ((f.steps || []).length) t += '\n\nPréparation\n' + f.steps.map(function (s) { return s.l ? '\n' + s.t : (++k) + '. ' + s.t; }).join('\n');
     (f.notes || []).forEach(function (n) { t += '\n\n' + n.t; });
-    return t + '\n\nEnvoyé avec Cookapli';
+    return t + '\n\nEnvoyé avec Poelita';
   }
-  function fichier(d) { var b = atob(d.split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new File([a], 'recette-cookapli.jpg', { type: 'image/jpeg' }); }
+  function fichier(d) { var b = atob(d.split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new File([a], 'recette-poelita.jpg', { type: 'image/jpeg' }); }
 
   var CSS = '.ckpt{border:0;border-radius:22px;padding:16px;width:min(380px,calc(100% - 32px));max-height:calc(100% - 32px);box-sizing:border-box;box-shadow:0 10px 28px rgba(15,107,120,.3);font-family:Nunito,"Segoe UI",Arial,sans-serif;color:#1f2a24}.ckpt[open]{display:grid;gap:10px}.ckpt::backdrop{background:rgba(11,79,89,.45)}' +
     '.ckpt h2{margin:0;font-size:1.25rem;font-weight:900;color:#0b4f59}.ckpt .ap{position:relative;display:grid;place-items:center;background:#e3f6f8;border-radius:16px;height:min(46vh,400px);overflow:hidden;color:#3d5559;font-weight:700}.ckpt .ap img{position:absolute;inset:0;height:100%;width:100%;object-fit:contain;display:block}' +
@@ -93,7 +93,7 @@
       var duo = el('div', 'duo'), wa = el('a', 'b', 'WhatsApp'), ma = el('a', 'b', 'E-mail'), sv = el('a', 'b alt', 'Enregistrer la carte');
       wa.href = 'https://wa.me/?text=' + encodeURIComponent(txt); wa.target = '_blank'; wa.rel = 'noopener';
       ma.href = 'mailto:?subject=' + encodeURIComponent(r.n) + '&body=' + encodeURIComponent(txt.replace(/\n/g, '\r\n'));
-      duo.appendChild(wa); duo.appendChild(ma); d.appendChild(duo); sv.download = 'recette-cookapli.jpg'; sv.hidden = true; d.appendChild(sv); d._sv = sv;
+      duo.appendChild(wa); duo.appendChild(ma); d.appendChild(duo); sv.download = 'recette-poelita.jpg'; sv.hidden = true; d.appendChild(sv); d._sv = sv;
     }
     d.appendChild(bt(r.perso ? 'Copier la recette' : 'Copier le lien', true, function () {
       var c = navigator.clipboard && navigator.clipboard.writeText(r.perso ? txt : LIEN + r.slug);

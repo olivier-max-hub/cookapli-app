@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>fr</string>
 	<key>CFBundleDisplayName</key>
-        <string>Cookapli</string>
+        <string>Poelita</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -23,11 +23,11 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Cookapli utilise la caméra pour scanner le code-barres des produits et les ajouter à tes réserves.</string>
+	<string>Poelita utilise la caméra pour scanner le code-barres des produits et les ajouter à tes réserves.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Cookapli utilise le micro pour que tu ajoutes des produits à tes réserves ou à ta liste de courses à la voix.</string>
+	<string>Poelita utilise le micro pour que tu ajoutes des produits à tes réserves ou à ta liste de courses à la voix.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Cookapli transforme ce que tu dis en produits à ajouter à tes réserves ou à ta liste de courses.</string>
+	<string>Poelita transforme ce que tu dis en produits à ajouter à tes réserves ou à ta liste de courses.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UIApplicationSceneManifest</key>

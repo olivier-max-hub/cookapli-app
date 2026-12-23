@@ -1,4 +1,4 @@
-// Cookapli app : prépare www/ pour Capacitor à partir de src/ (même travail que assembler.ps1, mais sur Mac/Linux).
+// Poelita app : prépare www/ pour Capacitor à partir de src/ (même travail que assembler.ps1, mais sur Mac/Linux).
 // Sert à la compilation iPhone en ligne (Codemagic, pas de Windows). Sur le PC, assembler.ps1 reste l'outil habituel.
 // Lancer : node scripts/assembler.mjs
 import fs from 'node:fs';
@@ -104,14 +104,14 @@ for (const f of textes()) {
   if (t !== avant) ecrire(f, t);
 }
 
-// Page d'entrée : ouvre l'accueil Cookapli. Sur iPhone, l'appli démarre directement sur cookapli/index.html
+// Page d'entrée : ouvre l'accueil Poelita. Sur iPhone, l'appli démarre directement sur cookapli/index.html
 // (server.appStartPath ajouté par codemagic.yaml) ; cette page ne sert que de secours, avec un bouton visible.
 ecrire(path.join(www, 'index.html'), `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cookapli</title>
+<title>Poelita</title>
 <style>html,body{margin:0;height:100%;background:#0f6b78;color:#fff;font:700 1.1rem system-ui,sans-serif}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 a{color:#0f6b78;background:#fff;padding:14px 26px;border-radius:26px;text-decoration:none}</style></head>
-<body><p>Cookapli</p><a href="cookapli/index.html">Ouvrir Cookapli</a>
+<body><p>Poelita</p><a href="cookapli/index.html">Ouvrir Poelita</a>
 <script>setTimeout(function(){location.href="cookapli/index.html"},50)</script></body></html>
 `);
 

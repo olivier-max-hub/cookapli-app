@@ -1,8 +1,8 @@
-/* Cookapli — accueil personnalisable : un profil de base + des options (Je débute, Petit budget, Équilibre alimentaire) (partagé par index.html et perso.html)
+/* Poelita — accueil personnalisable : un profil de base + des options (Je débute, Petit budget, Équilibre alimentaire) (partagé par index.html et perso.html)
    Chaque bloc de l'accueil a un identifiant. Un profil = une liste de blocs affichés, dans l'ordre.
    Le réglage de l'utilisateur est gardé sur son téléphone (localStorage « cookapli.accueil »).
    « Besoin d'inspiration ? » (carrousel) est dans tous les profils.
-   Ajouter un bloc plus tard : l'ajouter à BLOCS avec « depuis » (numéro de version Cookapli) et,
+   Ajouter un bloc plus tard : l'ajouter à BLOCS avec « depuis » (numéro de version Poelita) et,
    si besoin, dans les profils qui l'affichent par défaut. Il sera annoncé sur l'accueil (« Nouveau »). */
 (function () {
   var BLOCS = [
@@ -20,14 +20,14 @@
     { id: 'inspiration', href: './#s-ideas', n: "Besoin d'inspiration ?", sel: '#s-ideas', grand: 1, depuis: 1 }
   ];
   /* Un seul profil de base (décembre 2026) : les anciens profils deviennent des options cumulables.
-     Les formules payantes (Cookapli+, Premium) viendront s'ajouter par-dessus. */
-  /* 13/12/2026 : le profil de base contient tous les outils gratuits (Anti-gaspi compris) ; les options Cookapli+ et Premium
+     Les formules payantes (Poelita+, Premium) viendront s'ajouter par-dessus. */
+  /* 13/12/2026 : le profil de base contient tous les outils gratuits (Anti-gaspi compris) ; les options Poelita+ et Premium
      (Ton repas équilibré, Planificateur, Calendrier des saisons, Batch cooking) se cochent ou se décochent dans Mes outils ;
      elles sont cochées au départ (raccourcis de l'accueil, avec leur couronne).
      Plus de bloc « Bientôt » : un nouvel outil est annoncé par la newsletter puis par un message dans l'appli. */
   var BASE = ['reserves', 'quecuisiner', 'chrono', 'courses', 'livre', 'antigaspi', 'inspiration', 'equilibre', 'planif', 'calendrier', 'batch'];
   var PROFILS = [
-    { id: 'base', n: 'Mon profil', sub: 'Tous les outils essentiels de Cookapli', blocs: BASE }
+    { id: 'base', n: 'Mon profil', sub: 'Tous les outils essentiels de Poelita', blocs: BASE }
   ];
   var OPTIONS = [
     { id: 'debutant', n: 'Je débute', sub: 'Des recettes simples et rapides d\'abord' },

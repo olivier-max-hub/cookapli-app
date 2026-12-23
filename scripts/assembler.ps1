@@ -1,4 +1,4 @@
-# Cookapli app : prépare www/ pour Capacitor à partir du code de l'appli (src/cookapli, src/friscan, src/recettes).
+# Poelita app : prépare www/ pour Capacitor à partir du code de l'appli (src/cookapli, src/friscan, src/recettes).
 # Depuis le 07/12/2026, src/ est la seule version de travail ; les anciens dépôts du site ne sont plus lus ni modifiés.
 # Lancer : powershell -ExecutionPolicy Bypass -File scripts\assembler.ps1
 $ErrorActionPreference = 'Stop'
@@ -119,10 +119,10 @@ if ($remplacePolices.Count) {
   }
 }
 
-# Page d'entrée : ouvre l'accueil Cookapli
+# Page d'entrée : ouvre l'accueil Poelita
 [IO.File]::WriteAllText((Join-Path $www 'index.html'), @'
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="0;url=cookapli/index.html"><title>Cookapli</title>
+<meta http-equiv="refresh" content="0;url=cookapli/index.html"><title>Poelita</title>
 <style>html,body{margin:0;height:100%;background:#0f6b78}</style></head>
 <body><script>location.replace("cookapli/index.html")</script></body></html>
 '@, $utf8)

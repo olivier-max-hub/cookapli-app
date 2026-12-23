@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mes réserves · Cookapli</title>
+<title>Mes réserves · Poelita</title>
 <meta name="description" content="Scanne tes réserves et prépare un bon repas">
 <meta name="theme-color" content="#0f6b78">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Cookapli">
+<meta name="apple-mobile-web-app-title" content="Poelita">
 <link rel="manifest" href="../cookapli/manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -73,7 +73,7 @@ h2:first-child{margin-top:4px}
 .note{margin:0;color:var(--mute);font-size:.95rem}
 
 /* Grandes cartes pastel (comme les catégories de « Mes recettes ») */
-.catb{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:96px;padding:14px 22px;border:0;border-radius:24px;text-decoration:none;color:var(--deep);box-shadow:0 3px 10px rgba(0,0,0,.12);text-align:left;cursor:pointer;background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 70%,transparent),color-mix(in srgb,var(--c2) 70%,transparent));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)} /* tuiles translucides comme l'accueil Cookapli */
+.catb{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:96px;padding:14px 22px;border:0;border-radius:24px;text-decoration:none;color:var(--deep);box-shadow:0 3px 10px rgba(0,0,0,.12);text-align:left;cursor:pointer;background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 70%,transparent),color-mix(in srgb,var(--c2) 70%,transparent));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)} /* tuiles translucides comme l'accueil Poelita */
 .catb b{display:block;font-size:1.6rem;line-height:1.1}
 .catb small{font-size:1rem;display:block;margin-top:2px}
 .catb .ill{font-size:3.2rem;line-height:1;flex:0 0 auto}
@@ -289,7 +289,7 @@ nav a:focus-visible{outline-color:#fff}
 header .wrap{position:relative}
 .cm{margin-top:18px;display:grid;gap:10px;justify-items:center}
 .cm.open{justify-items:stretch;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:22px}
-/* Commentaire replié : seul « Laisser un commentaire » est visible (même format sur toutes les pages Cookapli) */
+/* Commentaire replié : seul « Laisser un commentaire » est visible (même format sur toutes les pages Poelita) */
 .cm-toggle{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:6px 2px;font:700 1.2rem Economica,"Arial Narrow",Arial,sans-serif;color:var(--acc);text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:left}
 .cm.open .cm-toggle{justify-self:start;text-decoration:none}
 .cm-toggle .chev{display:inline-block;transition:transform .2s}.cm.open .cm-toggle .chev{transform:rotate(180deg)}
@@ -326,7 +326,7 @@ body.v-scan .chef-f{display:none}
 #toast>span{flex:1;min-width:0}
 #toast button{flex:none;border:1px solid #0f6b78;background:#e3f6f8;color:#0b4f59;border-radius:99px;padding:6px 14px;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;text-decoration:none}
 @media (prefers-reduced-motion:reduce){#toast{transition:none;transform:translate(-50%,0)}}
-/* bouton Commentaire : seulement la tête du cuisinier, en haut de la page (téléphone et ordinateur), comme sur l'accueil Cookapli */
+/* bouton Commentaire : seulement la tête du cuisinier, en haut de la page (téléphone et ordinateur), comme sur l'accueil Poelita */
 .chef:not([hidden]){display:flex!important;padding:3px;gap:0}
 .chef span{display:none}
 .chef svg{width:40px!important;height:40px!important}
@@ -412,7 +412,7 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 .fbar .btn.bcourses{background:#c2410c;border-color:#c2410c;color:#fff;line-height:1.1;text-decoration:none}
 .fbar .btn.bcourses.ok{background:#fff;color:#c2410c;border:2px solid #c2410c}
 .bcourses .nb{min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:12px;background:#fff;color:#c2410c;font-size:.85rem;display:inline-grid;place-items:center}
-/* ajout au planificateur depuis la fiche (option Cookapli+) */
+/* ajout au planificateur depuis la fiche (option Poelita+) */
 .fplan{display:flex;align-items:center;gap:8px;width:100%;margin:6px 0 4px;background:#fff;border:2px solid #0f6b78;border-radius:16px;padding:10px 14px;color:#0b4f59;font:800 1rem/1.2 Nunito,"Segoe UI",Arial,sans-serif;cursor:pointer;text-align:left}
 .fplan .cr{margin-left:auto}
 .fbar{position:fixed;left:0;right:0;bottom:calc(var(--bar,0px) + env(safe-area-inset-bottom,0px));z-index:30;background:#fff;border-top:1px solid #d3e6ea;padding:10px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;box-shadow:0 -4px 14px rgba(15,107,120,.08)}
@@ -423,7 +423,7 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 #toqueH,#toqueF,.chefpop{display:none!important}
 </style>
 <link rel="stylesheet" href="../cookapli/vignettes.css?v=1">
-<script src="../cookapli/onglets.js?v=20"></script>
+<script src="../cookapli/onglets.js?v=21"></script>
 <script src="../cookapli/planif.js?v=1"></script>
 <script src="../cookapli/liens-livre.js?v=13"></script>
 <script src="../cookapli/favoris.js?v=3"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes du Livre --> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
@@ -431,7 +431,7 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 <body>
 <header>
   <div class="wrap">
-    <a class="home" href="../cookapli/" aria-label="Retour à l’accueil Cookapli">← Cookapli</a>
+    <a class="home" href="../cookapli/" aria-label="Retour à l’accueil Poelita">← Poelita</a>
     <h1><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="4" width="36" height="56" rx="8" fill="#fff"/><path d="M14 24h36" stroke="#0f6b78" stroke-width="3"/><path d="M20 12v6M20 30v8" stroke="#0f6b78" stroke-width="3" stroke-linecap="round"/><path d="M27 40v12M31 40v12M34 40v12M38 40v12M42 40v12" stroke="#ffb899" stroke-width="2"/></svg><span id="title">Mes réserves</span></h1>
     <a class="chef" id="toqueH" href="#commentaire" hidden><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g stroke="#0f6b78" stroke-width="3" stroke-linejoin="round"><circle cx="30" cy="27" r="16" fill="#fff"/><circle cx="50" cy="19" r="19" fill="#fff"/><circle cx="70" cy="27" r="16" fill="#fff"/><circle cx="50" cy="66" r="28" fill="#fbd9b5"/><rect x="25" y="36" width="50" height="14" rx="5" fill="#d9f0f3"/></g><circle cx="40" cy="65" r="3.2" fill="#1f2a24"/><circle cx="60" cy="65" r="3.2" fill="#1f2a24"/><circle cx="33" cy="73" r="4" fill="#f6a6a0" opacity=".75"/><circle cx="67" cy="73" r="4" fill="#f6a6a0" opacity=".75"/><path d="M38 75Q50 89 62 75" fill="none" stroke="#1f2a24" stroke-width="3" stroke-linecap="round"/></svg><span>Commentaire</span></a>
     <p class="sub" id="sub">&nbsp;</p>
@@ -521,7 +521,7 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 
   <section id="v-chrono" hidden>
     <div class="ckhead"><h2 class="cktitre">30 min chrono</h2></div>
-    <p class="note chrono-intro">Des recettes prêtes en 30 minutes ou moins, préparation et cuisson comprises : les recettes rapides vérifiées de Cookapli et celles du Livre de recettes 📖.</p>
+    <p class="note chrono-intro">Des recettes prêtes en 30 minutes ou moins, préparation et cuisson comprises : les recettes rapides vérifiées de Poelita et celles du Livre de recettes 📖.</p>
     <div id="chronoList" class="cgrid"></div>
   </section>
 
@@ -538,7 +538,7 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
       <input type="text" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
       <button class="btn" type="submit">Envoyer</button>
       <p class="note" role="status"></p>
-      <p class="cm-privacy">Confidentialité : ton commentaire et ton adresse e-mail restent privés, aucun autre visiteur ne les voit. Ton adresse sert uniquement à te répondre et à t’envoyer un e-mail de remerciement, puis elle est supprimée après 24 heures. Tu peux demander la suppression de ton message à tout moment. Le contenu de tes réserves reste sur ton téléphone ; seuls les codes-barres scannés sont envoyés à Open Food Facts pour trouver le produit. L’application mesure aussi sa fréquentation de façon anonyme (pages consultées, type d’appareil), sans cookie ni donnée personnelle. Pour toute autre question, tu peux envoyer un message à <a href="mailto:contact@cookapli.com">contact@cookapli.com</a>.</p>
+      <p class="cm-privacy">Confidentialité : ton commentaire et ton adresse e-mail restent privés, aucun autre visiteur ne les voit. Ton adresse sert uniquement à te répondre et à t’envoyer un e-mail de remerciement, puis elle est supprimée après 24 heures. Tu peux demander la suppression de ton message à tout moment. Le contenu de tes réserves reste sur ton téléphone ; seuls les codes-barres scannés sont envoyés à Open Food Facts pour trouver le produit. L’application mesure aussi sa fréquentation de façon anonyme (pages consultées, type d’appareil), sans cookie ni donnée personnelle. Pour toute autre question, tu peux envoyer un message à <a href="mailto:contact@poelita.com">contact@poelita.com</a>.</p>
     </div>
   </form>
 </footer>
@@ -581,7 +581,7 @@ const store = {
 };
 const pale = g => GROUPS[g] ? GROUPS[g].c + '55' : '#eef8fb';
 
-const VERSION = '80';
+const VERSION = '81';
 let fridge = store.get('fridge', []);
 /* nettoyage : produits reliés à un ingrédient qui n'existe plus */
 if (!Array.isArray(fridge)) fridge = [];
@@ -652,7 +652,7 @@ function icsFor(list) {
     try {
       CookAgendaNatif.ajouter(JSON.stringify(list.map(f => { const [y, m, d] = f.dlc.split('-').map(Number), v = new Date(y, m - 1, d - 1, 9, 0);
         return { titre: `⏰ ${f.name} à consommer avant le ${new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`,
-          description: 'Rappel Cookapli. Ouvre tes réserves dans Cookapli pour voir les recettes anti-gaspi.', debut: v.getTime(), fin: v.getTime() + 15 * 60000 }; })));
+          description: 'Rappel Poelita. Ouvre tes réserves dans Poelita pour voir les recettes anti-gaspi.', debut: v.getTime(), fin: v.getTime() + 15 * 60000 }; })));
       track('friscan-rappels', 'agenda'); return;
     } catch (e) {}
   }
@@ -662,7 +662,7 @@ function icsFor(list) {
     const dt = `${v.getFullYear()}${pad(v.getMonth() + 1)}${pad(v.getDate())}T090000`;
     const txt = `${f.name} à consommer avant le ${new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`.replace(/[,;\\]/g, ' ');
     return ['BEGIN:VEVENT', `UID:${f.uid}-${f.dlc}@friscan`, `DTSTAMP:${stamp}`, `DTSTART:${dt}`, 'DURATION:PT15M', `SUMMARY:⏰ ${txt}`,
-      'DESCRIPTION:Rappel Cookapli. Ouvre tes réserves dans Cookapli pour voir les recettes anti-gaspi.', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${txt}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'].join('\r\n');
+      'DESCRIPTION:Rappel Poelita. Ouvre tes réserves dans Poelita pour voir les recettes anti-gaspi.', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${txt}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'].join('\r\n');
   });
   const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Friscan//FR', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a');
@@ -868,7 +868,7 @@ $('#fridgeList').addEventListener('click', e => {
   if (ics) { const f = fridge.find(x => x.uid === ics.dataset.ics); if (f) icsFor([f]); return; }
   const rem = e.target.closest('[data-remind]');
   if (rem && rem.dataset.remind === 'app') {
-    CookRappels.activer().then(ok => { toast(ok ? '🔔 Rappels activés : tu seras prévenu la veille à 9 h' : 'Notifications refusées. Autorise-les pour Cookapli dans les réglages du téléphone.'); if (ok) track('friscan-rappels', 'appli'); });
+    CookRappels.activer().then(ok => { toast(ok ? '🔔 Rappels activés : tu seras prévenu la veille à 9 h' : 'Notifications refusées. Autorise-les pour Poelita dans les réglages du téléphone.'); if (ok) track('friscan-rappels', 'appli'); });
     return;
   }
   if (rem && rem.dataset.remind === 'off') { CookRappels.couper(); toast('Rappels coupés', () => CookRappels.activer()); return; }
@@ -1064,7 +1064,7 @@ function analyseMine(m) {
   const missing = m.ings.filter(i => !have(i));
   return { missing, used: m.ings.filter(inFridge).length, unk: m.unk, urgent: urgentUsed(m.ings), okCount: m.ings.length - missing.length, total: m.ings.length };
 }
-/* ---------- liste de courses Cookapli (même site : olivier-max-hub.github.io) ---------- */
+/* ---------- liste de courses Poelita (même site : olivier-max-hub.github.io) ---------- */
 const COURSES_URL = '../cookapli/courses.html';
 const MZ = '../cookapli/mascotte/';
 function surListe(id, src) { let l; try { l = JSON.parse(localStorage.getItem('cookapli.courses') || '[]'); } catch (e) { l = []; }
@@ -1087,7 +1087,7 @@ function addToCourses(items, src) {
 const missBtn = (a, key) => a.missing.length ? `<button type="button" class="addmiss" data-miss="${esc(key)}">🛒 Ajouter ${a.missing.length > 1 ? `les ${a.missing.length} manquants` : 'le manquant'} à ma liste</button>` : '';
 function tags(a, mine) {
   let t = a.missing.length === 0
-    ? `<span class="tag ok">✓ ${mine && a.unk ? 'Tu as tout ce que Cookapli reconnaît' : 'Tu as tout'}</span>`
+    ? `<span class="tag ok">✓ ${mine && a.unk ? 'Tu as tout ce que Poelita reconnaît' : 'Tu as tout'}</span>`
     : `<span class="tag ko">Il manque : ${esc(a.missing.slice(0, 4).map(m => ING[m].n.toLowerCase() + (a.manque && a.manque[m] ? ` (${qteTxt(a.manque[m])})` : '')).join(', '))}${a.missing.length > 4 ? '…' : ''}</span>`;
   if (a.urgent.length) t += ` <span class="tag warn">⏰ ${esc(a.urgent.map(f => f.name.toLowerCase()).join(', '))}</span>`;
   return t;
@@ -1112,7 +1112,7 @@ const dureeMin = CookLivre.dureeMin;
 const parCategorie = (list, cat, html) => CookLiens.groupes(list, cat).map(g => CookLiens.titre(g) + '<div class="cgin">' + g.l.map(html).join('') + '</div>').join('');
 const mineChrono = m => m.tot != null && m.tot <= 30 && !/preparation/.test(norm(m.cat));
 const IA_TXT = 'Photo d’illustration créée avec l’aide de l’IA, en attendant une vraie photo du plat. La recette, elle, est bien réelle.';
-/* préférences alimentaires choisies dans Cookapli (végétarien, sans gluten…) */
+/* préférences alimentaires choisies dans Poelita (végétarien, sans gluten…) */
 const FA = window.CookFiltres ? CookFiltres.lire() : [];
 const okR = r => !FA.length || CookFiltres.ok(CookFiltres.texteFriscan(r, ING), FA);
 /* les « Préparations » du Livre (pâtes, sauces, crèmes de base) sont des techniques : jamais proposées comme recettes */
@@ -1440,7 +1440,7 @@ async function lookup(code) {
   }
   if (!p) {
     track('friscan-scan', 'produit inconnu');
-    res.innerHTML = `<div class="result"><b>Produit inconnu</b><p class="note">Le code ${esc(code)} n’est pas encore dans Open Food Facts. Donne-lui un nom (le micro de ton clavier marche aussi) : Cookapli le reconnaîtra la prochaine fois.</p>${resultForm(code, '', '', null, null)}</div>`;
+    res.innerHTML = `<div class="result"><b>Produit inconnu</b><p class="note">Le code ${esc(code)} n’est pas encore dans Open Food Facts. Donne-lui un nom (le micro de ton clavier marche aussi) : Poelita le reconnaîtra la prochaine fois.</p>${resultForm(code, '', '', null, null)}</div>`;
     bindResult(); return;
   }
   const name = (p.product_name_fr || p.product_name || p.generic_name_fr || 'Produit').trim();
@@ -1491,7 +1491,7 @@ function bindResult() {
 
 /* page des préférés ouverte depuis la liste de courses : le bouton retour y ramène */
 if (new URLSearchParams(location.search).get('retour') === 'courses') { const a = $('#favBack'); a.href = '../cookapli/courses.html#liste'; a.textContent = '← Ma liste de courses'; }
-/* ---------- venu de la liste de courses Cookapli ---------- */
+/* ---------- venu de la liste de courses Poelita ---------- */
 const FROM_COURSES = new URLSearchParams(location.search).get('depuis') === 'courses';
 let autoCam = FROM_COURSES;
 if (FROM_COURSES) { const a = $('#scanBack'); a.href = '../cookapli/courses.html#liste'; a.textContent = '← Retour à ma liste de courses'; $('#scanFrom').hidden = false; }
@@ -1630,7 +1630,7 @@ function setupFab(t) {
 })();
 renderAll(); route(); loadMine(); initStats_(); syncDlc(); notifyDue();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) notifyDue(); });
-$('#version').textContent = `Cookapli · Mes réserves · version ${VERSION}`;
+$('#version').textContent = `Poelita · Mes réserves · version ${VERSION}`;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   /* quand une nouvelle version est installée, on recharge une fois pour l'utiliser tout de suite */
   const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
@@ -1654,7 +1654,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 window.VOIX_HOTE = { lire: () => ({ fr: fridge, pl: placard, plQ: plQte }), ecrire: S => { fridge = S.fr; placard = S.pl; plQte = S.plQ; save(); renderAll(); },
   toast: (m, u) => toast(m, u), track: (a, b) => track(a, b), guessIng: n => guessIng(n, []) };
 </script>
-<script src="voix.js?v=9"></script>
+<script src="voix.js?v=10"></script>
 <script>
 /* 21/12/2026 : guide de bienvenue (cookapli.guide = "etape1" posé par l'accueil). Dès que le premier produit est ajouté,
    on demande si les réserves sont remplies ; « Oui » ramène à l'accueil, où l'étape 2 (profil) s'affiche. */

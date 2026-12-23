@@ -1,4 +1,4 @@
-/* Cookapli — informations batch cooking d'une recette (données : cookapli/batch.json, classement validé).
+/* Poelita — informations batch cooking d'une recette (données : cookapli/batch.json, classement validé).
    CookBatch.monter(conteneur, nomRecette) remplit le conteneur avec l'encadré « Batch cooking ». */
 (function () {
   var URL_DONNEES = new URL('batch.json?v=10', document.currentScript ? document.currentScript.src : location.href).href;

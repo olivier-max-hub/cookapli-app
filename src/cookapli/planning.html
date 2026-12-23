@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Cookapli">
+<meta name="apple-mobile-web-app-title" content="Poelita">
 <meta name="theme-color" content="#0f6b78">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Planificateur semaine · Cookapli</title>
+<title>Planificateur semaine · Poelita</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
 <style>
@@ -150,7 +150,7 @@ p{margin:0}
 <body>
 <header class="hdr gut ps-tete">
   <div class="wrap">
-    <a class="back" href="./">← Cookapli</a>
+    <a class="back" href="./">← Poelita</a>
     <h1>Planificateur semaine</h1><p class="crf ps-sub" id="crf"></p>
   </div>
 </header>
@@ -213,7 +213,7 @@ var FA=window.CookFiltres?CookFiltres.lire():[];
 var prof=window.CookAccueil?CookAccueil.lire():null,OPTP=window.CookAccueil?CookAccueil.options():{},DEBUTANT=!!OPTP.debutant;
 if(FA.length){$("filtres").hidden=false;$("filtres").innerHTML="🥗 Recettes proposées : "+esc(CookFiltres.libelle(FA))+" · <a href=\"perso.html\">modifier</a>"}
 
-/* ---------- recettes Cookapli : Livre de recettes + recettes rapides ---------- */
+/* ---------- recettes Poelita : Livre de recettes + recettes rapides ---------- */
 var M=typeof MES_RECETTES!=="undefined"?MES_RECETTES:null,HAS=typeof ING!=="undefined";
 var LIVRE=[],FICHES=(typeof completerFiches==="function"?completerFiches(lsGet("recettes-fiches",{f:{}}).f||{}):lsGet("recettes-fiches",{f:{}}).f||{}),CSV=null;try{CSV=localStorage.getItem("recettes-csv")}catch(e){}
 function groupe(cat){var c=norm(cat);if(/preparation/.test(c))return null;if(/aperitif|entree/.test(c))return"entree";if(/dessert|biscuit|gouter|sucre/.test(c))return"dessert";if(/accompagn/.test(c))return"accomp";return"plat"}
@@ -316,16 +316,16 @@ function ligne(x,v){var on=v&&v.k===x.k&&v.id===x.id,inf=[];if(x.min)inf.push("�
 function resultats(){if(!cur)return;if(cur.mv){choixDeplacer();return}  /* liste « Déplacer » ouverte : elle reste après le chargement des recettes */
   var v=slotDe(cur.d,cur.m,cur.c),q=$("q").value.trim(),nq=norm(q),h="";
   [].forEach.call($("cats").children,function(b){b.setAttribute("aria-pressed",String(b.dataset.c===catSel))});
-  if(v){var x=trouver(v);h+='<div class="cur"><span class="note">Actuellement :</span><b>'+esc(v.n)+"</b>"+(v.k==="p"?'<span class="note">C’est ton plat perso. Tu peux le garder, le renommer en écrivant un autre nom ci-dessus, ou le remplacer par une recette Cookapli ci-dessous.</span>':"")+
+  if(v){var x=trouver(v);h+='<div class="cur"><span class="note">Actuellement :</span><b>'+esc(v.n)+"</b>"+(v.k==="p"?'<span class="note">C’est ton plat perso. Tu peux le garder, le renommer en écrivant un autre nom ci-dessus, ou le remplacer par une recette Poelita ci-dessous.</span>':"")+
     '<div class="acts">'+(x?'<a class="btn alt small" href="'+esc(x.url)+'">Voir la recette</a>':"")+'<button type="button" class="btn alt small" id="deplacer">⇄ Déplacer</button><button type="button" class="btn danger small" id="retirer">Retirer ce plat</button></div></div>'}
   if(q)h+='<button type="button" class="perso-btn" id="perso"><span aria-hidden="true" style="font-size:1.4rem">✏️</span><span>Ajouter « '+esc(q)+" » comme plat perso</span></button>";
-  else if(!v)h+='<p class="note">Pas dans Cookapli ? Écris son nom dans le champ ci-dessus.</p>';
+  else if(!v)h+='<p class="note">Pas dans Poelita ? Écris son nom dans le champ ci-dessus.</p>';
   var L=LISTE.filter(function(x){return(catSel==="tout"||(catSel==="fav"?estFav(x):catSel==="perso"?!!x.perso:x.g===catSel))&&(!nq||norm(x.n+" "+x.cat).indexOf(nq)>=0)});
-  /* plat perso : recettes Cookapli proches de son nom, pour le remplacer facilement */
+  /* plat perso : recettes Poelita proches de son nom, pour le remplacer facilement */
   if(v&&v.k==="p"&&!q){var W=mots(v.n),pr=W.length?LISTE.filter(function(x){var n=norm(x.n);return W.some(function(w){return n.indexOf(w)>=0})}).slice(0,6):[];
-    if(pr.length)h+='<p class="sec">Recettes Cookapli proches de « '+esc(v.n)+" »</p><ul class=\"res\">"+pr.map(function(x){return ligne(x,v)}).join("")+"</ul>"}
-  h+='<p class="sec">'+(q?"Recettes Cookapli":"Recettes Cookapli · "+CATS.filter(function(c){return c[0]===catSel})[0][1])+(L.length?" ("+L.length+")":"")+"</p>"+(DEBUTANT&&L.length?'<p class="note">👶 Je débute : les plus simples et rapides d’abord</p>':"")+(PETIT_BUDGET&&L.length?'<p class="note">💶 Petit budget : de la moins chère à la plus chère</p>':EQUILIBRE&&L.length?'<p class="note">⚖️ De saison d’abord, puis de la moins à la plus calorique</p>':"");
-  h+=L.length?'<ul class="res">'+L.slice(0,80).map(function(x){return ligne(x,v)}).join("")+"</ul>":'<p class="vide">'+(LISTE.length&&catSel==="fav"&&!q?"Pas encore de recette dans Mes préférés : touche le cœur ♡ d’une recette pour l’ajouter.":LISTE.length&&catSel==="perso"&&!q?"Pas encore de recette perso : ajoute la tienne depuis Recettes, page « Mes recettes perso ».":LISTE.length?"Aucune recette Cookapli ne correspond."+(q?" Ajoute-le comme plat perso.":""):"Chargement des recettes…")+"</p>";
+    if(pr.length)h+='<p class="sec">Recettes Poelita proches de « '+esc(v.n)+" »</p><ul class=\"res\">"+pr.map(function(x){return ligne(x,v)}).join("")+"</ul>"}
+  h+='<p class="sec">'+(q?"Recettes Poelita":"Recettes Poelita · "+CATS.filter(function(c){return c[0]===catSel})[0][1])+(L.length?" ("+L.length+")":"")+"</p>"+(DEBUTANT&&L.length?'<p class="note">👶 Je débute : les plus simples et rapides d’abord</p>':"")+(PETIT_BUDGET&&L.length?'<p class="note">💶 Petit budget : de la moins chère à la plus chère</p>':EQUILIBRE&&L.length?'<p class="note">⚖️ De saison d’abord, puis de la moins à la plus calorique</p>':"");
+  h+=L.length?'<ul class="res">'+L.slice(0,80).map(function(x){return ligne(x,v)}).join("")+"</ul>":'<p class="vide">'+(LISTE.length&&catSel==="fav"&&!q?"Pas encore de recette dans Mes préférés : touche le cœur ♡ d’une recette pour l’ajouter.":LISTE.length&&catSel==="perso"&&!q?"Pas encore de recette perso : ajoute la tienne depuis Recettes, page « Mes recettes perso ».":LISTE.length?"Aucune recette Poelita ne correspond."+(q?" Ajoute-le comme plat perso.":""):"Chargement des recettes…")+"</p>";
   $("sb").innerHTML=h;$("sb").scrollTop=0}
 $("sb").addEventListener("click",function(e){if(!cur)return;
   if(e.target.closest("#perso")){choisirPerso($("q").value.trim());return}
@@ -361,8 +361,8 @@ if(window.CookBudget&&CookBudget.charger)CookBudget.charger().then(function(){if
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
-<script src="commentaire.js?v=7" data-context="Cookapli · Planificateur semaine" defer></script>
-<script src="onglets.js?v=20"></script>
+<script src="commentaire.js?v=8" data-context="Poelita · Planificateur semaine" defer></script>
+<script src="onglets.js?v=21"></script>
 <script>(function(){var e=document.getElementById("crf");if(e&&window.CookFormules)e.innerHTML=CookTete("plus")})();</script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Cookapli — phrases fixes lues par Louise et Gabriel pendant la séance du Batch cooking (10/12/2026).
+/* Poelita — phrases fixes lues par Louise et Gabriel pendant la séance du Batch cooking (10/12/2026).
    Aucune partie variable : le nom du plat, la température, le nombre de boîtes et les quantités restent à l'écran.
    generer-voix.html (dossier recettes) enregistre ces phrases, et le « jour même » de chaque plat (batch.json, champ fin).
    Changer une phrase ici = la réenregistrer avec generer-voix.html : en attendant, le chef se tait sur cette phrase. */

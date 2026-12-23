@@ -9,7 +9,7 @@ public struct CapacitorView: UIViewControllerRepresentable {
     public func updateUIViewController(_ vc: CAPBridgeViewController, context: Context) {}
 }
 
-/// Cookapli = plusieurs pages (cookapli/, friscan/, recettes/), pas une appli d'une seule page.
+/// Poelita = plusieurs pages (cookapli/, friscan/, recettes/), pas une appli d'une seule page.
 /// Le routeur d'origine de Capacitor renvoie l'index.html RACINE pour toute adresse sans extension
 /// (ex. ../recettes/#possibles) : sur iPhone, chaque lien vers un dossier ouvrait la page d'entrée
 /// (écran bleu-vert vide, retours TestFlight du 18/12/2026). Ici, un dossier sert son propre index.html,

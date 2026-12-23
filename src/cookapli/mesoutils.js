@@ -1,4 +1,4 @@
-/* Cookapli — « Mes outils » : profil de base + options, outils de l'accueil, autres outils, régime et allergies.
+/* Poelita — « Mes outils » : profil de base + options, outils de l'accueil, autres outils, régime et allergies.
    Utilisé par perso.html et par la dernière page de la glisse de l'accueil.
    CookMesOutils.monter(conteneur, { change: fn(type), voir: fn }) */
 (function () {
@@ -15,7 +15,7 @@
   };
   /* options payantes, dans l'ordre de la vitrine */
   var PAYANT = { plus: ['equilibre', 'planif'], premium: ['calendrier', 'batch'] };
-  /* 21/12/2026 : options à venir, montrées sans case à cocher (Cookapli évolue) */
+  /* 21/12/2026 : options à venir, montrées sans case à cocher (Poelita évolue) */
   var BIENTOT = { plus: [], premium: [['🧾', 'Scan du ticket de caisse']] };
   /* 21/12/2026 : options payantes sans case à cocher (toujours là dès que la formule les donne) : [icône, nom, détail, niveau dans onglets.js] */
   var DONNE = { plus: [['📸', 'Image de profil perso', 'ta propre photo à la place de l\'avatar', 'photoprofil'], ['📓', 'Mes recettes perso sans limite', 'autant de recettes que tu veux', 'persoillimite'], ['📤', 'Partager une recette', 'une carte avec photo, temps et budget', 'partagerecette']] };
@@ -25,7 +25,7 @@
   /* 21/12/2026 : avatar de base (gratuit), gardé dans localStorage « cookapli.avatar » ; affiché dans le rond du profil de l'accueil */
   var AVATARS = ['🧑‍🍳', '👩‍🍳', '👨‍🍳', '🥕', '🍅', '🥑', '🍋', '🍓', '🧁', '🍕', '🐱', '🐻'];
   function avatar() { try { var a = localStorage.getItem('cookapli.avatar'); return AVATARS.indexOf(a) >= 0 ? a : ''; } catch (e) { return ''; } }
-  /* 21/12/2026 : photo de profil (Cookapli+) : cookapli.photo = image réduite, gardée sur l'appareil ; affichée quand cookapli.avatar = « photo » */
+  /* 21/12/2026 : photo de profil (Poelita+) : cookapli.photo = image réduite, gardée sur l'appareil ; affichée quand cookapli.avatar = « photo » */
   function photo() { try { return localStorage.getItem('cookapli.photo') || ''; } catch (e) { return ''; } }
   function photoOk() { return !window.CookFormules || CookFormules.actif('photoprofil'); }
   function photoOn() { try { return photoOk() && !!photo() && localStorage.getItem('cookapli.avatar') === 'photo'; } catch (e) { return false; } }
@@ -59,7 +59,7 @@
     t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 4000);
   }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
-  /* couronne argent (Cookapli+) ou or (Premium) sous le nom des futures options payantes (feuille de route, 01/12/2026) */
+  /* couronne argent (Poelita+) ou or (Premium) sous le nom des futures options payantes (feuille de route, 01/12/2026) */
   function couronne(l, id) { var bd = window.CookFormules && id ? CookFormules.badge(id) : ''; if (bd) l.querySelector('small').insertAdjacentHTML('beforebegin', '<span class="mo-cr">' + bd + '</span>'); }
   function ligne(ic, titre, sous, coche, onchange, id) {
     var li = el('li'), l = el('label', 'mo-l', '<span class="mo-i" aria-hidden="true"></span><span class="mo-t"><b></b><small></small></span><input type="checkbox" class="mo-c">');
@@ -74,13 +74,13 @@
     var s = vierge ? A.neuf({}) : lu; if (vierge) s.choisi = false;
     box.classList.add('mo'); box.innerHTML = '';
     /* 13/12/2026 : Mon profil = tous les outils gratuits (détaillés en texte fin) ; seules options à cocher : Je débute, Petit budget,
-       Équilibre alimentaire, puis les options Cookapli+ et Premium (grisées si la formule de l'utilisateur ne les donne pas).
+       Équilibre alimentaire, puis les options Poelita+ et Premium (grisées si la formule de l'utilisateur ne les donne pas).
        Plus de rubrique « Bientôt disponible ». */
     var sa = el('section', null, '<h2>Ton avatar</h2><p class="mo-note" style="margin:0 2px 10px">Choisis l\'image de ton profil, elle s\'affiche en haut de chaque page.</p><div class="mo-av" role="group" aria-label="Choisis ton avatar"></div><div class="mo-ph"></div>');
     var sp = el('section', null, '<h2>Choisis tes options personnalisées</h2><div class="mo-base"><span class="mo-i" aria-hidden="true">' + imgProfil() + '</span><span class="mo-t"><b>Mon profil</b><small>Tous les outils essentiels, prêts à cuisiner</small></span><span class="mo-actif">Actif</span></div><p class="mo-inc-t">Inclus dans ton profil :</p><ul class="mo-inc">' + INCLUS.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul><p class="mo-note">Ajoute les options qui te ressemblent. Tu peux en cocher plusieurs.</p><ul class="mo-list"></ul>'),
       sc = el('section', null, '<h2>Options ' + bdg('plus') + '</h2><ul class="mo-list"></ul>'),
       sq = el('section', null, '<h2>Options ' + bdg('premium') + '</h2><ul class="mo-list"></ul>'),
-      sf = el('section', null, '<h2>Régime et allergies</h2><ul class="mo-list"></ul><p class="mo-avert"><b>⚠️ Allergies :</b> Cookapli repère les ingrédients des recettes, mais ne connaît pas la composition exacte des produits que tu achètes (traces, bouillons, sauces…). Vérifie toujours les étiquettes.</p>'),
+      sf = el('section', null, '<h2>Régime et allergies</h2><ul class="mo-list"></ul><p class="mo-avert"><b>⚠️ Allergies :</b> Poelita repère les ingrédients des recettes, mais ne connaît pas la composition exacte des produits que tu achètes (traces, bouillons, sauces…). Vérifie toujours les étiquettes.</p>'),
       bt = el('div', 'mo-btns');
     var AV = sa.querySelector('.mo-av');
     AVATARS.forEach(function (a, i) {
@@ -97,7 +97,7 @@
       function choix(v) { try { if (v) localStorage.setItem('cookapli.avatar', v); else localStorage.removeItem('cookapli.avatar'); } catch (e) {}
         AV.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.textContent === v)); }); sp.querySelector('.mo-base .mo-i').innerHTML = imgProfil(); dessinerPhoto(); signal('avatar'); }
       z.appendChild(el('p', 'mo-ph-t', '<b>Ou ta propre photo</b> ' + bdg('photoprofil')));
-      if (!photoOk()) { z.appendChild(el('p', 'mo-note', 'Avec Cookapli+ ou Premium.')); return; }
+      if (!photoOk()) { z.appendChild(el('p', 'mo-note', 'Avec Poelita+ ou Premium.')); return; }
       if (ph) { var r = el('button', 'mo-ph-r', '<img src="' + ph + '" alt="">'); r.type = 'button'; r.setAttribute('aria-pressed', String(on)); r.setAttribute('aria-label', on ? 'Ta photo est affichée' : 'Afficher ta photo'); r.onclick = function () { choix('photo'); toast('Ta photo est affichée'); }; z.appendChild(r); }
       bouton(ph ? 'Changer ma photo' : '📸 Choisir une photo', function () {
         CookPhoto.choisir({ carre: 256 }).then(function (u) { if (!u) return; try { localStorage.setItem('cookapli.photo', u); } catch (e) { toast('Plus assez de place sur cet appareil'); return; } choix('photo'); toast('Ta photo est affichée'); },
@@ -128,7 +128,7 @@
           ul.appendChild(li); });
         DONNE[g[0] === sc ? 'plus' : 'premium'].forEach(function (b) {
           var ok = !window.CookFormules || CookFormules.actif(b[3]), li = el('li', ok ? '' : 'mo-gris'), l = el('div', 'mo-l', '<span class="mo-i" aria-hidden="true"></span><span class="mo-t"><b></b><small></small></span>' + (ok ? '<span class="mo-soon">Inclus</span>' : ''));
-          l.style.cursor = 'default'; l.querySelector('.mo-i').textContent = b[0]; l.querySelector('b').textContent = b[1]; l.querySelector('small').textContent = ok ? b[2] : 'Avec Cookapli+ ou Premium'; li.appendChild(l); ul.appendChild(li); });
+          l.style.cursor = 'default'; l.querySelector('.mo-i').textContent = b[0]; l.querySelector('b').textContent = b[1]; l.querySelector('small').textContent = ok ? b[2] : 'Avec Poelita+ ou Premium'; li.appendChild(l); ul.appendChild(li); });
         (BIENTOT[g[0] === sc ? 'plus' : 'premium'] || []).forEach(function (b) {
           var li = el('li', 'mo-bientot'), l = el('div', 'mo-l', '<span class="mo-i" aria-hidden="true"></span><span class="mo-t"><b></b><small>bientôt disponible</small></span><span class="mo-soon">Bientôt</span>');
           l.querySelector('.mo-i').textContent = b[0]; l.querySelector('b').textContent = b[1]; li.appendChild(l); ul.appendChild(li); });
@@ -143,7 +143,7 @@
     reset.onclick = function () { var avant = JSON.stringify(s); s = A.neuf(s.options); A.ecrire(s); vierge = false; dessiner();
       toast('Les outils de ton accueil sont rétablis', function () { s = JSON.parse(avant); A.ecrire(s); dessiner(); signal('outil'); }); signal('outil'); };
     bt.appendChild(voir); bt.appendChild(reset);
-    var vit = el('a', 'mo-vit', '👀 Revoir la présentation de Cookapli'); vit.href = 'presentation.html?vitrine=1'; bt.appendChild(vit);
+    var vit = el('a', 'mo-vit', '👀 Revoir la présentation de Poelita'); vit.href = 'presentation.html?vitrine=1'; bt.appendChild(vit);
     dessiner(); filtres();
   }
   window.CookMesOutils = { monter: monter, toast: toast };

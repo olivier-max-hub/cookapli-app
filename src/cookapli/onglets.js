@@ -1,17 +1,17 @@
-/* Cookapli — la « coque » commune à toutes les pages (06/12/2026) : barre d'onglets en bas,
+/* Poelita — la « coque » commune à toutes les pages (06/12/2026) : barre d'onglets en bas,
    police Nunito, fonds unis (sans papier peint). Onglets : Accueil · Recettes · Réserves · Scanner (téléphone seulement) · Semaine · Courses.
    21/12/2026 : Réserves et Scanner = deux onglets séparés (le gros bouton rond cachait « Réserves » et ouvrait parfois le scanner). */
-/* Formules (feuille de route, 01/12/2026) : options payantes marquées d'une couronne argent (Cookapli+) ou or (Premium),
+/* Formules (feuille de route, 01/12/2026) : options payantes marquées d'une couronne argent (Poelita+) ou or (Premium),
    toujours avec le nom de la formule. Pour l'instant tout reste accessible : la couronne annonce seulement la future formule.
    CookFormules.badge('planif') → HTML de la pastille ; CookFormules.niveau(id) → 'plus' | 'premium' | ''. */
 (function () {
   /* 13/12/2026 : Anti-gaspi gratuit ; Calendrier des saisons passe en Premium.
-     Cascade : chaque nouvelle option sort d'abord en Premium, et fait alors descendre une option Premium en Cookapli+
-     (ex. nouvelle option Premium → Calendrier des saisons passe en Cookapli+). Pour faire descendre une option : changer son niveau ici.
+     Cascade : chaque nouvelle option sort d'abord en Premium, et fait alors descendre une option Premium en Poelita+
+     (ex. nouvelle option Premium → Calendrier des saisons passe en Poelita+). Pour faire descendre une option : changer son niveau ici.
      Pas de rubrique « À venir » : un nouvel outil est annoncé par la newsletter, puis par un message dans l'appli à son activation. */
   var NIV = { planif: 'plus', equilibre: 'plus', batch: 'premium', calendrier: 'premium', celebrations: 'premium', voixrecettes: 'premium', partage: 'premium',
     photoprofil: 'plus', persoillimite: 'plus', partagerecette: 'plus' }; /* 21/12/2026 : photo de profil, recettes perso sans limite (5 en Gratuit), carte d'une recette à partager */
-  var NOM = { plus: 'Cookapli+', premium: 'Premium' };
+  var NOM = { plus: 'Poelita+', premium: 'Premium' };
   var COU = '<svg class="crs" width="14" height="12" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 6l5 5 5-8 5 8 5-5-2 12H4z" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   function niveau(id) { return NOM[id] ? id : (NIV[id] || ''); }
   function badge(id) { var n = niveau(id); return n ? '<span class="cr cr-' + n + '" title="Option ' + NOM[n] + ' (pour l’instant accessible à tous)">' + COU + NOM[n] + '</span>' : ''; }
@@ -23,8 +23,8 @@
     (document.head || document.documentElement).appendChild(st);
   }
   /* option utilisable ? Pour l'instant tout est accessible (true). Au lancement des formules payantes,
-     c'est ici seulement qu'on vérifiera l'abonnement (ex. planificateur → Cookapli+). */
-  /* formule de l'utilisateur : 'gratuit' | 'plus' | 'premium'. Premium donne tout, Cookapli+ donne les options Cookapli+.
+     c'est ici seulement qu'on vérifiera l'abonnement (ex. planificateur → Poelita+). */
+  /* formule de l'utilisateur : 'gratuit' | 'plus' | 'premium'. Premium donne tout, Poelita+ donne les options Poelita+.
      Pour l'instant (avant les abonnements) tout le monde est traité comme Premium : rien n'est grisé.
      Pour essayer l'affichage d'une autre formule : localStorage « cookapli.formule » = "gratuit" ou "plus". */
   var RANG = { gratuit: 0, plus: 1, premium: 2 };
@@ -37,7 +37,7 @@
   function u(p) { return new URL(p, src).href; }
   /* 13/12/2026 : minuteur commun (pastille sur toutes les pages, continue hors de la recette) ; pas dans les pages en cadre du Livre (sinon il sonnerait deux fois) */
   var top1 = true; try { top1 = window.top === window; } catch (e) { top1 = false; }
-  if (top1 && !window.CookMinuteur && !document.getElementById('ckMinutJs')) { var sm = document.createElement('script'); sm.id = 'ckMinutJs'; sm.src = u('minuteur.js?v=2'); (document.head || document.documentElement).appendChild(sm); }
+  if (top1 && !window.CookMinuteur && !document.getElementById('ckMinutJs')) { var sm = document.createElement('script'); sm.id = 'ckMinutJs'; sm.src = u('minuteur.js?v=3'); (document.head || document.documentElement).appendChild(sm); }
   /* 23/12/2026 : rappels de péremption (notification la veille dans l'appli, fenêtre du jour partout) */
   if (top1 && !window.CookRappels && !document.getElementById('ckRappelJs')) { var sr = document.createElement('script'); sr.id = 'ckRappelJs'; sr.src = u('rappels.js?v=1'); (document.head || document.documentElement).appendChild(sr); }
   var path = location.pathname, hash = location.hash;
@@ -69,7 +69,7 @@
     'body.cko nav[aria-label="Navigation"],body.cko .scanbar,body.cko #sharebar{display:none!important}' +
     'body.cko #toast,body.cko #moToast{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}' +
     /* plus de bouton « Commentaire » flottant : le lien « Laisser un commentaire » en bas de chaque page suffit */
-    /* en-têtes au design de l'accueil : coins arrondis, plus de lien « ← Cookapli » (l'onglet Accueil le remplace) */
+    /* en-têtes au design de l'accueil : coins arrondis, plus de lien « ← Poelita » (l'onglet Accueil le remplace) */
     'body.cko header,body.cko .hdr{border-radius:0 0 24px 24px}body.cko .hdr{padding-top:16px!important;padding-bottom:16px!important}' +
     'body.cko a.home[href$="cookapli/"],body.cko a.back[href="./"],body.cko a.retour[href="./"]{display:none!important}' +
     'body.cko .ckc-fab,body.cko .chef-f,body.cko #toqueH,body.cko .ckc-toque,body.cko .ckc-tete{display:none!important}' +
@@ -197,7 +197,7 @@
     if (guide && page === 'reserves') { T = T.filter(function (x) { return x.k === 'reserves' || x.k === 'scan'; }); if (T.length < 2) T = []; }
     function courant(k) { var sc = page === 'reserves' && /#scan/.test(location.hash); return k === 'scan' ? sc : k === 'reserves' ? page === 'reserves' && !sc : page === k; }
     /* une div (pas une balise nav) : certaines pages cachent leurs « nav » selon la vue */
-    var n = document.createElement('div'); n.id = 'ckoBar'; n.setAttribute('role', 'navigation'); n.setAttribute('aria-label', 'Navigation Cookapli');
+    var n = document.createElement('div'); n.id = 'ckoBar'; n.setAttribute('role', 'navigation'); n.setAttribute('aria-label', 'Navigation Poelita');
     n.innerHTML = '<div class="in' + (T.length > 5 ? ' n6' : '') + '">' + T.map(function (x) {
       if (x.k === 'scan') return '<a class="scan" data-k="scan" href="' + x.href + '"' + (courant('scan') ? ' aria-current="page"' : '') + '><span class="rond">' + ic('scan') + '</span>' + x.t + '</a>';
       return '<a data-k="' + x.k + '" href="' + x.href + '"' + (courant(x.k) ? ' aria-current="page"' : '') + '>' + ic(x.k) + x.t + (x.k === 'courses' && nb ? '<span class="pas" aria-label="' + nb + ' articles">' + (nb > 99 ? '99+' : nb) + '</span>' : '') + '</a>';

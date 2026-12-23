@@ -1,4 +1,4 @@
-/* Cookapli · produits de saison (France) — liste commune à toutes les pages.
+/* Poelita · produits de saison (France) — liste commune à toutes les pages.
    CookSaison.ok(texte) : vrai si le texte contient un produit de saison ce mois-ci. */
 (function(){
   var SEASON=[

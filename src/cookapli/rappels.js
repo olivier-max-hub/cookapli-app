@@ -1,4 +1,4 @@
-/* Cookapli — rappels de péremption (23/12/2026), chargé par onglets.js sur toutes les pages (pas dans les cadres).
+/* Poelita — rappels de péremption (23/12/2026), chargé par onglets.js sur toutes les pages (pas dans les cadres).
    1) Appli Android / iPhone : une notification la veille à 9 h pour chaque jour où un produit daté arrive à échéance
       (@capacitor/local-notifications, même appli fermée). Activée une fois par l'utilisateur (« cookapli.rappels » = "1"),
       puis reprogrammée toute seule dès que les réserves changent (produit retiré = rappel annulé).

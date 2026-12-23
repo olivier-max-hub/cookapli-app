@@ -1,4 +1,4 @@
-/* Cookapli — mise à jour mensuelle des prix moyens (prix.json)
+/* Poelita — mise à jour mensuelle des prix moyens (prix.json)
    Source : Open Prices (Open Food Facts), licence ODbL — https://prices.openfoodfacts.org
    Pour chaque ingrédient du référentiel ING (friscan/data.js), on récupère les prix relevés
    ces 12 derniers mois pour ses catégories Open Food Facts, on garde ceux relevés en France,

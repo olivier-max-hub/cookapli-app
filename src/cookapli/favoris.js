@@ -1,4 +1,4 @@
-/* Cookapli — « Mes préférés » (20/12/2026) : cœur sur les cartes et les fiches des recettes du Livre,
+/* Poelita — « Mes préférés » (20/12/2026) : cœur sur les cartes et les fiches des recettes du Livre,
    liste gardée sur l'appareil (localStorage cookapli.recettesFavorites = slugs du Livre, la dernière ajoutée en premier).
    21/12/2026 : clé séparée ; cookapli.favoris reste aux PRODUITS préférés (réserves + courses), les deux listes se mélangeaient.
    Définition unique, chargée par toutes les pages qui montrent des recettes :

@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Cookapli">
+<meta name="apple-mobile-web-app-title" content="Poelita">
 <style>
 :root{--deco:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='260'%20height='260'%20viewBox='0%200%20260%20260'%20fill='none'%20stroke-width='3'%20stroke-linecap='round'%20stroke-linejoin='round'%20opacity='.6'%3E%3Cg%20transform='translate%2840%2050%29%20rotate%28-30%29'%20stroke='%237fc4cf'%3E%3Cellipse%20rx='11'%20ry='16'/%3E%3Cpath%20d='M0%2016V62'/%3E%3C/g%3E%3Cg%20transform='translate%28150%2040%29%20rotate%2825%29'%20stroke='%23f0b09c'%3E%3Cpath%20d='M-9-16v14q0%208%209%208t9-8v-14M0-16v22M0%206v46'/%3E%3C/g%3E%3Cg%20transform='translate%28222%20125%29%20rotate%28-15%29'%20stroke='%23efcf72'%3E%3Cpath%20d='M0%200C-18%2020-18%2048%200%2058C18%2048%2018%2020%200%200ZM0%200C-7%2020-7%2048%200%2058C7%2048%207%2020%200%200M0-28V0'/%3E%3C/g%3E%3Cg%20transform='translate%2878%20140%29'%20stroke='%239ccf92'%3E%3Cpath%20d='M-24%2022h48v14h-48zM-24%2022C-42%2018-40-8-18-6C-14-24%2014-24%2018-6C40-8%2042%2018%2024%2022'/%3E%3C/g%3E%3Cg%20transform='translate%28175%20215%29'%20stroke='%23b7a6e0'%3E%3Cpath%20d='M-24%200h48v26h-48zM-24%208h-10M24%208h10M-14-6h28'/%3E%3C/g%3E%3Cg%20transform='translate%2852%20222%29%20rotate%2820%29'%20stroke='%23f0a8c4'%3E%3Crect%20x='-22'%20y='-8'%20width='44'%20height='16'%20rx='6'/%3E%3Cpath%20d='M-34%200h12M22%200h12'/%3E%3C/g%3E%3Cg%20transform='translate%28120%20100%29%20rotate%2840%29'%20stroke='%238fd0b8'%3E%3Cpath%20d='M0-24v30M-6-24h12M0%206v22'/%3E%3Cpath%20d='M-5%206h10'/%3E%3C/g%3E%3C/svg%3E");--bg:#eef8fb;--g1:#f1fafc;--g2:#e6f6f7;--g3:#eaf5fb;--hdr:rgba(240,250,252,.88);--card:#fff;--ink:#1f2a24;--mute:#000;--line:#d3e6ea;--acc:#0f6b78;--on:#fff;color-scheme:only light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*::before,*::after{box-sizing:border-box}
@@ -59,7 +59,7 @@ h2{font:600 1.15rem "Economica","Arial Narrow",Arial,sans-serif;margin:22px 0 10
 .btn.alt{background:transparent;color:var(--acc)}
 .cm{margin-top:18px;display:grid;gap:10px;justify-items:center}
 .cm.open{justify-items:stretch;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:22px}
-/* Commentaire replié : seul « Laisser un commentaire » est visible (même format sur toutes les pages Cookapli) */
+/* Commentaire replié : seul « Laisser un commentaire » est visible (même format sur toutes les pages Poelita) */
 .cm-toggle{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:6px 2px;font:700 1.2rem "Economica","Arial Narrow",Arial,sans-serif;color:var(--acc);text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:left}
 .cm.open .cm-toggle{justify-self:start;text-decoration:none}
 .cm-toggle .chev{display:inline-block;transition:transform .2s}.cm.open .cm-toggle .chev{transform:rotate(180deg)}
@@ -105,7 +105,7 @@ header .wrap{position:relative}
 .selbar b{font-size:1.15rem;color:#000}
 .selbar .btn{background:#fff;border-color:#0f6b78;color:#0f6b78;font-weight:800}
 /* 12/12/2026 : barre de liens aussi sur téléphone (appli), comme sur ordinateur */
-:root{--bar:0px} /* barre « Partager » désactivée pour l'instant (à remettre plus tard sur l'accueil Cookapli) */
+:root{--bar:0px} /* barre « Partager » désactivée pour l'instant (à remettre plus tard sur l'accueil Poelita) */
 body{padding-bottom:var(--bar)}
 #recipe{padding:0 16px 16px}
 .chefbtn{background:#fff1b8;color:#0b4f59;border-color:#e0c25a;font-weight:700}
@@ -246,7 +246,7 @@ h3.eqh{max-width:640px;margin:18px auto 10px;color:var(--acc);font-size:1.3rem;l
 .rpill.bu .butot{display:block;margin-top:4px;font-size:1.05rem;font-weight:700;color:#fff}
 .kdet.budet summary{color:var(--budget)}
 .ci.bu1,.rpill.bu1{background:var(--bu1)}.ci.bu2,.rpill.bu2{background:var(--bu2)}.ci.bu3,.rpill.bu3{background:var(--bu3)}
-/* bouton Commentaire : seulement la tête du cuisinier, en haut de la page (téléphone et ordinateur), comme sur l'accueil Cookapli */
+/* bouton Commentaire : seulement la tête du cuisinier, en haut de la page (téléphone et ordinateur), comme sur l'accueil Poelita */
 .chef:not([hidden]){display:flex!important;padding:3px;gap:0}
 .chef span{display:none}
 .chef svg{width:40px!important;height:40px!important}
@@ -308,7 +308,7 @@ body.view-recipe header{display:none}
 .fbar .btn.bcourses{background:#ffdcc4;border:2px solid #f2a77c;color:#93400f;line-height:1.1}  /* 10/12 : pêche douce, moins agressive */
 .fbar .btn.bcourses.ok{background:#fff;color:#93400f;border:2px solid #f2a77c}
 .bcourses .nb{min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:12px;background:#e07a4f;color:#fff;font-size:.85rem;display:inline-grid;place-items:center}
-/* ajout au planificateur depuis la fiche (option Cookapli+) */
+/* ajout au planificateur depuis la fiche (option Poelita+) */
 .fplan{display:flex;align-items:center;gap:8px;width:100%;margin:6px 0 4px;background:#fff;border:2px solid #0f6b78;border-radius:16px;padding:10px 14px;color:#0b4f59;font:800 1rem/1.2 Nunito,"Segoe UI",Arial,sans-serif;cursor:pointer;text-align:left}
 .fplan .cr{margin-left:auto}
 a.fplan{box-sizing:border-box;text-decoration:none}.padd{display:flex!important;align-items:center;justify-content:center;min-height:50px;max-width:420px;margin:0 0 14px;font-weight:900;text-decoration:none}
@@ -360,18 +360,18 @@ header{border-radius:0 0 24px 24px}
 .eqt{min-height:76px!important;padding:12px 16px!important}.eqt b{color:#0b4f59;font-size:1.25rem!important}.eqt .kc{font-size:.85rem}.eqt small{color:#3d5559;font-weight:700}
 </style>
 <link rel="stylesheet" href="../cookapli/vignettes.css?v=1">
-<script src="../cookapli/onglets.js?v=20"></script>
+<script src="../cookapli/onglets.js?v=21"></script>
 <script src="../cookapli/planif.js?v=1"></script>
 <script>if(location.hash==="#anti-gaspi")location.replace("../cookapli/anti-gaspi.html");else if(location.hash==="#saison")location.replace("../cookapli/saisons.html")</script> <!-- 13/12/2026 : Anti-gaspi et Calendrier des saisons = pages seules (anciens liens) -->
 <script src="../cookapli/accueil.js?v=24"></script> <!-- 13/12/2026 : CookAccueil.niveau/duree pour « Je débute » -->
 <script src="../cookapli/liens-livre.js?v=13"></script>
 <script src="../cookapli/mesrecettes.js?v=1"></script> <!-- 21/12/2026 : recettes perso -->
-<script src="../cookapli/partage.js?v=1"></script>
+<script src="../cookapli/partage.js?v=2"></script>
 <script src="../cookapli/favoris.js?v=3"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes et la fiche --> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
 </head>
 <body>
 <header class="livre-tete"><div class="wrap">
-<a class="home" href="../cookapli/" aria-label="Retour à l’accueil Cookapli">← Cookapli</a>
+<a class="home" href="../cookapli/" aria-label="Retour à l’accueil Poelita">← Poelita</a>
 <h1>Livre de recettes</h1>
 <p class="sub" id="status">Chargement…</p>
 <input type="search" id="q" placeholder="Rechercher une recette" aria-label="Rechercher une recette">
@@ -393,7 +393,7 @@ header{border-radius:0 0 24px 24px}
 <script src="../cookapli/batch.js?v=1"></script>
 <script src="../cookapli/restes.js?v=3"></script> <!-- 15/12/2026 : lien Anti-gaspi pour les restes (jaunes/blancs) -->
 <script src="../cookapli/saison.js?v=2"></script>
-<script src="chef-texte.js?v=2"></script>
+<script src="chef-texte.js?v=3"></script>
 <script>
 /* Colle ici le lien « Publier sur le Web » (format CSV) de ta feuille Google Sheets. */
 var CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vQMnEn2pPvoE5A4ISSaLKhvtIB5kH5AnrJkHClyA79NkJQy2AUOuJSXCxmsK3lQ-DcfoITMzv_t22SV/pub?gid=943090944&single=true&output=csv";
@@ -435,7 +435,7 @@ function parse(rows){var out=[],cur="";rows.slice(5).forEach(function(row){var n
    Chaque ligne d'ingrédient est lue (quantité + unité + aliment), convertie en grammes, puis multipliée par une valeur
    moyenne en kcal pour 100 g (ordres de grandeur inspirés de la table Ciqual). Le total est divisé par le nombre de personnes.
    Pour corriger une valeur ou ajouter un aliment : liste ALIM dans calories.js. */
-/* Le moteur des calories (ALIM, kcLigne, persNb…) est dans calories.js, partagé avec l'accueil Cookapli. */
+/* Le moteur des calories (ALIM, kcLigne, persNb…) est dans calories.js, partagé avec l'accueil Poelita. */
 var KC={};
 /* estimation pour une recette : {tot, pers, pp (kcal par personne, arrondies à 10), L (détail), ko (lignes non reconnues)} */
 function kcalRecette(r){var f=fiches[r.slug];if(!f||!(f.ing||[]).length)return null;var c=KC[r.slug];if(c&&c.f===f)return c.v;
@@ -562,7 +562,7 @@ function infosCarte(r){
     v.appendChild(document.createTextNode(x[1]));
     d.appendChild(k);d.appendChild(v);box.appendChild(d)});
   return box.children.length?box:null}
-/* préférences alimentaires choisies dans Cookapli (végétarien, sans gluten…) */
+/* préférences alimentaires choisies dans Poelita (végétarien, sans gluten…) */
 var FA=window.CookFiltres?CookFiltres.lire():[];
 function okL(r){return!FA.length||CookFiltres.okTexte(CookFiltres.texteFiche(r.name,fiches[r.slug],r.type),FA)}
 function okRap(r){return!FA.length||CookFiltres.ok(CookFiltres.texteFriscan(r,typeof ING!=="undefined"?ING:null),FA)}
@@ -715,7 +715,7 @@ function loadFiches(){
     fiches=avecPerso((typeof completerFiches==="function"?completerFiches(d.fiches):d.fiches));try{localStorage.setItem("recettes-fiches",JSON.stringify({f:d.fiches,t:Date.now()}))}catch(x){}
     var y=scrollY;if(current){showRecipe(current,true);scrollTo(0,y)}else if(typeof recipes!=="undefined"&&recipes.length)renderList()}catch(x){}})}
 }
-/* ---------- liste de courses Cookapli (même site : stockage partagé avec Friscan et Cookapli) ---------- */
+/* ---------- liste de courses Poelita (même site : stockage partagé avec Friscan et Poelita) ---------- */
 var ckIngP=null;
 function ckLoadING(cb){if(typeof ING!=="undefined")return cb();
   /* référentiel d'ingrédients puis calcul des quantités en réserve (communs avec Friscan) */
@@ -868,7 +868,7 @@ function showRecipe(r,silent){
     if(typeof ING==="undefined")ckLoadING(function(){if(current===r)drawIng()});
     var cbx=coursesBtn(r,f,kf);cbx.classList.add("fcourses");sh.appendChild(cbx);
     if(window.CookPlanif){var bp=CookPlanif.bouton({k:"l",id:r.slug,n:r.name,cat:r.cat});if(bp)sh.appendChild(bp)}
-    /* 21/12/2026 : carte de la recette à partager (option Cookapli+, ../cookapli/partage.js) */
+    /* 21/12/2026 : carte de la recette à partager (option Poelita+, ../cookapli/partage.js) */
     if(window.CookPartage){var mt=livreMin(r),bpa=CookPartage.bouton({slug:r.slug,n:r.name,img:imgUrl(r.img),temps:mt?(mt>=60?Math.floor(mt/60)+" h"+(mt%60?" "+String(mt%60).padStart(2,"0"):""):mt+" min"):"",pers:persBase(f.m&&f.m.pers)||"",bu:bu&&bu.pp?{n:bu.niv.n,txt:bu.niv.s+" · "+CookBudget.euros(bu.pp)+" / pers."}:null,diff:vide(f.m&&f.m.diff),perso:r.perso,fiche:f});if(bpa)sh.appendChild(bpa)}
     if(r.perso){var bm=el("a","fplan fmodif");bm.href=MA_RECETTE+"?id="+encodeURIComponent(r.slug);bm.innerHTML='<span aria-hidden="true">✏️</span><span>Modifier ma recette</span>';sh.appendChild(bm)}
     var h2=el("div","fsech");h2.appendChild(el("h3",null,"Préparation"));sh.appendChild(h2);
@@ -921,7 +921,7 @@ function commentBox(r){var w=document.createElement("form");w.className="cm";
   var e=document.createElement("input");e.type="email";e.required=true;e.maxLength=200;e.autocomplete="email";e.placeholder="Ton adresse e-mail";e.setAttribute("aria-label","Adresse e-mail");
   var t=document.createElement("textarea");t.required=true;t.rows=4;t.maxLength=1000;t.placeholder="Ton commentaire";t.setAttribute("aria-label","Commentaire");
   var hp=document.createElement("input");hp.type="text";hp.tabIndex=-1;hp.autocomplete="off";hp.className="hp";hp.setAttribute("aria-hidden","true");
-  var n=document.createElement("p");n.className="cm-privacy";n.innerHTML="Confidentialité : ton commentaire et ton adresse e-mail restent privés, aucun autre visiteur ne les voit. Ton adresse sert uniquement à te répondre et à t’envoyer un e-mail de remerciement, puis elle est supprimée après 24 heures. Tu peux demander la suppression de ton message à tout moment. Le site mesure aussi sa fréquentation de façon anonyme (pages consultées, type d’appareil), sans cookie ni donnée personnelle. Pour toute autre question, tu peux envoyer un message à <a href=\"mailto:contact@cookapli.com\">contact@cookapli.com</a>.";
+  var n=document.createElement("p");n.className="cm-privacy";n.innerHTML="Confidentialité : ton commentaire et ton adresse e-mail restent privés, aucun autre visiteur ne les voit. Ton adresse sert uniquement à te répondre et à t’envoyer un e-mail de remerciement, puis elle est supprimée après 24 heures. Tu peux demander la suppression de ton message à tout moment. Le site mesure aussi sa fréquentation de façon anonyme (pages consultées, type d’appareil), sans cookie ni donnée personnelle. Pour toute autre question, tu peux envoyer un message à <a href=\"mailto:contact@poelita.com\">contact@poelita.com</a>.";
   var b=document.createElement("button");b.className="btn";b.type="submit";b.textContent="Envoyer";
   var s=document.createElement("p");s.className="note";s.setAttribute("role","status");
   [e,t,hp,b,s,n].forEach(function(x){bd.appendChild(x)});w.appendChild(h);w.appendChild(bd);
@@ -956,7 +956,7 @@ function isMobile(){return!!(window.matchMedia&&matchMedia("(max-width:699px)").
 var PAL=[["#bfe8ee","#8fd3dd"],["#ffd9c7","#ffb899"],["#d9d0f5","#b9a8ee"],["#fff1b8","#f8d96b"],["#cdeccb","#9fd89a"],["#ffd0e0","#f6a6c3"],["#c9e1fb","#9cc6f2"],["#ffe0b3","#fbc16b"],["#d6f0e6","#8fd6bd"],["#e9d6f2","#d0a9e6"]];
 function catIcon(c){var k=slug(c);if(/anti-?gaspi/.test(k))return"♻️";if(/apero/.test(k))return"🥂";if(/entree/.test(k))return"🥗";if(/vegetarien/.test(k))return"🥦";if(/plat-unique/.test(k))return"🥘";if(/^plat/.test(k))return"🍲";if(/accompagn/.test(k))return"🍟";if(/salee/.test(k))return"🧂";if(/dessert/.test(k))return"🍰";if(/sucree/.test(k))return"🍯";if(/biscuit/.test(k))return"🍪";return"🍽️"}
 /* rubrique « Anti gaspi » : toujours affichée (vert anti-gaspi), même vide ; les recettes de la catégorie « Anti gaspi » du tableau s'y rangent */
-/* 01/12/2026 : la tuile et la pastille « Anti gaspi » ouvrent les fiches pratiques de Cookapli */
+/* 01/12/2026 : la tuile et la pastille « Anti gaspi » ouvrent les fiches pratiques de Poelita */
 var ANTIGASPI_PAGE="../cookapli/anti-gaspi.html";
 var ANTIGASPI="Anti gaspi",PAL_GASPI=["#cdeccb","#9fd89a"];
 function isGaspi(c){return /anti-?gaspi/.test(slug(c||""))}
@@ -986,7 +986,7 @@ function renderChrono(box){
     items.forEach(function(it){it.kc=kcR(it)});items.sort(function(a,b){return a.kc-b.kc||a.min-b.min})}
   items=saisonDabord(items,function(it){return it.l?CookSaison.texteFiche(it.l.name,fiches[it.l.slug]):CookSaison.texteRapide(it.f,typeof ING!=="undefined"?ING:null)});
   if(rapides||items.length)setStatus(items.length);
-  box.appendChild(el("p","picksort",(PETIT_BUDGET?"Petit budget : de la moins chère à la plus chère. ":EQUILIBRE?"De saison d’abord, puis de la moins à la plus calorique. ":"")+"Des recettes prêtes en 30 minutes au maximum, préparation et cuisson comprises : celles du Livre et les recettes rapides de Cookapli, qui s’ouvrent dans « Mes réserves »."));
+  box.appendChild(el("p","picksort",(PETIT_BUDGET?"Petit budget : de la moins chère à la plus chère. ":EQUILIBRE?"De saison d’abord, puis de la moins à la plus calorique. ":"")+"Des recettes prêtes en 30 minutes au maximum, préparation et cuisson comprises : celles du Livre et les recettes rapides de Poelita, qui s’ouvrent dans « Mes réserves »."));
   if(!rapides&&!items.length){box.appendChild(el("p","msg","Chargement des recettes rapides…"));return}
   if(!items.length){box.appendChild(el("p","msg","Aucune recette ne correspond."));return}
   CookLiens.groupes(items,function(it){return it.l?it.l.cat:it.f.cat}).forEach(function(c){
@@ -1012,7 +1012,7 @@ function renderChrono(box){
 function catList(){var list=[],n={};recipes.forEach(function(r){if(!r.cat)return;if(!n[r.cat]){n[r.cat]=0;list.push(r.cat)}n[r.cat]++});
   if(recipes.length&&!list.some(isGaspi)){list.push(ANTIGASPI);n[ANTIGASPI]=0}
   return list.map(function(c){return{name:c,n:n[c]}})}
-/* tuiles translucides, même style que l'accueil Cookapli (70 % de couleur) */
+/* tuiles translucides, même style que l'accueil Poelita (70 % de couleur) */
 function TR(c){return"color-mix(in srgb,"+c+" 70%,transparent)"}
 /* 06/12/2026 — accueil du Livre au design de l'appli : raccourcis ronds, puis les catégories en cartes photo */
 /* 06/12/2026 : photo choisie par Olivier pour la carte de chaque catégorie (sinon la première recette avec photo) */
