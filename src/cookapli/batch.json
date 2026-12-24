@@ -849,6 +849,7 @@
 },
 {
 "n": "Nougat glacé",
+"glace": true,
 "src": "livre",
 "type": "dessert",
 "tenue": "ideale",
@@ -1898,6 +1899,7 @@
 },
 {
 "n": "Glace chocolat-noisette",
+"glace": true,
 "src": "livre",
 "type": "dessert",
 "tenue": "ideale",
@@ -1956,6 +1958,360 @@
 "saison": "hiver",
 "prot": "Végétarien",
 "fin": "Réchauffer 5 min au four."
+},
+{
+"n": "Salade tiède brocoli et pois chiches au citron",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan",
+"fin": "Garder la vinaigrette à part ; assaisonner au moment de servir."
+},
+{
+"n": "Houmous vert aux épinards et au citron",
+"src": "livre",
+"type": "entree",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Salade tiède de chou frisé, poires et noix",
+"src": "livre",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Vegan",
+"fin": "Assaisonner au moment de servir."
+},
+{
+"n": "Salade croquante de chou-fleur aux raisins et aux noix",
+"src": "livre",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Salade tiède de choux de Bruxelles, pommes et noix",
+"src": "livre",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Vegan",
+"fin": "Assaisonner au moment de servir."
+},
+{
+"n": "Champignons marinés au citron et au persil",
+"src": "livre",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Salade de fèves, tomates séchées et roquette",
+"src": "livre",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Vegan",
+"fin": "Assaisonner au moment de servir."
+},
+{
+"n": "Salade d'oranges, fenouil et olives noires",
+"src": "livre",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "hiver",
+"prot": "Vegan",
+"fin": "Assaisonner au moment de servir."
+},
+{
+"n": "Salade de quinoa à la grenade et aux légumes croquants",
+"src": "livre",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Velouté froid de radis roses à la menthe",
+"src": "livre",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Gaspacho de pastèque et tomate",
+"src": "livre",
+"type": "entree",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Curry végétalien de haricots verts et pois chiches",
+"avec": "Riz",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Curry végétalien de petits pois et patate douce",
+"avec": "Riz",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Galettes de quinoa à la mâche et aux pois chiches",
+"avec": "Légumes ou salade",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Vegan",
+"fin": "Réchauffer à la poêle 5 min."
+},
+{
+"n": "Curry végétal de pois chiches aux poires et aux épinards",
+"avec": "Riz",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Curry de chou-fleur et pois chiches",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Poivrons farcis au quinoa, tomates et légumes",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Bowl de quinoa aux patates douces et sauce tahini",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "tout",
+"prot": "Vegan",
+"fin": "Assembler le bol et ajouter la sauce au moment de servir."
+},
+{
+"n": "Curry de radis et pois chiches au lait de coco",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Poêlée de radis rôtis aux pommes de terre et carottes",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Granité de melon au citron vert et à la menthe",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "cru",
+"saison": "ete",
+"prot": "Vegan",
+"glace": true
+},
+{
+"n": "Parfait glacé aux myrtilles et à la noix de coco",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "cru",
+"saison": "ete",
+"prot": "Vegan",
+"glace": true
+},
+{
+"n": "Sorbet express à la pastèque",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "cru",
+"saison": "ete",
+"prot": "Vegan",
+"glace": true
+},
+{
+"n": "Panna cotta végétale au melon et à la coco",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Panna cotta végétale à la pêche",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Crème dessert aux prunes et à la vanille",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Raisin rôti au miel végétal et aux épices, crème coco",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Compotée de cassis à la vanille",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Compote de mirabelles à la vanille",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Compote de coings à la cannelle",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Salade de fruits rouges aux groseilles",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Salade de mandarines à la menthe",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "cru",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Nectarines rôties au romarin",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Verrines de physalis et chocolat noir",
+"src": "livre",
+"type": "dessert",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Vegan"
 }
 ]
 }
