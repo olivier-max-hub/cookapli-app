@@ -62,5 +62,5 @@
     b.onclick = function () { ouvrir(rec); };
     return b;
   }
-  window.CookPlanif = { actif: actif, ouvrir: ouvrir, bouton: bouton };
+  window.CookPlanif = { actif: actif, ouvrir: ouvrir, bouton: bouton, plat: plat };
 })();

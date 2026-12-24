@@ -126,6 +126,7 @@
 },
 {
 "n": "Coq au vin Simone",
+"avec": "Pommes de terre ou tagliatelles",
 "src": "livre",
 "type": "plat",
 "tenue": "ideale",
@@ -146,6 +147,7 @@
 },
 {
 "n": "Quiche au Camembert, Lardons et Pommes de Terre",
+"conseil": "Salade verte conseillée",
 "src": "livre",
 "type": "plat",
 "tenue": "ideale",
@@ -156,6 +158,7 @@
 },
 {
 "n": "Fricassée de Crevettes au Curry, Poivrons, Ail et Gingembre",
+"avec": "Riz",
 "src": "livre",
 "type": "plat",
 "tenue": "possible",
@@ -178,6 +181,7 @@
 },
 {
 "n": "Viande sautée façon thaïlandaise",
+"avec": "Nouilles ou riz",
 "src": "livre",
 "type": "plat",
 "tenue": "possible",
@@ -189,6 +193,7 @@
 },
 {
 "n": "Filet Mignon en croûte sauce St Agur",
+"avec": "Légumes",
 "src": "livre",
 "type": "plat",
 "tenue": "jourmeme",
@@ -199,6 +204,7 @@
 },
 {
 "n": "Cassolette de Noix de Saint Jacques et Fruits de Mer",
+"avec": "Féculent et légume",
 "src": "livre",
 "type": "plat",
 "tenue": "jourmeme",
@@ -210,7 +216,7 @@
 {
 "n": "Huîtres chaudes au Sabayon",
 "src": "livre",
-"type": "plat",
+"type": "entree",
 "tenue": "jourmeme",
 "congele": false,
 "cuisson": "four",
@@ -219,6 +225,7 @@
 },
 {
 "n": "Vols au Vent aux Fruits de Mer",
+"conseil": "Salade verte conseillée",
 "src": "livre",
 "type": "plat",
 "tenue": "jourmeme",
@@ -229,6 +236,7 @@
 },
 {
 "n": "Courgettes Farcies Façon Bolognaise",
+"avec": "Féculent",
 "src": "livre",
 "type": "plat",
 "tenue": "ideale",
@@ -239,6 +247,7 @@
 },
 {
 "n": "Gratin de Patates Douces et Montbéliard",
+"conseil": "Salade verte conseillée",
 "src": "livre",
 "type": "plat",
 "tenue": "ideale",
@@ -249,6 +258,7 @@
 },
 {
 "n": "La tourte du vendangeur",
+"conseil": "Salade verte conseillée",
 "src": "livre",
 "type": "plat",
 "tenue": "ideale",
@@ -259,6 +269,7 @@
 },
 {
 "n": "Poêlée de courge butternut et de poulet",
+"avec": "Féculent",
 "src": "livre",
 "type": "plat",
 "tenue": "ideale",
@@ -269,6 +280,7 @@
 },
 {
 "n": "Quiche Norvégienne au Saumon et au Poireau",
+"conseil": "Salade verte conseillée",
 "src": "livre",
 "type": "plat",
 "tenue": "ideale",
@@ -280,7 +292,7 @@
 {
 "n": "Samoussas au Poulet et au Curcuma",
 "src": "livre",
-"type": "plat",
+"type": "entree",
 "tenue": "ideale",
 "congele": true,
 "cuisson": "four",
@@ -290,7 +302,7 @@
 {
 "n": "Beignets de Crevettes à la Chinoise",
 "src": "livre",
-"type": "plat",
+"type": "entree",
 "tenue": "jourmeme",
 "congele": false,
 "cuisson": "friture",
@@ -310,7 +322,7 @@
 {
 "n": "Clafoutis Carottes et Poireaux",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "ideale",
 "congele": true,
 "cuisson": "four",
@@ -320,7 +332,7 @@
 {
 "n": "Gâteau invisible aux Pommes de terre et au Comté",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "ideale",
 "congele": true,
 "cuisson": "four",
@@ -329,6 +341,7 @@
 },
 {
 "n": "Quiche Sans Pâte Courgette & Chèvre",
+"avec": "Pain ou féculent, et salade",
 "src": "livre",
 "type": "plat",
 "tenue": "ideale",
@@ -339,6 +352,7 @@
 },
 {
 "n": "Tarte sans pâte aux courgettes",
+"conseil": "Salade verte conseillée",
 "src": "livre",
 "type": "plat",
 "tenue": "ideale",
@@ -350,7 +364,7 @@
 {
 "n": "Boulettes de Patate Douce (Thaï street food)",
 "src": "livre",
-"type": "plat",
+"type": "entree",
 "tenue": "possible",
 "congele": true,
 "cuisson": "four",
@@ -361,7 +375,7 @@
 {
 "n": "Accra végétariens aux Oignons",
 "src": "livre",
-"type": "plat",
+"type": "entree",
 "tenue": "possible",
 "congele": true,
 "cuisson": "friture",
@@ -372,7 +386,7 @@
 {
 "n": "Nems végétariens",
 "src": "livre",
-"type": "plat",
+"type": "entree",
 "tenue": "possible",
 "congele": true,
 "cuisson": "friture",
@@ -382,6 +396,7 @@
 },
 {
 "n": "Patate douce au four, Chèvre et Miel",
+"conseil": "Salade verte conseillée",
 "src": "livre",
 "type": "plat",
 "tenue": "possible",
@@ -393,6 +408,7 @@
 },
 {
 "n": "Tarte à la tomate et à la moutarde",
+"conseil": "Salade verte conseillée",
 "src": "livre",
 "type": "plat",
 "tenue": "possible",
@@ -415,6 +431,7 @@
 },
 {
 "n": "Tarte à la Courgette et aux Oignons",
+"conseil": "Salade verte conseillée",
 "src": "livre",
 "type": "plat",
 "tenue": "possible",
@@ -426,6 +443,7 @@
 },
 {
 "n": "Tatin d'Endives au Roquefort et aux Noix",
+"conseil": "Salade verte conseillée",
 "src": "livre",
 "type": "plat",
 "tenue": "possible",
@@ -437,8 +455,9 @@
 },
 {
 "n": "Courge Butternut, Pois Chiches et Curry rouge",
+"avec": "Riz",
 "src": "livre",
-"type": "accompagnement",
+"type": "plat",
 "tenue": "ideale",
 "congele": true,
 "cuisson": "plaque",
@@ -446,8 +465,9 @@
 },
 {
 "n": "Flan aux légumes d'été",
+"avec": "Pain ou féculent, et salade",
 "src": "livre",
-"type": "accompagnement",
+"type": "plat",
 "tenue": "ideale",
 "congele": true,
 "cuisson": "four",
@@ -500,8 +520,9 @@
 },
 {
 "n": "Nids de Pommes de Terre, Fromage & Lardons",
+"conseil": "Salade verte conseillée",
 "src": "livre",
-"type": "accompagnement",
+"type": "plat",
 "tenue": "possible",
 "congele": true,
 "cuisson": "four",
@@ -521,7 +542,7 @@
 {
 "n": "Poêlée de riz aux poireaux, champignons et parmesan",
 "src": "livre",
-"type": "accompagnement",
+"type": "plat",
 "tenue": "possible",
 "congele": false,
 "cuisson": "plaque",
@@ -873,6 +894,7 @@
 },
 {
 "n": "Chili con carne express",
+"avec": "Riz",
 "src": "livre",
 "type": "plat",
 "tenue": "ideale",
@@ -916,6 +938,7 @@
 },
 {
 "n": "Curry express de pois chiches au lait de coco",
+"avec": "Riz",
 "src": "livre",
 "type": "plat",
 "tenue": "ideale",
@@ -970,6 +993,7 @@
 },
 {
 "n": "Tortilla espagnole",
+"conseil": "Salade verte conseillée",
 "src": "livre",
 "type": "plat",
 "tenue": "possible",
@@ -981,6 +1005,7 @@
 },
 {
 "n": "Dal express aux lentilles corail et tomates",
+"avec": "Riz",
 "src": "livre",
 "type": "plat",
 "tenue": "ideale",
@@ -1003,7 +1028,7 @@
 {
 "n": "Pâtes rapides à la sauce tomate, olives et câpres",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "possible",
 "congele": false,
 "cuisson": "plaque",
@@ -1013,6 +1038,7 @@
 },
 {
 "n": "Omelette roulée aux épinards et feta",
+"avec": "Pain ou pommes de terre, et salade",
 "src": "livre",
 "type": "plat",
 "tenue": "jourmeme",
@@ -1034,6 +1060,7 @@
 },
 {
 "n": "Écrasé de pommes de terre au thon et oignon rouge",
+"conseil": "Salade verte conseillée",
 "src": "livre",
 "type": "plat",
 "tenue": "possible",
@@ -1046,7 +1073,7 @@
 {
 "n": "Gnocchis poêlés au fromage frais et ciboulette",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "jourmeme",
 "congele": false,
 "cuisson": "plaque",
@@ -1076,6 +1103,7 @@
 },
 {
 "n": "Galettes de polenta dorées au fromage de chèvre et tomates séchées",
+"conseil": "Salade verte conseillée",
 "src": "livre",
 "type": "plat",
 "tenue": "possible",
@@ -1098,7 +1126,7 @@
 {
 "n": "Poêlée façon ratatouille et feta",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "ideale",
 "congele": true,
 "cuisson": "plaque",
@@ -1119,7 +1147,7 @@
 {
 "n": "Pâtes sauce tomate à l’ail",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "possible",
 "congele": false,
 "cuisson": "plaque",
@@ -1140,7 +1168,7 @@
 {
 "n": "Aubergines rôties au yaourt",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "possible",
 "congele": false,
 "cuisson": "four",
@@ -1151,7 +1179,7 @@
 {
 "n": "Chou-fleur rôti aux épices",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "possible",
 "congele": false,
 "cuisson": "four",
@@ -1161,6 +1189,7 @@
 },
 {
 "n": "Shakshuka",
+"avec": "Pain ou riz",
 "src": "livre",
 "type": "plat",
 "tenue": "possible",
@@ -1172,6 +1201,7 @@
 },
 {
 "n": "Poêlée de courgettes à la feta",
+"avec": "Féculent",
 "src": "livre",
 "type": "plat",
 "tenue": "possible",
@@ -1183,6 +1213,7 @@
 },
 {
 "n": "Tofu sauté aux légumes",
+"avec": "Riz ou quinoa",
 "src": "livre",
 "type": "plat",
 "tenue": "possible",
@@ -1205,6 +1236,7 @@
 },
 {
 "n": "Pommes de terre sautées aux lardons",
+"conseil": "Salade verte conseillée",
 "src": "livre",
 "type": "plat",
 "tenue": "possible",
@@ -1216,6 +1248,7 @@
 },
 {
 "n": "Saucisses fumées et pommes de terre rissolées",
+"conseil": "Salade verte conseillée",
 "src": "livre",
 "type": "plat",
 "tenue": "possible",
@@ -1227,6 +1260,7 @@
 },
 {
 "n": "Côtes de porc à la moutarde",
+"avec": "Féculent et légume",
 "src": "livre",
 "type": "plat",
 "tenue": "possible",
@@ -1282,7 +1316,7 @@
 {
 "n": "Houmous, Citron et Epices",
 "src": "livre",
-"type": "entree",
+"type": "aperitif",
 "tenue": "ideale",
 "congele": false,
 "cuisson": "cru",
@@ -1321,7 +1355,7 @@
 {
 "n": "Riz sauté aux œufs",
 "src": "livre",
-"type": "accompagnement",
+"type": "plat",
 "tenue": "possible",
 "congele": false,
 "cuisson": "plaque",
@@ -1377,7 +1411,7 @@
 {
 "n": "Houmous maison crémeux et crudités croquantes",
 "src": "livre",
-"type": "entree",
+"type": "aperitif",
 "tenue": "ideale",
 "congele": false,
 "cuisson": "cru",
@@ -1388,7 +1422,7 @@
 {
 "n": "Bruschettas méditerranéennes aux tomates confites et basilic",
 "src": "livre",
-"type": "entree",
+"type": "aperitif",
 "tenue": "jourmeme",
 "congele": false,
 "cuisson": "four",
@@ -1470,7 +1504,7 @@
 {
 "n": "Houmous de betterave",
 "src": "livre",
-"type": "entree",
+"type": "aperitif",
 "tenue": "ideale",
 "congele": false,
 "cuisson": "cru",
@@ -1520,7 +1554,7 @@
 {
 "n": "Rillettes végétales lentilles-noix",
 "src": "livre",
-"type": "entree",
+"type": "aperitif",
 "tenue": "ideale",
 "congele": false,
 "cuisson": "plaque",
@@ -1651,6 +1685,7 @@
 },
 {
 "n": "Bourguignon de champignons et tofu fumé au vin rouge",
+"avec": "Pommes de terre ou pâtes",
 "src": "livre",
 "type": "plat",
 "tenue": "ideale",
@@ -1672,7 +1707,7 @@
 {
 "n": "Ratatouille provençale",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "ideale",
 "congele": true,
 "cuisson": "plaque",
@@ -1914,7 +1949,7 @@
 {
 "n": "Sapin de Noël en pâte feuilletée au chèvre et au miel",
 "src": "livre",
-"type": "entree",
+"type": "aperitif",
 "tenue": "possible",
 "congele": true,
 "cuisson": "four",
