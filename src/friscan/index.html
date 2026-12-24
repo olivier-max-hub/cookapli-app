@@ -1231,36 +1231,6 @@ async function loadMine(force) {
 $('#q').addEventListener('input', renderRecipes);
 $('#qc').addEventListener('input', renderChrono);
 
-/* Nombre de personnes : recalcule les quantités d'une ligne d'ingrédient
-   (nombre en début de ligne, ou après « : » comme « Sel fin : 2 g »). */
-var Q_FR={"½":.5,"¼":.25,"¾":.75,"⅓":1/3,"⅔":2/3};
-var Q_RE="(\\d+\\s*[½¼¾⅓⅔]|\\d+\\/\\d+|\\d+(?:[.,]\\d+)?|[½¼¾⅓⅔])";
-function qNum(s){s=s.trim();var m;
-  if(m=s.match(/^(\d+)\s*([½¼¾⅓⅔])$/))return +m[1]+Q_FR[m[2]];
-  if(Q_FR[s]!=null)return Q_FR[s];
-  if(m=s.match(/^(\d+)\/(\d+)$/))return m[2]>0?m[1]/m[2]:null;
-  var v=parseFloat(s.replace(",","."));return isNaN(v)?null:v}
-function qFmt(v,unit){
-  if(/^(g|gr|grammes?|mg|ml)$/i.test(unit))return String(v>=100?Math.round(v/5)*5:Math.max(1,Math.round(v)));
-  if(/^(kg|l|cl|dl|litres?)$/i.test(unit)){var d=Math.round(v*100)/100;return String(d).replace(".",",")}
-  if(v>=100)return String(Math.round(v/5)*5);if(v>=10)return String(Math.round(v));
-  var q=Math.round(v*4)/4;if(q===0)q=.25;var e=Math.floor(q),g={0.25:"¼",0.5:"½",0.75:"¾"}[q-e];
-  return g?(e?e+" "+g:g):String(e)}
-function scaleLine(t,k){if(!t||k===1)return t;t=String(t);
-  var re=new RegExp("^(\\s*)"+Q_RE+"(\\s*(?:à|-|–)\\s*"+Q_RE+")?(\\s*([a-zA-Z]+))?");
-  var m=t.match(re);
-  if(m){var unit=m[6]||"",one=function(s){var v=qNum(s);return v==null?s:qFmt(v*k,unit)};
-    var o=qNum(m[4]||m[2]),nv=o==null?null:o*k,rest=(m[5]||"")+t.slice(m[0].length);
-    if(nv!=null&&!/^(g|gr|kg|mg|ml|cl|dl|l|de|d)$/i.test(unit)){
-      rest=rest.replace(/^(\s+)([a-zàâçéèêëîïôûùüÿœ’'-]+)/i,function(all,sp,w){
-        if(o>=2&&nv<2&&/[^s]s$/i.test(w))return sp+w.slice(0,-1);
-        if(o<2&&nv>=2&&!/[sxz]$/i.test(w))return sp+w+"s";return all})}
-    return m[1]+one(m[2])+(m[3]?m[3].replace(m[4],one(m[4])):"")+rest}
-  var re2=new RegExp("(:\\s*)"+Q_RE+"(\\s*(?:à|-|–)\\s*"+Q_RE+")?(\\s*([a-zA-Z]{0,6})\\.?\\s*)$");
-  return t.replace(re2,function(all,c,a,rest,b,tail,unit){var one=function(s){var v=qNum(s);return v==null?s:qFmt(v*k,unit)};
-    return c+one(a)+(rest?rest.replace(b,one(b)):"")+tail})}
-function persBase(p){var m=String(p||"").match(/\d+/);return m?+m[0]:0}
-function qtyScale(q, k) { return k === 1 || !q ? q : String(q).split(' + ').map(x => scaleLine(x, k)).join(' + '); }
 const persSel = {};
 /* pastilles des cartes de Max 30 min, comme dans le Livre de recettes */
 const vide = v => { v = String(v || '').trim(); return /^[-–—]*$/.test(v) ? '' : v; };

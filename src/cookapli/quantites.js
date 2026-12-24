@@ -7,12 +7,12 @@
 (function () {
   var FR = { '½': .5, '¼': .25, '¾': .75, '⅓': 1 / 3, '⅔': 2 / 3 };
   var NB = '(?:\\d+\\s*[½¼¾⅓⅔]|\\d+\\/\\d+|\\d+(?:[.,]\\d+)?|[½¼¾⅓⅔])';
-  var RE = new RegExp('(^|[^a-zà-ÿœ\\d%])(' + NB + ')(?:(\\s*(?:à|-|–|ou)\\s*)(' + NB + '))?(\\s*)([a-zà-ÿœ]*)', 'i');
+  var RE = new RegExp('(^|[^a-zà-ÿœ\\d%])(' + NB + ')(?:(\\s*(?:à|-|–|ou|et)\\s*)(' + NB + '))?(\\s*)([a-zà-ÿœ]*)', 'i');
   var PATE = /p[âa]tes? (?:bris[ée]e|feuillet[ée]e|sabl[ée]e|à (?:tarte|pizza))/i, TARTE = /^(?:mini[- ])?(?:tartes?|quiches?|tatin|tourtes?|la tourte|pizzas?)\b/i;
   var MESURE = /^(?:g|gr|grs|grammes?|mg|kg|ml|cl|dl|l|litres?|c|cas|cac|cs|cc|càs|càc|cuil|cuill[eè]res?|cuiller[ée]es?|verres?|tasses?|cm|mm|min)$/i;
   var ENTIER = /^(?:\W*(?:petite?s?|grosse?s?|grande?s?|belles?|beaux?)\s+)*(?:oeufs?|œufs?|blancs? d['’](?:oeuf|œuf)|jaunes?|p[âa]tes?|disques?|gousses?|dents?|feuilles?|brins?|branches?|tranches?|pinc[ée]es?|pointes?|tours?|zestes?|tiges?|gouttes?|noix de|noisettes? de|clous?|b[âa]tons?|galettes?|tortillas?|saucisses?|escalopes?|c[ôo]tes?|cornichons?|olives?|graines?|portions?|dur)(?![a-zà-ÿœ])/i;
   var STOP = /^(?:de|d|du|des|en|à|au|aux|et|ou|pour|sans|avec|environ|selon|le|la|les|dans|sur|façon|type|si|c)$/i;
-  var FIXE = /^(?:frais|gros|épais|radis|ananas|pois|anchois|maïs|noix|dos|os|jus|brebis|ras|très|plus|maison|nature|peu|surimi|haché-menu)$/i;
+  var FIXE = /^(?:frais|gros|épais|radis|ananas|pois|anchois|maïs|noix|dos|os|jus|brebis|ras|très|plus|maison|nature|peu|surimi|mais|panais|farine|sucre|coco|poudre|demi)$/i;
 
   function nombre(s) {
     s = String(s).trim(); var m;
@@ -28,7 +28,8 @@
     return g ? (e ? e + ' ' + g : g) : String(e);
   }
   function rayon(id) { try { return typeof ING !== 'undefined' && ING[id] ? ING[id].r : ''; } catch (e) { return ''; } }
-  function genre(unite, suite, id) {
+  function genre(unite, suite, id, avant) {
+    if (/^\s*(?:oeufs?|œufs?)(?![a-zà-ÿœ])/i.test(avant)) return 'entier'; /* « Oeufs entiers : 3 » */
     if (MESURE.test(unite) || /^\W*(?:petite|grosse|bonne|belle)s?\s+cuill/i.test(suite)) return 'mesure';
     if (ENTIER.test(suite)) return 'entier';
     return rayon(id) === 'fl' ? 'fl' : 'autre';
@@ -67,13 +68,13 @@
     var fin = m.index + m[0].length - m[6].length;
     var a = { avant: t.slice(0, m.index) + m[1], v: v, w: w != null && w > v ? w : null, lien: m[3] || '', esp: m[5], unite: m[6], suite: t.slice(fin) };
     if (m[4] && a.w == null) return null; /* « 1 - 2 » incompréhensible : on ne touche à rien */
-    a.g = genre(a.unite, a.suite, id); return a;
+    a.g = genre(a.unite, a.suite, id, a.avant); return a;
   }
   function rendre(a, v, w) {
     var ref = a.w || a.v, nv = w || v, s = a.suite;
     if (!(a.g === 'mesure' && !/^(?:litres?|cuill|verre|tasse)/i.test(a.unite))) {
       if (nv < 2) s = accorder(s, false); else if (ref < 2 || !/^\S*s\b/i.test(s)) s = accorder(s, true);
-      if (a.g !== 'mesure') s = s.replace(/^d(?:e\s+|['’]\s*)/i, ''); /* « ¼ d’oignon » → « ½ oignon » */
+      if (a.g !== 'mesure') s = s.replace(/^d(?:e\s+(?!\d)|['’]\s*)/i, ''); /* « ¼ d’oignon » → « ½ oignon » */
     }
     /* « 2 boîtes (environ 480 g égouttés) » : le poids total suit le nombre */
     if (a.g !== 'mesure') s = s.replace(/(\(\s*(?:environ\s*)?)(\d+(?:[.,]\d+)?)(\s*(?:g|ml|cl)\b)/i, function (m0, x, n, u) { var p = nombre(n) * v / a.v; return x + ecrire(arrondir(p, 'mesure', 'g')) + u; });
@@ -99,7 +100,7 @@
     return ordre.map(function (c) {
       var o = G[c]; if (!o.a) return o.t;
       var v = o.a.g === 'mesure' ? o.v : Math.max(1, Math.ceil(o.v - .05)), a = o.a;
-      return rendre({ avant: a.avant, v: a.w || a.v, w: null, lien: '', esp: a.esp, unite: a.unite, suite: a.suite, g: a.g }, v, null)
+      return rendre({ avant: a.avant.replace(/^\s*entre\s+/i, ''), v: a.w || a.v, w: null, lien: '', esp: a.esp, unite: a.unite, suite: a.suite, g: a.g }, v, null)
         /* « 1 ¼ kg » → « 1,25 kg » : la liste de courses additionne les poids (qte.js) */
         .replace(/(\d+) ([½¼¾⅓⅔])(?=\s*(?:kg|g|l|cl|dl|litres?)(?![a-zà-ÿœ]))/i, function (m, e, f) { return String(Math.round((+e + FR[f]) * 100) / 100).replace('.', ','); });
     });
