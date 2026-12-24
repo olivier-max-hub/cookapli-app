@@ -1,5 +1,5 @@
 /* Poelita — service worker : rend l'appli installable et utilisable hors ligne */
-const V = 'cookapli-v183';
+const V = 'cookapli-v184';
 const SHELL = ['./', 'index.html', 'presentation.html', 'onglets.js', 'minuteur.js?v=3', 'rappels.js?v=1', 'sons/minuteur-f.mp3', 'sons/minuteur-m.mp3', 'planif.js', 'courses.html', 'perso.html', 'ma-recette.html', 'mesrecettes.js?v=1', 'photo.js?v=1', 'partage.js?v=2', 'planning.html', 'anti-gaspi.html', 'saisons.html', 'commentaire.js', 'accueil.js', 'budget.js', 'vignettes.css?v=1', 'filtres.js', 'mesoutils.js', 'liens-livre.js?v=13', 'prix.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'icon.svg', 'logo-blanc.svg', 'mascotte/pouce.webp', 'mascotte/caddie.webp', 'mascotte/boites.webp', 'mascotte/accueil-miroir.webp', 'mascotte/fete.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

@@ -159,7 +159,7 @@ p{margin:0}
   <div id="jour" class="stack" aria-live="polite"></div>
   <p class="legend">Touche une recette pour l’ouvrir · ✏️ pour la changer</p>
   <div class="card top"><span class="compte" id="compte"></span><button type="button" class="btn danger small" id="vider">Vider la semaine</button></div>
-  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 4</p>
+  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 5</p>
 </div></main>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
@@ -188,7 +188,9 @@ p{margin:0}
 var $=function(i){return document.getElementById(i)};
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function norm(x){return String(x||"").replace(/œ/gi,"oe").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()}
-function slug(s){return norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+/* 24/12/2026 : même slug que le Livre (« œ » tombe : bœuf → b-uf). Avant, cette page écrivait « boeuf » : pas de photo ni de lien pour les recettes en « œ » venues du Batch ou d'une fiche. */
+function slug(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+function slugAncien(s){return norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 function rows(t){var R=[],r=[],f="",q=false;for(var i=0;i<t.length;i++){var c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;r.push(f);f="";R.push(r);r=[]}else f+=c}if(f||r.length){r.push(f);R.push(r)}return R}
 function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -215,11 +217,16 @@ if(FA.length){$("filtres").hidden=false;$("filtres").innerHTML="🥗 Recettes pr
 /* ---------- recettes Poelita : Livre de recettes + recettes rapides ---------- */
 var M=typeof MES_RECETTES!=="undefined"?MES_RECETTES:null,HAS=typeof ING!=="undefined";
 var LIVRE=[],FICHES=(typeof completerFiches==="function"?completerFiches(lsGet("recettes-fiches",{f:{}}).f||{}):lsGet("recettes-fiches",{f:{}}).f||{}),CSV=null;try{CSV=localStorage.getItem("recettes-csv")}catch(e){}
-function groupe(cat){var c=norm(cat);if(/preparation/.test(c))return null;if(/aperitif|entree/.test(c))return"entree";if(/dessert|biscuit|gouter|sucre/.test(c))return"dessert";if(/accompagn/.test(c))return"accomp";return"plat"}
+/* 24/12/2026 : apéritifs et biscuits à part : jamais proposés comme entrée ou dessert, mais gardés pour afficher ceux déjà planifiés */
+function groupe(cat){var c=norm(cat);if(/preparation/.test(c))return null;if(/aperitif/.test(c))return"aperitif";if(/entree/.test(c))return"entree";if(/biscuit|gouter/.test(c))return"biscuit";if(/dessert|sucre/.test(c))return"dessert";if(/accompagn/.test(c))return"accomp";return"plat"}
 function lireCsv(t){LIVRE=[];var cur="";rows(t||"").slice(5).forEach(function(r){var n=(r[2]||"").trim();cur=(r[1]||"").trim()||cur;if(!n)return;var im="",ia="";
   for(var k=5;k<r.length;k++){var cx=(r[k]||"").trim();if(!im&&/\.(jpe?g|png|webp|gif)$/i.test(cx))im=cx.replace(/^(images\/.+)\.(jpe?g|png)$/i,"$1.webp");if(/^(rl\s*\/\s*ia|ia)$/i.test(cx))ia=1}
   var g=groupe(cur);if(!g)return;var ty=(r[3]||"").trim(),all=slug(cur)+"-"+slug(ty)+"-"+slug(n);
-  LIVRE.push({k:"l",id:slug(n),n:n,cat:/^plat(-|$)/.test(slug(cur))?"Plat":cur,g:g,t:ty,img:im?"../recettes/"+encodeURI(im):"",ia:ia,vg:/(^|-)vegan(-|$)/.test(slug(ty)+"-"+slug(n))?2:/vegetarien|vegan|(^|-)vege(-|$)/.test(all)?1:0,url:"../recettes/#"+slug(n)})});ajoutPerso()}
+  LIVRE.push({k:"l",id:slug(n),n:n,cat:/^plat(-|$)/.test(slug(cur))?"Plat":cur,g:g,t:ty,img:im?"../recettes/"+encodeURI(im):"",ia:ia,vg:/(^|-)vegan(-|$)/.test(slug(ty)+"-"+slug(n))?2:/vegetarien|vegan|(^|-)vege(-|$)/.test(all)?1:0,url:"../recettes/#"+slug(n)})});ajoutPerso();reparer()}
+/* 24/12/2026 : anciens identifiants « boeuf » / « oeufs » déjà enregistrés (semaine et préférés) → identifiants du Livre */
+function reparer(){var A={},n=0;LIVRE.forEach(function(x){var a=x.perso?"":slugAncien(x.n);if(a&&a!==x.id)A[a]=x.id});LIVRE.forEach(function(x){delete A[x.id]});
+  Object.keys(P.j).forEach(function(d){Object.keys(P.j[d]||{}).forEach(function(m){Object.keys(P.j[d][m]||{}).forEach(function(c){var v=P.j[d][m][c];if(v&&v.k==="l"&&A[v.id]){v.id=A[v.id];n++}})})});if(n)sauver();
+  var K="cookapli.recettesFavorites",f=lsGet(K,[]);if(Array.isArray(f)&&f.some(function(s){return A[s]}))lsSet(K,f.map(function(s){return A[s]||s}).filter(function(s,i,t){return t.indexOf(s)===i}))}
 /* 21/12/2026 : recettes perso (mesrecettes.js), proposées comme celles du Livre */
 function ajoutPerso(){if(!window.CookPerso)return;CookPerso.liste().forEach(function(r){var g=groupe(r.cat);if(!g)return;
   LIVRE.push({k:"l",id:r.slug,n:r.n,cat:r.cat,g:g,t:CookPerso.type(r),img:CookPerso.photo(r),ia:"",vg:r.veg==="vegan"?2:r.veg?1:0,url:"../recettes/#"+r.slug,perso:CookPerso.fiche(r)})})}
@@ -293,14 +300,16 @@ $("jour").addEventListener("click",function(e){var n=e.target.closest("[data-nav
 $("vider").onclick=function(){var avant=JSON.stringify(P);P={v:2,j:{}};sauver();dessiner();toast("La semaine est vidée",function(){P=JSON.parse(avant);sauver();dessiner()})};
 
 /* ---------- fenêtre de choix d'un plat ---------- */
-var CATS=[["plat","Plats"],["entree","Entrées"],["accomp","Accompagnements"],["dessert","Desserts"],["fav","❤️ Mes préférés"],["perso","📓 Mes recettes perso"],["tout","Tout"]];
+/* 24/12/2026 : chaque case n'ouvre que son type : toutes les entrées (ou plats…), puis celles de « Mes préférés » et de « Mes recettes perso » ; plus de « Tout » ni des autres types */
+var TYPES={plat:"Plats",entree:"Entrées",accomp:"Accompagnements",dessert:"Desserts"},CATS=[["fav","❤️ Mes préférés"],["perso","📓 Mes recettes perso"]];
+function typeCase(){return nomPlat(cur.c)[3]}
 /* 20/12/2026 : recette du Livre gardée dans « Mes préférés » (favoris.js) */
 function estFav(x){return x.k==="l"&&!!window.CookFavoris&&CookFavoris.a(x.id)}
 addEventListener("cookapli-favoris",function(){if(cur&&!cur.mv&&catSel==="fav")resultats()});
 var cur=null,catSel="plat",LISTE=[];
-$("cats").innerHTML=CATS.map(function(c){return'<button type="button" class="chip" data-c="'+c[0]+'">'+c[1]+"</button>"}).join("");
+function puces(){$("cats").innerHTML=[[typeCase(),TYPES[typeCase()]]].concat(CATS).map(function(c){return'<button type="button" class="chip" data-c="'+c[0]+'">'+c[1]+"</button>"}).join("")}
 $("cats").addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;catSel=b.dataset.c;resultats()});
-function ouvrir(d,m,c,dep){cur={d:d,m:m,c:c};LISTE=toutes();catSel=nomPlat(c)[3];$("q").value="";
+function ouvrir(d,m,c,dep){cur={d:d,m:m,c:c};LISTE=toutes();catSel=typeCase();puces();$("q").value="";
   $("shT").textContent=JOURS[d]+" · "+(m==="midi"?"Midi":"Soir")+" · "+nomPlat(c)[1];$("sheet").hidden=false;document.body.classList.add("sheet-on");if(dep&&slotDe(d,m,c)){choixDeplacer();setTimeout(function(){$("shX").focus()},60);return}resultats();
   setTimeout(function(){if(!slotDe(d,m,c))$("q").focus();else $("shX").focus()},60)}
 function fermer(){$("sheet").hidden=true;document.body.classList.remove("sheet-on");var b=cur&&document.querySelector('[data-d="'+cur.d+'"][data-m="'+cur.m+'"][data-c="'+cur.c+'"]');cur=null;if(b)b.focus()}
@@ -319,12 +328,12 @@ function resultats(){if(!cur)return;if(cur.mv){choixDeplacer();return}  /* liste
     '<div class="acts">'+(x?'<a class="btn alt small" href="'+esc(x.url)+'">Voir la recette</a>':"")+'<button type="button" class="btn alt small" id="deplacer">⇄ Déplacer</button><button type="button" class="btn danger small" id="retirer">Retirer ce plat</button></div></div>'}
   if(q)h+='<button type="button" class="perso-btn" id="perso"><span aria-hidden="true" style="font-size:1.4rem">✏️</span><span>Ajouter « '+esc(q)+" » comme plat perso</span></button>";
   else if(!v)h+='<p class="note">Pas dans Poelita ? Écris son nom dans le champ ci-dessus.</p>';
-  var L=LISTE.filter(function(x){return(catSel==="tout"||(catSel==="fav"?estFav(x):catSel==="perso"?!!x.perso:x.g===catSel))&&(!nq||norm(x.n+" "+x.cat).indexOf(nq)>=0)});
+  var T=typeCase(),nT=TYPES[T],deT={e:"d’entrée",p:"de plat",a:"d’accompagnement",d:"de dessert"}[cur.c],L=LISTE.filter(function(x){return x.g===T&&(catSel==="fav"?estFav(x):catSel==="perso"?!!x.perso:true)&&(!nq||norm(x.n+" "+x.cat).indexOf(nq)>=0)});
   /* plat perso : recettes Poelita proches de son nom, pour le remplacer facilement */
-  if(v&&v.k==="p"&&!q){var W=mots(v.n),pr=W.length?LISTE.filter(function(x){var n=norm(x.n);return W.some(function(w){return n.indexOf(w)>=0})}).slice(0,6):[];
+  if(v&&v.k==="p"&&!q){var W=mots(v.n),pr=W.length?LISTE.filter(function(x){if(x.g!==T)return false;var n=norm(x.n);return W.some(function(w){return n.indexOf(w)>=0})}).slice(0,6):[];
     if(pr.length)h+='<p class="sec">Recettes Poelita proches de « '+esc(v.n)+" »</p><ul class=\"res\">"+pr.map(function(x){return ligne(x,v)}).join("")+"</ul>"}
-  h+='<p class="sec">'+(q?"Recettes Poelita":"Recettes Poelita · "+CATS.filter(function(c){return c[0]===catSel})[0][1])+(L.length?" ("+L.length+")":"")+"</p>"+(DEBUTANT&&L.length?'<p class="note">👶 Je débute : les plus simples et rapides d’abord</p>':"")+(PETIT_BUDGET&&L.length?'<p class="note">💶 Petit budget : de la moins chère à la plus chère</p>':EQUILIBRE&&L.length?'<p class="note">⚖️ De saison d’abord, puis de la moins à la plus calorique</p>':"");
-  h+=L.length?'<ul class="res">'+L.slice(0,80).map(function(x){return ligne(x,v)}).join("")+"</ul>":'<p class="vide">'+(LISTE.length&&catSel==="fav"&&!q?"Pas encore de recette dans Mes préférés : touche le cœur ♡ d’une recette pour l’ajouter.":LISTE.length&&catSel==="perso"&&!q?"Pas encore de recette perso : ajoute la tienne depuis Recettes, page « Mes recettes perso ».":LISTE.length?"Aucune recette Poelita ne correspond."+(q?" Ajoute-le comme plat perso.":""):"Chargement des recettes…")+"</p>";
+  h+='<p class="sec">'+(catSel==="fav"?"Mes préférés":catSel==="perso"?"Mes recettes perso":"Recettes Poelita")+" · "+nT+(L.length?" ("+L.length+")":"")+"</p>"+(DEBUTANT&&L.length?'<p class="note">👶 Je débute : les plus simples et rapides d’abord</p>':"")+(PETIT_BUDGET&&L.length?'<p class="note">💶 Petit budget : de la moins chère à la plus chère</p>':EQUILIBRE&&L.length?'<p class="note">⚖️ De saison d’abord, puis de la moins à la plus calorique</p>':"");
+  h+=L.length?'<ul class="res">'+L.slice(0,80).map(function(x){return ligne(x,v)}).join("")+"</ul>":'<p class="vide">'+(LISTE.length&&catSel==="fav"&&!q?"Pas encore "+deT+" dans Mes préférés : touche le cœur ♡ d’une recette pour l’ajouter.":LISTE.length&&catSel==="perso"&&!q?"Pas encore "+deT+" dans tes recettes perso : ajoute la tienne depuis Recettes, page « Mes recettes perso ».":LISTE.length?"Aucune recette ne correspond parmi les "+nT.toLowerCase()+"."+(q?" Ajoute-le comme plat perso.":""):"Chargement des recettes…")+"</p>";
   $("sb").innerHTML=h;$("sb").scrollTop=0}
 $("sb").addEventListener("click",function(e){if(!cur)return;
   if(e.target.closest("#perso")){choisirPerso($("q").value.trim());return}

@@ -278,7 +278,7 @@ function manqueTxt(r){var n=r.ing.filter(function(x){return !x[2]&&!have(x[0])})
 /* 13/12/2026 : avant 14 h, le repas de midi ; ensuite celui du soir */
 var MOM=now.getHours()<14?"midi":"soir";
 function ceSoir(){var P=lg("cookapli.planning",null),x=P&&P.j&&P.j[jour]&&P.j[jour][MOM]&&P.j[jour][MOM].p;
-  if(x&&x.n){var sl=x.k==="r"||x.k==="l"?CookLivre.slugDe(x.id):"",r=sl?LIVRE.filter(function(y){return y.id===sl})[0]:null;
+  if(x&&x.n){var sl=x.k==="r"||x.k==="l"?CookLivre.slugDe(x.id):"",r=sl?LIVRE.filter(function(y){return y.id===sl})[0]||LIVRE.filter(function(y){return norm(y.n)===norm(x.n)})[0]:null;if(r)sl=r.id; /* 24/12/2026 : ancien identifiant « boeuf » du planificateur : retrouvé par le nom */
     return{n:x.n,r:r,url:sl?"../recettes/#"+sl:"planning.html",st:"Prévu dans ton planificateur",cls:""}}
   var B=lg("cookapli.batch",null),pl=B&&B.plan&&B.plan.plats;
   if(pl&&jour<=4){for(var i=0;i<pl.length;i++){var sl=(pl[i].sl||[]).filter(function(s){return s.d===jour&&s.m===MOM})[0];
