@@ -10,8 +10,8 @@
   function u(p) { return new URL(p, src).href; }
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  /* même rangement que planning.html */
-  function plat(cat) { var c = norm(cat); if (/aperitif|entree/.test(c)) return 'e'; if (/dessert|biscuit|gouter|sucre/.test(c)) return 'd'; if (/accompagn/.test(c)) return 'a'; return 'p'; }
+  /* même rangement que planning.html ; 24/12/2026 : apéritifs, biscuits et préparations n'ont pas de place dans la semaine (pas de bouton) */
+  function plat(cat) { var c = norm(cat); if (/aperitif|biscuit|gouter|preparation/.test(c)) return ''; if (/entree/.test(c)) return 'e'; if (/dessert|sucre/.test(c)) return 'd'; if (/accompagn/.test(c)) return 'a'; return 'p'; }
   function lire() { var P = null; try { P = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} if (!P || !P.j) P = { v: 2, j: {} }; return P; }
   function ecrire(P) { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
   function actif() { return !window.CookFormules || !CookFormules.actif || CookFormules.actif('planif'); }
@@ -56,7 +56,7 @@
   }
   /* bouton à placer dans la fiche : CookPlanif.bouton({k:'l'|'r', id, n, cat}) ; rien si l'option n'est pas active */
   function bouton(rec) {
-    if (!actif()) return null;
+    if (!actif() || !plat(rec.cat)) return null;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'fplan';
     b.innerHTML = '<span aria-hidden="true">📅</span><span>Ajouter au planificateur</span>' + (window.CookFormules ? CookFormules.badge('planif') : '');
     b.onclick = function () { ouvrir(rec); };
