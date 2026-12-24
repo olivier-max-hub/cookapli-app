@@ -210,7 +210,7 @@
 {
 "n": "Huîtres chaudes au Sabayon",
 "src": "livre",
-"type": "plat",
+"type": "entree",
 "tenue": "jourmeme",
 "congele": false,
 "cuisson": "four",
@@ -280,7 +280,7 @@
 {
 "n": "Samoussas au Poulet et au Curcuma",
 "src": "livre",
-"type": "plat",
+"type": "entree",
 "tenue": "ideale",
 "congele": true,
 "cuisson": "four",
@@ -290,7 +290,7 @@
 {
 "n": "Beignets de Crevettes à la Chinoise",
 "src": "livre",
-"type": "plat",
+"type": "entree",
 "tenue": "jourmeme",
 "congele": false,
 "cuisson": "friture",
@@ -310,7 +310,7 @@
 {
 "n": "Clafoutis Carottes et Poireaux",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "ideale",
 "congele": true,
 "cuisson": "four",
@@ -320,7 +320,7 @@
 {
 "n": "Gâteau invisible aux Pommes de terre et au Comté",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "ideale",
 "congele": true,
 "cuisson": "four",
@@ -350,7 +350,7 @@
 {
 "n": "Boulettes de Patate Douce (Thaï street food)",
 "src": "livre",
-"type": "plat",
+"type": "entree",
 "tenue": "possible",
 "congele": true,
 "cuisson": "four",
@@ -361,7 +361,7 @@
 {
 "n": "Accra végétariens aux Oignons",
 "src": "livre",
-"type": "plat",
+"type": "entree",
 "tenue": "possible",
 "congele": true,
 "cuisson": "friture",
@@ -372,7 +372,7 @@
 {
 "n": "Nems végétariens",
 "src": "livre",
-"type": "plat",
+"type": "entree",
 "tenue": "possible",
 "congele": true,
 "cuisson": "friture",
@@ -438,7 +438,7 @@
 {
 "n": "Courge Butternut, Pois Chiches et Curry rouge",
 "src": "livre",
-"type": "accompagnement",
+"type": "plat",
 "tenue": "ideale",
 "congele": true,
 "cuisson": "plaque",
@@ -447,7 +447,7 @@
 {
 "n": "Flan aux légumes d'été",
 "src": "livre",
-"type": "accompagnement",
+"type": "plat",
 "tenue": "ideale",
 "congele": true,
 "cuisson": "four",
@@ -501,7 +501,7 @@
 {
 "n": "Nids de Pommes de Terre, Fromage & Lardons",
 "src": "livre",
-"type": "accompagnement",
+"type": "plat",
 "tenue": "possible",
 "congele": true,
 "cuisson": "four",
@@ -521,7 +521,7 @@
 {
 "n": "Poêlée de riz aux poireaux, champignons et parmesan",
 "src": "livre",
-"type": "accompagnement",
+"type": "plat",
 "tenue": "possible",
 "congele": false,
 "cuisson": "plaque",
@@ -1003,7 +1003,7 @@
 {
 "n": "Pâtes rapides à la sauce tomate, olives et câpres",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "possible",
 "congele": false,
 "cuisson": "plaque",
@@ -1046,7 +1046,7 @@
 {
 "n": "Gnocchis poêlés au fromage frais et ciboulette",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "jourmeme",
 "congele": false,
 "cuisson": "plaque",
@@ -1098,7 +1098,7 @@
 {
 "n": "Poêlée façon ratatouille et feta",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "ideale",
 "congele": true,
 "cuisson": "plaque",
@@ -1119,7 +1119,7 @@
 {
 "n": "Pâtes sauce tomate à l’ail",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "possible",
 "congele": false,
 "cuisson": "plaque",
@@ -1140,7 +1140,7 @@
 {
 "n": "Aubergines rôties au yaourt",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "possible",
 "congele": false,
 "cuisson": "four",
@@ -1151,7 +1151,7 @@
 {
 "n": "Chou-fleur rôti aux épices",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "possible",
 "congele": false,
 "cuisson": "four",
@@ -1321,7 +1321,7 @@
 {
 "n": "Riz sauté aux œufs",
 "src": "livre",
-"type": "accompagnement",
+"type": "plat",
 "tenue": "possible",
 "congele": false,
 "cuisson": "plaque",
@@ -1602,7 +1602,7 @@
 {
 "n": "Risotto crémeux aux champignons forestiers et thym",
 "src": "livre",
-"type": "accompagnement",
+"type": "plat",
 "tenue": "jourmeme",
 "congele": false,
 "cuisson": "plaque",
@@ -1612,7 +1612,7 @@
 {
 "n": "Poêlée de gnocchis croustillants aux légumes rôtis et pesto vert",
 "src": "livre",
-"type": "accompagnement",
+"type": "plat",
 "tenue": "jourmeme",
 "congele": false,
 "cuisson": "plaque",
@@ -1622,7 +1622,7 @@
 {
 "n": "Tagliatelles crémeuses aux champignons",
 "src": "livre",
-"type": "accompagnement",
+"type": "plat",
 "tenue": "jourmeme",
 "congele": false,
 "cuisson": "plaque",

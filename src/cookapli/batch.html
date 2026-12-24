@@ -282,7 +282,7 @@ function okProfil(c){
 var CASE={plat:"p",entree:"e",accompagnement:"a",dessert:"d"};
 function bonneCategorie(e,type){var L=LIVRE[norm(e.n)];if(!L)return e.type===type&&!Object.keys(LIVRE).length;
   return window.CookPlanif&&CookPlanif.plat?CookPlanif.plat(L.c)===CASE[type]:e.type===type}
-function liste(type){return BATCH.filter(function(e){return e.type===type&&bonneCategorie(e,type)&&e.tenue!=="jourmeme"}).map(candidat).filter(function(c){return c&&okProfil(c)})}
+function liste(type){return BATCH.filter(function(e){return bonneCategorie(e,type)&&e.tenue!=="jourmeme"}).map(candidat).filter(function(c){return c&&okProfil(c)})}
 
 /* ---------- composition de la semaine ---------- */
 function creneaux(){var L=[];for(var d=0;d<S.jours;d++){if(S.repas==="dejdin")L.push({d:d,m:"midi"});L.push({d:d,m:"soir"})}return L}
