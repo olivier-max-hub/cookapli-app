@@ -1282,7 +1282,7 @@
 {
 "n": "Houmous, Citron et Epices",
 "src": "livre",
-"type": "entree",
+"type": "aperitif",
 "tenue": "ideale",
 "congele": false,
 "cuisson": "cru",
@@ -1377,7 +1377,7 @@
 {
 "n": "Houmous maison crémeux et crudités croquantes",
 "src": "livre",
-"type": "entree",
+"type": "aperitif",
 "tenue": "ideale",
 "congele": false,
 "cuisson": "cru",
@@ -1388,7 +1388,7 @@
 {
 "n": "Bruschettas méditerranéennes aux tomates confites et basilic",
 "src": "livre",
-"type": "entree",
+"type": "aperitif",
 "tenue": "jourmeme",
 "congele": false,
 "cuisson": "four",
@@ -1470,7 +1470,7 @@
 {
 "n": "Houmous de betterave",
 "src": "livre",
-"type": "entree",
+"type": "aperitif",
 "tenue": "ideale",
 "congele": false,
 "cuisson": "cru",
@@ -1520,7 +1520,7 @@
 {
 "n": "Rillettes végétales lentilles-noix",
 "src": "livre",
-"type": "entree",
+"type": "aperitif",
 "tenue": "ideale",
 "congele": false,
 "cuisson": "plaque",
@@ -1602,7 +1602,7 @@
 {
 "n": "Risotto crémeux aux champignons forestiers et thym",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "jourmeme",
 "congele": false,
 "cuisson": "plaque",
@@ -1612,7 +1612,7 @@
 {
 "n": "Poêlée de gnocchis croustillants aux légumes rôtis et pesto vert",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "jourmeme",
 "congele": false,
 "cuisson": "plaque",
@@ -1622,7 +1622,7 @@
 {
 "n": "Tagliatelles crémeuses aux champignons",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "jourmeme",
 "congele": false,
 "cuisson": "plaque",
@@ -1672,7 +1672,7 @@
 {
 "n": "Ratatouille provençale",
 "src": "livre",
-"type": "plat",
+"type": "accompagnement",
 "tenue": "ideale",
 "congele": true,
 "cuisson": "plaque",
@@ -1914,7 +1914,7 @@
 {
 "n": "Sapin de Noël en pâte feuilletée au chèvre et au miel",
 "src": "livre",
-"type": "entree",
+"type": "aperitif",
 "tenue": "possible",
 "congele": true,
 "cuisson": "four",
