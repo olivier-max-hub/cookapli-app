@@ -50,7 +50,7 @@ h2{margin:0;font-size:1.3rem;font-weight:900;color:var(--deep)}
 .soir.chr{padding:0;border-radius:16px}.soir.chr:has(>.ckfav) b{padding-right:48px}.soir .pills{margin-top:4px}
 /* 21/12/2026 : bouton « Changer » dans la carte « Ce soir », sous la photo et le nom (pas sur la photo) */
 .soirw{display:flex;flex-direction:column;gap:6px;padding:10px}.soirw .soir{padding:0}.soirw .autre{min-height:34px;padding:3px 16px}
-.autre{align-self:center;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:99px;padding:6px 16px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;min-height:40px}
+.autre{align-self:center;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:99px;padding:6px 16px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--acc);background:var(--acc);color:#fff;font-weight:900;text-decoration:none;font-size:.98rem}
 .btn.alt{background:#fff;color:var(--acc)}
@@ -240,7 +240,7 @@ function suggerer(){var typed=inp.value.trim(),v=nrm(typed);if(!v||!HAS){box.hid
   box.hidden=false}
 function ajouter(id){var typed=inp.value.trim();if(!id&&!typed)return;var name=id?ING[id].n:typed;
   if(!id||!inFridge(id)){fridge.unshift({uid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name,ing:id||null,other:!id,added:Date.now()});ls("friscan.fridge",fridge)}
-  inp.value="";box.hidden=true;majNres();toast(name+" ajouté à tes réserves");dessinerPoss()}
+  inp.value="";box.hidden=true;majNres();toast(name+" ajouté à tes réserves");dessinerSoir();dessinerPoss()}
 inp.addEventListener("input",suggerer);
 box.addEventListener("click",function(e){var b=e.target.closest("button");if(b)ajouter(b.dataset.id)});
 $("jai").addEventListener("submit",function(e){e.preventDefault();if(!inp.value.trim()){location.href="../friscan/#frigo";return}var b=box.querySelector("button");ajouter(b&&!box.hidden?b.dataset.id:"")});
@@ -259,20 +259,24 @@ function pills(r){var kc=kcalDe(r),bu=budgetDe(r);
   return (r.min?'<span class="pill vg-tm">⏱ '+r.min+' min</span>':'')+(kc?'<span class="pill kc vg-kc">≈ '+kc+' kcal</span>':'')+(bu?'<span class="pill bu bu'+bu.niv.n+' vg-bu'+bu.niv.n+'">'+esc(bu.niv.s)+'</span>':'')+(r.diff?'<span class="pill vg-df'+(/difficile/i.test(r.diff)?' difficile':/moyen/i.test(r.diff)?' moyen':'')+'">'+esc(r.diff)+'</span>':'')}
 function img(r){return r.img?'<img src="'+esc(r.img)+'" alt="" loading="lazy">':'<span class="ph" aria-hidden="true">'+esc(r.e||"🍽️")+'</span>'}
 
-/* ---------- recette « 30 min chrono » proposée quand rien n'est prévu (gardée pour le repas en cours) ---------- */
-/* 21/12/2026 : uniquement des plats (catégories « Plat », « Plat unique », « Plat unique Végétarien ») : pas d'apéritif, d'entrée, d'accompagnement ni de dessert */
-function estPlat(r){return /^plat(-|$)/.test(String(r.cat||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-"))}
-function chronoDuJour(autre){if(!HAS)return null;var S=window.CookSaison,K="cookapli.chronoJour",cle=now.toDateString()+MOM,m=lg(K,null);
-  var L=LIVRE.filter(function(r){return r.img&&r.min&&r.min<=30&&estPlat(r)&&okR(r)});if(!L.length)return null;
+/* ---------- plat proposé quand rien n'est prévu (gardé pour le repas en cours) ---------- */
+/* 24/12/2026 : uniquement des plats COMPLETS (« Plat unique » et « Plat unique Végétarien » du Livre ; « Plat » = à accompagner) faisables tout de suite :
+   même règle que « Recettes possibles » (rien ne manque, au moins un produit des réserves). Aucun plat possible : message, jamais une recette impossible */
+function estComplet(r){return /^plat-unique(-|$)/.test(String(r.cat||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-"))}
+function possible(r){return !r.unk&&r.ing.every(function(x){return x[2]||have(x[0])})&&r.ing.some(function(x){return inFridge(x[0])})}
+function idees(){return HAS?LIVRE.filter(function(r){return r.img&&estComplet(r)&&okR(r)&&possible(r)}):[]}
+function ideeDuJour(autre){var S=window.CookSaison,K="cookapli.chronoJour",cle=now.toDateString()+MOM,m=lg(K,null),L=idees();if(!L.length)return null;
   if(!autre&&m&&m.d===cle){var r0=L.filter(function(r){return r.id===m.id})[0];if(r0)return r0}
-  var sc=function(r){var miss=r.ing.filter(function(x){return !x[2]&&!have(x[0])}).length+(r.unk||0);return miss*2+(S&&S.ok(S.texteRapide(r,ING))?0:1)};
-  /* 22/12/2026 : « Une autre idée » ne repropose jamais une recette déjà vue pour ce repas (avant : les 3 mieux classées tournaient en boucle) :
-     d'abord celles faisables avec les réserves, puis celles où il manque le moins d'ingrédients (de saison d'abord à égalité) ; quand tout a été vu, on recommence */
+  /* les plats de 30 min au plus d'abord, puis une heure au plus, puis les plus longs (de saison d'abord à égalité) */
+  var sc=function(r){return (r.min&&r.min<=30?0:r.min&&r.min<=60?2:4)+(S&&S.ok(S.texteRapide(r,ING))?0:1)};
+  /* 22/12/2026 : « Une autre idée » ne repropose jamais un plat déjà vu pour ce repas ; quand tout a été vu, on recommence */
   var vus=m&&m.d===cle?(m.vus||[m.id]):[],C=L.filter(function(r){return vus.indexOf(r.id)<0});
   if(!C.length){vus=vus.slice(-1);C=L.filter(function(r){return vus.indexOf(r.id)<0});if(!C.length)C=L}
   var r=melange(C).map(function(x){return{r:x,s:sc(x)}}).sort(function(a,b){return a.s-b.s})[0].r;ls(K,{d:cle,id:r.id,vus:vus.concat(r.id)});return r}
-/* ce qui manque pour une idée, dit clairement (les idées suivantes peuvent demander un achat) */
-function manqueTxt(r){var n=r.ing.filter(function(x){return !x[2]&&!have(x[0])}).length+(r.unk||0);return n?", il manque "+n+" ingrédient"+(n>1?"s":""):""}
+/* aucun plat complet possible : dire quoi faire */
+function aucuneIdee(){if(!LIVRE.length)return '<p>Les recettes se chargent…</p>';
+  return fridge.length?'<p>Aucun plat complet n\'est possible tout de suite avec tes réserves.</p><a class="autre" href="../recettes/#presque">Voir les recettes presque prêtes</a>'
+    :'<p>Remplis tes réserves : tu verras ici un plat complet à cuisiner tout de suite.</p><a class="autre" href="../friscan/#frigo">Remplir mes réserves</a>'}
 
 /* ---------- ce soir : planificateur, sinon semaine batch ---------- */
 /* 13/12/2026 : avant 14 h, le repas de midi ; ensuite celui du soir */
@@ -286,16 +290,16 @@ function ceSoir(){var P=lg("cookapli.planning",null),x=P&&P.j&&P.j[jour]&&P.j[jo
       return{n:r2?r2.n:null,nk:nk,r:r2,url:"batch.html",st:jour<=1?"Batch : au frigo, à réchauffer":"Batch : sorti du congélateur hier soir ?",cls:jour<=1?"":"cong"}}}}
   return null}
 function dessinerSoir(){var s=ceSoir(),el=$("soir");
-  /* 13/12/2026 : rien de prévu -> toujours une recette « 30 min chrono » (de préférence faisable avec tes réserves, de saison), sans parler des formules payantes */
-  if(!s){var c=chronoDuJour(false);el.innerHTML='<div class="card soir vide"><b style="font-size:1.2rem">Rien de prévu '+(MOM==="midi"?"ce midi":"ce soir")+'</b>'+(c?'<p>Une idée prête en 30 minutes'+manqueTxt(c)+' :</p><a class="soir chr" href="'+esc(c.url)+'">'+img(c).replace('<img ','<img class="ph" ')+'<span style="min-width:0"><span class="k">30 min chrono</span><b>'+esc(c.n)+'</b><span class="pills">'+pills(c)+'</span></span>'+FAVH(c)+'</a><button type="button" class="autre" id="autreChr">Une autre idée</button>':'<p>Cuisine avec ce que tu as : ajoute tes produits dans le champ « J\'ai… ».</p>')+'</div>';
-    var ba=$("autreChr");if(ba)ba.onclick=function(){chronoDuJour(true);dessinerSoir()};return}
-  /* 21/12/2026 : « Changer » remplace le plat prévu par une idée 30 min chrono pour ce repas seulement (le planificateur et le batch ne changent pas) ; le plat prévu revient au repas suivant */
-  var KC="cookapli.soirChange",cle=now.toDateString()+MOM,ch=lg(KC,null),c2=ch&&ch.d===cle?chronoDuJour(false):null;
-  var chg=function(){return HAS?'<button type="button" class="autre" id="soirChg">Changer</button>':''};
+  /* 13/12/2026 : rien de prévu -> un plat complet faisable avec tes réserves, sans parler des formules payantes */
+  if(!s){var c=ideeDuJour(false);el.innerHTML='<div class="card soir vide"><b style="font-size:1.2rem">Rien de prévu '+(MOM==="midi"?"ce midi":"ce soir")+'</b>'+(c?'<p>Un plat complet, tout est dans tes réserves :</p><a class="soir chr" href="'+esc(c.url)+'">'+img(c).replace('<img ','<img class="ph" ')+'<span style="min-width:0"><span class="k">'+(c.min&&c.min<=30?"30 min chrono":"Plat complet")+'</span><b>'+esc(c.n)+'</b><span class="pills">'+pills(c)+'</span></span>'+FAVH(c)+'</a>'+(idees().length>1?'<button type="button" class="autre" id="autreChr">Une autre idée</button>':''):aucuneIdee())+'</div>';
+    var ba=$("autreChr");if(ba)ba.onclick=function(){ideeDuJour(true);dessinerSoir()};return}
+  /* 21/12/2026 : « Changer » remplace le plat prévu par un plat complet possible tout de suite, pour ce repas seulement (le planificateur et le batch ne changent pas) ; le plat prévu revient au repas suivant, ou tout de suite s'il n'y a qu'une idée */
+  var KC="cookapli.soirChange",cle=now.toDateString()+MOM,ch=lg(KC,null),c2=ch&&ch.d===cle?ideeDuJour(false):null,seule=c2&&idees().length<2;
+  var chg=function(){return HAS?'<button type="button" class="autre" id="soirChg">'+(seule?"Revenir au plat prévu":"Changer")+'</button>':''};
   var brancher=function(){var b1=$("soirChg");
-    if(b1)b1.onclick=function(){if(ch&&ch.d===cle)chronoDuJour(true);ls(KC,{d:cle});dessinerSoir()};
+    if(b1)b1.onclick=function(){if(seule){ls(KC,null);dessinerSoir();return}if(!idees().length){toast("Aucun autre plat complet possible avec tes réserves");return}if(c2)ideeDuJour(true);ls(KC,{d:cle});dessinerSoir()};
   };
-  if(c2){el.innerHTML='<div class="card soirw"><a class="soir" href="'+esc(c2.url)+'">'+img(c2).replace('<img ','<img class="ph" ')+'<span style="min-width:0"><span class="k">'+(MOM==="midi"?"Ce midi":"Ce soir")+'</span><b>'+esc(c2.n)+'</b><span class="st">Idée 30 min chrono'+manqueTxt(c2)+'</span><span class="pills">'+pills(c2)+'</span></span></a>'+chg()+'</div>';brancher();return}
+  if(c2){el.innerHTML='<div class="card soirw"><a class="soir" href="'+esc(c2.url)+'">'+img(c2).replace('<img ','<img class="ph" ')+'<span style="min-width:0"><span class="k">'+(MOM==="midi"?"Ce midi":"Ce soir")+'</span><b>'+esc(c2.n)+'</b><span class="st">Plat complet, tout est dans tes réserves</span><span class="pills">'+pills(c2)+'</span></span></a>'+chg()+'</div>';brancher();return}
   var nom=s.n;
   if(!nom&&s.nk){nom="Ton plat batch";fetch("batch.json?v=4").then(function(r){return r.json()}).then(function(j){var e=(j.recettes||[]).filter(function(e){return norm(e.n)===s.nk})[0];if(e){var b=el.querySelector("b");if(b)b.textContent=e.n}}).catch(function(){})}
   el.innerHTML='<div class="card soirw"><a class="soir" href="'+esc(s.url)+'">'+(s.r&&s.r.img?'<img class="ph" src="'+esc(s.r.img)+'" alt="">':'<span class="ph" aria-hidden="true">'+esc(s.r&&s.r.e||"🍲")+'</span>')+'<span style="min-width:0"><span class="k">'+(MOM==="midi"?"Ce midi":"Ce soir")+'</span><b>'+esc(nom)+'</b><span class="st '+s.cls+'">'+esc(s.st)+'</span>'+(s.r?'<span class="pills">'+pills(s.r)+'</span>':'')+'</span></a>'+chg()+'</div>';brancher()}
