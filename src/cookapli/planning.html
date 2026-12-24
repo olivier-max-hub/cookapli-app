@@ -159,7 +159,7 @@ p{margin:0}
   <div id="jour" class="stack" aria-live="polite"></div>
   <p class="legend">Touche une recette pour l’ouvrir · ✏️ pour la changer</p>
   <div class="card top"><span class="compte" id="compte"></span><button type="button" class="btn danger small" id="vider">Vider la semaine</button></div>
-  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 5</p>
+  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 6</p>
 </div></main>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
@@ -175,6 +175,7 @@ p{margin:0}
 <div id="toast" role="status" aria-live="polite"><span></span></div>
 
 <script src="../friscan/data.js?v=38"></script>
+<script src="simples.js?v=1"></script>
 <script src="budget.js?v=6"></script>
 <script src="filtres.js?v=5"></script>
 <script src="accueil.js?v=25"></script>
@@ -279,7 +280,8 @@ function carte(d,m,C){var v=slotDe(d,m,C[0]),dm=' data-d="'+d+'" data-m="'+m+'" 
   var x=trouver(v),lib=esc(JOURS[d]+" "+m+", "+C[1].toLowerCase()+" : "+v.n);
   /* recette pas encore chargée : carte simple qui ouvre quand même la recette */
   if(!x&&v.k!=="p")x={k:v.k,n:v.n,url:"../recettes/#"+(v.k==="r"?ANC[v.id]||v.id:v.id),img:"",e:"🍽️",bu:null,sais:false};
-  if(!x)return'<div class="c"><button type="button" class="go"'+dm+' aria-label="'+lib+', modifier"><span class="th" aria-hidden="true">✏️'+crs+'</span><span class="t"><b>'+esc(v.n)+'</b><span class="pills"><span class="pill pe">Plat perso</span></span></span></button><button type="button" class="dep" data-dep="1"'+dm+' aria-label="'+lib+', déplacer" title="Déplacer">⇄</button></div>';
+  var ph=x?"":CookSimples.photo(v.n); /* accompagnement simple du Batch : sa photo */
+  if(!x)return'<div class="c"><button type="button" class="go"'+dm+' aria-label="'+lib+', modifier"><span class="th" aria-hidden="true">✏️'+(ph?'<img src="'+esc(ph)+'" alt="" loading="lazy" onerror="this.remove()">':"")+crs+(ph?'<span class="iamini">image IA?</span>':"")+'</span><span class="t"><b>'+esc(v.n)+'</b><span class="pills"><span class="pill pe">'+(ph?"Accompagnement simple":"Plat perso")+'</span></span></span></button><button type="button" class="dep" data-dep="1"'+dm+' aria-label="'+lib+', déplacer" title="Déplacer">⇄</button></div>';
   if(x.id)infos(x);var vg=x.vg?'<span class="vegrow"><span class="vegtag'+(x.vg===2?" vegan":"")+'">'+(x.vg===2?"Vegan":"Végétarien")+"</span></span>":"";
   return'<div class="c'+(vg?" vg":"")+'">'+vg+'<a class="go" href="'+esc(x.url)+'" aria-label="'+lib+', voir la recette"><span class="th" aria-hidden="true">'+(x.e||"🍽️")+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy" onerror="this.remove()">':"")+crs+(x.img&&x.ia?'<span class="iamini">image IA?</span>':"")+'</span><span class="t"><b>'+esc(v.n)+"</b>"+pastilles(x)+'</span></a><button type="button" class="dep" data-dep="1"'+dm+' aria-label="'+lib+', déplacer" title="Déplacer">⇄</button><button type="button" class="mod"'+dm+' aria-label="'+lib+', modifier">✏️</button></div>'}
 function nbPlats(d,m){return PLATS.filter(function(C){return slotDe(d,m,C[0])}).length}

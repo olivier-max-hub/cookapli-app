@@ -108,7 +108,7 @@ p{margin:0}
 .splat{margin:0;font-size:.95rem;font-weight:800;color:#5d7478}
 .stxt{font-size:1.22rem;line-height:1.45;font-weight:600;margin:0}
 .ssub{margin:0;font-weight:800;color:var(--acc)}
-.sing{margin:0;padding-left:1.2em}.sing li{margin:2px 0}
+.sing{margin:0;padding-left:1.2em}.sing li{margin:2px 0}.sing .aph{display:flex;align-items:center;gap:12px;margin:10px 0 10px -1.2em}.aim{flex:none;position:relative;width:84px;height:84px;border-radius:14px;overflow:hidden}.aim img{width:100%;height:100%;object-fit:cover;display:block}.aim .iamini{position:absolute;right:3px;bottom:3px;font-weight:700;font-size:.55rem;line-height:1;background:rgba(0,0,0,.6);color:#fff;border-radius:99px;padding:2px 4px;white-space:nowrap}
 .schk{list-style:none;margin:0;padding:0}.schk li{border-top:1px solid var(--line)}.schk li:first-child{border-top:0}
 .schk label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}.schk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--acc)}
 .schk small{display:block;color:#5d7478;font-weight:600}
@@ -267,7 +267,7 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
     <div id="minut" aria-live="polite"></div>
   </section>
 
-<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 14</p>
+<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 15</p>
 </div></main>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="box">
@@ -291,6 +291,7 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
 <script src="../recettes/calories.js?v=14"></script>
 <script src="../recettes/chef-texte.js?v=3"></script>
 <script src="../recettes/chef-video.js?v=4"></script>
+<script src="simples.js?v=1"></script>
 <script src="planif.js?v=2"></script> <!-- 24/12/2026 : même rangement par catégorie que le planificateur -->
 <script src="batch-voix.js?v=1"></script>
 <script>
@@ -456,7 +457,7 @@ function changer(i){
 var TYPES={e:["entree","Entrée","l'entrée","Entrées et soupes"],p:["plat","Plat","le plat","Plats"],a:["accompagnement","Accompagnement","l'accompagnement","Accompagnements"],d:["dessert","Dessert","le dessert","Desserts"]};
 /* accompagnements sans recette, à faire le jour même : quantités pour 4 personnes */
 var SIMPLES=[["riz","Riz","🍚","240 g de riz","12 min"],["pates","Pâtes","🍝","400 g de pâtes","10 min"],["pdt","Pommes de terre vapeur","🥔","800 g de pommes de terre","20 min"],["salade","Salade verte","🥗","1 salade verte","5 min"]]
-  .map(function(x){return{simple:x[0],k:"simple:"+x[0],n:x[1],emo:x[2],temps:x[4],pers:4,url:"",img:"",f:null,diff:"",ing:[{id:guess(x[3]),t:x[3]}],e:{n:x[1],tenue:"simple",congele:false,cuisson:x[0]==="salade"?"cru":"plaque",prot:"Vegan"}}});
+  .map(function(x){return{simple:x[0],k:"simple:"+x[0],n:x[1],emo:x[2],temps:x[4],pers:4,url:"",img:CookSimples.photo(x[1]),ia:true,f:null,diff:"",ing:[{id:guess(x[3]),t:x[3]}],e:{n:x[1],tenue:"simple",congele:false,cuisson:x[0]==="salade"?"cru":"plaque",prot:"Vegan"}}});
 /* jamais un accompagnement simple contraire au profil (pâtes et « sans gluten ») */
 if(window.CookFiltres&&FA.length)SIMPLES=SIMPLES.filter(function(c){return CookFiltres.ok(c.n+" , "+c.ing[0].t,FA)});
 function simple(id){return SIMPLES.filter(function(c){return c.simple===id})[0]||SIMPLES[0]}
@@ -701,7 +702,7 @@ function construire(){var P=preparations().slice().sort(function(a,b){return ord
   /* accompagnements simples : pas dans la séance, rappelés ici (sans voix : phrase variable) */
   var JM=PLAN.plus.filter(function(p){return p.c.simple});
   if(JM.length)E.push({titre:"À faire le jour même",lead:"Rien à préparer maintenant : ces accompagnements se font juste avant de manger.",
-    ing:JM.map(function(p){return p.sl.map(nomCr).join(" et ")+" : "+p.c.n.toLowerCase()+", "+CookQte.ligne(p.c.ing[0].t,S.pers/p.c.pers,p.c.ing[0].id)+(p.sl.length>1?" par repas":"")+" ("+p.c.temps+")"}),voix:[]});
+    ing:JM.map(function(p){return{img:p.c.img,t:p.sl.map(nomCr).join(" et ")+" : "+p.c.n.toLowerCase()+", "+CookQte.ligne(p.c.ing[0].t,S.pers/p.c.pers,p.c.ing[0].id)+(p.sl.length>1?" par repas":"")+" ("+p.c.temps+")"}}),voix:[]});
   E.push({titre:"On range",lead:"Laisse refroidir (2 h au plus à température ambiante), ferme les boîtes et note dessus le nom du plat et la date du jour.",
     chk:P.reduce(function(a,p){p.sl.forEach(function(x){var st=stock(p.c,x);a.push({t:p.c.n+" · "+nomCr(x),s:estGlace(p)?"❄️ Congélateur : à sortir 10 min avant de servir":st==="cong"?"❄️ Congélateur : à sortir la veille au frigo":"🧊 Frigo"})});return a},[]),voix:vx(BV.range)});
   E.push({titre:"Bravo, ta semaine est prête ! 🎉",texte:"Tes repas t'attendent au frigo et au congélateur. Pense à sortir les boîtes du congélateur la veille.",fin:true,voix:vx(BV.bravo)});
@@ -714,7 +715,7 @@ function montrer(lire){var e=SE[SI],sv=seance(),co=sv.coche||{};
   var reste=SE.slice(SI).filter(function(x){return x.texte&&!x.fin}).length;$("sReste").textContent=reste?reste+" étape"+(reste>1?"s":"")+" de recette":"";
   $("sBar").style.width=Math.round(100*SI/(SE.length-1))+"%";$("sPlat").textContent=e.plat||"";$("sPlat").hidden=!e.plat;$("h4s").textContent=e.titre;
   var h="";if(e.lead)h+='<p class="lead">'+esc(e.lead)+'</p>';if(e.sous)h+='<p class="ssub">'+esc(e.sous)+'</p>';if(e.texte)h+='<p class="stxt">'+esc(e.texte)+'</p>';
-  if(e.ing&&e.ing.length)h+='<ul class="sing">'+e.ing.map(function(t){return'<li>'+esc(t)+'</li>'}).join("")+'</ul>';
+  if(e.ing&&e.ing.length)h+='<ul class="sing">'+e.ing.map(function(t){return t.img?'<li class="aph"><span class="aim"><img src="'+esc(t.img)+'" alt="" onerror="this.parentNode.remove()"><span class="iamini">image IA?</span></span><span>'+esc(t.t)+'</span></li>':'<li>'+esc(t.t||t)+'</li>'}).join("")+'</ul>';
   if(e.chk)h+='<ul class="schk">'+e.chk.map(function(x,j){var id=SI+"."+j;return'<li><label><input type="checkbox" data-c="'+id+'"'+(co[id]?" checked":"")+'><span><b>'+esc(x.t)+'</b>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span></label></li>'}).join("")+'</ul>';
   if(e.astuce)h+='<p class="fin">💡 '+esc(e.astuce)+'</p>';
   if(e.url)h+='<a class="btn alt small" href="'+esc(e.url)+'">Voir la fiche complète</a>';
