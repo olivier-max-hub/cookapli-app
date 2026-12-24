@@ -32,7 +32,7 @@
   function imgProfil() { return photoOn() ? '<img src="' + photo() + '" alt="">' : avatar() || '🧑‍🍳'; }
   window.CookAvatar = { lire: avatar, liste: AVATARS, photo: photo, photoActive: photoOn };
   function bdg(id) { return window.CookFormules ? CookFormules.badge(id) : ''; }
-  var ICF = { vege: '🥕', vegan: '🌱', gluten: '🌾', coque: '🌰', arachide: '🥜', poisson: '🐟', fruitsmer: '🦐' };
+  var ICF = { vege: '🥕', vegan: '🌱', gluten: '🌾', lait: '🥛', oeuf: '🥚', coque: '🌰', arachide: '🥜', poisson: '🐟', fruitsmer: '🦐' };
   var CSS = '.mo h2{margin:0 0 8px;font-size:1.25rem;color:#0b4f59;font-weight:900}.mo section{margin:0 0 14px;background:#fff;border-radius:18px;box-shadow:0 2px 8px rgba(15,107,120,.1);padding:14px}' +
     '.mo-chips{display:flex;flex-wrap:wrap;gap:8px}.mo-chip{border:2px solid #e3f6f8;background:#e3f6f8;color:#0b4f59;border-radius:99px;padding:8px 16px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;min-height:44px}' +
     '.mo-chip[aria-pressed="true"]{background:#0f6b78;border-color:#0f6b78;color:#fff}' +
