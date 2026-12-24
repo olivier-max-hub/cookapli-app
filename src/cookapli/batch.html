@@ -195,7 +195,7 @@ body:has(#e4:not([hidden])) #ckMinut{display:none} /* séance : les minuteurs so
     <div id="minut" aria-live="polite"></div>
   </section>
 
-<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 9</p>
+<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 10</p>
 </div></main>
 <div id="toast" role="status" aria-live="polite"><span></span></div>
 
@@ -491,8 +491,8 @@ function construire(){var P=PLAN.plats.concat(PLAN.soupe?[PLAN.soupe]:[]).slice(
   E.push({titre:"Bravo, ta semaine est prête ! 🎉",texte:"Tes repas t'attendent au frigo et au congélateur. Pense à sortir les boîtes du congélateur la veille.",fin:true,voix:vx(BV.bravo)});
   return E}
 function seance(){return lsGet(SKEY,{})||{}}
-function dessiner4(){if(!PLAN)return;var sv=seance(),cle=cleSeance();SE=construire();
-  if(sv.cle!==cle){sv={cle:cle,i:0,coche:{}};lsSet(SKEY,sv)}SI=Math.min(sv.i||0,SE.length-1);montrer(false)}
+function dessiner4(lire){if(!PLAN)return;var sv=seance(),cle=cleSeance();SE=construire();
+  if(sv.cle!==cle){sv={cle:cle,i:0,coche:{}};lsSet(SKEY,sv)}SI=Math.min(sv.i||0,SE.length-1);montrer(lire)}
 function montrer(lire){var e=SE[SI],sv=seance(),co=sv.coche||{};
   $("sNum").textContent="Étape "+(SI+1)+" / "+SE.length;
   var reste=SE.slice(SI).filter(function(x){return x.texte&&!x.fin}).length;$("sReste").textContent=reste?reste+" étape"+(reste>1?"s":"")+" de recette":"";
@@ -506,7 +506,8 @@ function montrer(lire){var e=SE[SI],sv=seance(),co=sv.coche||{};
   $("sCorps").innerHTML=h;
   $("sTimers").innerHTML=(e.minut||[]).map(function(m,j){return'<button type="button" class="btn small" data-m="'+j+'">⏱ Lancer '+joliDuree(m.v)+'</button>'}).join("");
   $("sPrec").disabled=SI===0;$("sSuiv").textContent=e.fin?"Terminer ✓":SI===SE.length-2?"J'ai fini ➜":"Suivant ➜";
-  if(lire&&lsGet("cookapli.batch.lecture",true))ecouter(e.voix);else taire()}
+  /* lire : true = lecture auto si activée ; null = simple rafraîchissement (fiches arrivées en fond) : on ne coupe pas la voix en cours */
+  if(lire===null)return;if(lire&&lsGet("cookapli.batch.lecture",true))ecouter(e.voix);else taire()}
 function aller4(d){var sv=seance();SI=Math.max(0,Math.min(SE.length-1,SI+d));sv.i=SI;lsSet(SKEY,sv);montrer(true);window.scrollTo(0,0);try{$("h4s").focus({preventScroll:true})}catch(x){}}
 /* lecture : fichiers audio du chef choisi, phrase après phrase ; une phrase sans fichier est sautée (silence) */
 var CHEFS={f:"Louise",m:"Gabriel"},AUD=new Audio(),JETON=0;
@@ -517,12 +518,14 @@ function ecouter(L){taire();var j=++JETON,i=0;L=(L||[]).slice();if(!L.length||!w
       AUD.onended=AUD.onerror=function(){AUD.onended=AUD.onerror=null;suite()};AUD.src=u;var p=AUD.play();if(p&&p.catch)p.catch(function(){if(j===JETON)suite()})},function(){suite()})})()}
 function taire(){JETON++;try{AUD.onended=AUD.onerror=null;AUD.pause()}catch(x){}}
 function majChef(){var c=chef();[].forEach.call(document.querySelectorAll("[data-chef]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.chef===c))});$("sLire").textContent="▶ Écouter "+CHEFS[c]}
-$("go4").onclick=function(){aller(4)};
+$("go4").onclick=function(){aller(4,true)};
 $("sPrec").onclick=function(){aller4(-1)};
 $("sSuiv").onclick=function(){if(SE[SI].fin){var sv=seance();sv.i=0;sv.coche={};lsSet(SKEY,sv);taire();toast("Bonne semaine !");aller(2);return}aller4(1)};
 $("sLire").onclick=function(){ecouter(SE[SI].voix)};
-$("sAuto").onclick=function(){var on=!lsGet("cookapli.batch.lecture",true);lsSet("cookapli.batch.lecture",on);this.setAttribute("aria-pressed",String(on));if(on)ecouter(SE[SI].voix);else taire()};
-$("sAuto").setAttribute("aria-pressed",String(!!lsGet("cookapli.batch.lecture",true)));
+/* 12/12/2026 : l'état est écrit sur le bouton (comme « ✓ Enchaîner » de l'écran des chefs) : avant, un 1er appui coupait la lecture auto déjà active */
+function majAuto(){var on=!!lsGet("cookapli.batch.lecture",true),b=$("sAuto");b.setAttribute("aria-pressed",String(on));b.textContent=on?"✓ Lecture automatique":"✕ Pas de lecture automatique"}
+$("sAuto").onclick=function(){var on=!lsGet("cookapli.batch.lecture",true);lsSet("cookapli.batch.lecture",on);majAuto();if(on)ecouter(SE[SI].voix);else taire()};
+majAuto();
 $("sChef").onclick=function(e){var b=e.target.closest("[data-chef]");if(!b)return;try{localStorage.setItem("mr-chef",b.dataset.chef)}catch(x){}majChef()};
 majChef();
 $("sCorps").onchange=function(e){var c=e.target.closest("[data-c]");if(!c)return;var sv=seance();sv.coche=sv.coche||{};sv.coche[c.dataset.c]=c.checked;lsSet(SKEY,sv)};
@@ -559,11 +562,11 @@ $("planifBox").hidden=!planifActif();
 
 /* ---------- navigation ---------- */
 var etape=1;
-function aller(n){if(n>1&&!PLAN)n=1;etape=n;[1,2,3,4].forEach(function(k){$("e"+k).hidden=k!==n});
+function aller(n,lu){if(n>1&&!PLAN)n=1;etape=n;[1,2,3,4].forEach(function(k){$("e"+k).hidden=k!==n});
   [].forEach.call(document.querySelectorAll(".steps button"),function(b){var k=+b.dataset.e;if(k===n)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");b.disabled=k>1&&!PLAN});
-  if(n===1)dessiner1();if(n===2)dessiner2();if(n===3)dessiner3();if(n===4)dessiner4();else taire();eveil(n===4);
+  if(n===1)dessiner1();if(n===2)dessiner2();if(n===3)dessiner3();if(n===4)dessiner4(lu);else taire();eveil(n===4);
   try{history.replaceState(null,"","#"+["","semaine","plats","courses","cuisine"][n])}catch(e){}window.scrollTo(0,0)}
-document.querySelector(".steps").onclick=function(e){var b=e.target.closest("[data-e]");if(!b||b.disabled)return;var n=+b.dataset.e;if(n===2&&!PLAN)nouvelle();aller(n)};
+document.querySelector(".steps").onclick=function(e){var b=e.target.closest("[data-e]");if(!b||b.disabled)return;var n=+b.dataset.e;if(n===2&&!PLAN)nouvelle();aller(n,true)};
 
 /* ---------- chargement ---------- */
 function demarrer(){PLAN=restaurer();if(PLAN&&PLAN.plats.length<Math.min(nbPlats(creneaux().length),PLAN.dispo||0))S.plan.cfg="";if(PLAN&&S.plan.cfg!==cfgAct()){PLAN=null;if(location.hash!=="#semaine")nouvelle()}var h=location.hash;aller(PLAN&&h==="#cuisine"?4:PLAN&&h==="#courses"?3:PLAN&&h!=="#semaine"?2:1);tic()}
@@ -574,7 +577,7 @@ fetch("batch.json?v=4").then(function(r){return r.json()}).then(function(j){BATC
     M.fiches?fetch(M.fiches+"?all=1").then(function(r){return r.ok?r.json():null}).catch(function(){return null}):null]).then(function(res){
     var ch=false;if(res[0]){lireCsv(res[0]);try{localStorage.setItem("recettes-csv",res[0])}catch(e){}ch=true}
     if(res[1]&&res[1].fiches){FICHES=(typeof completerFiches==="function"?completerFiches(res[1].fiches):res[1].fiches);lsSet("recettes-fiches",{f:FICHES,t:Date.now()});ch=true}
-    if(ch){var P=restaurer();if(P)PLAN=P;if(etape===2)dessiner2();else if(etape===3)dessiner3();else if(etape===4)dessiner4()}})
+    if(ch){var P=restaurer();if(P)PLAN=P;if(etape===2)dessiner2();else if(etape===3)dessiner3();else if(etape===4)dessiner4(null)}})
 }).catch(function(){$("e1").innerHTML='<div class="card"><p class="vide">Le batch cooking n\'a pas pu se charger. Vérifie ta connexion puis recharge la page.</p></div>'});
 if(window.CookBudget)CookBudget.charger().then(function(d){if(d&&PLAN&&etape===2)dessiner2()});
 })();
