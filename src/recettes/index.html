@@ -386,6 +386,7 @@ header{border-radius:0 0 24px 24px}
 <footer id="legal" hidden></footer>
 <a class="chef chef-f" id="toqueF" href="#commentaire" draggable="false" hidden><svg viewBox='0 0 100 100' aria-hidden='true' focusable='false'><g stroke='#0f6b78' stroke-width='3' stroke-linejoin='round'><circle cx='30' cy='27' r='16' fill='#fff'/><circle cx='50' cy='19' r='19' fill='#fff'/><circle cx='70' cy='27' r='16' fill='#fff'/><circle cx='50' cy='66' r='28' fill='#fbd9b5'/><rect x='25' y='36' width='50' height='14' rx='5' fill='#d9f0f3'/></g><circle cx='40' cy='65' r='3.2' fill='#1f2a24'/><circle cx='60' cy='65' r='3.2' fill='#1f2a24'/><circle cx='33' cy='73' r='4' fill='#f6a6a0' opacity='.75'/><circle cx='67' cy='73' r='4' fill='#f6a6a0' opacity='.75'/><path d='M38 75Q50 89 62 75' fill='none' stroke='#1f2a24' stroke-width='3' stroke-linecap='round'/></svg><span>Commentaire</span></a>
 <div id="toast" role="status"></div>
+<script src="../cookapli/quantites.js?v=1"></script> <!-- 24/12/2026 : quantités réalistes, partagées avec le Batch cooking -->
 <script src="../cookapli/budget.js?v=6"></script>
 <script src="calories.js?v=14"></script>
 <script src="../cookapli/filtres.js?v=3"></script>
@@ -659,34 +660,8 @@ function nettoyerTitre_(t, defaut) {
 
 function titreIngredients_(){return "Ingrédients"}
 function vide(v){v=String(v||"").trim();return /^[-–—]*$/.test(v)?"":v}
-/* Nombre de personnes : recalcule les quantités d'une ligne d'ingrédient
-   (nombre en début de ligne, ou après « : » comme « Sel fin : 2 g »). */
-var Q_FR={"½":.5,"¼":.25,"¾":.75,"⅓":1/3,"⅔":2/3};
-var Q_RE="(\\d+\\s*[½¼¾⅓⅔]|\\d+\\/\\d+|\\d+(?:[.,]\\d+)?|[½¼¾⅓⅔])";
-function qNum(s){s=s.trim();var m;
-  if(m=s.match(/^(\d+)\s*([½¼¾⅓⅔])$/))return +m[1]+Q_FR[m[2]];
-  if(Q_FR[s]!=null)return Q_FR[s];
-  if(m=s.match(/^(\d+)\/(\d+)$/))return m[2]>0?m[1]/m[2]:null;
-  var v=parseFloat(s.replace(",","."));return isNaN(v)?null:v}
-function qFmt(v,unit){
-  if(/^(g|gr|grammes?|mg|ml)$/i.test(unit))return String(v>=100?Math.round(v/5)*5:Math.max(1,Math.round(v)));
-  if(/^(kg|l|cl|dl|litres?)$/i.test(unit)){var d=Math.round(v*100)/100;return String(d).replace(".",",")}
-  if(v>=100)return String(Math.round(v/5)*5);if(v>=10)return String(Math.round(v));
-  var q=Math.round(v*4)/4;if(q===0)q=.25;var e=Math.floor(q),g={0.25:"¼",0.5:"½",0.75:"¾"}[q-e];
-  return g?(e?e+" "+g:g):String(e)}
-function scaleLine(t,k){if(!t||k===1)return t;t=String(t);
-  var re=new RegExp("^(\\s*)"+Q_RE+"(\\s*(?:à|-|–)\\s*"+Q_RE+")?(\\s*([a-zA-Z]+))?");
-  var m=t.match(re);
-  if(m){var unit=m[6]||"",one=function(s){var v=qNum(s);return v==null?s:qFmt(v*k,unit)};
-    var o=qNum(m[4]||m[2]),nv=o==null?null:o*k,rest=(m[5]||"")+t.slice(m[0].length);
-    if(nv!=null&&!/^(g|gr|kg|mg|ml|cl|dl|l|de|d)$/i.test(unit)){
-      rest=rest.replace(/^(\s+)([a-zàâçéèêëîïôûùüÿœ’'-]+)/i,function(all,sp,w){
-        if(o>=2&&nv<2&&/[^s]s$/i.test(w))return sp+w.slice(0,-1);
-        if(o<2&&nv>=2&&!/[sxz]$/i.test(w))return sp+w+"s";return all})}
-    return m[1]+one(m[2])+(m[3]?m[3].replace(m[4],one(m[4])):"")+rest}
-  var re2=new RegExp("(:\\s*)"+Q_RE+"(\\s*(?:à|-|–)\\s*"+Q_RE+")?(\\s*([a-zA-Z]{0,6})\\.?\\s*)$");
-  return t.replace(re2,function(all,c,a,rest,b,tail,unit){var one=function(s){var v=qNum(s);return v==null?s:qFmt(v*k,unit)};
-    return c+one(a)+(rest?rest.replace(b,one(b)):"")+tail})}
+/* Nombre de personnes : calcul partagé avec le Batch cooking (../cookapli/quantites.js, 24/12/2026) : jamais de ½ pâte ni de ½ œuf */
+function scaleLine(t,k){return CookQte.ligne(t,k,typeof ING!=="undefined"?ckGuess(t):null)}
 function persBase(p){var m=String(p||"").match(/\d+/);return m?+m[0]:0}
 function duree(v){v=vide(v);if(/^\d+$/.test(v))v+=" min";return v.replace(/\bmn\b\.?/gi,"min")}
 function cuis(v){v=duree(v);return /^0(\s*min)?$/i.test(v)?"Sans cuisson":v}
@@ -756,9 +731,10 @@ function ckAddRecipe(r,f,w,k){k=k||1;
     if(ingTitre(it))return;var t=scaleLine(net(it.t,""),k);if(!t)return;var n=ckNorm(t).trim();
     if(!n||n.split(" ").length>16||CK_VERB.test(n)||/facultati|optionnel|pour servir/.test(n))return;
     if(typeof estEau==="function"&&estEau(t))return;  /* 10/12/2026 : l'eau du robinet ne va jamais dans la liste */
-    var id=ckGuess(t);
+    var id=ckGuess(t),achat=CookQte.somme([{t:net(it.t,""),k:k,id:id}])[0]; /* à acheter : unités entières */
     /* 29/11 : en réserve mais pas assez → seule la quantité qui manque part dans la liste */
-    if(id&&have(id)){var e=R?qteEtat(id,t,1,R):null;if(!e||e.etat!=="manque"){skipped++;return}t=qteTxt({qty:e.q,unit:e.u})}
+    if(id&&have(id)){var e=R?qteEtat(id,t,1,R):null;if(!e||e.etat!=="manque"){skipped++;return}achat=qteTxt({qty:e.u==="p"?Math.ceil(e.q):e.q,unit:e.u})}
+    t=achat;
     var same=l.filter(function(x){return !x.done&&(id?x.ing===id:!x.ing&&ckNorm(x.name)===ckNorm(t))})[0];
     if(same){if(same.src.indexOf(r.name)<0){same.qty.push(t);same.src.push(r.name)}}  /* 2 recettes à « 200 g » : les 2 quantités sont gardées */
     else l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:id?ING[id].n:t,raw:t,ing:id||null,qty:[t],src:[r.name],done:false,added:Date.now()});
@@ -826,10 +802,11 @@ function showRecipe(r,silent){
     tuile("bu"+(bu&&bu.pp?" vg-bu"+bu.niv.n:""),bu&&bu.pp?CookBudget.euros(bu.pp):"—",bu&&bu.pp?bu.niv.s+" · par pers.":"par pers.",bu?CookBudget.AVERT:"");
     tuile("niv vg-df"+(/difficile/i.test(f.m.diff)?" difficile":/moyen/i.test(f.m.diff)?" moyen":""),vide(f.m.diff)||"—","niveau");
     sh.appendChild(info);
-    if(bu&&bu.pp){var fb=el("p","fbud");fb.setAttribute("aria-live","polite");sh.appendChild(fb);majBu=function(){var n=persN||bu.pers;fb.textContent="Pour "+n+" personne"+(n>1?"s":"")+" : "+CookBudget.fourchette(bu.pp*n)+" · estimation à partir de prix moyens"};majBu()}
+    if(bu&&bu.pp){var fb=el("p","fbud");fb.setAttribute("aria-live","polite");sh.appendChild(fb);majBu=function(){var n=persN||bu.pers;if(f&&persBase(f.m&&f.m.pers)&&persN){var qe=CookQte.facteur(r.name,(f.ing||[]).filter(function(x){return !ingTitre(x)}).map(function(x){return net(x.t,"")}),persN/persBase(f.m.pers),persBase(f.m.pers));if(qe.entier)n=qe.parts}fb.textContent="Pour "+n+" personne"+(n>1?"s":"")+" : "+CookBudget.fourchette(bu.pp*n)+" · estimation à partir de prix moyens"};majBu()}
     var dets=el("div","fdets");if(kc)dets.appendChild(kcalDetail(kc));if(bu)dets.appendChild(budgetDetail(bu));if(dets.children.length)sh.appendChild(dets)}
   if(f){
-    var kf=function(){return persBase(f.m&&f.m.pers)?persN/persBase(f.m.pers):1};
+    /* tarte, quiche, tourte : toujours préparée en entier, même pour 2 personnes */
+    var fk=function(){var b=persBase(f.m&&f.m.pers);return b?CookQte.facteur(r.name,(f.ing||[]).filter(function(x){return !ingTitre(x)}).map(function(x){return net(x.t,"")}),persN/b,b):{k:1}},kf=function(){return fk().k};
     var h1=el("div","fsech");h1.appendChild(el("h3",null,titreIngredients_(f.ingTitle)));
     if(f.m&&persBase(f.m.pers))h1.appendChild(persStepper(persBase(f.m.pers),function(n){persN=n;drawIng();majBu()}));
     sh.appendChild(h1);
@@ -862,7 +839,8 @@ function showRecipe(r,silent){
               ajoutResv=ajoutResv.filter(function(u){return u!==mien.uid});toast(mien.name+" retiré de tes réserves");drawIng()};li.appendChild(an)}}
         if(!opt&&h!==true)nAch++;ul.appendChild(li)});
       majBc();
-      pnote.hidden=k===1;pnote.textContent="Quantités calculées pour "+persN+" personne"+(persN>1?"s":"")+". Les quantités écrites dans les étapes restent celles de la recette d'origine ("+vide(f.m&&f.m.pers)+" personnes)."};
+      var q=fk(),plus=q.entier?q.parts-persN:0;pnote.hidden=k===1&&!plus;
+      pnote.textContent=(plus>0?"🥧 À préparer en entier ("+q.parts+" parts) : il en restera "+plus+". ":"")+(k===1?"":"Quantités calculées pour "+(plus>0?q.parts:persN)+" personne"+((plus>0?q.parts:persN)>1?"s":"")+". Les quantités écrites dans les étapes restent celles de la recette d'origine ("+vide(f.m&&f.m.pers)+" personnes).")};
     sh.appendChild(ib);sh.appendChild(pnote);drawIng();
     if(typeof ING==="undefined")ckLoadING(function(){if(current===r)drawIng()});
     var cbx=coursesBtn(r,f,kf);cbx.classList.add("fcourses");sh.appendChild(cbx);

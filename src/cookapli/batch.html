@@ -195,11 +195,12 @@ body:has(#e4:not([hidden])) #ckMinut{display:none} /* séance : les minuteurs so
     <div id="minut" aria-live="polite"></div>
   </section>
 
-<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 9</p>
+<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 10</p>
 </div></main>
 <div id="toast" role="status" aria-live="polite"><span></span></div>
 
 <script src="../friscan/data.js?v=38"></script>
+<script src="quantites.js?v=1"></script> <!-- 24/12/2026 : quantités réalistes (pâtes et œufs entiers…) -->
 <script src="budget.js?v=6"></script>
 <script src="filtres.js?v=3"></script>
 <script src="accueil.js?v=25"></script>
@@ -248,10 +249,11 @@ function enReserve(id){if(!id)return false;return [id].concat(EQ[id]||[]).some(f
 function auFrigo(id){return !!id&&[id].concat(EQ[id]||[]).some(function(x){return frigo.some(function(p){return p.ing===x})})}
 
 /* ---------- quantités ---------- */
-var FR={"½":.5,"¼":.25,"¾":.75,"⅓":1/3,"⅔":2/3};
-function nombre(s){s=s.trim();if(FR[s]!=null)return FR[s];var m=s.match(/^(\d+)\s*([½¼¾⅓⅔])$/);if(m)return +m[1]+FR[m[2]];m=s.match(/^(\d+)\/(\d+)$/);if(m)return m[1]/m[2];return parseFloat(s.replace(",","."))}
-function joli(v,unite){if(v>=50&&/\b(g|ml|cl)\b/i.test(unite||""))return String(Math.round(v/5)*5);if(v>=10)return String(Math.round(v));var r=Math.round(v*2)/2;if(r===0)r=Math.round(v*4)/4||v;return String(r).replace(".",",")}
-function echelle(t,k){if(!t||k===1)return t;return String(t).replace(/(\d+\s*[½¼¾⅓⅔]|\d+\/\d+|\d+(?:[.,]\d+)?|[½¼¾⅓⅔])(\s*[a-zA-Zé.]*)/,function(m,n,u){var v=nombre(n);if(isNaN(v))return m;return joli(v*k,u)+u})}
+/* calculs dans quantites.js. Tarte, quiche, tourte = toujours entière : fac(p).parts dit combien de parts elle donne. */
+function fac(p){var c=p.c,b=c.pers||S.pers;return CookQte.facteur(c.n,c.ing.map(function(x){return x.t}),(S.pers*p.sl.length)/b,b)}
+function enPlus(p){var f=fac(p);return f.entier?Math.max(0,f.parts-S.pers*p.sl.length):0}
+function texteEntier(p){var f=fac(p),x=enPlus(p);if(!x)return "";
+  return (f.n>1?"À préparer en "+f.n+" exemplaires entiers":"À préparer en entier")+" ("+f.parts+" parts) : il t'en restera "+x+(p.c.e.congele?", à congeler.":", à manger dans les 2 jours ou à partager.")}
 
 /* ---------- recettes candidates ---------- */
 var BATCH=[],LIVRE={},FICHES=(typeof completerFiches==="function"?completerFiches(lsGet("recettes-fiches",{f:{}}).f||{}):lsGet("recettes-fiches",{f:{}}).f||{}),CSV=null;
@@ -338,11 +340,24 @@ function changer(i){
   /* sinon : on replace toute la semaine */
   for(niv=0;niv<3;niv++)for(j=0;j<essais.length;j++){var pick=cur.map(function(p){return p.c});pick[i]=essais[j];P=placer(pick);if(valide(P,niv)){fini(P,essais[j].k);return}}
   toast("Pas d'autre plat qui garde une semaine équilibrée")}
+/* soupe ou entrée (24/12/2026) : « Changer » fait le tour de toutes les soupes et entrées du profil avant d'en remontrer une
+   (ordre gardé d'une semaine à l'autre), en évitant l'ingrédient principal des plats de la semaine et en alternant soupe / entrée. */
+var HISTE="cookapli.batch.entrees";
+function estUneSoupe(c){return /soupe|veloute|potage|minestrone|gaspacho|bouillon|^cremede/.test(norm(c.n))}
+function choisirEntree(cur){
+  var h=lsGet(HISTE,[]);if(!Array.isArray(h))h=[];
+  var themes={};PLAN.plats.forEach(function(p){var g=guess(p.c.n);if(g)themes[g]=1});
+  var L=melange(liste("entree").filter(function(c){return(!cur||c.k!==cur.k)&&(mois===12||!/noel/.test(norm(c.n)))}));if(!L.length)return null;
+  function note(c){var v=h.indexOf(c.k);return (v<0?0:100+v*10)+(themes[guess(c.n)]?4:0)+(cur&&estUneSoupe(c)===estUneSoupe(cur)?2:0)}
+  L.sort(function(a,b){return note(a)-note(b)});
+  h=h.filter(function(k){return k!==L[0].k});h.push(L[0].k);lsSet(HISTE,h);return L[0]}
+function poserEntree(c){PLAN.soupe={c:c,sl:creneaux().filter(function(x){return x.m==="soir"}).slice(0,maxp(c))}}
 function soupe(){
   if(PLAN.soupe){PLAN.soupe=null;garder();dessiner2();return}
-  var C=liste("entree").filter(function(c){return c.e.tenue==="ideale"}),so=C.filter(function(c){return /soupe|veloute|creme de/.test(norm(c.n))});
-  var L=melange((so.length?so:C).slice());if(!L.length){toast("Pas encore de soupe qui correspond à ton profil");return}
-  PLAN.soupe={c:L[0],sl:creneaux().filter(function(x){return x.m==="soir"}).slice(0,2)};garder();dessiner2()}
+  var c=choisirEntree(null);if(!c){toast("Pas encore de soupe ni d'entrée qui correspond à ton profil");return}
+  poserEntree(c);garder();dessiner2()}
+function changerEntree(){var cur=PLAN.soupe.c,c=choisirEntree(cur);if(!c){toast("Pas d'autre soupe ni d'entrée qui correspond à ton profil pour l'instant");return}
+  poserEntree(c);PLAN.marque=c.k;garder();dessiner2();setTimeout(function(){if(PLAN)PLAN.marque=null},2600);toast(c.n+" remplace "+cur.n)}
 
 /* ---------- état sauvegardé ---------- */
 var PLAN=null;
@@ -384,8 +399,9 @@ function carte(p,i,estSoupe){var c=p.c,e=c.e,port=S.pers*p.sl.length,kc=kcal(c),
     (kc?'<span class="tag kc vg-kc" title="Estimation indicative, sans valeur médicale">≈ '+kc+' kcal / pers.</span>':'')+
     (bu?'<span class="tag bu'+bu.niv.n+' vg-bu'+bu.niv.n+'" title="Budget par personne : estimation à partir de prix moyens">'+bu.niv.s+'</span>':'')+'</div>'+
     (e.fin?'<p class="fin">Le jour même : '+esc(e.fin)+'</p>':'')+
+    (enPlus(p)?'<p class="fin">🥧 '+esc(texteEntier(p))+'</p>':'')+
     (c.sansFiche?'<p class="fin" style="background:#fff6e0">Fiche pas encore chargée : ouvre le Livre de recettes une fois, puis reviens.</p>':'')+
-    '<div class="pact">'+(estSoupe?'<button type="button" class="btn alt small" data-soupe>Retirer</button>':'<button type="button" class="btn alt small" data-ch="'+i+'">↻ Changer</button>')+'<a class="btn alt small" href="'+esc(c.url)+'">Voir la fiche</a></div></div></article>';
+    '<div class="pact">'+(estSoupe?'<button type="button" class="btn alt small" data-soupe>↻ Changer</button>':'<button type="button" class="btn alt small" data-ch="'+i+'">↻ Changer</button>')+'<a class="btn alt small" href="'+esc(c.url)+'">Voir la fiche</a></div></div></article>';
   return h}
 function dessiner2(){if(!PLAN)return;var fait=PLANIF_CLE===cleSeance();$("planif").textContent=fait?"✓ Semaine ajoutée au planificateur":"📅 Mettre ma semaine dans le planificateur";$("voirPlanif").hidden=!fait;var P=PLAN.plats,n=creneaux().length,couv=P.reduce(function(a,p){return a+p.sl.length},0);
   $("recap2").textContent=couv+" repas · "+S.pers+" personne"+(S.pers>1?"s":"")+" · "+P.length+" plats";
@@ -397,11 +413,11 @@ function dessiner2(){if(!PLAN)return;var fait=PLANIF_CLE===cleSeance();$("planif
   var rep=couv-P.length,inf=$("info2");inf.hidden=!(rep>0&&m.hidden);
   if(rep>0)inf.textContent="🍱 Une séance de 3 h permet de cuisiner 5 plats au plus : "+(rep===P.length?"chaque plat est servi deux fois":rep+" plat"+(rep>1?"s sont servis":" est servi")+" deux fois")+", jamais deux jours de suite.";
   $("plats").innerHTML=P.map(function(p,i){return carte(p,i)}).join("")+(PLAN.soupe?carte(PLAN.soupe,0,true):"");
-  $("soupe").textContent=PLAN.soupe?"− Retirer la soupe":"+ Ajouter une soupe ou une entrée";
+  $("soupe").textContent=PLAN.soupe?(estUneSoupe(PLAN.soupe.c)?"− Retirer la soupe":"− Retirer l'entrée"):"+ Ajouter une soupe ou une entrée";
   var cr=creneaux(),L=cr.map(function(x){var p=P.filter(function(p){return p.sl.some(function(y){return y.d===x.d&&y.m===x.m})})[0];
     return '<li'+(p&&PLAN.marque===p.c.k?' class="neuf"':'')+'><span class="j">'+esc(nomCr(x))+'</span><span class="p"><span>'+(p?esc(p.c.n):'<i>—</i>')+'</span>'+(p?'<span class="c '+stock(p.c,x)+'">'+(stock(p.c,x)==="cong"?"❄️ Congélateur : à sortir la veille":"🧊 Frigo")+'</span>':'')+'</span></li>'});$("semaine").classList.toggle("dd",S.repas==="dejdin");
   $("semaine").innerHTML=L.join("");$("go3").disabled=!P.length}
-$("plats").onclick=function(e){var b=e.target.closest("[data-ch]");if(b){changer(+b.dataset.ch);return}if(e.target.closest("[data-soupe]"))soupe()};
+$("plats").onclick=function(e){var b=e.target.closest("[data-ch]");if(b){changer(+b.dataset.ch);return}if(e.target.closest("[data-soupe]"))changerEntree()};
 $("soupe").onclick=soupe;
 $("refaire").onclick=function(){PLAN&&(PLAN.marque=null);nouvelle();dessiner2();toast("Voilà une autre semaine")};
 $("go3").onclick=function(){aller(3)};
@@ -409,12 +425,12 @@ $("go3").onclick=function(){aller(3)};
 /* ---------- écran 3 ---------- */
 var LIGNES=[];
 function courses(){var P=PLAN.plats.concat(PLAN.soupe?[PLAN.soupe]:[]),M={},ord=[];
-  P.forEach(function(p){var c=p.c,k=(S.pers*p.sl.length)/(c.pers||S.pers);
+  P.forEach(function(p){var c=p.c,k=fac(p).k;
     c.ing.forEach(function(x){if(!x.id&&typeof estEau==="function"&&estEau(x.t))return;  /* 10/12/2026 : eau du robinet jamais à acheter */
-      var cle=x.id||"t:"+norm(x.t),q=c.r?(x.q?echelle(x.q,k):""):echelle(x.t,k);
+      var cle=x.id||"t:"+norm(x.t),q=c.r?x.q:x.t;
       if(!M[cle]){M[cle]={id:x.id,nom:x.id?ING[x.id].n:x.t,q:[],src:[],res:enReserve(x.id),r:x.id&&ING[x.id].r||"autre"};ord.push(cle)}
-      if(q&&M[cle].q.indexOf(q)<0)M[cle].q.push(q);if(M[cle].src.indexOf(c.n)<0)M[cle].src.push(c.n)})});
-  return ord.map(function(k){var o=M[k];o.k=k;o.on=!o.res;return o})}
+      if(q)M[cle].q.push({t:q,k:k,id:x.id});if(M[cle].src.indexOf(c.n)<0)M[cle].src.push(c.n)})});
+  return ord.map(function(k){var o=M[k];o.k=k;o.q=CookQte.somme(o.q);o.on=!o.res;return o})}
 function dessiner3(){LIGNES=courses();var RC=HAS&&typeof RAYONS_COURSES!=="undefined"?RAYONS_COURSES:{},G={},ordre=Object.keys(RC).concat(["autre"]);
   LIGNES.forEach(function(l,i){l.i=i;(G[l.r]=G[l.r]||[]).push(l)});
   var nb=LIGNES.filter(function(l){return l.on}).length,nr=LIGNES.filter(function(l){return l.res}).length;
@@ -477,9 +493,9 @@ function construire(){var P=PLAN.plats.concat(PLAN.soupe?[PLAN.soupe]:[]).slice(
   var fl=courses().filter(function(l){return l.r==="fl"});
   if(fl.length)E.push({titre:"Mise en place : tous les légumes d'un coup",lead:"Lave, épluche et coupe maintenant tout ce qui suit. Range chaque tas dans un bol, avec le nom du plat.",
     chk:fl.map(function(l){return{t:l.nom+(l.q.length?" · "+l.q.join(" + "):""),s:l.src.join(", ")}}),voix:vx(BV.miseEnPlace)});
-  P.forEach(function(p,ip){var c=p.c,k=(S.pers*p.sl.length)/(c.pers||S.pers),port=S.pers*p.sl.length,L=ET[c.k],nom=(ip+1)+"/"+P.length+" · "+c.n;
-    var ing=c.ing.map(function(x){return c.r?(x.q?echelle(x.q,k)+" ":"")+x.nom:echelle(x.t,k)});
-    E.push({plat:nom,titre:c.n,lead:port+" portion"+(port>1?"s":"")+(Math.abs(k-1)>.05?" : la fiche est prévue pour "+(c.pers||S.pers)+", les quantités ci-dessous sont déjà calculées pour toi.":"."),ing:ing,url:c.url,
+  P.forEach(function(p,ip){var c=p.c,k=fac(p).k,port=S.pers*p.sl.length,L=ET[c.k],nom=(ip+1)+"/"+P.length+" · "+c.n;
+    var ing=c.ing.map(function(x){return c.r?(x.q?CookQte.ligne(x.q,k,x.id)+" ":"")+x.nom:CookQte.ligne(x.t,k,x.id)});
+    E.push({plat:nom,titre:c.n,lead:port+" portion"+(port>1?"s":"")+(Math.abs(k-1)>.05?" : la fiche est prévue pour "+(c.pers||S.pers)+", les quantités ci-dessous sont déjà calculées pour toi.":".")+(enPlus(p)?" "+texteEntier(p):""),ing:ing,url:c.url,
       voix:vx(ip===0?BV.premier:ip===P.length-1?BV.dernier:BV.suivant)});
     if(!L.length)E.push({plat:nom,titre:"Suis la fiche",texte:"Les étapes de ce plat ne sont pas encore chargées. Ouvre la fiche, puis reviens ici.",url:c.url,voix:vx(BV.sansFiche)});
     L.forEach(function(x,i){var m=reperer(x.t),ast=m.some(function(v){return v>=15})&&ip<P.length-1;
