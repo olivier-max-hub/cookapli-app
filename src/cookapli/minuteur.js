@@ -106,7 +106,9 @@
   if (natifOk() && CAP.nativeCallback) {
     try {
       CAP.nativeCallback('LocalNotifications', 'addListener', { eventName: 'localNotificationActionPerformed' }, function (e) {
-        var x = e && e.notification && e.notification.extra; if (!x || !x.id) return;
+        var x = e && e.notification && e.notification.extra;
+        if (x && x.rappel) { window.ckRappelTouche = e.notification; window.dispatchEvent(new Event('cookapli-rappel-touche')); return; }   /* rappel de péremption : voir rappels.js */
+        if (!x || !x.id) return;
         var m = lire().filter(function (t) { return t.id === x.id; })[0]; if (m) ouvrir(m, true);
       });
     } catch (e) {}
