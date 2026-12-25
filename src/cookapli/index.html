@@ -148,7 +148,7 @@ footer a{font-weight:800}
     <img class="chef" src="mascotte/pouce.webp" alt="" width="105" height="120">
     <h2 id="hBienv">Bienvenue sur Poelita&nbsp;!</h2>
     <ol>
-      <li id="et1"><p><b>Étape 1 : remplis tes réserves.</b> Poelita te propose des recettes avec ce que tu as déjà. Renseigne ton frigo et tes placards, au clavier, à la voix ou en scannant. Ajoute les dates pour ne rien jeter.</p><a class="btn" href="../friscan/#frigo">Remplir mes réserves</a><span class="ok">✓ C'est fait</span></li>
+      <li id="et1"><p><b>Étape 1 : remplis tes réserves.</b> Poelita te propose des recettes avec ce que tu as déjà. Renseigne ton frigo et tes placards<span id="bvApp" hidden>, au clavier, à la voix ou en scannant</span>. Ajoute les dates pour ne rien jeter.</p><a class="btn" href="../friscan/#frigo">Remplir mes réserves</a><span class="ok">✓ C'est fait</span></li>
       <li id="et2"><p><b>Étape 2 : crée ton profil</b> pour des recettes qui te ressemblent.</p><a class="btn" id="et2Btn" href="perso.html">Créer mon profil et commencer</a></li>
     </ol>
   </section>
@@ -217,7 +217,8 @@ var h=now.getHours(),salut=h<5?"Bonsoir":h<18?"Bonjour":"Bonsoir";
   /* utilisateurs d'avant le guide (conseil déjà fermé, ou réserves et profil déjà faits) : rien à montrer */
   if(!G){var f=lg("friscan.fridge",[]);if(lg("cookapli.conseil",0)||(Array.isArray(f)&&f.length&&st&&st.choisi)){fin();return}G="etape1";try{localStorage.setItem("cookapli.guide",G)}catch(e){}}
   if(G==="fini")return;
-  var e2=G==="etape2";$("et1").classList.toggle("fait",e2);$("et2").classList.toggle("attente",!e2);$("bienv").hidden=false;
+  var e2=G==="etape2";$("bvApp").hidden=!window.Capacitor; /* 25/12/2026 : la voix et le scan ne sont cités que dans l'appli installée, pas sur le site */
+  $("et1").classList.toggle("fait",e2);$("et2").classList.toggle("attente",!e2);$("bienv").hidden=false;
   $("et2Btn").addEventListener("click",fin)})();
 $("sousTitre").textContent=salut+" · "+JOURS[now.getDay()].replace(/^./,function(c){return c.toUpperCase()})+(optN.length?" · "+optN.join(", "):"");
 

@@ -636,7 +636,7 @@ function renderPresque() {
   const f = fridge();
   const note = $('#p-note');
   if (!HAS) { note.innerHTML = '<p class="note">Tes réserves ne sont pas disponibles sur cette page.</p>'; $('#p-list').innerHTML = ''; return; }
-  note.innerHTML = f.length ? '' : `<p class="note">Tes réserves sont vides sur cet appareil. Le calcul se base seulement sur tes réserves de base. ${SCAN_OK ? '<a href="../friscan/#scan">Scanner mon frigo</a>' : '<a href="../friscan/#frigo">Remplir mes réserves</a>'}</p>`;
+  note.innerHTML = f.length ? '' : `<p class="note">${placard().length ? 'Pour l’instant, le calcul se base seulement sur tes réserves de base.' : 'Tes réserves sont vides sur cet appareil.'} ${SCAN_OK ? '<a href="../friscan/#scan">Scanner mon frigo</a>' : '<a href="../friscan/#frigo">Remplir mes réserves</a>'}</p>`;
   /* 29/11 : un ingrédient en quantité insuffisante compte comme manquant, pour la quantité qui manque */
   const R = typeof qteReserves === 'function' ? qteReserves() : null;
   const res = allRecipes().map(r => {
