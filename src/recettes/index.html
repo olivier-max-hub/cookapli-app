@@ -217,6 +217,10 @@ h3.eqh{max-width:640px;margin:18px auto 10px;color:var(--acc);font-size:1.3rem;l
 .eqt .kc{display:inline-block;margin-top:6px;background:var(--vert);color:#fff;font-weight:700;padding:3px 12px;border-radius:99px}
 .eqt .chg{font-size:.85rem;margin-top:2px}
 .eqt .ill{font-size:3.4rem;line-height:1;flex:none}
+.eqt .eqtx{flex:1;min-width:0}.eqt .pills{margin-top:6px}.eqt .pill{font-size:.85rem;padding:3px 9px}
+.eqt .eqth{flex:none;width:112px;border-radius:14px}.eqt .eqth .iamini{top:auto;left:auto;right:4px;bottom:4px;font-size:.6rem}
+@media (max-width:420px){.eqt .eqth{width:96px}}
+.eqtot .pill{display:inline-block;margin:6px 0 2px;font-size:.95rem;padding:4px 12px;border:1.5px solid #fff}.eqsimples{margin-bottom:20px}
 .eqt:focus-visible{outline:3px solid #0b4f59;outline-offset:2px}
 .eqx{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #b3261e;background:#fff;color:#b3261e;font:700 1.1rem/1 Arial,sans-serif;cursor:pointer}
 .eqtot{max-width:640px;margin:16px auto 6px;background:var(--vert);color:#fff;border-radius:20px;padding:14px 18px;text-align:center}
@@ -389,6 +393,8 @@ header{border-radius:0 0 24px 24px}
 <script src="../cookapli/quantites.js?v=1"></script> <!-- 24/12/2026 : quantités réalistes, partagées avec le Batch cooking -->
 <script src="../cookapli/budget.js?v=6"></script>
 <script src="calories.js?v=14"></script>
+<script src="../cookapli/simples.js?v=2"></script> <!-- 25/12/2026 : salade verte, riz… dans « Ton repas équilibré » -->
+<script src="../cookapli/bilan.js?v=1"></script>
 <script src="../cookapli/filtres.js?v=5"></script>
 <script src="../cookapli/batch.js?v=1"></script>
 <script src="../cookapli/restes.js?v=3"></script> <!-- 15/12/2026 : lien Anti-gaspi pour les restes (jaunes/blancs) -->
@@ -438,7 +444,7 @@ function parse(rows){var out=[],cur="";rows.slice(5).forEach(function(row){var n
 /* Le moteur des calories (ALIM, kcLigne, persNb…) est dans calories.js, partagé avec l'accueil Poelita. */
 var KC={};
 /* estimation pour une recette : {tot, pers, pp (kcal par personne, arrondies à 10), L (détail), ko (lignes non reconnues)} */
-function kcalRecette(r){var f=fiches[r.slug];if(!f||!(f.ing||[]).length)return null;var c=KC[r.slug];if(c&&c.f===f)return c.v;
+function kcalRecette(r){var f=fiches[r.slug]||r.fiche;if(!f||!(f.ing||[]).length)return null;var c=KC[r.slug];if(c&&c.f===f)return c.v;
   var L=[],tot=0,ko=0,ok=0,nq=0;
   (f.ing||[]).forEach(function(it){var t=net(it.t,"");if(!t)return;
     /* certaines fiches enregistrent des ingrédients comme sous-titres : on les garde s'ils commencent par une quantité */
@@ -460,7 +466,7 @@ function kcLivre(r){var k=kcalRecette(r);return k&&k.pp?k.pp:Infinity}
 function saisonDabord(L,txt){if(!window.CookSaison)return L;L.forEach(function(x){var s=CookSaison.ok(txt(x));x._s=s;if(x.l)x.l._s=s});return L.filter(function(x){return x._s}).concat(L.filter(function(x){return !x._s}))}
 function ppLivre(r){var b=budgetRecette(r);return b&&b.pp?b.pp:Infinity}
 function budgetRecette(r){if(typeof CookBudget==="undefined"||!CookBudget.pret()||typeof ING==="undefined"){BU_ATTENTE=true;return null}
-  var f=fiches[r.slug];if(!f||!(f.ing||[]).length)return null;var c=BU[r.slug];if(c&&c.f===f)return c.v;
+  var f=fiches[r.slug]||r.fiche;if(!f||!(f.ing||[]).length)return null;var c=BU[r.slug];if(c&&c.f===f)return c.v;
   var L=[],tot=0,ok=0,ko=0;
   (f.ing||[]).forEach(function(it){var t=net(it.t,"");if(!t)return;
     if(it.l&&(/:\s*$/.test(t)||!/^\s*(?:\d|[½¼¾⅓⅔]|une?\s|environ\s)/i.test(t)))return;
@@ -484,6 +490,9 @@ function budgetDetail(bu){var d=el("details","kdet budet"),sm=el("summary",null,
 var COURSES=[["entree","Entrée",/^entree/,"🥗"],["plat","Plat",/^plat/,"🍲"],["accompagnement","Accompagnement",/^accompagn/,"🍟"],["dessert","Dessert",/^dessert/,"🍰"]];
 var menu={};try{menu=JSON.parse(localStorage.getItem("cookapli-menu")||"{}")||{}}catch(e){menu={}}
 function saveMenu(){try{localStorage.setItem("cookapli-menu",JSON.stringify(menu))}catch(e){}}
+/* 25/12/2026 : accompagnements simples (../cookapli/simples.js : salade verte, riz…), choisis comme une recette du Livre mais sans fiche à ouvrir */
+function simplesMenu(F){return CookSimples.liste(F).map(function(s){return{slug:"simple:"+s.id,name:s.n,cat:"Accompagnement",type:s.note||"",region:"",img:s.photo,ia:"IA",fiche:s.fiche,simple:s}})}
+function duMenu(s){return s?recipes.concat(simplesMenu()).filter(function(x){return x.slug===s})[0]:null}
 var pick=null; /* {c : identifiant du plat à choisir, sel : recette sélectionnée} */
 function course(c){return COURSES.filter(function(x){return x[0]===c})[0]}
 function courseCat(c){var C=course(c);if(!C)return null;var l=catList().filter(function(x){return C[2].test(slug(x.name))})[0];return l?l.name:null}
@@ -499,21 +508,24 @@ function renderEq(){var box=$("eqp");box.textContent="";
   av.appendChild(el("p",null,"Les calories affichées sont des estimations calculées automatiquement à partir des ingrédients de chaque recette et de valeurs moyennes. Elles t’aident seulement à évaluer ce que tu es susceptible de manger par plat ou par repas. Elles ne remplacent pas l’avis d’un médecin ou d’un·e diététicien·ne."));
   box.appendChild(av);
   box.appendChild(el("h3","eqh","Compose ton repas équilibré en fonction du nombre de calories indiqué"));
-  var mn=el("div","eqmenu"),sum=0,nb=0,sans=0;
+  var mn=el("div","eqmenu"),plats=[];
   COURSES.forEach(function(C,i){var row=el("div","eqrow"),tile=el("a","eqt");tile.href="#menu-"+C[0];var p=PAL[[0,4,1,5][i]];tile.style.background="linear-gradient(135deg,"+TR(p[0])+","+TR(p[1])+")";
-    var ch=menu[C[0]],r=ch&&recipes.filter(function(x){return x.slug===ch.slug})[0],tx=el("span");
+    var ch=menu[C[0]],r=ch&&duMenu(ch.slug),tx=el("span","eqtx");
     if(ch){tx.appendChild(el("span","lab",C[1]));if(r&&r.veg)tx.appendChild(el("span","vegtag eqveg"+(r.vegan?" vegan":""),r.vegan?"Vegan":"Végétarien"));tx.appendChild(el("b",null,r?r.name:ch.name));
-      var kc=r&&kcalRecette(r);nb++;
-      if(kc&&kc.pp){sum+=kc.pp;tx.appendChild(el("span","kc vg-kc","≈ "+kc.pp+" kcal / pers."))}else{sans++;tx.appendChild(el("small",null,"Calories non disponibles pour cette recette"))}
+      var kc=r&&kcalRecette(r),bu=r&&budgetRecette(r),pl=el("span","pills");bu=bu&&bu.pp?bu:null;plats.push({n:r?r.name:ch.name,kc:kc&&kc.pp||0,bu:bu});
+      if(kc&&kc.pp)pl.appendChild(el("span","pill vg-kc","≈ "+kc.pp+" kcal / pers."));if(bu)pl.appendChild(el("span","pill vg-bu"+bu.niv.n,bu.niv.s));if(pl.children.length)tx.appendChild(pl);
+      if(!kc||!kc.pp)tx.appendChild(el("small",null,"Calories non disponibles pour cette recette"));if(r&&r.simple&&r.simple.note)tx.appendChild(el("small","chg",r.simple.note.charAt(0).toUpperCase()+r.simple.note.slice(1)));
       tx.appendChild(el("small","chg","Toucher pour changer"))}
     else{tx.appendChild(el("b",null,C[1]));tx.appendChild(el("small",null,"Toucher pour choisir"))}
-    var ill=el("span","ill",C[3]);ill.setAttribute("aria-hidden","true");tile.appendChild(tx);tile.appendChild(ill);
+    /* 25/12/2026 : photo du plat choisi (même miniature que les cartes du Livre) */
+    var ill=r?thumb(r):el("span","ill",C[3]);if(r)ill.classList.add("eqth");ill.setAttribute("aria-hidden","true");tile.appendChild(tx);tile.appendChild(ill);
     row.appendChild(tile);
     if(ch){var x=el("button","eqx","✕");x.type="button";x.title="Retirer "+C[1].toLowerCase()+" du menu";x.setAttribute("aria-label","Retirer du menu : "+C[1]);x.onclick=function(){delete menu[C[0]];saveMenu();renderEq()};row.appendChild(x)}
     mn.appendChild(row)});
   box.appendChild(mn);
-  if(nb){var tt=el("div","eqtot");tt.appendChild(el("span",null,"Total estimé du menu"));tt.appendChild(el("b",null,sum?"≈ "+sum+" kcal par personne":"—"));
-    if(sans)tt.appendChild(el("small",null,sans>1?sans+" recettes ne sont pas comptées (calories non disponibles).":"1 recette n’est pas comptée (calories non disponibles)."));
+  if(plats.length){var tt=el("div","eqtot"),B=CookBilan.total(plats),mq=CookBilan.manque(B);tt.appendChild(el("span",null,"Total estimé du menu"));tt.appendChild(el("b",null,B.kc?"≈ "+B.kc+" kcal par personne":"—"));
+    if(B.niv)tt.insertAdjacentHTML("beforeend",CookBilan.pastilleBudget(B));
+    if(mq)tt.appendChild(el("small",null,mq));
     box.appendChild(tt);
     var bb=el("p","eqbtns"),vb=el("button","btn alt","Vider le menu");vb.type="button";vb.onclick=function(){menu={};saveMenu();renderEq()};bb.appendChild(vb);box.appendChild(bb)}
   var inf=el("div","eqinfo");inf.appendChild(el("b",null,"Repères généraux d’apports en énergie pour un adulte"));
@@ -523,9 +535,9 @@ function renderEq(){var box=$("eqp");box.textContent="";
   box.appendChild(inf)}
 function pickBar(){var C=course(pick.c);return lhead("Choisis : "+C[1].toLowerCase(),null,"Ton repas équilibré","#equilibre")}
 function pickUpdate(){var bar=$("pickgo");if(!pick){bar.textContent="";return}
-  var r=pick.sel&&recipes.filter(function(x){return x.slug===pick.sel})[0];bar.textContent="";
+  var r=duMenu(pick.sel);bar.textContent="";
   var ok=el("button","btn vbtn",r?"✓ Valider : "+r.name:"Touche une recette pour la choisir");ok.type="button";ok.disabled=!r;ok.onclick=function(){if(r)choisir(r)};bar.appendChild(ok);
-  if(r){var v=el("button","btn alt","Voir la recette");v.type="button";v.onclick=function(){viaList=true;location.hash=r.slug};bar.appendChild(v)}
+  if(r&&!r.simple){var v=el("button","btn alt","Voir la recette");v.type="button";v.onclick=function(){viaList=true;location.hash=r.slug};bar.appendChild(v)}
   Array.prototype.forEach.call(document.querySelectorAll("#list .card"),function(c){c.classList.toggle("picked",c.dataset.slug===pick.sel);c.setAttribute("aria-pressed",c.dataset.slug===pick.sel)})}
 function choisir(r){menu[pick.c]={slug:r.slug,name:r.name};saveMenu();track("menu",r.name);pick=null;document.body.classList.remove("picking");pickUpdate();location.replace("#equilibre");toast("C’est noté : « "+r.name+" » est dans ton repas équilibré")}
 function vegStamp(big,vegan){var s=el("span","veg"+(big?" big":"")+(vegan?" vegan":""),vegan?"Vegan":"Végétarien");return s}
@@ -542,7 +554,7 @@ function renderChips(){var names=catList().map(function(c){return c.name}),cats=
   if(window.CookLiens)CookLiens.glisser($("livreSwipe"),EXT==="possibles"?"pos":EXT==="presque"?"pres":EXT==="anti-gaspi"?"gas":document.body.classList.contains("view-eq")?"eq":cat===CHRONO?"chr":cat===FAV?"fav":cat===PERSO?"per":sel&&sel.saison?"sai":cat!=="Tout"?"cat:"+cat:"tout")}
 /* informations des pastilles affichées sur chaque miniature (recettes dont les informations sont validées) */
 function infosCarte(r){
-  var f=fiches[r.slug];if(!f||!f.m)return null;
+  var f=fiches[r.slug]||r.fiche;if(!f||!f.m)return null;
   /* 06/12/2026 : pastilles au style de l'accueil (temps total, calories, budget, niveau) */
   var P=document.createElement("div");P.className="pills";var add=function(c,t,ti){if(!t)return;var s=el("span","pill"+(c?" "+c:""),t);if(ti)s.title=ti;P.appendChild(s)};
   var tm=livreMin(r);add("vg-tm",tm!=null&&tm>0?"⏱ "+(tm>=60?Math.floor(tm/60)+" h"+(tm%60?" "+String(tm%60).padStart(2,"0"):""):tm+" min"):duree(f.m.prep)?"⏱ "+duree(f.m.prep):"");
@@ -586,6 +598,9 @@ function renderList(){var box=$("list");box.textContent="";setStatus(null);
   var items=recipes.filter(function(r){return(cat==="Tout"||r.cat===cat)&&okL(r)&&(!q||parNom(r)||ingTxt(r).indexOf(q)>=0)&&(!sel||pick||selOk(r,srch))});
   if(q){var nomOk=items.filter(parNom);items=nomOk.concat(items.filter(function(r){return!parNom(r)}))}
   if(sel&&!pick)setStatus(items.length);
+  /* 25/12/2026 : accompagnement du repas équilibré : salade verte, riz… en premier */
+  if(pick&&pick.c==="accompagnement"){var SM=simplesMenu(FA).filter(function(r){return!q||srch(r.name).indexOf(q)>=0});
+    if(SM.length){box.appendChild(el("p","picksort","Tout simple, à faire le jour même"));var gs=el("div","grid eqsimples");SM.forEach(function(r){gs.appendChild(carteLivre(r))});box.appendChild(gs);if(!items.length){pickUpdate();return}}}
   if(!items.length){var p=document.createElement("p");p.className="msg";p.textContent=isGaspi(cat)&&!query.trim()?"Cette rubrique accueillera bientôt des recettes et des idées anti-gaspi":"Aucune recette ne correspond.";box.appendChild(p);return}
   /* choix pour le menu Équilibre alimentaire : de la moins calorique à la plus calorique, recettes sans calories à la fin */
   /* 13/12/2026 : « Je débute » = les plus simples d'abord, puis l'option Petit budget / Équilibre, sinon les plus rapides */
@@ -680,7 +695,7 @@ function loadFiches(){
   if(!RECIPES_URL)return;
   fetch(RECIPES_URL+(RECIPES_URL.indexOf("?")<0?"?":"&")+"all=1").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
     if(!d||!d.fiches)return;var avant=JSON.stringify(fiches);fiches=avecPerso((typeof completerFiches==="function"?completerFiches(d.fiches):d.fiches));
-    if(!current&&avant!==JSON.stringify(fiches)&&typeof recipes!=="undefined"&&recipes.length)renderList();
+    if(!current&&avant!==JSON.stringify(fiches)&&typeof recipes!=="undefined"&&recipes.length){renderList();if(document.body.classList.contains("view-eq"))renderEq()}
     try{localStorage.setItem("recettes-fiches",JSON.stringify({f:d.fiches,t:Date.now()}))}catch(e){}
     if(current)showRecipe(current,true)
   }).catch(function(){})
@@ -948,7 +963,7 @@ function dureeMin(v){var n=slug(String(v||"")).replace(/-/g," ").trim();if(!n||/
   String(v).split("+").forEach(function(p){p=slug(p).replace(/-/g," ").replace(/(\d+) (?:a|ou) (\d+)/g,"$2");var m=p.match(/(\d+) h(?:eures?)?(?: (\d+))?/);if(m){tot+=m[1]*60+(+m[2]||0);ok=true;return}m=p.match(/(\d+)/);if(m){tot+=+m[1];ok=true}});
   return ok?tot:null}
 /* recette du Livre prête en 30 minutes : préparation + cuisson de la fiche, sans les préparations (pâtes, sauces, glaçages…) */
-function livreMin(r){var f=fiches[r.slug];if(!f||!f.m||!vide(f.m.prep))return null;var p=dureeMin(f.m.prep),c=dureeMin(f.m.cuisson);return p==null||c==null?null:p+c}
+function livreMin(r){var f=fiches[r.slug]||r.fiche;if(!f||!f.m||!vide(f.m.prep))return null;var p=dureeMin(f.m.prep),c=dureeMin(f.m.cuisson);return p==null||c==null?null:p+c}
 function livreChrono(r){var t=livreMin(r);return t!=null&&t<=30&&!/preparation/.test(slug(r.cat||""))}
 function renderChrono(box){
   box.appendChild(backBar());
@@ -1086,7 +1101,7 @@ function route(){var h=decodeURIComponent(location.hash.slice(1));
   var r=recipes.filter(function(x){return x.slug===h})[0];if(r&&(!current||current.slug!==h))showRecipe(r)}
 window.addEventListener("hashchange",route);
 /* budget estimé : référentiel Friscan + prix moyens, puis on redessine la vue en cours */
-if(typeof CookBudget!=="undefined")ckLoadING(function(){CookBudget.charger().then(function(d){if(typeof ING==="undefined"||!CookBudget.pret()||(!d&&!BU_ATTENTE))return;BU_ATTENTE=false;BU={};if(current&&!$("recipe").hidden)showRecipe(current,true);else renderList()})});
+if(typeof CookBudget!=="undefined")ckLoadING(function(){CookBudget.charger().then(function(d){if(typeof ING==="undefined"||!CookBudget.pret()||(!d&&!BU_ATTENTE))return;BU_ATTENTE=false;BU={};if(current&&!$("recipe").hidden)showRecipe(current,true);else{renderList();if(document.body.classList.contains("view-eq"))renderEq()}})});
 $("q").addEventListener("input",function(e){if(EXT){try{var f=EXT_F[EXT==="anti-gaspi"?"ag":"fr"],qi=f.contentDocument.getElementById("q");qi.value=e.target.value;qi.dispatchEvent(new Event("input",{bubbles:true}))}catch(x){}return}query=e.target.value;if(document.body.classList.contains("view-eq")){hideEq();cat="Tout";history.replaceState(null,"",location.pathname+location.search);renderChips()}renderList()}); /* 12/12/2026 : recherche aussi depuis Équilibre alimentaire (en-tête identique partout) */
 
 function setup(){var p=document.createElement("div");p.className="msg";
