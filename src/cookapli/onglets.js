@@ -39,7 +39,7 @@
   var top1 = true; try { top1 = window.top === window; } catch (e) { top1 = false; }
   if (top1 && !window.CookMinuteur && !document.getElementById('ckMinutJs')) { var sm = document.createElement('script'); sm.id = 'ckMinutJs'; sm.src = u('minuteur.js?v=4'); (document.head || document.documentElement).appendChild(sm); }
   /* 23/12/2026 : rappels de péremption (notification la veille dans l'appli, fenêtre du jour partout) */
-  if (top1 && !window.CookRappels && !document.getElementById('ckRappelJs')) { var sr = document.createElement('script'); sr.id = 'ckRappelJs'; sr.src = u('rappels.js?v=2'); (document.head || document.documentElement).appendChild(sr); }
+  if (top1 && !window.CookRappels && !document.getElementById('ckRappelJs')) { var sr = document.createElement('script'); sr.id = 'ckRappelJs'; sr.src = u('rappels.js?v=3'); (document.head || document.documentElement).appendChild(sr); }
   var path = location.pathname, hash = location.hash;
   var page = /\/recettes\/|\/ma-recette\.html/.test(path) ? 'recettes'
     : /\/friscan\//.test(path) ? 'reserves'
