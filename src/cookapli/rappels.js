@@ -4,11 +4,11 @@
       puis reprogrammée toute seule dès que les réserves changent (produit retiré = rappel annulé).
    2) Partout : fenêtre à la première ouverture du jour (accueil ou Mes réserves) avec les produits à consommer
       aujourd'hui ou demain (« cookapli.rappels.vu » = jour de la dernière fenêtre).
-   API : CookRappels.natif, .actif(), .activer(), .couper(), .maj(), .essai() ; évènement window « cookapli-rappels » quand l'état change. */
+   API : CookRappels.natif, .actif(), .activer(), .couper(), .maj() ; évènement window « cookapli-rappels » quand l'état change. */
 (function () {
   if (window.CookRappels) return;
   var ON = 'cookapli.rappels', VU = 'cookapli.rappels.vu', PLAN = 'cookapli.rappels.plan', TOUCHE = 'cookapli.rappels.touche';
-  var ID0 = 2000000001, ESSAI = 2100000000, MAX = 40, HEURE = 9;   /* numéros au-dessus de ceux du minuteur ; iPhone : 64 notifications au plus */
+  var ID0 = 2000000001, FIN = 2100000000, MAX = 40, HEURE = 9;   /* numéros au-dessus de ceux du minuteur ; iPhone : 64 notifications au plus */
   var SRC = (document.currentScript && document.currentScript.src) || location.href;
   function u(p) { return new URL(p, SRC).href; }
   function lire(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -41,7 +41,7 @@
   /* annule les rappels programmés, sauf ceux de « garder » (numéros) */
   function annuler(garder) {
     return natif('getPending').then(function (r) {
-      var L = ((r && r.notifications) || []).filter(function (n) { return n.id >= ID0 && n.id < ESSAI && garder.indexOf(n.id) < 0; }).map(function (n) { return { id: n.id }; });
+      var L = ((r && r.notifications) || []).filter(function (n) { return n.id >= ID0 && n.id < FIN && garder.indexOf(n.id) < 0; }).map(function (n) { return { id: n.id }; });
       return L.length ? natif('cancel', { notifications: L }) : null;
     });
   }
@@ -84,18 +84,6 @@
       if (p && p.display && p.display !== 'granted') return false;
       return (IOS ? Promise.resolve() : natif('createChannel', { id: 'rappels', name: 'Produits à consommer', description: 'La veille de la date, à 9 h', importance: 4, visibility: 1, vibration: true })).then(function () { return true; });
     });
-  }
-  /* essai : le même rappel, dans une minute (même canal, même alarme, même arrivée au toucher) → true si programmé */
-  function essai() {
-    if (!NATIF) return Promise.resolve(false);
-    return autoriser().then(function (ok) {
-      if (!ok) return false;
-      return exact().then(function (ex) {
-        var P = plan(), n = notif(ESSAI, P.length ? P[0].t : 'Tes produits datés', new Date(Date.now() + 60000), ex);
-        n.title = '⏰ Essai de rappel';
-        return natif('schedule', { notifications: [n] });
-      }).then(function () { return true; });
-    }).catch(function () { return false; });
   }
   /* → true si activés, false si le téléphone refuse les notifications */
   function activer() {
@@ -162,7 +150,7 @@
     avant = document.activeElement; document.body.appendChild(b); document.addEventListener('keydown', clavier, true); b.firstChild.focus({ preventScroll: true });
   }
 
-  window.CookRappels = { natif: NATIF, actif: actif, activer: activer, couper: couper, maj: maj, essai: essai };
+  window.CookRappels = { natif: NATIF, actif: actif, activer: activer, couper: couper, maj: maj };
   toucher();
   function demarrer() { maj(); prevenir(); setTimeout(fenetre, 600); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
