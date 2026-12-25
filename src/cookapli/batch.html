@@ -236,6 +236,7 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
     </div>
     <div class="days" id="days" role="group" aria-label="Jour de la semaine"></div>
     <div id="plats" class="stack" aria-live="polite"></div>
+    <p style="text-align:center;font-size:.85rem;font-weight:700;color:#3d5559">Calories et budget : estimations indicatives, sans valeur médicale</p>
     <div class="pact" style="margin:0"><button type="button" class="btn alt small" id="refaire">↻ Proposer une autre semaine</button></div>
     <div class="card"><h2>Ma semaine en un coup d'œil</h2><ul class="semaine" id="semaine"></ul></div>
     <div class="card stack" id="planifBox"><button type="button" class="btn alt" id="planif">📅 Mettre ma semaine dans le planificateur</button><a class="btn alt small" href="planning.html" id="voirPlanif" hidden>Voir ma semaine dans le planificateur</a></div>
@@ -267,7 +268,7 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
     <div id="minut" aria-live="polite"></div>
   </section>
 
-<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 15</p>
+<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 16</p>
 </div></main>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="box">
@@ -291,7 +292,8 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
 <script src="../recettes/calories.js?v=14"></script>
 <script src="../recettes/chef-texte.js?v=3"></script>
 <script src="../recettes/chef-video.js?v=4"></script>
-<script src="simples.js?v=1"></script>
+<script src="simples.js?v=2"></script>
+<script src="bilan.js?v=1"></script> <!-- 25/12/2026 : calories et budget du repas entier -->
 <script src="planif.js?v=2"></script> <!-- 24/12/2026 : même rangement par catégorie que le planificateur -->
 <script src="batch-voix.js?v=1"></script>
 <script>
@@ -456,10 +458,8 @@ function changer(i){
    PLAN.plus = [{t:"e"|"a"|"d", c, sl}] : une préparation, servie à un ou plusieurs repas. */
 var TYPES={e:["entree","Entrée","l'entrée","Entrées et soupes"],p:["plat","Plat","le plat","Plats"],a:["accompagnement","Accompagnement","l'accompagnement","Accompagnements"],d:["dessert","Dessert","le dessert","Desserts"]};
 /* accompagnements sans recette, à faire le jour même : quantités pour 4 personnes */
-var SIMPLES=[["riz","Riz","🍚","240 g de riz","12 min"],["pates","Pâtes","🍝","400 g de pâtes","10 min"],["pdt","Pommes de terre vapeur","🥔","800 g de pommes de terre","20 min"],["salade","Salade verte","🥗","1 salade verte","5 min"]]
-  .map(function(x){return{simple:x[0],k:"simple:"+x[0],n:x[1],emo:x[2],temps:x[4],pers:4,url:"",img:CookSimples.photo(x[1]),ia:true,f:null,diff:"",ing:[{id:guess(x[3]),t:x[3]}],e:{n:x[1],tenue:"simple",congele:false,cuisson:x[0]==="salade"?"cru":"plaque",prot:"Vegan"}}});
-/* jamais un accompagnement simple contraire au profil (pâtes et « sans gluten ») */
-if(window.CookFiltres&&FA.length)SIMPLES=SIMPLES.filter(function(c){return CookFiltres.ok(c.n+" , "+c.ing[0].t,FA)});
+var SIMPLES=CookSimples.liste(FA) /* simples.js ; jamais un accompagnement simple contraire au profil (pâtes et « sans gluten ») */
+  .map(function(s){return{simple:s.id,k:"simple:"+s.id,n:s.n,emo:s.emo,temps:s.temps,pers:4,url:"",img:s.photo,ia:true,f:null,calc:s.fiche,diff:"",ing:[{id:guess(s.achat),t:s.achat}],e:{n:s.n,tenue:"simple",congele:false,cuisson:s.cru?"cru":"plaque",prot:"Vegan"}}});
 function simple(id){return SIMPLES.filter(function(c){return c.simple===id})[0]||SIMPLES[0]}
 var MAXPREP=7; /* 5 plats + 2 autres préparations : au-delà, la séance ne tient plus en 3 h */
 function meme(x,y){return x.d===y.d&&x.m===y.m}
@@ -527,8 +527,8 @@ $("go2").onclick=function(){if(!PLAN||!S.plan||S.plan.cfg!==cfgAct())nouvelle();
 
 /* ---------- écran 2 ---------- */
 function nouvelle(){var r=composer();PLAN={plats:r.plats,plus:[],dispo:r.dispo};PLAN.plats.forEach(accompagner);JOUR=0;garder()}
-function kcal(c){try{if(c.r&&window.CookBudget&&CookBudget.kcalFriscan)return CookBudget.kcalFriscan(c.r,ING);if(c.f&&window.CookCalc)return CookCalc.kcal(c.f)}catch(e){}return 0}
-function budget(c){try{if(!window.CookBudget||!CookBudget.pret())return null;if(c.r)return CookBudget.recetteFriscan(c.r,ING);if(c.f&&window.CookCalc)return CookCalc.budget(c.f,guess)}catch(e){}return null}
+function kcal(c){try{if(c.r&&window.CookBudget&&CookBudget.kcalFriscan)return CookBudget.kcalFriscan(c.r,ING);if((c.f||c.calc)&&window.CookCalc)return CookCalc.kcal(c.f||c.calc)}catch(e){}return 0}
+function budget(c){try{if(!window.CookBudget||!CookBudget.pret())return null;if(c.r)return CookBudget.recetteFriscan(c.r,ING);if((c.f||c.calc)&&window.CookCalc)return CookCalc.budget(c.f||c.calc,guess)}catch(e){}return null}
 function nomCr(x){return JOURS[x.d]+(S.repas==="dejdin"?(x.m==="midi"?" midi":" soir"):"")}
 /* desserts glacés : toujours au congélateur, jamais à sortir la veille */
 function estGlace(p){return !!p.c.e.glace}
@@ -537,11 +537,15 @@ function stock(c,x){return c.e.glace?"cong":x.d<=1||!c.e.congele?"frigo":"cong"}
 function slugDe(c){var m=/recettes\/#(.+)$/.exec(c.url||"");return m?decodeURIComponent(m[1]):""}
 function favBatch(c){var s=slugDe(c);return window.CookFavoris&&s?CookFavoris.html(s,c.n).replace('class="ckfav"','class="ckfav petit"'):""}
 var CUIS={four:"🔥 Four",plaque:"🍳 Feux",cru:"🥗 Sans cuisson",friture:"🍳 Friture"},JC=["Lun","Mar","Mer","Jeu","Ven"],JOUR=0;
-function pastilles(c,x,sl){if(c.simple)return '<span class="pill jm">⏰ Le jour même, '+c.temps+'</span>';var st=stock(c,x),kc=kcal(c),bu=budget(c),au=sl.filter(function(y){return !meme(x,y)});
+function pastilles(c,x,sl){if(c.simple)return '<span class="pill jm">⏰ Le jour même, '+c.temps+'</span>'+estim(c);var st=stock(c,x),au=sl.filter(function(y){return !meme(x,y)});
   return '<span class="pill '+st+'">'+(st==="cong"?"❄️ Congélateur":"🧊 Frigo")+'</span><span class="pill">'+(CUIS[c.e.cuisson]||"")+'</span>'+
-    (kc?'<span class="pill kc vg-kc" title="Estimation indicative, sans valeur médicale">≈ '+kc+' kcal</span>':'')+
-    (bu?'<span class="pill vg-bu'+bu.niv.n+'" title="Budget par personne : estimation à partir de prix moyens">'+bu.niv.s+'</span>':'')+
+    estim(c)+
     (au.length?'<span class="pill">Aussi '+esc(au.map(nomCr).join(", ").toLowerCase())+'</span>':'')}
+function estim(c){var kc=kcal(c),bu=budget(c);
+  return (kc?'<span class="pill kc vg-kc" title="Estimation indicative, sans valeur médicale">≈ '+kc+' kcal</span>':'')+
+    (bu?'<span class="pill vg-bu'+bu.niv.n+'" title="Budget par personne : estimation à partir de prix moyens">'+bu.niv.s+'</span>':'')}
+/* 25/12/2026 : bilan du repas (bilan.js), sous les 4 cases */
+function bilan(x){return CookBilan.html(["e","p","a","d"].map(function(t){return t==="p"?platDe(x):plusDe(t,x)}).filter(Boolean).map(function(p){return{n:p.c.n,kc:kcal(p.c),bu:budget(p.c)}}))}
 function carte(t,x){var T=TYPES[t],p=t==="p"?platDe(x):plusDe(t,x),da=' data-t="'+t+'" data-d="'+x.d+'" data-m="'+x.m+'"',lib=esc(nomCr(x)+", "+T[1].toLowerCase());
   if(!p){var pl=t==="a"?platDe(x):null;
     if(pl&&complet(pl.c))return '<div class="c inc"><span class="ok" aria-hidden="true">✓</span><b>Accompagnement</b><small>Compris dans le plat'+(pl.c.e.conseil?"<br>"+esc(pl.c.e.conseil):"")+'</small><button type="button"'+da+'>+ En ajouter un</button></div>';
@@ -559,7 +563,7 @@ function notes(x){var L=[];["e","p","a","d"].forEach(function(t){var p=t==="p"?p
 function dessinerJour(){if(JOUR>=S.jours)JOUR=0;var cr=creneaux(),d=JOUR;
   $("days").innerHTML=JC.slice(0,S.jours).map(function(j,k){return '<button type="button" class="day" data-j="'+k+'" aria-pressed="'+(k===d)+'" aria-label="'+JOURS[k]+'"><b>'+j+'</b><span class="dots" aria-hidden="true">'+cr.filter(function(x){return x.d===k}).map(function(x){return '<i'+(platDe(x)?' class="on"':"")+'></i>'}).join("")+'</span></button>'}).join("");
   $("plats").innerHTML='<div class="jt"><button type="button" class="nav" data-nav="-1" aria-label="Jour précédent"'+(d===0?" disabled":"")+'>‹</button><h2>'+JOURS[d]+'</h2><button type="button" class="nav" data-nav="1" aria-label="Jour suivant"'+(d===S.jours-1?" disabled":"")+'>›</button></div>'+
-    cr.filter(function(x){return x.d===d}).map(function(x){var p=platDe(x);return '<section class="bloc '+x.m+'" aria-label="'+esc(JOURS[d]+" "+x.m)+'"><div class="bh"><span class="ico" aria-hidden="true">'+(x.m==="midi"?"☀️":"🌙")+'</span><h3>'+(x.m==="midi"?"Midi":"Soir")+'</h3>'+(p?'<span class="n">'+(complet(p.c)?"Plat complet":"Plat à accompagner")+'</span>':"")+'</div><div class="g">'+["e","p","a","d"].map(function(t){return carte(t,x)}).join("")+'</div>'+notes(x)+'</section>'}).join("")}
+    cr.filter(function(x){return x.d===d}).map(function(x){var p=platDe(x);return '<section class="bloc '+x.m+'" aria-label="'+esc(JOURS[d]+" "+x.m)+'"><div class="bh"><span class="ico" aria-hidden="true">'+(x.m==="midi"?"☀️":"🌙")+'</span><h3>'+(x.m==="midi"?"Midi":"Soir")+'</h3>'+(p?'<span class="n">'+(complet(p.c)?"Plat complet":"Plat à accompagner")+'</span>':"")+'</div><div class="g">'+["e","p","a","d"].map(function(t){return carte(t,x)}).join("")+'</div>'+bilan(x)+notes(x)+'</section>'}).join("")}
 function allerJour(d,haut){if(d<0||d>=S.jours)return;JOUR=d;dessinerJour();if(haut)scrollTo(0,Math.max(0,scrollY+$("plats").getBoundingClientRect().top-130))}
 function dessiner2(){if(!PLAN)return;var fait=PLANIF_CLE===cleSeance();$("planif").textContent=fait?"✓ Semaine ajoutée au planificateur":"📅 Mettre ma semaine dans le planificateur";$("voirPlanif").hidden=!fait;var P=PLAN.plats,n=creneaux().length,couv=P.reduce(function(a,p){return a+p.sl.length},0);
   $("recap2").textContent=couv+" repas · "+S.pers+" personne"+(S.pers>1?"s":"")+" · "+P.length+" plats";
