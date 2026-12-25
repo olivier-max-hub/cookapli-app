@@ -92,23 +92,10 @@ foreach ($u in $urlsPolices) {
 }
 Copy-Item (Join-Path $polRes '*') $polWww
 
-# 3. Lecteur de codes-barres (ZXing) et photos des fiches anti-gaspi copiés dans l'appli
+# 3. Lecteur de codes-barres (ZXing) copié dans l'appli
 $zxUrl = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'
 $libs = Join-Path $www 'libs'; New-Item -ItemType Directory $libs | Out-Null
 if (Get-Ressource $zxUrl (Join-Path $res 'zxing.min.js')) { Copy-Item (Join-Path $res 'zxing.min.js') $libs; $remplacePolices[$zxUrl] = '/libs/zxing.min.js' }
-$ag = Join-Path $www 'cookapli\anti-gaspi.html'
-if (Test-Path $ag) {
-  $photosRes = Join-Path $res 'photos'; New-Item -ItemType Directory -Force $photosRes | Out-Null
-  $photosWww = Join-Path $www 'photos'; New-Item -ItemType Directory $photosWww | Out-Null
-  $t = [IO.File]::ReadAllText($ag, $utf8)
-  $bloc = [regex]::Match($t, 'const PHOTOS = \{([^}]*)\}').Groups[1].Value
-  $toutes = $true
-  foreach ($m in [regex]::Matches($bloc, '"([\w-]+)":\s*"([\w-]+)"')) {
-    $f = Join-Path $photosRes ($m.Groups[1].Value + '.jpg')
-    if (Get-Ressource ('https://lh3.googleusercontent.com/d/' + $m.Groups[2].Value + '=w800') $f) { Copy-Item $f $photosWww } else { $toutes = $false }
-  }
-  if ($toutes) { [IO.File]::WriteAllText($ag, $t.Replace('"https://lh3.googleusercontent.com/d/"+PHOTOS[id]+"=w1200"', '"/photos/"+id+".jpg"'), $utf8) }
-}
 
 # 4. Adresses en ligne remplacées par les copies locales
 if ($remplacePolices.Count) {
