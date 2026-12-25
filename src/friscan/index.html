@@ -792,7 +792,7 @@ function renderFridge() {
   /* appli : un seul bouton, notification la veille à 9 h (cookapli/rappels.js) ; site : agenda (et notifications du navigateur) */
   const bt = (r, i, t, attr = '') => `<button type="button" class="tag ko" data-remind="${r}"${attr}><i>${i}</i><span>${t}</span></button>`;
   const rappels = !dated ? '' : NATIF_RAPPELS()
-    ? (CookRappels.actif() ? bt('off', '✅', 'Rappels activés <u>la veille</u>', ' aria-pressed="true" title="Toucher pour couper les rappels"') : bt('app', '🔔', 'Me prévenir <u>la veille</u>', ' aria-pressed="false"'))
+    ? (CookRappels.actif() ? bt('off', '✅', 'Rappels activés <u>la veille</u>', ' aria-pressed="true" title="Toucher pour couper les rappels"') + bt('essai', '🔔', 'Essayer le rappel <u>maintenant</u>') : bt('app', '🔔', 'Me prévenir <u>la veille</u>', ' aria-pressed="false"'))
     : `${bt('ics', '📅', 'Ajouter les rappels <u>à mon agenda</u>')}
     ${canNotif && Notification.permission !== 'granted' && Notification.permission !== 'denied' ? bt('notif', '🔔', 'Activer les rappels') : ''}
     ${canNotif && Notification.permission === 'granted' ? '<span class="tag ok">✓ Rappels activés</span>' : ''}`;
@@ -871,6 +871,7 @@ $('#fridgeList').addEventListener('click', e => {
     CookRappels.activer().then(ok => { toast(ok ? '🔔 Rappels activés : tu seras prévenu la veille à 9 h' : 'Notifications refusées. Autorise-les pour Poelita dans les réglages du téléphone.'); if (ok) track('friscan-rappels', 'appli'); });
     return;
   }
+  if (rem && rem.dataset.remind === 'essai') { CookRappels.essai().then(ok => toast(ok ? '🔔 Ferme Poelita : le rappel arrive dans 1 à 2 minutes' : 'Notifications refusées. Autorise-les pour Poelita dans les réglages du téléphone.')); return; }
   if (rem && rem.dataset.remind === 'off') { CookRappels.couper(); toast('Rappels coupés', () => CookRappels.activer()); return; }
   if (rem) { if (rem.dataset.remind === 'notif') enableNotif(); else icsFor(fridge.filter(x => x.dlc && daysLeft(x) >= 0)); return; }
   const plus = e.target.closest('[data-plus]');

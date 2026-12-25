@@ -4,11 +4,11 @@
       puis reprogrammée toute seule dès que les réserves changent (produit retiré = rappel annulé).
    2) Partout : fenêtre à la première ouverture du jour (accueil ou Mes réserves) avec les produits à consommer
       aujourd'hui ou demain (« cookapli.rappels.vu » = jour de la dernière fenêtre).
-   API : CookRappels.natif, .actif(), .activer(), .couper(), .maj() ; évènement window « cookapli-rappels » quand l'état change. */
+   API : CookRappels.natif, .actif(), .activer(), .couper(), .maj(), .essai() ; évènement window « cookapli-rappels » quand l'état change. */
 (function () {
   if (window.CookRappels) return;
-  var ON = 'cookapli.rappels', VU = 'cookapli.rappels.vu', PLAN = 'cookapli.rappels.plan';
-  var ID0 = 2000000001, MAX = 40, HEURE = 9;   /* numéros au-dessus de ceux du minuteur ; iPhone : 64 notifications au plus */
+  var ON = 'cookapli.rappels', VU = 'cookapli.rappels.vu', PLAN = 'cookapli.rappels.plan', TOUCHE = 'cookapli.rappels.touche';
+  var ID0 = 2000000001, ESSAI = 2100000000, MAX = 40, HEURE = 9;   /* numéros au-dessus de ceux du minuteur ; iPhone : 64 notifications au plus */
   var SRC = (document.currentScript && document.currentScript.src) || location.href;
   function u(p) { return new URL(p, SRC).href; }
   function lire(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -27,45 +27,83 @@
   function natif(m, o) { return CAP.nativePromise('LocalNotifications', m, o || {}); }
   function actif() { return NATIF && lire(ON) === '1'; }
   function prevenir() { try { window.dispatchEvent(new Event('cookapli-rappels')); } catch (e) {} }
+  /* numéro fixe pour chaque date (jours depuis 1970) : reprogrammer une date ne touche jamais à celle d'un autre jour */
+  function numero(d) { var p = d.split('-').map(Number); return ID0 + Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 864e5); }
   /* une notification par date, la veille à 9 h ; veille déjà passée = pas de notification (la fenêtre du jour prend le relais) */
   function plan() {
     var par = {};
     dates().forEach(function (f) { (par[f.dlc] = par[f.dlc] || []).push(f.name); });
     return Object.keys(par).sort().map(function (d) {
       var p = d.split('-').map(Number), n = par[d];
-      return { at: new Date(p[0], p[1] - 1, p[2] - 1, HEURE, 0, 0), t: n.slice(0, 4).join(', ') + (n.length > 4 ? ' et ' + (n.length - 4) + ' autre' + (n.length > 5 ? 's' : '') : '') };
+      return { id: numero(d), at: new Date(p[0], p[1] - 1, p[2] - 1, HEURE, 0, 0), t: n.slice(0, 4).join(', ') + (n.length > 4 ? ' et ' + (n.length - 4) + ' autre' + (n.length > 5 ? 's' : '') : '') };
     }).filter(function (x) { return x.at.getTime() > Date.now(); }).slice(0, MAX);
   }
-  function annulerTout() {
+  /* annule les rappels programmés, sauf ceux de « garder » (numéros) */
+  function annuler(garder) {
     return natif('getPending').then(function (r) {
-      var L = ((r && r.notifications) || []).filter(function (n) { return n.id >= ID0 && n.id < ID0 + MAX; }).map(function (n) { return { id: n.id }; });
+      var L = ((r && r.notifications) || []).filter(function (n) { return n.id >= ID0 && n.id < ESSAI && garder.indexOf(n.id) < 0; }).map(function (n) { return { id: n.id }; });
       return L.length ? natif('cancel', { notifications: L }) : null;
     });
   }
+  function annulerTout() { return annuler([]); }
+  /* « Alarmes et rappels » autorisé (demandé par le minuteur) = pile à l'heure ; sinon Android peut livrer jusqu'à environ une heure plus tard */
+  function exact() { return IOS ? Promise.resolve(false) : natif('checkExactNotificationSetting').then(function (r) { return !!r && r.exact_alarm === 'granted'; }).catch(function () { return false; }); }
+  function notif(id, texte, quand, ex) {
+    return { id: id, title: '⏰ À consommer demain', body: texte, channelId: IOS ? undefined : 'rappels',
+      schedule: { at: quand.toISOString(), allowWhileIdle: true }, isExactNotification: ex, autoCancel: true, extra: { rappel: 1 } };
+  }
+  /* 25/12/2026 : à chaque ouverture de l'appli (sessionStorage vide), tout est reprogrammé, même si rien n'a changé :
+     le téléphone peut avoir perdu les alarmes (mise à jour, arrêt forcé). Avant, « plan » les croyait encore là. */
+  function dejaFait() { try { return sessionStorage.getItem(PLAN) === '1'; } catch (e) { return false; } }
+  function noter(v) { try { if (v) sessionStorage.setItem(PLAN, '1'); else sessionStorage.removeItem(PLAN); } catch (e) {} }
   var file = Promise.resolve();   /* une mise à jour à la fois */
   function maj() {
     if (!actif()) return file;
     file = file.catch(function () {}).then(function () {
       if (!actif()) return;
-      var P = plan(), cle = JSON.stringify(P);
-      if (cle === lire(PLAN)) return;
-      return annulerTout().then(function () {
-        if (!P.length) return;
-        return natif('schedule', { notifications: P.map(function (x, i) {
-          return { id: ID0 + i, title: '⏰ À consommer demain', body: x.t, channelId: IOS ? undefined : 'rappels',
-            schedule: { at: x.at.toISOString(), allowWhileIdle: true }, isExactNotification: false, autoCancel: true, extra: { rappel: 1 } };
-        }) });
-      }).then(function () { ecrire(PLAN, cle); });
-    }).catch(function () { ecrire(PLAN, ''); });
+      return exact().then(function (ex) {
+        var P = plan();
+        /* le rappel de ce matin peut encore être en route après 9 h : on ne l'annule pas tant qu'un produit est daté de demain */
+        var garder = P.map(function (x) { return x.id; }), dem = jour(1);
+        if (dates().some(function (f) { return f.dlc === dem; })) garder.push(numero(dem));
+        var cle = JSON.stringify([ex, P, garder]);
+        if (cle === lire(PLAN) && dejaFait()) return;
+        return annuler(garder).then(function () {
+          if (P.length) return natif('schedule', { notifications: P.map(function (x) { return notif(x.id, x.t, x.at, ex); }) });
+        }).then(function () { ecrire(PLAN, cle); noter(1); });
+      });
+    }).catch(function () {
+      ecrire(PLAN, ''); noter(0);
+      /* notifications refusées sur le téléphone : le bouton ne doit pas dire « activés » */
+      return natif('areEnabled').then(function (r) { if (r && r.value === false) { ecrire(ON, ''); prevenir(); } }).catch(function () {});
+    });
     return file;
+  }
+  function autoriser() {
+    return natif('requestPermissions').then(function (p) {
+      if (p && p.display && p.display !== 'granted') return false;
+      return (IOS ? Promise.resolve() : natif('createChannel', { id: 'rappels', name: 'Produits à consommer', description: 'La veille de la date, à 9 h', importance: 4, visibility: 1, vibration: true })).then(function () { return true; });
+    });
+  }
+  /* essai : le même rappel, dans une minute (même canal, même alarme, même arrivée au toucher) → true si programmé */
+  function essai() {
+    if (!NATIF) return Promise.resolve(false);
+    return autoriser().then(function (ok) {
+      if (!ok) return false;
+      return exact().then(function (ex) {
+        var P = plan(), n = notif(ESSAI, P.length ? P[0].t : 'Tes produits datés', new Date(Date.now() + 60000), ex);
+        n.title = '⏰ Essai de rappel';
+        return natif('schedule', { notifications: [n] });
+      }).then(function () { return true; });
+    }).catch(function () { return false; });
   }
   /* → true si activés, false si le téléphone refuse les notifications */
   function activer() {
     if (!NATIF) return Promise.resolve(false);
-    return natif('requestPermissions').then(function (p) {
-      if (p && p.display && p.display !== 'granted') return false;
-      return (IOS ? Promise.resolve() : natif('createChannel', { id: 'rappels', name: 'Produits à consommer', description: 'La veille de la date, à 9 h', importance: 4, visibility: 1, vibration: true }))
-        .then(function () { ecrire(ON, '1'); ecrire(PLAN, ''); return maj(); }).then(function () { prevenir(); return true; });
+    return autoriser().then(function (ok) {
+      if (!ok) return false;
+      ecrire(ON, '1'); ecrire(PLAN, '');
+      return maj().then(function () { prevenir(); return actif(); });
     }).catch(function () { return false; });
   }
   function couper() {
@@ -73,14 +111,15 @@
     file = file.catch(function () {}).then(annulerTout).catch(function () {});
     return file;
   }
-  if (NATIF && CAP.nativeCallback) {
-    try {
-      CAP.nativeCallback('LocalNotifications', 'addListener', { eventName: 'localNotificationActionPerformed' }, function (e) {
-        var x = e && e.notification && e.notification.extra; if (!x || !x.rappel) return;
-        ecrire(VU, jour()); fermer(); location.href = u('../friscan/?dlc#frigo');   /* toucher le rappel = les produits datés */
-      });
-    } catch (e) {}
+  /* toucher le rappel = les produits datés. C'est minuteur.js qui reçoit le toucher et le transmet ici : à l'ouverture de l'appli,
+     Android ne le donne qu'au premier qui écoute (avant le 25/12/2026, le minuteur le gardait et l'accueil restait affiché). */
+  function toucher() {
+    var n = window.ckRappelTouche; if (!n) return; window.ckRappelTouche = null;
+    var cle = n.id + '|' + ((n.schedule && n.schedule.at) || '');
+    if (cle === lire(TOUCHE)) return;   /* déjà traité : Android peut redonner le même toucher en rouvrant l'appli */
+    ecrire(TOUCHE, cle); ecrire(VU, jour()); fermer(); location.href = u('../friscan/?dlc#frigo');
   }
+  window.addEventListener('cookapli-rappel-touche', toucher);
 
   /* ---------- fenêtre du jour ---------- */
   var css = '#ckRappel{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(11,60,68,.45);font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
@@ -123,7 +162,8 @@
     avant = document.activeElement; document.body.appendChild(b); document.addEventListener('keydown', clavier, true); b.firstChild.focus({ preventScroll: true });
   }
 
-  window.CookRappels = { natif: NATIF, actif: actif, activer: activer, couper: couper, maj: maj };
+  window.CookRappels = { natif: NATIF, actif: actif, activer: activer, couper: couper, maj: maj, essai: essai };
+  toucher();
   function demarrer() { maj(); prevenir(); setTimeout(fenetre, 600); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
   /* appli laissée ouverte : on regarde aussi quand on y revient (nouveau jour) */
