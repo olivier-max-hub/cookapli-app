@@ -82,20 +82,10 @@ for (const u of urlsPolices) {
 }
 for (const f of fs.readdirSync(polRes)) fs.copyFileSync(path.join(polRes, f), path.join(polWww, f));
 
-// 3. Lecteur de codes-barres (ZXing) et photos anti-gaspi
+// 3. Lecteur de codes-barres (ZXing)
 const zxUrl = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
 const libs = path.join(www, 'libs'); md(libs);
 if (await ressource(zxUrl, path.join(res, 'zxing.min.js'))) { fs.copyFileSync(path.join(res, 'zxing.min.js'), path.join(libs, 'zxing.min.js')); remplace[zxUrl] = '/libs/zxing.min.js'; }
-const ag = path.join(www, 'cookapli', 'anti-gaspi.html');
-if (fs.existsSync(ag)) {
-  const photosRes = path.join(res, 'photos'), photosWww = path.join(www, 'photos'); md(photosRes); md(photosWww);
-  const t = lire(ag); const bloc = (t.match(/const PHOTOS = \{([^}]*)\}/) || [, ''])[1]; let toutes = true;
-  for (const m of bloc.matchAll(/"([\w-]+)":\s*"([\w-]+)"/g)) {
-    const f = path.join(photosRes, m[1] + '.jpg');
-    if (await ressource(`https://lh3.googleusercontent.com/d/${m[2]}=w800`, f)) fs.copyFileSync(f, path.join(photosWww, m[1] + '.jpg')); else toutes = false;
-  }
-  if (toutes) ecrire(ag, t.replace('"https://lh3.googleusercontent.com/d/"+PHOTOS[id]+"=w1200"', '"/photos/"+id+".jpg"'));
-}
 
 // 4. Adresses en ligne remplacées par les copies locales
 for (const f of textes()) {

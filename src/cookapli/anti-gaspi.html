@@ -105,48 +105,46 @@ header p{color:#e3f6f8}
 <script>
 /* ============================================================
    FICHES ANTI-GASPI — source : Google Sheets « Poelita · Fiches anti-gaspi »
-   (onglet Fiches). Les photos sont dans le dossier Drive du tableau,
-   partagées « Tous les utilisateurs disposant du lien » ; PHOTOS associe
-   chaque nom de fiche à l'identifiant Drive de sa photo.
+   (onglet Fiches). Les photos sont dans anti-gaspi-photos/ (WebP 800 px,
+   aussi hors ligne) ; PHOTOS associe chaque nom de fiche à sa photo.
    Sans photo, un cadre « Photo à venir » s'affiche.
    ============================================================ */
 const PHOTOS = {
- "brocoli": "1lnfWE4h_9Xl_7jQx0EPtiaDe5wjMeX-n",
- "inventaire": "183jl1z_gLLAeIuBjL8T9oaDrDhYEg1-V",
- "bouillon": "1mDbNO8j4fpvZ8Woy9WTLXjaN-KefPvkU",
- "restes-frigo": "1I820OfMiKlRV7jBzN_qFs0J9Uf61R1h4",
- "premier-entre": "13d6-XTlnGZEZD-39rnRh2L7TPS6QNHZB",
- "pain": "10mnUEgm2AKdFPPcLeMxn-xvh1a7Je4g0",
- "menus": "1Ym85pGJVq5TVLpwzbO_YyngzVtTOkFYy",
- "compote": "1Ypp-0CikEOa2cff2AUOeqgJWYSFOy_RO",
- "soupe-bouillon": "1D06HGruCJywLROZ8CttEDnpVonbotjj2",
- "riz-saute": "1bLhPNGPQACAB8A6lduvY5JxB9SAUPNP1",
- "dlc-ddm": "1WJ4gpG3BZa6qB4Ow_bwTtGtOVhC_knvS",
- "fruits-mures": "1BRFXj8jbqfY1URuWOTDpVPm-azmhGzXc",
- "champignons": "1b7mQHxwAuI5wtX3Qv-oyd8BnHz7-sDIs",
- "bac-glacons": "1xMOJPW4lp6qnGNuoFf1KYY9rEHvPJcg8",
- "fanes": "1i-7cq7niixRK7eDkoqaXXA7SDnB9xvOx",
- "repas-restes": "15mp_jNOyQ9bWCgN8VlvGDxZ29MKRRz0Q",
- "herbes": "1fzKs8XLRC9m1gEeAlcHvS3VV2hhFpnfq",
- "portions": "1hNfpUjNKgwV2NvrURQX3dd9IzZsKs8St",
- "zestes": "1fszzq6mBmKHKymOli6MAj3kR3jH7vYlJ",
- "fromage": "1-TP8k1hdBXwHk5fPgtFVetMaAtt96sk4",
- "chips": "1cnhrqxCk3QqPdY6gFeZX4wfInr3pZ4mF",
- "salade": "1u2xtBmSs3MBnEhSk_nt1SjGM45rSd2fM",
- "coulis": "1kL-We5bNwacNJk1HBsQ1OINMXGXSSgya",
- "securite": "1V-I_4SZzStEr3j6pVRbg8CWdAzLRMTUv",
- "pasteque": "1Xk1nAx9vWNAL7SSdpx7K-GAebq_Ft9Au",
- "mauvais-voisins": "1qUWVH8hFyi2Hcq4P_BCdLjhcBBlwUYHu",
- "chocolat": "1Y4gSRJIJZNCjVB4K8CpiWpWzjMfJgnK0",
- "courges": "1fIMhs5bVdlvHZn9gIuOyJwP8Y94Nlp_N",
- "ranger-fruits-legumes": "13SMCdHKRGS1ycFaWf2IFUW3a-GIyal0w",
- "croquettes-galettes": "1z0KWbRzZsD9emjFbiEM-D7tk2Ex2twcB",
- "aquafaba": "1Y3Qh3M65hpFxcDl5ChiFErhBujgMSBKt",
- "blanc-oeuf": "1jhOgWNkDvwmZbRUAILGYiSvz78rn4ZDZ",
- "jaune-oeuf": "anti-gaspi-photos/jaune-oeuf.webp",  /* 16/12/2026 : photo dans le dépôt (aussi hors ligne) */
- "queues-fraises": "1yHTFaLH-73gX0jaTKgqdtxwXFDrJV7cw"
+ "brocoli": "anti-gaspi-photos/brocoli.webp",
+ "inventaire": "anti-gaspi-photos/inventaire.webp",
+ "restes-frigo": "anti-gaspi-photos/restes-frigo.webp",
+ "premier-entre": "anti-gaspi-photos/premier-entre.webp",
+ "pain": "anti-gaspi-photos/pain.webp",
+ "menus": "anti-gaspi-photos/menus.webp",
+ "compote": "anti-gaspi-photos/compote.webp",
+ "soupe-bouillon": "anti-gaspi-photos/soupe-bouillon.webp",
+ "riz-saute": "anti-gaspi-photos/riz-saute.webp",
+ "dlc-ddm": "anti-gaspi-photos/dlc-ddm.webp",
+ "fruits-mures": "anti-gaspi-photos/fruits-mures.webp",
+ "champignons": "anti-gaspi-photos/champignons.webp",
+ "bac-glacons": "anti-gaspi-photos/bac-glacons.webp",
+ "fanes": "anti-gaspi-photos/fanes.webp",
+ "repas-restes": "anti-gaspi-photos/repas-restes.webp",
+ "herbes": "anti-gaspi-photos/herbes.webp",
+ "portions": "anti-gaspi-photos/portions.webp",
+ "zestes": "anti-gaspi-photos/zestes.webp",
+ "fromage": "anti-gaspi-photos/fromage.webp",
+ "chips": "anti-gaspi-photos/chips.webp",
+ "salade": "anti-gaspi-photos/salade.webp",
+ "coulis": "anti-gaspi-photos/coulis.webp",
+ "securite": "anti-gaspi-photos/securite.webp",
+ "pasteque": "anti-gaspi-photos/pasteque.webp",
+ "mauvais-voisins": "anti-gaspi-photos/mauvais-voisins.webp",
+ "chocolat": "anti-gaspi-photos/chocolat.webp",
+ "courges": "anti-gaspi-photos/courges.webp",
+ "ranger-fruits-legumes": "anti-gaspi-photos/ranger-fruits-legumes.webp",
+ "croquettes-galettes": "anti-gaspi-photos/croquettes-galettes.webp",
+ "aquafaba": "anti-gaspi-photos/aquafaba.webp",
+ "blanc-oeuf": "anti-gaspi-photos/blanc-oeuf.webp",
+ "jaune-oeuf": "anti-gaspi-photos/jaune-oeuf.webp",
+ "queues-fraises": "anti-gaspi-photos/queues-fraises.webp"
 };
-const photoSrc = id => !PHOTOS[id] ? "" : /\.(webp|jpe?g|png)$/i.test(PHOTOS[id]) ? PHOTOS[id] : "https://lh3.googleusercontent.com/d/"+PHOTOS[id]+"=w1200";
+const photoSrc = id => PHOTOS[id] || "";
 const FICHES = [
  {"id": "brocoli", "emoji": "🥦", "cat": "Épluchures", "titre": "Ne jette plus les pieds de brocoli", "intro": "Le pied du brocoli est aussi bon que les fleurettes. Il suffit de retirer la peau fibreuse.", "etapes": ["Coupe la base sèche du pied.", "Épluche la partie extérieure, un peu dure, avec un économe.", "Coupe le cœur tendre en rondelles ou en bâtonnets.", "Cuisine-le en soupe, en poêlée ou en gratin, avec les fleurettes."], "ingr": ["brocoli", "pied de brocoli", "tige"], "liens": [{"r": "avec-brocoli", "n": "Brocoli"}]},
  {"id": "inventaire", "emoji": "🗄️", "cat": "Organisation", "titre": "Fais l'inventaire de tes placards", "intro": "Avant les courses, un coup d'œil dans les placards évite les achats en double. Tu as peut-être déjà de quoi faire plusieurs repas.", "etapes": ["Regarde les pâtes, le riz, la semoule, les lentilles et les conserves.", "Note les produits dans tes réserves.", "Regarde les recettes possibles avec ce que tu as.", "Ajoute seulement le manquant à ta liste de courses."], "ingr": ["pâtes", "riz", "semoule", "lentilles", "conserves", "pois chiches"], "liens": ["reserves"]},

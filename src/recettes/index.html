@@ -688,7 +688,7 @@ function chefOuvrir(r,f,debut){
   var R=chefRecette(r,f);
   function go(){window.ChefVideo.open(R,debut||0)}
   if(window.ChefVideo){go();return}
-  var s=document.createElement("script");s.src="chef-video.js?v=4";s.onload=go;
+  var s=document.createElement("script");s.src="chef-video.js?v=5";s.onload=go;
   s.onerror=function(){toast("La vidéo du chef n’est pas disponible pour le moment.")};
   document.head.appendChild(s)}
 function loadFiches(){
@@ -1033,8 +1033,8 @@ function renderCats(box){
     var a=document.createElement("a");a.className="lcat";a.href=ga?ANTIGASPI_PAGE:"#categorie-"+slug(c.name);
     var ph=recipes.filter(function(r){return r.cat===c.name&&r.img&&r.slug===CAT_PHOTO[slug(c.name)]})[0]||recipes.filter(function(r){return r.cat===c.name&&r.img})[0],p=catPal(c.name,i);
     var v=document.createElement("span");v.className="ph";v.style.background=p[0];
-    /* 08/12/2026 : la tuile « Anti gaspi » a sa propre miniature (anti-gaspi.jpg, à côté de cette page) */
-    if(ga||ph){var im=document.createElement("img");im.src=ga?"anti-gaspi.jpg":imgUrl(ph.img);im.alt="";im.loading="lazy";im.onerror=function(){im.remove()};v.appendChild(im)}
+    /* 08/12/2026 : la tuile « Anti gaspi » a sa propre miniature (anti-gaspi.webp, à côté de cette page) */
+    if(ga||ph){var im=document.createElement("img");im.src=ga?"anti-gaspi.webp":imgUrl(ph.img);im.alt="";im.loading="lazy";im.onerror=function(){im.remove()};v.appendChild(im)}
     var ic=document.createElement("span");ic.className="ic";ic.textContent=catIcon(c.name);ic.setAttribute("aria-hidden","true");v.appendChild(ic);
     var t=document.createElement("span");t.className="tx";var b=document.createElement("b");b.textContent=c.name;var sm=document.createElement("small");
     sm.textContent=ga?"Fiches pratiques":c.n?c.n+(c.n>1?" recettes":" recette"):"Bientôt";t.appendChild(b);t.appendChild(sm);
