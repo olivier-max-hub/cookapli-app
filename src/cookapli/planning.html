@@ -157,9 +157,9 @@ p{margin:0}
   <div class="days" id="days" role="group" aria-label="Jour de la semaine"></div>
   <p class="note" id="filtres" hidden></p>
   <div id="jour" class="stack" aria-live="polite"></div>
-  <p class="legend">Touche une recette pour l’ouvrir · ✏️ pour la changer</p>
+  <p class="legend">Touche une recette pour l’ouvrir · ✏️ pour la changer<br>Calories et budget : estimations indicatives, sans valeur médicale</p>
   <div class="card top"><span class="compte" id="compte"></span><button type="button" class="btn danger small" id="vider">Vider la semaine</button></div>
-  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 6</p>
+  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 7</p>
 </div></main>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
@@ -175,7 +175,8 @@ p{margin:0}
 <div id="toast" role="status" aria-live="polite"><span></span></div>
 
 <script src="../friscan/data.js?v=38"></script>
-<script src="simples.js?v=1"></script>
+<script src="simples.js?v=2"></script>
+<script src="bilan.js?v=1"></script> <!-- 25/12/2026 : calories et budget du repas entier -->
 <script src="budget.js?v=6"></script>
 <script src="filtres.js?v=5"></script>
 <script src="accueil.js?v=25"></script>
@@ -281,15 +282,21 @@ function carte(d,m,C){var v=slotDe(d,m,C[0]),dm=' data-d="'+d+'" data-m="'+m+'" 
   /* recette pas encore chargée : carte simple qui ouvre quand même la recette */
   if(!x&&v.k!=="p")x={k:v.k,n:v.n,url:"../recettes/#"+(v.k==="r"?ANC[v.id]||v.id:v.id),img:"",e:"🍽️",bu:null,sais:false};
   var ph=x?"":CookSimples.photo(v.n); /* accompagnement simple du Batch : sa photo */
-  if(!x)return'<div class="c"><button type="button" class="go"'+dm+' aria-label="'+lib+', modifier"><span class="th" aria-hidden="true">✏️'+(ph?'<img src="'+esc(ph)+'" alt="" loading="lazy" onerror="this.remove()">':"")+crs+(ph?'<span class="iamini">image IA?</span>':"")+'</span><span class="t"><b>'+esc(v.n)+'</b><span class="pills"><span class="pill pe">'+(ph?"Accompagnement simple":"Plat perso")+'</span></span></span></button><button type="button" class="dep" data-dep="1"'+dm+' aria-label="'+lib+', déplacer" title="Déplacer">⇄</button></div>';
+  if(!x)return'<div class="c"><button type="button" class="go"'+dm+' aria-label="'+lib+', modifier"><span class="th" aria-hidden="true">✏️'+(ph?'<img src="'+esc(ph)+'" alt="" loading="lazy" onerror="this.remove()">':"")+crs+(ph?'<span class="iamini">image IA?</span>':"")+'</span><span class="t"><b>'+esc(v.n)+'</b><span class="pills"><span class="pill pe">'+(ph?"Accompagnement simple":"Plat perso")+'</span>'+(ph?pastillesSimple(CookSimples.trouver(v.n)):"")+'</span></span></button><button type="button" class="dep" data-dep="1"'+dm+' aria-label="'+lib+', déplacer" title="Déplacer">⇄</button></div>';
   if(x.id)infos(x);var vg=x.vg?'<span class="vegrow"><span class="vegtag'+(x.vg===2?" vegan":"")+'">'+(x.vg===2?"Vegan":"Végétarien")+"</span></span>":"";
   return'<div class="c'+(vg?" vg":"")+'">'+vg+'<a class="go" href="'+esc(x.url)+'" aria-label="'+lib+', voir la recette"><span class="th" aria-hidden="true">'+(x.e||"🍽️")+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy" onerror="this.remove()">':"")+crs+(x.img&&x.ia?'<span class="iamini">image IA?</span>':"")+'</span><span class="t"><b>'+esc(v.n)+"</b>"+pastilles(x)+'</span></a><button type="button" class="dep" data-dep="1"'+dm+' aria-label="'+lib+', déplacer" title="Déplacer">⇄</button><button type="button" class="mod"'+dm+' aria-label="'+lib+', modifier">✏️</button></div>'}
+/* 25/12/2026 : calories et budget d'un accompagnement simple (simples.js), calculés comme une recette */
+function estimSimple(s){var kc=0,bu=null;try{kc=CookCalc.kcal(s.fiche)||0;if(prixPret())bu=CookCalc.budget(s.fiche,guess)}catch(e){}return{n:s.n,kc:kc,bu:bu}}
+function pastillesSimple(s){var e=estimSimple(s);return(e.kc?'<span class="pill kc vg-kc">≈ '+e.kc+" kcal</span>":"")+(e.bu?'<span class="pill bu vg-bu'+e.bu.niv.n+'" title="'+esc(e.bu.niv.t)+'">'+esc(e.bu.niv.s)+"</span>":"")}
+/* bilan du repas : tous les plats posés dans ses 4 cases ; un plat perso n'a pas d'estimation, il est nommé sous le total */
+function bilan(d,m){return CookBilan.html(PLATS.map(function(C){return slotDe(d,m,C[0])}).filter(Boolean).map(function(v){
+  var x=trouver(v),s=x?null:CookSimples.trouver(v.n);if(s)return estimSimple(s);if(!x)return{n:v.n,kc:0,bu:null};infos(x);return{n:v.n,kc:x.kc,bu:x.bu}}))}
 function nbPlats(d,m){return PLATS.filter(function(C){return slotDe(d,m,C[0])}).length}
 function dessiner(){var n=0,h="";
   $("days").innerHTML=JOURS.map(function(j,d){var a=!repasVide(d,"midi"),b=!repasVide(d,"soir");n+=(a?1:0)+(b?1:0);
     return'<button type="button" class="day'+(d===auj?" auj":"")+'" data-j="'+d+'" aria-pressed="'+(d===SEL)+'" aria-label="'+j+(d===auj?", aujourd’hui":"")+'"><b>'+JC[d]+"</b><small>"+dateDu(d)+'</small><span class="dots" aria-hidden="true"><i'+(a?' class="on"':"")+"></i><i"+(b?' class="on"':"")+"></i></span></button>"}).join("");
   var d=SEL;h+='<div class="jt"><button type="button" class="nav" data-nav="-1" aria-label="Jour précédent"'+(d===0?" disabled":"")+'>‹</button><h2>'+JOURS[d]+"</h2>"+(d===auj?'<span class="badge">Aujourd’hui</span>':"")+'<button type="button" class="nav" data-nav="1" aria-label="Jour suivant"'+(d===6?" disabled":"")+">›</button></div>";
-  REPAS.forEach(function(R){h+='<section class="bloc '+R[0]+'" aria-label="'+JOURS[d]+" "+R[2].toLowerCase()+'"><div class="bh"><span class="ico" aria-hidden="true">'+R[1]+"</span><h3>"+R[2]+'</h3><span class="n">'+nbPlats(d,R[0])+' / 4</span></div><div class="g">'+PLATS.map(function(C){return carte(d,R[0],C)}).join("")+"</div></section>"});
+  REPAS.forEach(function(R){h+='<section class="bloc '+R[0]+'" aria-label="'+JOURS[d]+" "+R[2].toLowerCase()+'"><div class="bh"><span class="ico" aria-hidden="true">'+R[1]+"</span><h3>"+R[2]+'</h3><span class="n">'+nbPlats(d,R[0])+' / 4</span></div><div class="g">'+PLATS.map(function(C){return carte(d,R[0],C)}).join("")+"</div>"+bilan(d,R[0])+"</section>"});
   $("jour").innerHTML=h;$("compte").textContent=n+" repas planifié"+(n>1?"s":"")+" sur 14";$("vider").hidden=!n}
 function choisirJour(d,haut){if(d<0||d>6)return;SEL=d;try{sessionStorage.setItem("cookapli.planning.jour",d)}catch(e){}dessiner();
   if(haut){var y=$("days").getBoundingClientRect().top;if(y<0||y>innerHeight/2)scrollTo({top:scrollY+$("jour").getBoundingClientRect().top-$("days").offsetHeight-12})}}
@@ -326,16 +333,20 @@ function ligne(x,v){var on=v&&v.k===x.k&&v.id===x.id,inf=[];if(x.min)inf.push("�
 function resultats(){if(!cur)return;if(cur.mv){choixDeplacer();return}  /* liste « Déplacer » ouverte : elle reste après le chargement des recettes */
   var v=slotDe(cur.d,cur.m,cur.c),q=$("q").value.trim(),nq=norm(q),h="";
   [].forEach.call($("cats").children,function(b){b.setAttribute("aria-pressed",String(b.dataset.c===catSel))});
-  if(v){var x=trouver(v);h+='<div class="cur"><span class="note">Actuellement :</span><b>'+esc(v.n)+"</b>"+(v.k==="p"?'<span class="note">C’est ton plat perso. Tu peux le garder, le renommer en écrivant un autre nom ci-dessus, ou le remplacer par une recette Poelita ci-dessous.</span>':"")+
+  if(v){var x=trouver(v);h+='<div class="cur"><span class="note">Actuellement :</span><b>'+esc(v.n)+"</b>"+(v.k==="p"&&!CookSimples.trouver(v.n)?'<span class="note">C’est ton plat perso. Tu peux le garder, le renommer en écrivant un autre nom ci-dessus, ou le remplacer par une recette Poelita ci-dessous.</span>':"")+
     '<div class="acts">'+(x?'<a class="btn alt small" href="'+esc(x.url)+'">Voir la recette</a>':"")+'<button type="button" class="btn alt small" id="deplacer">⇄ Déplacer</button><button type="button" class="btn danger small" id="retirer">Retirer ce plat</button></div></div>'}
   if(q)h+='<button type="button" class="perso-btn" id="perso"><span aria-hidden="true" style="font-size:1.4rem">✏️</span><span>Ajouter « '+esc(q)+" » comme plat perso</span></button>";
   else if(!v)h+='<p class="note">Pas dans Poelita ? Écris son nom dans le champ ci-dessus.</p>';
   var T=typeCase(),nT=TYPES[T],deT={e:"d’entrée",p:"de plat",a:"d’accompagnement",d:"de dessert"}[cur.c],L=LISTE.filter(function(x){return x.g===T&&(catSel==="fav"?estFav(x):catSel==="perso"?!!x.perso:true)&&(!nq||norm(x.n+" "+x.cat).indexOf(nq)>=0)});
   /* plat perso : recettes Poelita proches de son nom, pour le remplacer facilement */
-  if(v&&v.k==="p"&&!q){var W=mots(v.n),pr=W.length?LISTE.filter(function(x){if(x.g!==T)return false;var n=norm(x.n);return W.some(function(w){return n.indexOf(w)>=0})}).slice(0,6):[];
+  if(v&&v.k==="p"&&!q&&!CookSimples.trouver(v.n)){var W=mots(v.n),pr=W.length?LISTE.filter(function(x){if(x.g!==T)return false;var n=norm(x.n);return W.some(function(w){return n.indexOf(w)>=0})}).slice(0,6):[];
     if(pr.length)h+='<p class="sec">Recettes Poelita proches de « '+esc(v.n)+" »</p><ul class=\"res\">"+pr.map(function(x){return ligne(x,v)}).join("")+"</ul>"}
-  h+='<p class="sec">'+(catSel==="fav"?"Mes préférés":catSel==="perso"?"Mes recettes perso":"Recettes Poelita")+" · "+nT+(L.length?" ("+L.length+")":"")+"</p>"+(DEBUTANT&&L.length?'<p class="note">👶 Je débute : les plus simples et rapides d’abord</p>':"")+(PETIT_BUDGET&&L.length?'<p class="note">💶 Petit budget : de la moins chère à la plus chère</p>':EQUILIBRE&&L.length?'<p class="note">⚖️ De saison d’abord, puis de la moins à la plus calorique</p>':"");
-  h+=L.length?'<ul class="res">'+L.slice(0,80).map(function(x){return ligne(x,v)}).join("")+"</ul>":'<p class="vide">'+(LISTE.length&&catSel==="fav"&&!q?"Pas encore "+deT+" dans Mes préférés : touche le cœur ♡ d’une recette pour l’ajouter.":LISTE.length&&catSel==="perso"&&!q?"Pas encore "+deT+" dans tes recettes perso : ajoute la tienne depuis Recettes, page « Mes recettes perso ».":LISTE.length?"Aucune recette ne correspond parmi les "+nT.toLowerCase()+"."+(q?" Ajoute-le comme plat perso.":""):"Chargement des recettes…")+"</p>";
+  /* 25/12/2026 : accompagnements simples, les mêmes que dans le Batch */
+  var SI=cur.c==="a"&&catSel===T?CookSimples.liste(FA).filter(function(s){return!nq||norm(s.n).indexOf(nq)>=0}):[];
+  if(SI.length)h+='<p class="sec">À faire le jour même</p><ul class="res">'+SI.map(function(s){var on=v&&v.k==="p"&&v.n===s.n,e=estimSimple(s);
+    return'<li><button type="button" data-simple="'+s.id+'"'+(on?' aria-current="true"':"")+">"+vignette({img:s.photo,ia:1,e:s.emo})+'<span class="tx"><b>'+esc(s.n)+(on?" ✓":"")+"</b><small>"+esc(["⏱️ "+s.temps].concat(e.kc?"≈ "+e.kc+" kcal"+(s.note?" ("+s.note+")":""):[],e.bu?e.bu.niv.s+" "+e.bu.niv.t.toLowerCase():[]).join(" · "))+"</small></span></button></li>"}).join("")+"</ul>";
+  if(L.length||!SI.length||!nq)h+='<p class="sec">'+(catSel==="fav"?"Mes préférés":catSel==="perso"?"Mes recettes perso":"Recettes Poelita")+" · "+nT+(L.length?" ("+L.length+")":"")+"</p>"+(DEBUTANT&&L.length?'<p class="note">👶 Je débute : les plus simples et rapides d’abord</p>':"")+(PETIT_BUDGET&&L.length?'<p class="note">💶 Petit budget : de la moins chère à la plus chère</p>':EQUILIBRE&&L.length?'<p class="note">⚖️ De saison d’abord, puis de la moins à la plus calorique</p>':"");
+  if(L.length||!SI.length||!nq)h+=L.length?'<ul class="res">'+L.slice(0,80).map(function(x){return ligne(x,v)}).join("")+"</ul>":'<p class="vide">'+(LISTE.length&&catSel==="fav"&&!q?"Pas encore "+deT+" dans Mes préférés : touche le cœur ♡ d’une recette pour l’ajouter.":LISTE.length&&catSel==="perso"&&!q?"Pas encore "+deT+" dans tes recettes perso : ajoute la tienne depuis Recettes, page « Mes recettes perso ».":LISTE.length?"Aucune recette ne correspond parmi les "+nT.toLowerCase()+"."+(q?" Ajoute-le comme plat perso.":""):"Chargement des recettes…")+"</p>";
   $("sb").innerHTML=h;$("sb").scrollTop=0}
 $("sb").addEventListener("click",function(e){if(!cur)return;
   if(e.target.closest("#perso")){choisirPerso($("q").value.trim());return}
@@ -343,6 +354,7 @@ $("sb").addEventListener("click",function(e){if(!cur)return;
   if(e.target.closest("#mvRet")){cur.mv=0;resultats();return}
   var mv=e.target.closest("[data-mv]");if(mv){if(mv.getAttribute("aria-current")!=="true")deplacer(+mv.dataset.mv,mv.dataset.mm);return}
   if(e.target.closest("#retirer")){var d=cur.d,m=cur.m,c=cur.c,avant=slotDe(d,m,c);poser(d,m,c,null);dessiner();fermer();toast(nomPlat(c)[1]+" retiré"+(c==="e"?"e":""),function(){poser(d,m,c,avant);dessiner()});return}
+  var sb=e.target.closest("[data-simple]");if(sb){choisirPerso(CookSimples.liste().filter(function(s){return s.id===sb.dataset.simple})[0].n);return}
   var b=e.target.closest("[data-k]");if(!b)return;var L=b.dataset.k==="l"?LIVRE:RAPIDES,x=L.filter(function(y){return y.id===b.dataset.id})[0];if(!x)return;
   enregistrer({k:x.k,id:x.id,n:x.n})});
 /* 19/12/2026 : déplacer un plat vers un autre jour / repas (même place : entrée, plat…). Place prise = les deux plats sont échangés. */
@@ -366,8 +378,10 @@ if(M)Promise.all([M.csv?fetch(M.csv+"&t="+Date.now()).then(function(r){return r.
   M.fiches?fetch(M.fiches+"?all=1").then(function(r){return r.ok?r.json():null}).catch(function(){return null}):null]).then(function(res){
   if(res[0]){lireCsv(res[0]);try{localStorage.setItem("recettes-csv",res[0])}catch(e){}}
   if(res[1]&&res[1].fiches){FICHES=(typeof completerFiches==="function"?completerFiches(res[1].fiches):res[1].fiches);lsSet("recettes-fiches",{f:FICHES,t:Date.now()})}
-  dessiner();if(cur){LISTE=toutes();resultats()}});
-if(window.CookBudget&&CookBudget.charger)CookBudget.charger().then(function(){if(cur){LISTE=toutes();resultats()}});
+  revoirPrix();dessiner();if(cur){LISTE=toutes();resultats()}});
+/* fiches ou prix qui viennent d'arriver : les budgets déjà calculés sont à refaire */
+function revoirPrix(){LIVRE.forEach(function(x){delete x.bu;delete x.sais})}
+if(window.CookBudget&&CookBudget.charger)CookBudget.charger().then(function(d){if(d){revoirPrix();dessiner()}if(cur){LISTE=toutes();resultats()}});
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
