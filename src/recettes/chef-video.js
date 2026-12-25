@@ -722,7 +722,7 @@ Player.prototype.pickVoice = function () {
 /* 09/12/2026 : le chef est un portrait (3 images : normale, bouche ouverte, yeux fermés) */
 Player.prototype.mountChef = function () {
   var k = this.S.chef || "f", base = CHEF_DIR + CHEF_IMG[k], im = this.avImgs;
-  im.n.src = base + ".jpg"; im.b.src = base + "-bouche.jpg"; im.y.src = base + "-yeux.jpg";
+  im.n.src = base + ".webp"; im.b.src = base + "-bouche.webp"; im.y.src = base + "-yeux.webp";
   this.chefName.textContent = CHEFS[k].name; this.chef = this.root.querySelector(".cv-av"); this.face("n");
 };
 Player.prototype.face = function (f) { var im = this.avImgs; this._face = f; ["n", "b", "y"].forEach(function (x) { im[x].classList.toggle("on", x === f); }); };
@@ -819,7 +819,7 @@ Player.prototype.renderIngr = function (on) {
   this.ingr.innerHTML = "<h4>Ingrédients</h4><ul>" + list.map(function (t, k) { return '<li style="--d:' + ((800 + k * per) / 1000).toFixed(2) + 's">' + esc(t) + "</li>"; }).join("") + "</ul>";
   this.ingr.hidden = false;
 };
-Player.prototype.portrait = function (k) { return '<img src="' + CHEF_DIR + CHEF_IMG[k] + '.jpg" alt="">'; };
+Player.prototype.portrait = function (k) { return '<img src="' + CHEF_DIR + CHEF_IMG[k] + '.webp" alt="">'; };
 Player.prototype.showPicker = function (startAt) {
   var self = this, S = this.S; S.pending = startAt == null ? S.i : startAt;
   this.ov.className = "cv-ov";
