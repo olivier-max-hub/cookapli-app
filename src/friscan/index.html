@@ -581,7 +581,7 @@ const store = {
 };
 const pale = g => GROUPS[g] ? GROUPS[g].c + '55' : '#eef8fb';
 
-const VERSION = '82';
+const VERSION = '83';
 let fridge = store.get('fridge', []);
 /* nettoyage : produits reliés à un ingrédient qui n'existe plus */
 if (!Array.isArray(fridge)) fridge = [];
@@ -1165,7 +1165,7 @@ function renderRecipes() {
   if (q) list = list.filter(x => norm(x.txt).includes(q));
   const gap = x => x.a.missing.length + x.a.unk;
   if (filter === 'ok') list = list.filter(x => gap(x) === 0 && x.a.used > 0);
-  if (filter === 'presque') list = list.filter(x => gap(x) >= 1 && gap(x) <= 2 && x.a.used > 0);
+  if (filter === 'presque') list = list.filter(x => gap(x) >= 1 && gap(x) <= 2 && x.a.okCount > 0); /* 25/12/2026 : les réserves de base suffisent, comme dans Courses › Presque prêtes */
   if (filter === 'gaspi') list = list.filter(x => x.a.urgent.length > 0);
   const urg = x => x.a.urgent.length;
   list.sort(filter === 'gaspi'
@@ -1173,7 +1173,7 @@ function renderRecipes() {
     : PETIT_BUDGET ? (x, y) => x.pp - y.pp || gap(x) - gap(y) || x.min - y.min
     : (x, y) => gap(x) - gap(y) || urg(y) - urg(x) || y.a.used - x.a.used || x.min - y.min);
   const box = $('#recList');
-  const status = noteFiltres() + (mine.state ? `<p class="note src">${mine.state}</p>` : '');
+  const status = (filter === 'presque' && !fridge.length && list.length ? '<p class="note">Pour l’instant, le calcul se base seulement sur tes réserves de base. <a href="#frigo" style="color:#0f6b78">Ajouter mes produits</a></p>' : '') + noteFiltres() + (mine.state ? `<p class="note src">${mine.state}</p>` : '');
   if (!list.length) {
     nbPage = 0; updateSub();
     const msg = !fridge.length ? ['Ajoute des produits', 'Renseigne ce qu’il y a dans tes réserves pour voir les recettes possibles.', '#frigo', '📷']
