@@ -565,7 +565,7 @@ body:has(#v-recette:not([hidden])) main{padding-top:0}
 <script src="../cookapli/budget.js?v=6"></script>
 <script src="../cookapli/filtres.js?v=5"></script>
 <script src="../cookapli/batch.js?v=1"></script>
-<script src="../recettes/calories.js?v=14"></script>
+<script src="../recettes/calories.js?v=15"></script>
 <script src="../cookapli/saison.js?v=2"></script>
 <script>
 'use strict';
@@ -1123,7 +1123,7 @@ const okM = m => !estPrep(m) && (!FA.length || CookFiltres.okTexte(CookFiltres.t
 const PETIT_BUDGET = (() => { try { const a = JSON.parse(localStorage.getItem('cookapli.accueil') || 'null'); return !!(a && ((a.options && a.options.budget) || a.profil === 'antigaspi')); } catch (e) { return false; } })();
 const ppR = r => { const b = window.CookBudget && CookBudget.pret() ? CookBudget.recetteFriscan(r, ING) : null; return b && b.pp ? b.pp : Infinity; };
 /* 12/12/2026 : budget de chaque fiche gardé sur l'appareil (même Livre, même mois de prix) -> plus recalculé à chaque page */
-const PP = (() => { const o = store.get('mine', null), cle = (o && o.t) + ':' + new Date().toISOString().slice(0, 7);
+const PP = (() => { const o = store.get('mine', null), cle = (o && o.t) + ':' + new Date().toISOString().slice(0, 7) + ':c2'; /* c2 : calcul des poids corrigé le 25/12/2026 */
   let c = null; try { c = JSON.parse(localStorage.getItem('cookapli.pp') || 'null'); } catch (e) {}
   return c && c.k === cle ? c : { k: cle, d: {} }; })();
 let ppSave = null;

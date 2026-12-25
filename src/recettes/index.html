@@ -392,7 +392,7 @@ header{border-radius:0 0 24px 24px}
 <div id="toast" role="status"></div>
 <script src="../cookapli/quantites.js?v=1"></script> <!-- 24/12/2026 : quantités réalistes, partagées avec le Batch cooking -->
 <script src="../cookapli/budget.js?v=6"></script>
-<script src="calories.js?v=14"></script>
+<script src="calories.js?v=15"></script>
 <script src="../cookapli/simples.js?v=2"></script> <!-- 25/12/2026 : salade verte, riz… dans « Ton repas équilibré » -->
 <script src="../cookapli/bilan.js?v=1"></script>
 <script src="../cookapli/filtres.js?v=5"></script>
@@ -448,7 +448,8 @@ function kcalRecette(r){var f=fiches[r.slug]||r.fiche;if(!f||!(f.ing||[]).length
   var L=[],tot=0,ko=0,ok=0,nq=0;
   (f.ing||[]).forEach(function(it){var t=net(it.t,"");if(!t)return;
     /* certaines fiches enregistrent des ingrédients comme sous-titres : on les garde s'ils commencent par une quantité */
-    if(it.l&&(/:\s*$/.test(t)||!/^\s*(?:\d|[½¼¾⅓⅔]|une?\s|environ\s)/i.test(t)))return;var a=kcLigne(t);L.push(a);if(a.st==="ok"){tot+=a.k;ok++}else if(a.st==="inconnu")ko++;else if(a.st==="nq")nq++});
+    if(it.l&&(/:\s*$/.test(t)||!/^\s*(?:\d|[½¼¾⅓⅔]|une?\s|environ\s)/i.test(t)))return;L.push(kcLigne(t))});
+  L=kcFriture(f,L);L.forEach(function(a){if(a.st==="ok"){tot+=a.k;ok++}else if(a.st==="inconnu")ko++;else if(a.st==="nq")nq++});
   var pers=persNb(f),v=L.length?{tot:tot,pers:pers,pp:pers&&tot>0&&tot/pers<=3000&&ko+nq<=ok?Math.max(10,Math.round(tot/pers/10)*10):0,L:L,ko:ko}:null;
   KC[r.slug]={f:f,v:v};return v}
 var AVERT_KCAL="Estimation indicative, sans aucune valeur médicale : les calories sont calculées automatiquement à partir des ingrédients et de valeurs moyennes, pour te donner un ordre de grandeur de ce que tu es susceptible de manger.";
@@ -896,6 +897,7 @@ function kcalDetail(kc){var d=el("details","kdet"),sm=el("summary",null,kc.pp?"C
   d.appendChild(el("p","note",AVERT_KCAL+" Ce n’est pas une donnée médicale."));
   if(kc.pp)d.appendChild(el("p",null,"Total de la recette ≈ "+Math.round(kc.tot/10)*10+" kcal, divisé par "+kc.pers+(kc.pers>1?" personnes":" personne")+" ≈ "+kc.pp+" kcal par personne."));
   else d.appendChild(el("p",null,!kc.pers?"Le nombre de personnes n’est pas indiqué sur la fiche.":kc.tot>0?"Trop d’ingrédients n’ont pas de quantité précise sur la fiche pour donner une estimation fiable.":"Aucun ingrédient n’a pu être chiffré."));
+  if(kc.L.some(function(a){return a.friture}))d.appendChild(el("p","note","Friture : toute l’huile du bain n’est pas mangée. Seule la part absorbée par les aliments est comptée, estimée à 10 % de leur poids."));
   var tb=el("table"),lab={neg:"négligeable",nq:"quantité non précisée",inconnu:"non reconnu",fac:"facultatif, non compté"};
   kc.L.forEach(function(a){var tr=el("tr");tr.appendChild(el("td",null,a.t));
     if(a.st==="ok"){tr.appendChild(el("td","n","≈ "+a.g+" g"));tr.appendChild(el("td","n",a.k+" kcal"))}else{var x=el("td","n x",lab[a.st]);x.colSpan=2;tr.appendChild(x)}tb.appendChild(tr)});

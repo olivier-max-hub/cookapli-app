@@ -7,6 +7,17 @@
    kv : kcal pour 100 ml quand l'aliment est mesuré en volume ; u : poids (ou ml pour brique/verre) d'une unité particulière ; neg : négligeable */
 function A(re,k,o){o=o||{};o.re=re;o.k=k;return o}
 var ALIM=[
+ /* 25/12/2026 : libellés trompeurs, à lire avant les règles générales */
+ A(/creme dessert/,130),
+ A(/compote/,70,{u:{pot:100}}),
+ A(/poires? fraiches/,55,{p:170}),
+ A(/au sirop\b/,75,{p:6}),
+ A(/(?:creme|cuisine) de soja/,170,{d:1,cs:15,u:{brique:200}}),
+ A(/proteines? de soja/,330),
+ A(/galettes? de riz/,350,{p:10,u:{feuille:10}}),
+ A(/foie gras|foie de canard/,450,{p:500,u:{tranche:40}}),
+ A(/farine d'amandes?/,620,{cs:8}),
+ A(/camembert|reblochon/,310,{p:250,u:{tranche:20}}),
  A(/vinaigre balsamique|creme de balsamique|\bbalsamique/,100,{cs:15,d:1.1}),
  A(/vinaigre/,20,{cs:15,d:1}),
  A(/bouillon|fond de (?:veau|volaille|boeuf)|fumet/,250,{kv:5,cs:10,u:{cube:10,tablette:10,sachet:10}}),
@@ -51,7 +62,7 @@ var ALIM=[
  A(/\bfeta/,265,{p:200,u:{bloc:200,paquet:200}}),
  A(/chevre/,300,{p:150,u:{buche:180,crottin:60,tranche:15,rondelle:15}}),
  A(/roquefort|agur|\bbleus?\b|gorgonzola|fourme/,360,{}),
- A(/camembert|\bbrie\b|coulommiers|reblochon|munster|maroilles|vacherin|mont d'or/,310,{p:250,u:{tranche:20}}),
+ A(/\bbrie\b|coulommiers|munster|maroilles|vacherin|mont d'or/,310,{p:250,u:{tranche:20}}),
  A(/raclette/,340,{u:{tranche:30}}),
  A(/fromage frais|philadelphia|st moret|saint moret|cream cheese|carre frais|boursin|kiri|vache qui rit/,250,{cs:20,u:{pot:150,boite:150}}),
  A(/fromage/,330,{u:{tranche:20}}),
@@ -62,12 +73,12 @@ var ALIM=[
  A(/jus de citron/,25,{d:1}),
  A(/jaunes? d'?oeufs?|^jaunes?$/,330,{p:18}),
  A(/blancs? d'?oeufs?|^blancs?$/,47,{p:33}),
- A(/\boeufs?\b/,140,{p:55}),
+ A(/(?<!sans )\boeufs?\b/,140,{p:55}),
  A(/fecule|maizena|amidon/,350,{cs:10,d:.6}),
  A(/farine/,345,{cs:10,d:.55}),
  A(/sucre glace/,400,{cs:8,d:.55}),
  A(/sucre vanill/,400,{cs:12,u:{sachet:7.5}}),
- A(/sucre|cassonade|vergeoise|rapadura|muscovado/,400,{cs:13,d:.85,u:{morceau:5}}),
+ A(/sucre|cassonn?ade|vergeoise|rapadura|muscovado/,400,{cs:13,d:.85,u:{morceau:5}}),
  A(/\bmiel/,320,{cs:20,d:1.4}),
  A(/sirop/,270,{cs:20,d:1.3}),
  A(/confiture|gelee de|marmelade/,250,{cs:20,u:{pot:350}}),
@@ -92,13 +103,13 @@ A(/\blevure\b(?! chimique)/,100,{u:{sachet:10}}),
  A(/abricots? secs?|pruneaux?|figues? seches?/,250,{p:10}),
  A(/flocons? d'avoine|\bavoine|muesli|granola/,370,{cs:6,d:.4}),
  A(/biscottes?/,400,{p:9}),
- A(/speculoos|biscuits?|\bsables?\b|boudoirs?|palets?|cookies?|galettes? bretonnes?|crackers?|gaufrettes?|meringues?/,450,{p:8,u:{paquet:200}}),
+ A(/speculoos|biscuits?|\bsables?\b|boudoirs?|\bpalets?\b|cookies?|galettes? bretonnes?|crackers?|gaufrettes?|meringues?/,450,{p:8,u:{paquet:200}}),
  A(/chapelure|panure/,380,{cs:8}),
  A(/pates? (?:feuilletees?|brisees?|sablees?|a tarte)/,400,{p:230,u:{rouleau:230}}),
  A(/pates? a pizza/,260,{p:260,u:{rouleau:260}}),
  A(/feuilles? de brick|\bbrick|filo|phyllo/,300,{p:10,u:{feuille:10,paquet:170}}),
  A(/tortillas?|wraps?|galettes? de ble/,300,{p:60}),
- A(/pains? (?:de mie|burger|hamburger|a burger|hot dog|pita)|\bbuns?\b|pitas?/,280,{p:60,u:{tranche:25}}),
+ A(/pains? (?:de mie|burger|hamburger|a (?:ham)?burger|hot dog|pita)|\bbuns?\b|pitas?/,280,{p:60,u:{tranche:25}}),
  A(/baguettes?/,270,{p:250,u:{tranche:15}}),
  A(/brioches?/,360,{p:400,u:{tranche:30}}),
  A(/croutons?/,400,{cs:5}),
@@ -112,11 +123,12 @@ A(/\b(?:pates|spaghettis?|tagliatelles?|penne|macaronis?|coquillettes|fusilli|fa
  A(/pois chiches? secs|haricots? secs/,340,{d:.8}),
  A(/lentilles?(?: \w+)? cuites?/,116,{d:.8}),
  A(/lentilles?|pois casses/,330,{d:.8}),
- A(/pois chiches?|haricots? (?:rouges|blancs|noirs|coco|tarbais)|flageolets?|\bfeves?\b/,120,{u:{boite:265,bocal:265}}),
+ A(/pois[- ]chiches?|haricots? (?:rouges|blancs|noirs|coco|tarbais)|flageolets?|\bfeves?\b/,120,{u:{boite:265,bocal:265}}),
  A(/petits? pois/,80,{u:{boite:280}}),
  A(/(?<!\bmure?s? )\bmais\b(?! aussi| pas)/,100,{u:{boite:285}}),
  A(/patates? douces?/,86,{p:300}),
- A(/pommes? de terre|\bpatates?\b|grenailles?/,80,{p:150}),
+ A(/grenailles?/,80,{p:40}),
+ A(/pommes? de terre|\bpatates?\b/,80,{p:150}),
  A(/\bfrites/,150,{}),
  A(/lardons?|allumettes/,270,{u:{barquette:200,paquet:200}}),
  A(/bacon|poitrine fumee|pancetta|\blard\b/,280,{u:{tranche:15}}),
@@ -126,18 +138,17 @@ A(/\b(?:pates|spaghettis?|tagliatelles?|penne|macaronis?|coquillettes|fusilli|fa
  A(/chorizo|saucisson|salami/,450,{p:250,u:{tranche:5,rondelle:5}}),
  A(/merguez/,290,{p:60}),
  A(/chair a saucisse|saucisses?|chipolatas?|knacks?|francfort|morteau|montbeliard|boudin/,280,{p:80}),
- A(/steaks? haches?|viande hachee|hache de boeuf|boeuf hache|\bhache\b/,200,{p:125}),
- A(/foie gras/,450,{u:{tranche:40}}),
+ A(/steaks? haches?|(?:viande|boeuf|veau|agneau)\b.*\bhachee?s?\b|hache de boeuf/,200,{p:125}),
  A(/pate de campagne|rillettes|terrine/,320,{u:{tranche:40}}),
  A(/magrets?/,200,{p:350}),
  A(/canard|confit/,220,{p:250}),
- A(/(?:blancs?|filets?|escalopes?|aiguillettes?) de (?:poulet|dinde|volaille)|suprem/,115,{p:150}),
+ A(/(?:blancs?|filets?|escalopes?|aiguillettes?)(?: \w+)? de (?:poulet|dinde|volaille)|suprem/,115,{p:150}),
  A(/cuisses? de poulet|hauts? de cuisse|pilons?|ailes? de poulet/,190,{p:200}),
  A(/poulet|volaille|poularde|chapon|pintade|dinde/,150,{p:1400}),
  A(/lapin/,150,{p:1300}),
  A(/agneau|mouton|gigot/,220,{p:300}),
  A(/filet mignon/,140,{p:450}),
- A(/\bporc|cochon|echine|cotes? de porc|travers|jarret/,200,{p:200}),
+ A(/\bporc|cochon|echine|cotes? de porc|travers|jarret|palette/,200,{p:200}),
  A(/\bveau|escalopes?/,150,{p:130}),
  A(/boeuf|bourguignon|paleron|macreuse|joue|bavette|entrecote|rumsteck|faux[- ]filet|onglet|steaks?|\broti/,170,{p:150}),
  A(/\bfoie|rognons?/,140,{}),
@@ -201,7 +212,6 @@ A(/\b(?:pates|spaghettis?|tagliatelles?|penne|macaronis?|coquillettes|fusilli|fa
  A(/gingembre/,80,{u:{morceau:10,cm:5}}),
  A(/citrons? verts?/,30,{p:60}),
  A(/citrons?/,30,{p:100}),
- A(/compote/,70,{u:{pot:100}}),
  A(/\boranges?\b|clementines?|mandarines?/,45,{p:180}),
  A(/pamplemousses?/,40,{p:350}),
  A(/\bpommes?\b/,52,{p:150}),
@@ -242,12 +252,12 @@ var KC_WN={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,
 function kcNorm(t){
   var s=String(t).replace(/½/g," 1/2").replace(/¼/g," 1/4").replace(/¾/g," 3/4").replace(/⅓/g," 1/3").replace(/⅔/g," 2/3").replace(/(\d)\s*\/\s*(\d)/g,"$1/$2")
     .normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/[’`´]/g,"'").replace(/\s+/g," ").trim();
-  s=s.replace(/\b(?:un|une) demie?[- ]/g,"0.5 ").replace(/\bdemie?[- ](?=[a-z])/g,"0.5 ").replace(/\b(?:une )?dizaine (?:de |d')?/g,"10 ").replace(/\b(?:une )?douzaine (?:de |d')?/g,"12 ")
+  s=s.replace(/\b(?:un|une) demie?[- ]/g,"0.5 ").replace(/\bdemie?[- ](?=[a-z])/g,"0.5 ").replace(/\b(?:une )?dizaine (?:de |d')?/g,"10 ").replace(/\b(?:une )?douzaine (?:de |d')?/g,"12 ").replace(/\b(?:(?:une|1) )?vingtaine (?:de |d')?/g,"20 ").replace(/(\d) de (?=(?:pots?|verres?|tasses?|sachets?|boites?)\b)/g,"$1 ")
     .replace(/(^|\b(?:de|d')\s?)(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|quelques)\b(?!-)/g,function(a,p,w){return p+" "+KC_WN[w]+" "});
   s=s.replace(/\b(?:cuil+e?r?e?s?|cuil+)\.?\s*(?:a|de)?\s*soupe\b\.?/g," cs ").replace(/\b(?:cuil+e?r?e?s?|cuil+)\.?\s*(?:a|de)?\s*(?:cafe|the)\b\.?/g," cc ")
     .replace(/\bc\.?\s?a\.?\s?soupe\b/g," cs ").replace(/\bc\.?\s?a\.?\s?(?:cafe|the)\b/g," cc ").replace(/\bc\.?\s?a\.?\s?s\b\.?/g," cs ").replace(/\bc\.?\s?a\.?\s?c\b\.?/g," cc ").replace(/\bc\.\s?s\.?(?![a-z])/g," cs ").replace(/\bc\.\s?c\.?(?![a-z])/g," cc ")
     .replace(/\b(?:cas|tbsp|cuil+eres?|cuil+)\b\.?/g," cs ").replace(/\b(?:cac|tsp)\b\.?/g," cc ");
-  s=s.replace(/(\d)\s+(?:grande?s?|petite?s?|grosse?s?|belles?|bonnes?)\s+(?=(?:tranches?|gousses?|poignees?|cs|cc|boites?|bottes?|branches?|feuilles?|tetes?|rondelles?|boules?|morceaux?|louches?|pincees?)\b)/g,"$1 "); /* « 4 grandes tranches » = 4 tranches */
+  s=s.replace(/(\d)\s+(?:grande?s?|petite?s?|grosse?s?|belles?|bonnes?)\s+(?=(?:tranches?|gousses?|poignees?|cs|cc|boites?|bottes?|branches?|feuilles?|tetes?|rondelles?|boules?|morceaux?|louches?|pincees?|crottins?)\b)/g,"$1 "); /* « 4 grandes tranches » = 4 tranches */
   return s.replace(/\s+/g," ").trim()}
 function kcFood(x){if(!x)return null;for(var i=0;i<ALIM.length;i++)if(ALIM[i].re.test(x))return ALIM[i];return null}
 function kcUnit(u){return u.replace(/^bocaux$/,"bocal").replace(/^(rouleau|morceau)x$/,"$1").replace(/^conserves?$/,"boite").replace(/s$/,"")}
@@ -266,7 +276,9 @@ function kcLigne0(t){
   if(q==null&&!kcLigne0.re){var pc=paren.match(/^\(\s*((?:\d|[½¼¾⅓⅔])[^)]*)\)$/);if(pc&&s2){kcLigne0.re=1;try{var o2=kcLigne0(pc[1]+" "+s2);if(o2.st==="ok"||o2.st==="neg"){o2.t=t;return o2}}finally{kcLigne0.re=0}}}
   after=after.trim();var u=null,um;
   for(var i=0;i<KC_UNITS.length;i++){if((um=after.match(KC_UNITS[i][1]))){u=KC_UNITS[i][0]==="*"?kcUnit(um[0]):KC_UNITS[i][0];after=after.slice(um[0].length).trim();break}}
-  var per=null,pm=u&&!KC_GR[u]&&!KC_ML[u]&&u!=="cs"&&u!=="cc"?after.match(/^(?:de |d')?\s*(\d+(?:[.,]\d+)?)\s*(kg|g|gr|grammes|cl|ml|l)\b/):null;
+  /* « quelques petits dés de melon » : 5 g le dé, pas un melon entier */
+  var des=!u&&after.match(/^(?:petits? )?des de /);if(des)after=after.slice(des[0].length);
+  var per=des?5:null,pm=u&&!KC_GR[u]&&!KC_ML[u]&&u!=="cs"&&u!=="cc"?after.match(/^(?:de |d')?\s*(\d+(?:[.,]\d+)?)\s*(kg|g|gr|grammes|cl|ml|l)\b/):null;
   if(pm){after=after.slice(pm[0].length).trim()}
   /* « 4 pavés de saumon de 150 g chacun » : poids unitaire donné après l'aliment */
   if(!pm&&!KC_GR[u]&&!KC_ML[u]&&u!=="cs"&&u!=="cc"){var pm2=after.match(/\bde\s+(\d+(?:[.,]\d+)?)\s*(kg|g|gr|grammes)\s+(?:chacun|chacune|piece|l'un|l'une)\b/);if(pm2)pm=[pm2[0],pm2[1],pm2[2]]}
@@ -296,6 +308,8 @@ function kcLigne0(t){
     else if(q>=20)g=q;
     else{o.st="nq";return o}
   }
+  /* « Riz (300 g cuit) » : ramené au poids cru (le riz triple presque de poids à la cuisson) */
+  if(g!=null&&/\bcuite?s?\b/.test(paren+" "+after)&&/\b(?:riz|pates)\b/.test(after))g*=.4;
   if(ml!=null){o.k=f.kv!=null?ml*f.kv/100:ml*d*f.k/100;g=ml*d}else o.k=g*f.k/100;
   o.g=Math.round(g);o.k=Math.round(o.k);o.st="ok";return o}
 function persNb(f){var m=String((f.m&&f.m.pers)||f.pers||"").match(/\d+/),n=m?+m[0]:0;
@@ -314,11 +328,28 @@ function mDeNote_(f){var nt=(f.notes||[]).map(function(n){return typeof n==="str
 function completerFiches(F){if(!F)return F;for(var s0 in F){var f0=F[s0];if(f0&&typeof f0==="object"&&!(f0.m&&typeof f0.m==="object")){var m0=mDeNote_(f0);if(m0)f0.m=m0}}for(var s in FICHES_INFOS){var f=F[s],x=FICHES_INFOS[s];if(!f||typeof f!=="object")continue;var m=f.m&&typeof f.m==="object"?f.m:{};if(m.pers&&String(m.pers).trim())continue;
   var nt=(f.notes||[]).map(function(n){return typeof n==="string"?n:(n&&n.t)||""}).join(" "),tt=nt.match(/temps total\s*:\s*(\d+)\s*min/i),okp=m.prep&&String(m.prep).trim();
   var tot=+(tt?tt[1]:x[1]),cu=Math.min(x[3]||0,tot);f.m={prep:okp?m.prep:(tot-cu)+" min",cuisson:okp?(m.cuisson||"0 min"):cu+" min",pers:String(x[0]),diff:m.diff||x[2]||""}}return F}
+/* 25/12/2026 : bain de friture. L'huile du bain n'est pas mangée : on ne compte que la part absorbée par les aliments,
+   10 % de leur poids cru, sans dépasser la quantité d'huile écrite. Repère : 13 g de matière grasse pour 100 g de frites cuites
+   (OCL 2012, vol. 19 n° 2, p. 89) ; les produits épais restent sous 15 %, et l'aliment perd de l'eau en cuisant.
+   Bain reconnu : ligne « huile de friture », huile gardée « pour une autre cuisson », ou étapes qui plongent l'aliment dans l'huile.
+   Ne change que les calories : le budget garde l'huile achetée. Reçoit les lignes déjà lues, rend les lignes à additionner. */
+var FRITURE_PART=.1;
+function kcFriture(f,L){
+  var st=(f&&f.steps||[]).map(function(x){return kcNorm(String(typeof x==="string"?x:x&&x.t||"").replace(/<[^>]*>/g," "))}).join(" . ");
+  var huiles=L.filter(function(a){var x=kcFood(kcNorm(a.t));return(a.st==="ok"||a.st==="neg"||a.st==="nq")&&x&&x.k===900&&/huile/.test(kcNorm(a.t))});
+  var bains=huiles.filter(function(a){return/friture|frire|friteuse/.test(kcNorm(a.t))});
+  if(!bains.length&&/huile[^.]{0,20}pour une autre (?:cuisson|friture|utilisation)/.test(st))bains=huiles.filter(function(a){return a.g>=80});
+  var plonge=/friteuse|\b(?:une|la|de|bain de) friture|bain d'huile|(?:jet|plong|mett|tremp)[a-z]*(?:[- ]les)?[^.]{0,30}dans l'huile|rempli[a-z]* une? [^.]{0,20}(?:avec de l'|d')huile/.test(st)
+    ||(/\bfrire\b/.test(st)&&!huiles.some(function(a){return a.g>0}));
+  if(!bains.length&&!plonge)return L;
+  var poids=0,max=0;L.forEach(function(a){if(bains.indexOf(a)>=0)max+=a.g;else if(a.st==="ok")poids+=a.g});
+  var g=Math.round(poids*FRITURE_PART);if(max)g=Math.min(g,max);if(!g)return L;
+  return L.filter(function(a){return bains.indexOf(a)<0}).concat({t:"Huile de friture absorbée",g:g,k:g*9,st:"ok",friture:1})}
 var CookCalc=(function(){
   function lignes(f){var out=[];(f&&f.ing||[]).forEach(function(it){var t=String(it.t||"").replace(/<[^>]*>/g," ").trim();if(!t)return;
     if(it.l&&(/:\s*$/.test(t)||!/^\s*(?:\d|[½¼¾⅓⅔]|une?\s|environ\s)/i.test(t)))return;out.push(t)});return out}
   function kcal(f){var L=lignes(f);if(!L.length)return 0;var tot=0,ok=0,ko=0,nq=0;
-    L.forEach(function(t){var a=kcLigne(t);if(a.st==="ok"){tot+=a.k;ok++}else if(a.st==="inconnu")ko++;else if(a.st==="nq")nq++});
+    kcFriture(f,L.map(kcLigne)).forEach(function(a){if(a.st==="ok"){tot+=a.k;ok++}else if(a.st==="inconnu")ko++;else if(a.st==="nq")nq++});
     var pers=persNb(f);return pers&&tot>0&&tot/pers<=3000&&ko+nq<=ok?Math.max(10,Math.round(tot/pers/10)*10):0}
   function budget(f,guess){if(typeof CookBudget==="undefined"||!CookBudget.pret()||!guess)return null;var L=lignes(f);if(!L.length)return null;var tot=0,ok=0,ko=0;
     L.forEach(function(t){var a=kcLigne(t),id=guess(t),e=id?CookBudget.prixKg(id):null;if(a.st==="fac")return;if(a.st==="neg")ok++;else if(a.st==="ok"&&e!=null){tot+=a.g/1000*e;ok++}else ko++});
