@@ -2378,6 +2378,15 @@
 "congele": false,
 "cuisson": "four",
 "saison": "ete"
+},
+{
+"n": "Clafoutis aux cerises",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "four",
+"saison": "ete"
 }
 ]
 }
