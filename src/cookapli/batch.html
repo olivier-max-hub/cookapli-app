@@ -282,7 +282,7 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
 </div>
 <div id="toast" role="status" aria-live="polite"><span></span></div>
 
-<script src="../friscan/data.js?v=38"></script>
+<script src="../friscan/data.js?v=39"></script>
 <script src="quantites.js?v=1"></script> <!-- 24/12/2026 : quantités réalistes (pâtes et œufs entiers…) -->
 <script src="budget.js?v=6"></script>
 <script src="filtres.js?v=5"></script>
@@ -790,7 +790,7 @@ document.querySelector(".steps").onclick=function(e){var b=e.target.closest("[da
 
 /* ---------- chargement ---------- */
 function demarrer(){PLAN=restaurer();if(PLAN&&PLAN.plats.length<Math.min(nbPlats(creneaux().length),PLAN.dispo||0))S.plan.cfg="";if(PLAN&&S.plan.cfg!==cfgAct()){PLAN=null;if(location.hash!=="#semaine")nouvelle()}var h=location.hash;aller(PLAN&&h==="#cuisine"?4:PLAN&&h==="#courses"?3:PLAN&&h!=="#semaine"?2:1);tic()}
-fetch("batch.json?v=13").then(function(r){return r.json()}).then(function(j){BATCH=(j.recettes||[]);demarrer();
+fetch("batch.json?v=14").then(function(r){return r.json()}).then(function(j){BATCH=(j.recettes||[]);demarrer();
   /* Livre : liste et fiches à jour (même cache que le Livre de recettes) */
   var M=typeof MES_RECETTES!=="undefined"?MES_RECETTES:null;if(!M)return;
   Promise.all([M.csv?fetch(M.csv+"&t="+Date.now()).then(function(r){return r.ok?r.text():null}).catch(function(){return null}):null,

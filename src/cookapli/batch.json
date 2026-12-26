@@ -2312,6 +2312,36 @@
 "cuisson": "plaque",
 "saison": "hiver",
 "prot": "Vegan"
+},
+{
+"n": "Mousse de thon",
+"src": "livre",
+"type": "aperitif",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Poisson"
+},
+{
+"n": "Gâteau marbré",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Camembert à la truffe et pommes de terre grenaille",
+"conseil": "Salade verte conseillée",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Végétarien"
 }
 ]
 }
