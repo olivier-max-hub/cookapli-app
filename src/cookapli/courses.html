@@ -266,6 +266,8 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
 <script src="../friscan/data.js?v=40"></script>
 <script src="../friscan/qte.js?v=2"></script>
 <script src="mesrecettes.js?v=1"></script>
+<script src="filtres.js?v=7"></script>
+<script src="sansalcool.js?v=1"></script>
 <script src="budget.js?v=6"></script>
 <script src="../recettes/calories.js?v=15"></script>
 <script src="commentaire.js?v=9" data-context="Poelita · Liste de courses" defer></script>
@@ -546,10 +548,17 @@ function minePerso() {
     return { n: r.n, cat: r.cat, slug: r.slug, pers: f.m.pers, lines, img: CookPerso.photo(r), ia: '', tot: tp == null ? null : tp + (minutes(f.m.cuisson) || 0), veg: !!r.veg, vegan: r.veg === 'vegan', f };
   }).filter(r => r.lines.length);
 }
+/* 26/12/2026 : option « Sans alcool » : ingrédients de la version sans alcool, appliqués à la lecture (sansalcool.js) */
+function sansAlc(L) {
+  if (!window.CookSansAlcool || !CookSansAlcool.actif()) return L;
+  return L.map(r => { const f = CookSansAlcool.fiche(r.slug, r.f); if (f === r.f) return r;
+    const lines = []; for (const l of f.ing) { if (l.l) continue; const x = lineIng(l.t || ''); if (!x.skip) lines.push({ t: l.t, id: x.id || null }); }
+    return Object.assign({}, r, { f, lines }); });
+}
 async function loadMine() {
   const cache = store.get('cookapli.recettes', null);
   const frais = cache && cache.v === 3; /* 3 : personnes des 58 anciennes recettes (12/12/2026) */
-  if (frais && cache.list && cache.list.length) mine = cache.list.concat(minePerso());
+  if (frais && cache.list && cache.list.length) mine = sansAlc(cache.list).concat(minePerso());
   if (frais && Date.now() - cache.t < 6 * 3600e3) return;
   if (!SRC || !SRC.csv) { rState = mine.length ? '' : 'Tes recettes ne sont pas accessibles depuis cette page.'; return; }
   rState = mine.length ? '' : 'Chargement de tes recettes…'; renderRecettes();
@@ -560,7 +569,7 @@ async function loadMine() {
     ]);
     const out = buildMine(csvT, typeof completerFiches === 'function' ? completerFiches((fj && fj.fiches) || {}) : (fj && fj.fiches) || {});
     if (!out.length) throw 0;
-    mine = out.concat(minePerso()); rState = ''; store.set('cookapli.recettes', { v: 3, list: out, t: Date.now() });
+    mine = sansAlc(out).concat(minePerso()); rState = ''; store.set('cookapli.recettes', { v: 3, list: out, t: Date.now() });
   } catch (e) {
     rState = mine.length ? 'Hors connexion : dernière version enregistrée de tes recettes.' : 'Tes recettes n’ont pas pu être chargées. Vérifie ta connexion puis recharge la page.';
   }

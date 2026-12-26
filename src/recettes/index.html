@@ -262,6 +262,7 @@ h3.eqh{max-width:640px;margin:18px auto 10px;color:var(--acc);font-size:1.3rem;l
 .fnote a{color:#14532d;font-weight:800}
 .fwarn{background:#fff1e6;border:1px solid #f0a868;border-radius:12px;padding:8px 12px;color:#7a2e00;font-weight:800;margin:8px 0}
 .freste{background:#eaf7ef;border:1px solid #9fd6b3;border-radius:12px;padding:8px 12px;color:#14532d;font-weight:700;margin:12px 0}.freste p{margin:0}.freste p+p{margin-top:6px}.freste a{color:#0f6b78;font-weight:800}
+.falc{background:#fff6e0;border:1px solid #e9c44a;border-radius:12px;padding:8px 12px;color:#3a2a00;margin:8px 0;display:grid;gap:6px}.falc p{margin:0}.falc-a,.falc-s{font-weight:800}.falc-o a{color:#0b4f59;font-weight:800}.falc-t{font-size:.9rem}
 .fcrus{background:#fff6e0;border:1px solid #e9c44a;border-radius:12px;padding:8px 12px;color:#3a2a00;font-weight:800;margin:8px 0}
 
 /* ===== Fiche recette « piste 3 » (06/12/2026) ===== */
@@ -395,7 +396,8 @@ header{border-radius:0 0 24px 24px}
 <script src="calories.js?v=15"></script>
 <script src="../cookapli/simples.js?v=2"></script> <!-- 25/12/2026 : salade verte, riz… dans « Ton repas équilibré » -->
 <script src="../cookapli/bilan.js?v=1"></script>
-<script src="../cookapli/filtres.js?v=6"></script>
+<script src="../cookapli/filtres.js?v=7"></script>
+<script src="../cookapli/sansalcool.js?v=1"></script>
 <script src="../cookapli/batch.js?v=5"></script>
 <script src="../cookapli/restes.js?v=4"></script> <!-- 15/12/2026 : lien Anti-gaspi pour les restes (jaunes/blancs) -->
 <script src="../cookapli/saison.js?v=2"></script>
@@ -640,7 +642,7 @@ function renderFav(box){box.appendChild(backBar());
 addEventListener("cookapli-favoris",function(){if((cat===FAV||cat==="Tout"&&!query.trim()&&!sel)&&!current&&!EXT&&!pick)renderList()});
 /* ===== 21/12/2026 : Mes recettes perso (../cookapli/mesrecettes.js) : recettes privées gardées sur l'appareil ===== */
 var PERSO="Mes recettes perso",MA_RECETTE="../cookapli/ma-recette.html";
-function avecPerso(f){return window.CookPerso?CookPerso.avecFiches(f):f}
+function avecPerso(f){if(window.CookSansAlcool)f=CookSansAlcool.fiches(f);return window.CookPerso?CookPerso.avecFiches(f):f}
 function ajoutePerso(L){if(!window.CookPerso)return L;L=L.filter(function(r){return!r.perso});var noms=[];L.forEach(function(r){if(noms.indexOf(r.cat)<0)noms.push(r.cat)});return L.concat(CookPerso.duLivre(noms))}
 function renderPerso(box){box.appendChild(backBar());
   var L=recipes.filter(function(r){return r.perso}),q=slug(query).replace(/-/g," "),items=L.filter(function(r){return!q||slug(r.name+" "+r.cat+" "+r.type).replace(/-/g," ").indexOf(q)>=0||ingRech(r).indexOf(q)>=0});
@@ -810,6 +812,10 @@ function showRecipe(r,silent){
   if(pick&&r.cat===courseCat(pick.c)){var pc=el("button","btn vbtn","✓ Choisir pour mon menu ("+course(pick.c)[1]+")");pc.type="button";pc.onclick=function(){hideRecipe();choisir(r)};sh.appendChild(pc)}
   if(window.CookFiltres&&CookFiltres.oeufsCrus(r.name))sh.appendChild(el("p","fcrus",CookFiltres.AVERT_CRUS));
   if(FA.length&&f){var rz=CookFiltres.raisons(CookFiltres.texteFiche(r.name,f,r.type),FA);if(rz.length)sh.appendChild(el("p","fwarn","⚠️ Cette recette ne respecte pas tes préférences : "+CookFiltres.libelle(rz)+"."))}
+  if(window.CookSansAlcool&&f&&!r.perso){var ba=CookSansAlcool.bloc(r.slug,f);if(ba){var ab=el("div","falc");
+    if(ba.avert)ab.appendChild(el("p","falc-a",ba.avert));if(ba.sans)ab.appendChild(el("p","falc-s","🌿 "+ba.sans));if(ba.extrait)ab.appendChild(el("p","falc-s",ba.extrait));
+    if(ba.option){var ao=el("p","falc-o","Pour l’avoir directement dans tes recettes : ");var al=el("a",null,"coche « Sans alcool »");al.href="../cookapli/perso.html";ao.appendChild(al);ao.appendChild(document.createTextNode("."));ab.appendChild(ao)}
+    if(ba.traces)ab.appendChild(el("p","falc-t",ba.traces));sh.appendChild(ab)}} /* 26/12/2026 : alcool, version sans alcool et avertissement */
   var kc=kcalRecette(r),bu=budgetRecette(r);
   if(f&&f.m){var info=el("div","finfo");
     function tuile(cls,b,sm,ti){var d=el("div",cls);if(ti)d.title=ti;d.appendChild(el("b",null,b));d.appendChild(el("small",null,sm));info.appendChild(d)}

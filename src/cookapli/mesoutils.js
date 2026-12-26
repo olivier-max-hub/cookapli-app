@@ -34,7 +34,7 @@
   function imgProfil() { return photoOn() ? '<img src="' + photo() + '" alt="">' : avatar() || '🧑‍🍳'; }
   window.CookAvatar = { lire: avatar, liste: AVATARS, photo: photo, photoActive: photoOn };
   function bdg(id) { return window.CookFormules ? CookFormules.badge(id) : ''; }
-  var ICF = { vege: '🥕', vegan: '🌱', gluten: '🌾', lait: '🥛', oeuf: '🥚', coque: '🌰', arachide: '🥜', poisson: '🐟', fruitsmer: '🦐' };
+  var ICF = { vege: '🥕', vegan: '🌱', alcool: '🍇', gluten: '🌾', lait: '🥛', oeuf: '🥚', coque: '🌰', arachide: '🥜', poisson: '🐟', fruitsmer: '🦐' };
   var CSS = '.mo h2{margin:0 0 8px;font-size:1.25rem;color:#0b4f59;font-weight:900}.mo section{margin:0 0 14px;background:#fff;border-radius:18px;box-shadow:0 2px 8px rgba(15,107,120,.1);padding:14px}' +
     '.mo-chips{display:flex;flex-wrap:wrap;gap:8px}.mo-chip{border:2px solid #e3f6f8;background:#e3f6f8;color:#0b4f59;border-radius:99px;padding:8px 16px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;min-height:44px}' +
     '.mo-chip[aria-pressed="true"]{background:#0f6b78;border-color:#0f6b78;color:#fff}' +
@@ -82,7 +82,7 @@
     var sp = el('section', null, '<h2>Choisis tes options personnalisées</h2><div class="mo-base"><span class="mo-i" aria-hidden="true">' + imgProfil() + '</span><span class="mo-t"><b>Mon profil</b><small>Tous les outils essentiels, prêts à cuisiner</small></span><span class="mo-actif">Actif</span></div><p class="mo-inc-t">Inclus dans ton profil :</p><ul class="mo-inc">' + INCLUS.filter(function (t) { return window.COOK_TACTILE !== false || TELEPHONE.indexOf(t) < 0; }).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul><p class="mo-note">Ajoute les options qui te ressemblent. Tu peux en cocher plusieurs.</p><ul class="mo-list"></ul>'),
       sc = el('section', null, '<h2>Options ' + bdg('plus') + '</h2><ul class="mo-list"></ul>'),
       sq = el('section', null, '<h2>Options ' + bdg('premium') + '</h2><ul class="mo-list"></ul>'),
-      sf = el('section', null, '<h2>Régime et allergies</h2><ul class="mo-list"></ul><p class="mo-avert"><b>⚠️ Allergies :</b> Poelita repère les ingrédients des recettes, mais ne connaît pas la composition exacte des produits que tu achètes (traces, bouillons, sauces…). Vérifie toujours les étiquettes.</p>'),
+      sf = el('section', null, '<h2>Régime et allergies</h2><ul class="mo-list"></ul><p class="mo-avert"><b>⚠️ Allergies :</b> Poelita repère les ingrédients des recettes, mais ne connaît pas la composition exacte des produits que tu achètes (traces, bouillons, sauces…). Vérifie toujours les étiquettes.</p><p class="mo-avert"><b>🍇 Sans alcool :</b> le vin, la bière ou le rhum des recettes sont remplacés, et les recettes sans version sans alcool ne te sont plus proposées. Cela veut dire « sans alcool ajouté », pas zéro trace.</p>'),
       bt = el('div', 'mo-btns');
     var AV = sa.querySelector('.mo-av');
     AVATARS.forEach(function (a, i) {
