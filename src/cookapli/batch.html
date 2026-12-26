@@ -285,7 +285,8 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
 <script src="../friscan/data.js?v=40"></script>
 <script src="quantites.js?v=1"></script> <!-- 24/12/2026 : quantités réalistes (pâtes et œufs entiers…) -->
 <script src="budget.js?v=6"></script>
-<script src="filtres.js?v=6"></script>
+<script src="filtres.js?v=7"></script>
+<script src="sansalcool.js?v=1"></script>
 <script src="accueil.js?v=25"></script>
 <script src="favoris.js?v=3"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les plats -->
 <script src="saison.js?v=2"></script>
@@ -342,7 +343,7 @@ function texteEntier(p){var f=fac(p),x=enPlus(p);if(!x)return "";
   return (f.n>1?"À préparer en "+f.n+" exemplaires entiers":"À préparer en entier")+" ("+f.parts+" parts) : il t'en restera "+x+(p.c.e.congele?", à congeler.":", à manger dans les 2 jours ou à partager.")}
 
 /* ---------- recettes candidates ---------- */
-var BATCH=[],LIVRE={},CSV_FRAIS=false,FICHES=(typeof completerFiches==="function"?completerFiches(lsGet("recettes-fiches",{f:{}}).f||{}):lsGet("recettes-fiches",{f:{}}).f||{}),CSV=null;
+var BATCH=[],LIVRE={},CSV_FRAIS=false,SA=function(T){return window.CookSansAlcool?CookSansAlcool.fiches(T):T},FICHES=SA(typeof completerFiches==="function"?completerFiches(lsGet("recettes-fiches",{f:{}}).f||{}):lsGet("recettes-fiches",{f:{}}).f||{}),CSV=null;
 try{CSV=localStorage.getItem("recettes-csv")}catch(e){}
 function lireCsv(t){LIVRE={};var cur="";rows(t||"").slice(5).forEach(function(r){var n=(r[2]||"").trim();if(!n)return;cur=(r[1]||"").trim()||cur;var im="",ia="";for(var k=5;k<r.length;k++){var cx=(r[k]||"").trim();if(!im&&/\.(jpe?g|png|webp|gif)$/i.test(cx))im=cx.replace(/^(images\/.+)\.(jpe?g|png)$/i,"$1.webp");if(/^(rl\s*\/\s*ia|ia)$/i.test(cx))ia=/rl/i.test(cx)?"rl":"ia"}LIVRE[norm(n)]={n:n,s:slug(n),c:cur,t:(r[3]||"").trim(),i:im,ia:ia}})}
 if(CSV)lireCsv(CSV);
@@ -796,7 +797,7 @@ fetch("batch.json?v=17").then(function(r){return r.json()}).then(function(j){BAT
   Promise.all([M.csv?fetch(M.csv+"&t="+Date.now()).then(function(r){return r.ok?r.text():null}).catch(function(){return null}):null,
     M.fiches?fetch(M.fiches+"?all=1").then(function(r){return r.ok?r.json():null}).catch(function(){return null}):null]).then(function(res){
     var ch=false;if(res[0]){lireCsv(res[0]);CSV_FRAIS=true;try{localStorage.setItem("recettes-csv",res[0])}catch(e){}ch=true}
-    if(res[1]&&res[1].fiches){FICHES=(typeof completerFiches==="function"?completerFiches(res[1].fiches):res[1].fiches);lsSet("recettes-fiches",{f:FICHES,t:Date.now()});ch=true}
+    if(res[1]&&res[1].fiches){var FB=(typeof completerFiches==="function"?completerFiches(res[1].fiches):res[1].fiches);FICHES=SA(FB);lsSet("recettes-fiches",{f:FB,t:Date.now()});ch=true}
     if(ch){var P=restaurer();if(P)PLAN=P;if(etape===2)dessiner2();else if(etape===3)dessiner3();else if(etape===4)dessiner4()}})
 }).catch(function(){$("e1").innerHTML='<div class="card"><p class="vide">Le batch cooking n\'a pas pu se charger. Vérifie ta connexion puis recharge la page.</p></div>'});
 if(window.CookBudget)CookBudget.charger().then(function(d){if(d&&PLAN&&etape===2)dessiner2()});

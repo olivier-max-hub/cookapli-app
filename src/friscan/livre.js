@@ -80,8 +80,19 @@ function lineIng(t) {
   const id = guessIng(t.replace(/(cuill?[eè]res?|c\.)\s*(à|a|de)\s*(caf[eé]|th[eé]|c\b\.?)/gi, ' '), []);
   return id ? { id } : { unk: 1 };
 }
+/* lignes d'une fiche -> ingrédients du référentiel, ligne d'origine de chacun, nombre de lignes non reconnues */
+function relier(lignes) {
+  const ings = new Set(), iq = {}; let unk = 0;
+  for (const l of lignes) { if (l.l && (/:\s*$/.test(l.t || '') || !/^\s*(?:\d|[½¼¾⅓⅔]|une?\s|environ\s)/i.test(l.t || ''))) continue; const r = lineIng(l.t || ''); if (r.id) { ings.add(r.id); if (!(r.id in iq)) iq[r.id] = l.t || ''; } else if (r.unk) unk++; }
+  return { ings, iq, unk };
+}
+/* 26/12/2026 : option « Sans alcool » : version sans alcool appliquée à la lecture, jamais écrite dans la copie du Livre (sansalcool.js) */
+function sansAlcool(L) {
+  if (!window.CookSansAlcool || !CookSansAlcool.actif()) return L;
+  return L.map(m => { const f = CookSansAlcool.fiche(m.slug, m.f); if (f === m.f) return m; const x = relier(f.ing); return Object.assign({}, m, { f, ings: [...x.ings], iq: x.iq, unk: x.unk }); });
+}
 /* à changer quand le référentiel change : les recettes du Livre sont alors relues */
-const MINE_V = 59; /* 59 : mouton reconnu avec l'agneau (26/12/2026) */ /* 58 : « tracer des raies » n'est pas du poisson (26/12/2026) */ /* 57 : gelée au madère = gélatine, pas alcool (26/12/2026) */ /* 56 : allergènes cités dans les étapes (24/12/2026) */ /* 55 : difficulté des 58 anciennes recettes (23/12/2026) */ /* 54 : yaourts (skyr, grec…) et abats/morceaux de volaille séparés (19/12/2026) */ /* 53 : échalote séparée de l'oignon (19/12/2026) */ /* 52 : temps, personnes et difficulté des fiches du formulaire d'ajout (13/12/2026) */ /* 51 : personnes des 58 anciennes recettes (12/12/2026) */ /* 50 : temps et personnes repris de la note « Temps total » (11/12/2026) */ /* 49 */ /* 49 : ligne de chaque ingrédient gardée (calories et budget de l'accueil, 11/12/2026) */ /* 48 : ingrédients écrits en gras dans le Doc comptés (09/12/2026) */ /* 47 : pâte sablée séparée de la brisée (07/12/2026) */ /* 46 : titres de partie ignorés, darnes de saumon (07/12/2026) */ /* 45 : vin rouge séparé de l'alcool (07/12/2026) */ /* 44 : châtaigne, coing, kaki, physalis, crosnes, salsifis (05/12/2026) */ /* 38 : préparation, cuisson, difficulté et lignes d’ingrédients gardées pour les pastilles */
+const MINE_V = 60; /* 60 : alcool cité dans les étapes (26/12/2026) */ /* 59 : mouton reconnu avec l'agneau (26/12/2026) */ /* 58 : « tracer des raies » n'est pas du poisson (26/12/2026) */ /* 57 : gelée au madère = gélatine, pas alcool (26/12/2026) */ /* 56 : allergènes cités dans les étapes (24/12/2026) */ /* 55 : difficulté des 58 anciennes recettes (23/12/2026) */ /* 54 : yaourts (skyr, grec…) et abats/morceaux de volaille séparés (19/12/2026) */ /* 53 : échalote séparée de l'oignon (19/12/2026) */ /* 52 : temps, personnes et difficulté des fiches du formulaire d'ajout (13/12/2026) */ /* 51 : personnes des 58 anciennes recettes (12/12/2026) */ /* 50 : temps et personnes repris de la note « Temps total » (11/12/2026) */ /* 49 */ /* 49 : ligne de chaque ingrédient gardée (calories et budget de l'accueil, 11/12/2026) */ /* 48 : ingrédients écrits en gras dans le Doc comptés (09/12/2026) */ /* 47 : pâte sablée séparée de la brisée (07/12/2026) */ /* 46 : titres de partie ignorés, darnes de saumon (07/12/2026) */ /* 45 : vin rouge séparé de l'alcool (07/12/2026) */ /* 44 : châtaigne, coing, kaki, physalis, crosnes, salsifis (05/12/2026) */ /* 38 : préparation, cuisson, difficulté et lignes d’ingrédients gardées pour les pastilles */
 
 /* lit le Livre (Sheet + fiches) ; garde la liste sur le téléphone ; prévient les pages (événement « cookapli-livre ») */
 let enCours = null;
@@ -100,9 +111,8 @@ function charger(force) {
       cur = (row[1] || '').trim() || cur;
       const slug = slugify(name), fi = fiches[slug];
       if (!fi || !fi.ing) continue;
-      const ings = new Set(), iq = {}; let unk = 0;
       /* une ligne « titre » qui commence par une quantité est en fait un ingrédient (gras dans le Doc) — 09/12/2026 */
-      for (const l of fi.ing) { if (l.l && (/:\s*$/.test(l.t || '') || !/^\s*(?:\d|[½¼¾⅓⅔]|une?\s|environ\s)/i.test(l.t || ''))) continue; const r = lineIng(l.t || ''); if (r.id) { ings.add(r.id); if (!(r.id in iq)) iq[r.id] = l.t || ''; } else if (r.unk) unk++; }
+      const { ings, iq, unk } = relier(fi.ing);
       if (!ings.size) continue;
       const min = parseInt((fi.cuisson || '').replace(/h/, '*60+'), 10);
       /* fiche sans bloc de temps lu (fiches créées par Claude, 11/12/2026) : temps total et personnes repris de la note « Temps total : 25 minutes · 2 personnes » */
@@ -138,7 +148,7 @@ function perso() {
 }
 /* adresse de la photo d'une recette du Livre (« images/… ») ou d'une recette perso (data:image/jpeg) */
 function imgUrl(u) { return !u ? '' : /^data:/.test(u) ? u : '../recettes/' + encodeURI(u); }
-function liste() { const o = lire(); return (o && Array.isArray(o.list) ? o.list : []).concat(perso()); }
+function liste() { const o = lire(); return sansAlcool(o && Array.isArray(o.list) ? o.list : []).concat(perso()); }
 /* une recette du Livre au format utilisé par l'accueil (ing = [[id, quantité]] ; la page recette est celle du Livre) */
 const estPrep = m => /preparation/.test(norm(m.cat || ''));
 function recette(m) {
@@ -150,5 +160,5 @@ function recettes() { return liste().filter(m => !estPrep(m)).map(recette); }
 function slugDe(id) { return (typeof RECETTES_ANCIENNES !== 'undefined' && RECETTES_ANCIENNES[id]) || id; }
 function url(id) { return '../recettes/#' + slugDe(id); }
 
-window.CookLivre = { charger: f => charger(f).then(l => l.concat(perso())), imgUrl, perso, liste, recettes, recette, slugDe, url, guessIng, lineIng, dureeMin, csvRows, slugify, imgCol, iaCol, MINE_V };
+window.CookLivre = { charger: f => charger(f).then(l => sansAlcool(l).concat(perso())), imgUrl, perso, liste, recettes, recette, slugDe, url, guessIng, lineIng, dureeMin, csvRows, slugify, imgCol, iaCol, MINE_V };
 })();

@@ -134,7 +134,9 @@ async function analyser() {
   }
   var phrases = {}, nbL = 0, nbR = 0;
   function ajoute(R) { window.ChefVideo._buildClips(R).forEach(function (c) { phrases[window.ChefVideo._hash(c.text)] = c.text; }); }
-  W.recipes.forEach(function (r) { var f = W.fiches[r.slug]; if (!f) return; var R = W.chefRecette(r, f); if (!R.steps.length) return; nbL++; ajoute(R); });
+  W.recipes.forEach(function (r) { var f = W.fiches[r.slug]; if (!f) return; var R = W.chefRecette(r, f); if (!R.steps.length) return; nbL++; ajoute(R);
+    /* 26/12/2026 : version sans alcool (../cookapli/sansalcool.js), lue quand l'option est cochée */
+    var fs = W.CookSansAlcool && W.CookSansAlcool.version(r.slug, f); if (fs && fs !== f) ajoute(W.chefRecette(r, fs)); });
   if (typeof RECETTES !== "undefined") RECETTES.forEach(function (r) { if (r.steps && r.steps.length) { nbR++; ajoute(recetteRapide(r)); } });
   /* Batch cooking (10/12/2026) : phrases fixes de la séance (cookapli/batch-voix.js) et « jour même » de chaque plat (batch.json) */
   var nbB = 0;

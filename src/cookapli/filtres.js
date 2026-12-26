@@ -7,6 +7,7 @@
   var LISTE = [
     { id: 'vege', n: 'Végétarien', court: 'végétarien', g: 'regime', d: 'Sans viande ni poisson' },
     { id: 'vegan', n: 'Végan', court: 'végan', g: 'regime', d: 'Aucun produit animal (ni lait, ni œufs, ni miel)' },
+    { id: 'alcool', n: 'Sans alcool', court: 'sans alcool', g: 'regime', d: 'Vin, bière, rhum… remplacés dans les recettes' },
     { id: 'gluten', n: 'Sans gluten', court: 'sans gluten', g: 'allergie', d: 'Blé, seigle, orge, pâtes, pain…' },
     { id: 'lait', n: 'Sans lait', court: 'sans lait', g: 'allergie', d: 'Lait, beurre, crème, fromage, yaourt…' },
     { id: 'oeuf', n: 'Sans œufs', court: 'sans œufs', g: 'allergie', d: 'Œufs, mayonnaise, meringue, brioche…' },
@@ -40,7 +41,15 @@
   ARACHIDE.push('huile (?:de |pour )?(?:la )?friture');
   LAIT.push('pesto(?! veg| de fane)'); FDM.push('surimi', 'sauce d huitre'); OEUF.push('surimi'); VIANDE.push('palette ');
   MER = POISSON.concat(FDM, CACHE_POISSON);
+  /* 26/12/2026 : alcool ajouté dans une recette. Vinaigres, levure de bière et produits « sans alcool » : voir sansAlcool() ; versions sans alcool : sansalcool.js */
+  var ALCOOL = ['vins? ', 'alcools? ', 'bieres? ', 'cidres? ', 'rhums? ', 'cognac', 'armagnac', 'calvados', 'kirsch', 'porto ', 'madere', 'marsala', 'vermouth', 'martini ', 'xeres', 'sherry', 'champagne', 'cremant', 'prosecco', 'grand marnier', 'cointreau', 'triple sec', 'curacao', 'amaretto', 'limoncello', 'liqueurs? ', 'eaux? de vie', 'whisk', '(?:cl|ml|soupe|cafe|au) (?:de )?bourbon ', 'vodka', 'gin ', 'tequila', 'pastis ', 'ricard ', 'ouzo', 'sake ', 'mirin ', 'riesling', 'sylvaner', 'gewurztraminer', 'pinot ', 'muscadet', 'chardonnay', 'beaujolais', 'pommeau', 'schnaps', 'chartreuse', 'baileys', 'kahlua', 'sangria', 'marc de '];
+  function sansAlcool(t) {
+    return t.replace(/ (?:vinaigres?|vinaire) (?:balsamique )?(?:de |d |au |aux )(?:vin |cidre |alcool |xeres |champagne |riz |jerez )(?:(?:blanc|rouge|rose|vieux) )?/g, ' vinaigre ').replace(/ vinaigre ou (?:de )?(?:cidre|vin(?: blanc| rouge)?|xeres) /g, ' vinaigre ').replace(/ levure de biere /g, ' levure ')
+      .replace(/ (?:vins?|bieres?|cidres?|rhum|champagne)(?: (?:blanc|rouge|rose|blonde|brune|ambree|petillant))? sans alcool /g, ' ').replace(/ sans alcool /g, ' ');
+  }
+  function alcool(texte) { return R.alcool.test(sansAlcool(norm(texte))); }
   var R = {
+    alcool: re(ALCOOL),
     poisson: re(POISSON.concat(CACHE_POISSON, PATE_CURRY)),
     fruitsmer: re(FDM.concat(PATE_CURRY)),
     vege: re(VIANDE.concat(MER)),
@@ -56,6 +65,7 @@
   /* étapes de la recette : un allergène oublié dans la liste d'ingrédients y est souvent cité. Allergies seulement ;
      sans les mots à double sens (moule à gâteau, pâte, noisette de beurre, faire un roux) */
   var RE_ETAPES = {
+    alcool: re(ALCOOL),
     gluten: re(GLUTEN.filter(function (m) { return !/^(pates\?|roux|crepe|toast|gaufre)/.test(m); }).concat(['pates '])),
     coque: re(COQUE), arachide: re(ARACHIDE), poisson: re(POISSON.filter(function (m) { return m !== 'raie'; }).concat(CACHE_POISSON)), /* 26/12/2026 : « tracer des raies » (gâteau marbré) */
     fruitsmer: re(FDM.filter(function (m) { return m !== 'moule'; })),
@@ -83,6 +93,7 @@
       var r = R[id], g = id === 'gluten';
       /* « Vegan » garantit l'absence de produits animaux, sauf une pâte de curry du commerce pour une allergie */
       if (vg && /^(vege|vegan|poisson|fruitsmer|lait|oeuf)$/.test(id)) { if (/^(poisson|fruitsmer)$/.test(id) && re(PATE_CURRY).test(t)) out.push(id); return; }
+      if (id === 'alcool') { if (t.indexOf(' saoknok ') < 0 && (r.test(sansAlcool(t)) || e && (e.indexOf(' zalalcool ') >= 0 || r.test(sansAlcool(e))))) out.push(id); return; }
       var t2 = g ? sansBle(t) : id === 'oeuf' ? sansOeuf(t) : t;
       if (r && r.test(t2) || e && (e.indexOf(' zal' + id + ' ') >= 0 || RE_ETAPES[id] && RE_ETAPES[id].test(g ? sansBle(e) : e))) out.push(id);
     });
@@ -99,12 +110,12 @@
   function texteFiche(nom, fiche, type) {
     if (!fiche || !fiche.ing || !fiche.ing.length) return null;
     var ing = fiche.ing.map(function (i) { return typeof i === 'string' ? i : (i.t || ''); }).join(' , ');
-    return (/vegan/i.test(type || '') ? ' vgnok , ' : '') + nom + ' , ' + ing + ' zetapesz ' + (fiche.al ? fiche.al.map(function (id) { return 'zal' + id; }).join(' ') : etapes(fiche, ing));
+    return (/vegan/i.test(type || '') ? ' vgnok , ' : '') + (fiche.sa ? ' saoknok , ' : '') + nom + ' , ' + ing + ' zetapesz ' + (fiche.al ? fiche.al.map(function (id) { return 'zal' + id; }).join(' ') : etapes(fiche, ing));
   }
   /* allergènes trouvés dans les étapes seulement : gardés par livre.js, qui ne garde pas les étapes elles-mêmes */
   function allergenesEtapes(fiche) {
     var e = etapes(fiche, (fiche.ing || []).map(function (i) { return typeof i === 'string' ? i : (i.t || ''); }).join(' , '));
-    return Object.keys(RE_ETAPES).filter(function (id) { return RE_ETAPES[id].test(id === 'gluten' ? sansBle(e) : e); });
+    return Object.keys(RE_ETAPES).filter(function (id) { return RE_ETAPES[id].test(id === 'gluten' ? sansBle(e) : id === 'alcool' ? sansAlcool(e) : e); });
   }
   function okTexte(t, f) { f = f || lire(); if (!f.length) return true; if (t == null) return false; return ok(t, f); }
   function libelle(f) { f = f || lire(); return f.map(function (id) { for (var i = 0; i < LISTE.length; i++) if (LISTE[i].id === id) return LISTE[i].court; return id; }).join(', '); }
@@ -113,5 +124,5 @@
   var CRUS = re(['tiramisu', 'tirami su', 'glacage royal', 'glacage choux', 'nougat glace', 'cheesecake au citron sans cuisson', 'mousse au chocolat(?! aquafaba)', 'mayonnaise maison', 'aioli', 'steak tartare', 'tartare de boeuf']);
   var AVERT_CRUS = '⚠️ Œufs crus : déconseillé aux femmes enceintes, aux jeunes enfants, aux personnes âgées ou fragiles. Prends des œufs très frais et garde la préparation au frigo.';
   function oeufsCrus(nom, flag) { return !!flag || CRUS.test(norm(nom)); }
-  window.CookFiltres = { LISTE: LISTE, oeufsCrus: oeufsCrus, AVERT_CRUS: AVERT_CRUS, lire: lire, ecrire: ecrire, raisons: raisons, ok: ok, okTexte: okTexte, texteFriscan: texteFriscan, texteFiche: texteFiche, allergenesEtapes: allergenesEtapes, libelle: libelle, norm: norm };
+  window.CookFiltres = { LISTE: LISTE, oeufsCrus: oeufsCrus, AVERT_CRUS: AVERT_CRUS, lire: lire, ecrire: ecrire, raisons: raisons, ok: ok, okTexte: okTexte, texteFriscan: texteFriscan, texteFiche: texteFiche, allergenesEtapes: allergenesEtapes, alcool: alcool, libelle: libelle, norm: norm };
 })();
