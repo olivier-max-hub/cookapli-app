@@ -304,7 +304,7 @@ function dessinerSoir(){var s=ceSoir(),el=$("soir");
   };
   if(c2){el.innerHTML='<div class="card soirw"><a class="soir" href="'+esc(c2.url)+'">'+img(c2).replace('<img ','<img class="ph" ')+'<span style="min-width:0"><span class="k">'+(MOM==="midi"?"Ce midi":"Ce soir")+'</span><b>'+esc(c2.n)+'</b><span class="st">Plat complet'+(manque(c2)?'':', tout est dans tes réserves')+'</span><span class="pills">'+pills(c2)+'</span>'+manqueTxt(c2)+'</span></a><div class="bts">'+chg()+'</div></div>';brancher();return}
   var nom=s.n;
-  if(!nom&&s.nk){nom="Ton plat batch";fetch("batch.json?v=15").then(function(r){return r.json()}).then(function(j){var e=(j.recettes||[]).filter(function(e){return norm(e.n)===s.nk})[0];if(e){var b=el.querySelector("b");if(b)b.textContent=e.n}}).catch(function(){})}
+  if(!nom&&s.nk){nom="Ton plat batch";fetch("batch.json?v=16").then(function(r){return r.json()}).then(function(j){var e=(j.recettes||[]).filter(function(e){return norm(e.n)===s.nk})[0];if(e){var b=el.querySelector("b");if(b)b.textContent=e.n}}).catch(function(){})}
   el.innerHTML='<div class="card soirw"><a class="soir" href="'+esc(s.url)+'">'+(s.r&&s.r.img?'<img class="ph" src="'+esc(s.r.img)+'" alt="">':'<span class="ph" aria-hidden="true">'+esc(s.r&&s.r.e||"🍲")+'</span>')+'<span style="min-width:0"><span class="k">'+(MOM==="midi"?"Ce midi":"Ce soir")+'</span><b>'+esc(nom)+'</b><span class="st '+s.cls+'">'+esc(s.st)+'</span>'+(s.r?'<span class="pills">'+pills(s.r)+'</span>':'')+'</span></a>'+chg()+'</div>';brancher()}
 
 /* ---------- tu peux cuisiner maintenant (recettes rapides) ---------- */
