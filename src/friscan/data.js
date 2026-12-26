@@ -302,7 +302,7 @@ const ING = {
   vanille:       { n: 'Vanille',            e: '🌼', g: 'epicerie', k: ['vanille', 'extrait de vanille', 'arome vanille', 'gousse de vanille', 'gousses de vanille', 'vanille liquide', 'poudre de vanille'], t: ['en:vanilla'], p: 1, u: 'p', pu: 3, r: 'epsu', kc: 0 },
   /* 16/12/2026 : Maïzena = fécule de maïs (même produit) */
   maizena:       { n: 'Maïzena / fécule de maïs', e: '🌽', g: 'epicerie', k: ['maizena', 'fecule', 'fecule de mais', 'amidon de mais', 'farine de mais fine', 'maizena fleur de mais', 'fleur de mais'], t: ['en:starches', 'en:corn-starches'], p: 1, u: 'g', r: 'epsu', kc: 360 },
-  gelatine:      { n: 'Gélatine / agar-agar', e: '🍮', g: 'epicerie', k: ['gelatine', 'agar'], t: ['en:gelatins'], p: 1, u: 'g', pu: 2, r: 'epsu', kc: 340 },
+  gelatine:      { n: 'Gélatine / agar-agar', e: '🍮', g: 'epicerie', k: ['gelatine', 'agar', 'gelee au madere', 'gelee au porto'], t: ['en:gelatins'], p: 1, u: 'g', pu: 2, r: 'epsu', kc: 340 },
   alcool:        { n: 'Alcool (rhum, cognac…)', e: '🥃', g: 'epicerie', k: ['rhum', 'cognac', 'porto', 'kirsch', 'amaretto', 'vermouth', 'calvados', 'armagnac', 'whisky', 'grand marnier', 'cointreau', 'biere', 'madere', 'marsala'], t: ['en:rums', 'en:cognacs'], p: 1, u: 'ml', r: 'boi', kc: 230 },
   eau_fleur:     { n: 'Eau de fleur d’oranger', e: '🌸', g: 'epicerie', k: ['fleur d oranger', 'eau de rose'], t: [], p: 1, u: 'ml', r: 'epsu', kc: 0 },
   miel:          { n: 'Miel',               e: '🍯', g: 'sucre',    k: ['miel'], t: ['en:honeys'], p: 1, u: 'g', r: 'epsu', kc: 320, d: 1.4 }
