@@ -10,7 +10,9 @@
   var BLANC = new RegExp(DET + "blancs?\\b(?!\\s+(?:de|d')\\s?(?:poulet|poireaux?|dinde|volaille|seiche|calmar))|\\bblancs? d'?\\s?oeufs?|\\boeufs?\\s*\\(\\s*blancs?");
   var RESTES = [
     { si: /\bjaunes? d'?\s?oeufs?|\boeufs?\s*\(\s*jaunes?\s*(?:seulement|uniquement)?\s*\)/, sauf: BLANC, x: "blancs d'œufs", fiche: 'blanc-oeuf' },
-    { si: /\bblancs? d'?\s?oeufs?|\boeufs?\s*\(\s*blancs?\s*(?:seulement|uniquement)?\s*\)/, sauf: JAUNE, x: "jaunes d'œufs", fiche: 'jaune-oeuf' }
+    { si: /\bblancs? d'?\s?oeufs?|\boeufs?\s*\(\s*blancs?\s*(?:seulement|uniquement)?\s*\)/, sauf: JAUNE, x: "jaunes d'œufs", fiche: 'jaune-oeuf' },
+    /* 26/12/2026 : fraises fraîches → queues (fiche « Queues de fraises ») ; pas si la recette les utilise */
+    { si: /\bg de fraises?\b(?!\s+surgel)/, sauf: /queues? de fraises?/, x: 'queues de fraises', fem: 1, fiche: 'queues-fraises' }
   ];
   /* phrases qui citent l'autre partie de l'œuf sans l'utiliser : séparation, « réserver les jaunes… » */
   var NEUTRE = [
@@ -53,7 +55,7 @@
     var l = detecter(f); if (!l.length) return null;
     var d = document.createElement('div'); d.className = 'freste';
     d.innerHTML = l.map(function (r) {
-      return '<p>♻️ Pour l’utilisation des ' + r.x + ' restants, n’oublie pas de visiter la page <a href="' + (base || '../cookapli/') + 'anti-gaspi.html#' + r.fiche + '">Anti-gaspi</a>.</p>';
+      return '<p>♻️ Pour l’utilisation des ' + r.x + (r.fem ? ' restantes, ' : ' restants, ') + 'n’oublie pas de visiter la page <a href="' + (base || '../cookapli/') + 'anti-gaspi.html#' + r.fiche + '">Anti-gaspi</a>.</p>';
     }).join('');
     return d;
   }

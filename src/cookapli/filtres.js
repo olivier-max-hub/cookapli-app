@@ -57,7 +57,7 @@
      sans les mots à double sens (moule à gâteau, pâte, noisette de beurre, faire un roux) */
   var RE_ETAPES = {
     gluten: re(GLUTEN.filter(function (m) { return !/^(pates\?|roux|crepe|toast|gaufre)/.test(m); }).concat(['pates '])),
-    coque: re(COQUE), arachide: re(ARACHIDE), poisson: re(POISSON.concat(CACHE_POISSON)),
+    coque: re(COQUE), arachide: re(ARACHIDE), poisson: re(POISSON.filter(function (m) { return m !== 'raie'; }).concat(CACHE_POISSON)), /* 26/12/2026 : « tracer des raies » (gâteau marbré) */
     fruitsmer: re(FDM.filter(function (m) { return m !== 'moule'; })),
     lait: re(LAIT.filter(function (m) { return !/^(gratine|biscuit|sables)/.test(m); })), oeuf: re(OEUF.filter(function (m) { return !/^(flan|quiche|biscuit|nougat|macaron|madeleine)/.test(m); }))
   };
