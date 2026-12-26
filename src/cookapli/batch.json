@@ -2342,6 +2342,42 @@
 "cuisson": "four",
 "saison": "hiver",
 "prot": "Végétarien"
+},
+{
+"n": "Galette des rois à la frangipane",
+"src": "livre",
+"type": "dessert",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver"
+},
+{
+"n": "Gâteau au chocolat glacé",
+"src": "livre",
+"type": "dessert",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout"
+},
+{
+"n": "Millefeuille au chocolat",
+"src": "livre",
+"type": "dessert",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout"
+},
+{
+"n": "Macarons au champagne rosé et aux fraises",
+"src": "livre",
+"type": "dessert",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "four",
+"saison": "ete"
 }
 ]
 }
