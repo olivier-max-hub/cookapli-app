@@ -94,7 +94,7 @@ const ING = {
   canard:        { n: 'Canard',             e: '🦆', g: 'viande',   k: ['canard'], t: ['en:ducks'], u: 'g', pu: 350, r: 'bou', kc: 200 },
   porc:          { n: 'Porc',               e: '🐖', g: 'viande',   k: ['porc', 'echine', 'filet mignon', 'cote de porc', 'roti de porc', 'travers', 'palette', 'cochon', 'tete de porc'], t: ['en:pork'], u: 'g', r: 'bou', kc: 200 },
   veau:          { n: 'Veau',               e: '🐄', g: 'viande',   k: ['veau'], t: ['en:veal'], u: 'g', r: 'bou', kc: 150 },
-  agneau:        { n: 'Agneau',             e: '🐑', g: 'viande',   k: ['agneau', 'gigot'], t: ['en:lamb'], u: 'g', r: 'bou', kc: 230 },
+  agneau:        { n: 'Agneau',             e: '🐑', g: 'viande',   k: ['agneau', 'gigot', 'mouton'], t: ['en:lamb'], u: 'g', r: 'bou', kc: 230 },
   boeuf:         { n: 'Bœuf (steak, rôti)', e: '🥩', g: 'viande',   k: ['boeuf', 'bavette', 'entrecote', 'faux filet', 'rumsteck', 'onglet', 'bourguignon'], t: ['en:beef'], u: 'g', r: 'bou', kc: 170 },
   lapin:         { n: 'Lapin',              e: '🐇', g: 'viande',   k: ['lapin'], t: ['en:rabbits'], u: 'g', r: 'bou', kc: 140 },
   poulet:        { n: 'Poulet',             e: '🍗', g: 'viande',   k: ['poulet', 'volaille', 'nugget'], t: ['en:chickens', 'en:chicken-breasts', 'en:poultries'], u: 'g', pu: 150, r: 'bou', kc: 150 },

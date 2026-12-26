@@ -2387,6 +2387,17 @@
 "congele": false,
 "cuisson": "four",
 "saison": "ete"
+},
+{
+"n": "Baekehoffe",
+"conseil": "Salade verte conseillée",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Bœuf"
 }
 ]
 }
