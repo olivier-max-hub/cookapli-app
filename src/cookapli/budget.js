@@ -17,9 +17,10 @@
   var JOUR = new Date().toISOString().slice(0, 10), MOIS = JOUR.slice(0, 7), CLE = 'cookapli.prix', frais = false;
   var EN_LIGNE = 'https://olivier-max-hub.github.io/cookapli-app/src/cookapli/', DELAI = 5000;
   var INSTALLEE = /^(capacitor:|https:\/\/localhost\/)/.test(base);
+  /* 26/12/2026 : prix gardés avant cette date relus une fois (prix des moules corrigé) */
   try {
     var c = JSON.parse(localStorage.getItem(CLE) || 'null');
-    if (c && c.d && c.d.p) { PRIX = c.d; frais = !!c.j && (c.j === JOUR || String(c.d.maj).slice(0, 7) === MOIS); }
+    if (c && c.d && c.d.p) { PRIX = c.d; frais = String(c.d.maj) >= '2026-12-26' && !!c.j && (c.j === JOUR || String(c.d.maj).slice(0, 7) === MOIS); }
   } catch (e) {}
   function lire(url) {
     var ctl = window.AbortController ? new AbortController() : null, t = ctl && setTimeout(function () { ctl.abort(); }, DELAI);

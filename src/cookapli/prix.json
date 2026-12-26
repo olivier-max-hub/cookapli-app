@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-23",
+ "maj": "2026-12-26",
  "note": "Prix moyens indicatifs en euros par kilo (ou par litre). Valeurs de départ estimées, remplacées chaque mois par la médiane des prix relevés en France dans Open Prices (Open Food Facts, licence ODbL) quand il y a au moins 5 relevés sur les 12 derniers mois. Les ingrédients marqués « fixe » ont un prix fixé à la main (ex. bouillon prêt à l'emploi, café préparé).",
  "source": "Open Prices – Open Food Facts (ODbL)",
  "p": {
@@ -58,10 +58,11 @@
    "ref": 18
   },
   "moules": {
-   "e": 12.12,
-   "src": "op",
-   "n": 37,
-   "ref": 5
+   "e": 5,
+   "src": "ref",
+   "n": 0,
+   "ref": 5,
+   "fixe": true
   },
   "calamar": {
    "e": 14,
