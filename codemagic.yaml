@@ -1,6 +1,6 @@
 # Poelita iPhone : compilation en ligne sur Mac (Codemagic), puis envoi sur TestFlight.
-# Lancement automatique à chaque push sur main qui touche l'appli (comme l'APK Android) ; reste possible à la main.
-# Pour sauter un build : mettre [skip ci] dans le message du commit de fusion.
+# Un seul build automatique par nuit, vers minuit : .github/workflows/iphone-nuit.yml envoie main sur la branche ios-nuit
+# si l'appli a changé, et cet envoi lance le build. Une fusion dans main ne lance rien. Reste possible à la main dans Codemagic.
 # À régler une fois dans Codemagic : intégration App Store Connect nommée « Cookapli ASC » (clé API d'App Store Connect)
 # et signature automatique (Code signing identities > iOS, profil App Store pour com.cookapli.app).
 workflows:
@@ -12,21 +12,10 @@ workflows:
       events:
         - push
       branch_patterns:
-        - pattern: main
+        - pattern: ios-nuit
           include: true
           source: true
       cancel_previous_builds: true
-    when:
-      changeset:
-        includes:
-          - 'src/'
-          - 'ios/'
-          - 'natif/'
-          - 'scripts/'
-          - 'package.json'
-          - 'package-lock.json'
-          - 'capacitor.config.json'
-          - 'codemagic.yaml'
     integrations:
       app_store_connect: Cookapli ASC
     environment:

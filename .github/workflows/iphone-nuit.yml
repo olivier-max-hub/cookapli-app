@@ -1,0 +1,44 @@
+name: Build iPhone de la nuit
+
+# Un seul build iPhone par nuit, vers minuit (heure de Paris), pour économiser les minutes Codemagic.
+# Si l'appli a changé dans main depuis le dernier passage, son contenu est recopié sur la branche ios-nuit.
+# C'est l'arrivée sur ios-nuit qui lance Codemagic (voir codemagic.yaml). Rien de changé = pas de build.
+# Ne rien pousser à la main sur ios-nuit.
+
+on:
+  schedule:
+    - cron: '7 0 * * *'   # 0 h 07 : GitHub retarde souvent les tâches prévues à l'heure pile
+      timezone: 'Europe/Paris'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: iphone-nuit
+
+jobs:
+  ios-nuit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Envoyer main sur ios-nuit si l'appli a changé
+        run: |
+          git config user.name "poelita-iphone"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          parents="-p HEAD"
+          if [ -n "$(git ls-remote --heads origin ios-nuit)" ]; then
+            git fetch --depth=1 origin ios-nuit
+            nuit=$(git rev-parse FETCH_HEAD)
+            if git diff --quiet "$nuit" HEAD -- src ios natif scripts package.json package-lock.json capacitor.config.json codemagic.yaml; then
+              echo "Appli inchangée depuis le dernier build iPhone : rien à faire."
+              exit 0
+            fi
+            parents="-p $nuit -p HEAD"
+          fi
+          # Nouveau commit : un [skip ci] resté dans main ne bloque pas le build de la nuit.
+          commit=$(git commit-tree 'HEAD^{tree}' $parents -m "Build iPhone de la nuit (main $(git rev-parse --short HEAD))")
+          git push origin "$commit:refs/heads/ios-nuit"
