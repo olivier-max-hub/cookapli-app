@@ -268,7 +268,7 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
     <div id="minut" aria-live="polite"></div>
   </section>
 
-<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 16</p>
+<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 17</p>
 </div></main>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="box">
@@ -295,7 +295,7 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
 <script src="../recettes/chef-video.js?v=6"></script>
 <script src="simples.js?v=2"></script>
 <script src="bilan.js?v=1"></script> <!-- 25/12/2026 : calories et budget du repas entier -->
-<script src="planif.js?v=3"></script> <!-- 24/12/2026 : même rangement par catégorie que le planificateur -->
+<script src="planif.js?v=4"></script> <!-- 24/12/2026 : même rangement par catégorie que le planificateur -->
 <script src="batch-voix.js?v=1"></script>
 <script>
 (function(){
@@ -767,16 +767,18 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 function planifActif(){return !window.CookFormules||!CookFormules.actif||CookFormules.actif("planif")}
 function idPlanif(c){return c.r?{k:"r",id:c.r.id,n:c.r.n}:{k:"l",id:slug((LIVRE[norm(c.n)]||{}).n||c.n),n:(LIVRE[norm(c.n)]||{}).n||c.n}}
 var PLANIF_CLE="";
-function versPlanif(){if(!PLAN)return;PLANIF_CLE=cleSeance();var P=lsGet("cookapli.planning",null);if(!P||!P.j)P={v:2,j:{}};var n=0,rem=0,vus={};
+function versPlanif(){if(!PLAN)return;PLANIF_CLE=cleSeance();
+  /* 27/12/2026 : le Batch se prépare le week-end pour les jours suivants : samedi et dimanche, il remplit « Semaine prochaine » */
+  var WE=[0,6].indexOf(new Date().getDay())>=0,P=CookPlanif.lire(),J=WE?P.n:P.j,n=0,rem=0,vus={};
   /* b:1 = case remplie par le Batch : si la semaine est envoyée une 2e fois, une entrée, un accompagnement ou un dessert retiré depuis disparaît aussi */
-  creneaux().forEach(function(x){var m=S.repas==="dejdin"?x.m:"soir",R=P.j[x.d]&&P.j[x.d][m];if(R)["e","a","d"].forEach(function(c){if(R[c]&&R[c].b&&!plusDe(c,x))delete R[c]})});
-  function mettre(p,c){p.sl.forEach(function(x){var d=x.d,m=S.repas==="dejdin"?x.m:"soir";P.j[d]=P.j[d]||{};P.j[d][m]=P.j[d][m]||{};var v=p.c.simple?{k:"p",n:p.c.n}:idPlanif(p.c),a=P.j[d][m][c];v.b=1;
-    if(a&&(a.id||a.n)!==(v.id||v.n))rem++;P.j[d][m][c]=v;if(!vus[d+m]){vus[d+m]=1;n++}})}
+  creneaux().forEach(function(x){var m=S.repas==="dejdin"?x.m:"soir",R=J[x.d]&&J[x.d][m];if(R)["e","a","d"].forEach(function(c){if(R[c]&&R[c].b&&!plusDe(c,x))delete R[c]})});
+  function mettre(p,c){p.sl.forEach(function(x){var d=x.d,m=S.repas==="dejdin"?x.m:"soir";J[d]=J[d]||{};J[d][m]=J[d][m]||{};var v=p.c.simple?{k:"p",n:p.c.n}:idPlanif(p.c),a=J[d][m][c];v.b=1;
+    if(a&&(a.id||a.n)!==(v.id||v.n))rem++;J[d][m][c]=v;if(!vus[d+m]){vus[d+m]=1;n++}})}
   PLAN.plats.forEach(function(p){mettre(p,"p")});PLAN.plus.forEach(function(p){mettre(p,p.t)});
-  lsSet("cookapli.planning",P);
-  toast(n+" repas ajouté"+(n>1?"s":"")+" au planificateur"+(rem?" ("+rem+" remplacé"+(rem>1?"s":"")+")":""));
-  $("voirPlanif").hidden=false;$("planif").textContent="✓ Semaine ajoutée au planificateur";
-  [].forEach.call(document.querySelectorAll("[data-planif]"),function(b){b.outerHTML='<a class="btn alt" href="planning.html">✓ Ajouté · Voir le planificateur</a>'})}
+  CookPlanif.ecrire(P);
+  toast(n+" repas ajouté"+(n>1?"s":"")+" au planificateur"+(WE?", semaine prochaine":"")+(rem?" ("+rem+" remplacé"+(rem>1?"s":"")+")":""));
+  $("voirPlanif").hidden=false;if(WE)$("voirPlanif").href="planning.html#prochaine";$("planif").textContent="✓ Semaine ajoutée au planificateur";
+  [].forEach.call(document.querySelectorAll("[data-planif]"),function(b){b.outerHTML='<a class="btn alt" href="planning.html'+(WE?"#prochaine":"")+'">✓ Ajouté · Voir le planificateur</a>'})}
 $("planif").onclick=versPlanif;
 $("sCorps").addEventListener("click",function(e){if(e.target.closest("[data-planif]"))versPlanif()});
 $("planifBox").hidden=!planifActif();
