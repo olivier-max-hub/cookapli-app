@@ -72,19 +72,28 @@ p{margin:0}
 .c .th{height:96px;position:relative;background:#e3f6f8;display:grid;place-items:center;font-size:2.2rem;overflow:hidden}
 .c .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .c .crs{position:absolute;left:6px;top:6px;z-index:2;font-size:.68rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase;border-radius:8px;padding:3px 7px;background:#fff;color:var(--acc-deep);box-shadow:0 1px 4px rgba(0,0,0,.15)}
-.c .mod{position:absolute;right:6px;top:6px;z-index:3;width:36px;height:36px;border-radius:50%;background:#fff;border:0;display:grid;place-items:center;font-size:1rem;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
-.c.vg .mod{top:36px}
-/* 19/12/2026 : bouton « Déplacer » (choix du jour et du repas dans une liste, pas de glisser-déposer) */
-.c .dep{position:absolute;right:48px;top:6px;z-index:3;width:36px;height:36px;border-radius:50%;background:#fff;border:0;display:grid;place-items:center;font-size:1.05rem;font-weight:800;color:var(--acc-deep);box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
-.c.vg .dep{top:36px}
-.c .dep:last-child{right:6px}
-.mv{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.mv li{display:grid;grid-template-columns:5.5em 1fr 1fr;gap:8px;align-items:stretch}
-.mv .jn{align-self:center;font-weight:800;color:var(--acc-deep)}
-.mv button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 8px;font:inherit;font-weight:800;color:var(--ink);cursor:pointer;min-height:52px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px}
-.mv button small{font-weight:700;font-size:.78rem;color:#4a5d60;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-.mv button.midi{background:#fffbe6}.mv button.soir{background:#f3f0ff}
-.mv button[aria-current="true"]{border:2px solid var(--acc);cursor:default;opacity:.7}
+/* 27/12/2026 : plus aucun bouton sur la photo : « Déplacer » et « Changer » en toutes lettres sous le plat */
+.c .bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line);background:var(--line);gap:1px}
+.c .bar button{border:0;background:var(--acc-pale);color:var(--acc-deep);font:800 .92rem/1.1 var(--font);min-height:44px;padding:4px 2px;cursor:pointer}
+.c .bar button:focus-visible{outline-offset:-3px}
+/* fenêtre « Déplacer » : le jour, puis midi ou soir, puis un bouton qui dit ce qui va se passer (pas de glisser-déposer) */
+.sheet.dpl .champ,.sheet.dpl .chips{display:none}
+.mvq{display:flex;align-items:center;gap:12px}
+.mvq .ph{flex:none;width:56px;height:56px;border-radius:12px;overflow:hidden;display:grid;place-items:center;font-size:1.5rem;background:#e3f6f8;position:relative}
+.mvq .ph img{width:100%;height:100%;object-fit:cover;display:block}.mvq .iamini{display:none}
+.mvq b{display:block;font-size:1.05rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.mvq small{font-size:.92rem;font-weight:700;color:#3d5559}
+.mvs h4{margin:0 0 8px;font-size:1.08rem;font-weight:800;color:var(--acc-deep)}
+.mvj{display:flex;gap:6px}
+.mvr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mvr button{border:2px solid #f3dc9a;background:var(--midi);border-radius:16px;padding:10px 12px;min-height:84px;font:inherit;text-align:left;color:var(--midi-t);cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0}
+.mvr button.soir{background:var(--soir);border-color:#d6d2f6;color:var(--soir-t)}
+.mvr button b{font-size:1.1rem;font-weight:800}
+.mvr button small{font-size:.88rem;font-weight:700;line-height:1.25;color:#3d4a4d;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow-wrap:anywhere}
+.mvr button[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.mvr button:disabled{background:#f0f3f4;border-color:#dbe3e5;color:#4a5d60;cursor:default}
+.mvi{background:#fff3e6;color:#7a3a00;border-radius:14px;padding:10px 12px;font-weight:700;overflow-wrap:anywhere}
+.mvs .btn{width:100%}.mvs .btn:disabled{background:#e6eef0;border-color:#e6eef0;color:#4a5d60;cursor:default}
 .c .t{padding:7px 9px 9px;display:flex;flex-direction:column;gap:5px}
 .c .t b{font-weight:800;font-size:.95rem;line-height:1.2;overflow-wrap:anywhere}
 .vegrow{display:flex;justify-content:center;align-items:center;height:30px;background:#fff}
@@ -157,9 +166,9 @@ p{margin:0}
   <div class="days" id="days" role="group" aria-label="Jour de la semaine"></div>
   <p class="note" id="filtres" hidden></p>
   <div id="jour" class="stack" aria-live="polite"></div>
-  <p class="legend">Touche une recette pour l’ouvrir · ✏️ pour la changer<br>Calories et budget : estimations indicatives, sans valeur médicale</p>
+  <p class="legend">Touche une recette pour l’ouvrir<br>Calories et budget : estimations indicatives, sans valeur médicale</p>
   <div class="card top"><span class="compte" id="compte"></span><button type="button" class="btn danger small" id="vider">Vider la semaine</button></div>
-  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 7</p>
+  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 8</p>
 </div></main>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
@@ -279,13 +288,14 @@ function pastilles(x){var h="",df=x.f&&x.f.m&&String(x.f.m.diff||"").trim();
   return(h?'<span class="pills">'+h+"</span>":"")+(x.sais&&window.CookSaison?CookSaison.BADGE:"")}
 function carte(d,m,C){var v=slotDe(d,m,C[0]),dm=' data-d="'+d+'" data-m="'+m+'" data-c="'+C[0]+'"',crs='<span class="crs">'+C[1]+"</span>";
   if(!v)return'<button type="button" class="c vide"'+dm+' aria-label="'+JOURS[d]+" "+m+", ajouter "+C[2]+'"><span class="plus" aria-hidden="true">+</span>'+C[1]+"<small>Toucher pour choisir</small></button>";
-  var x=trouver(v),lib=esc(JOURS[d]+" "+m+", "+C[1].toLowerCase()+" : "+v.n);
+  var x=trouver(v),lib=esc(JOURS[d]+" "+m+", "+C[1].toLowerCase()+" : "+v.n),
+    bar='<div class="bar"><button type="button" data-dep="1"'+dm+' aria-label="'+lib+', déplacer à un autre moment">Déplacer</button><button type="button"'+dm+' aria-label="'+lib+', changer de recette">Changer</button></div>';
   /* recette pas encore chargée : carte simple qui ouvre quand même la recette */
   if(!x&&v.k!=="p")x={k:v.k,n:v.n,url:"../recettes/#"+(v.k==="r"?ANC[v.id]||v.id:v.id),img:"",e:"🍽️",bu:null,sais:false};
   var ph=x?"":CookSimples.photo(v.n); /* accompagnement simple du Batch : sa photo */
-  if(!x)return'<div class="c"><button type="button" class="go"'+dm+' aria-label="'+lib+', modifier"><span class="th" aria-hidden="true">✏️'+(ph?'<img src="'+esc(ph)+'" alt="" loading="lazy" onerror="this.remove()">':"")+crs+(ph?'<span class="iamini">image IA?</span>':"")+'</span><span class="t"><b>'+esc(v.n)+'</b><span class="pills"><span class="pill pe">'+(ph?"Accompagnement simple":"Plat perso")+'</span>'+(ph?pastillesSimple(CookSimples.trouver(v.n)):"")+'</span></span></button><button type="button" class="dep" data-dep="1"'+dm+' aria-label="'+lib+', déplacer" title="Déplacer">⇄</button></div>';
+  if(!x)return'<div class="c"><button type="button" class="go"'+dm+' aria-label="'+lib+', modifier"><span class="th" aria-hidden="true">✏️'+(ph?'<img src="'+esc(ph)+'" alt="" loading="lazy" onerror="this.remove()">':"")+crs+(ph?'<span class="iamini">image IA?</span>':"")+'</span><span class="t"><b>'+esc(v.n)+'</b><span class="pills"><span class="pill pe">'+(ph?"Accompagnement simple":"Plat perso")+'</span>'+(ph?pastillesSimple(CookSimples.trouver(v.n)):"")+'</span></span></button>'+bar+'</div>';
   if(x.id)infos(x);var vg=x.vg?'<span class="vegrow"><span class="vegtag'+(x.vg===2?" vegan":"")+'">'+(x.vg===2?"Vegan":"Végétarien")+"</span></span>":"";
-  return'<div class="c'+(vg?" vg":"")+'">'+vg+'<a class="go" href="'+esc(x.url)+'" aria-label="'+lib+', voir la recette"><span class="th" aria-hidden="true">'+(x.e||"🍽️")+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy" onerror="this.remove()">':"")+crs+(x.img&&x.ia?'<span class="iamini">image IA?</span>':"")+'</span><span class="t"><b>'+esc(v.n)+"</b>"+pastilles(x)+'</span></a><button type="button" class="dep" data-dep="1"'+dm+' aria-label="'+lib+', déplacer" title="Déplacer">⇄</button><button type="button" class="mod"'+dm+' aria-label="'+lib+', modifier">✏️</button></div>'}
+  return'<div class="c'+(vg?" vg":"")+'">'+vg+'<a class="go" href="'+esc(x.url)+'" aria-label="'+lib+', voir la recette"><span class="th" aria-hidden="true">'+(x.e||"🍽️")+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy" onerror="this.remove()">':"")+crs+(x.img&&x.ia?'<span class="iamini">image IA?</span>':"")+'</span><span class="t"><b>'+esc(v.n)+"</b>"+pastilles(x)+'</span></a>'+bar+'</div>'}
 /* 25/12/2026 : calories et budget d'un accompagnement simple (simples.js), calculés comme une recette */
 function estimSimple(s){var kc=0,bu=null;try{kc=CookCalc.kcal(s.fiche)||0;if(prixPret())bu=CookCalc.budget(s.fiche,guess)}catch(e){}return{n:s.n,kc:kc,bu:bu}}
 function pastillesSimple(s){var e=estimSimple(s);return(e.kc?'<span class="pill kc vg-kc">≈ '+e.kc+" kcal</span>":"")+(e.bu?'<span class="pill bu vg-bu'+e.bu.niv.n+'" title="'+esc(e.bu.niv.t)+'">'+esc(e.bu.niv.s)+"</span>":"")}
@@ -320,7 +330,7 @@ var cur=null,catSel="plat",LISTE=[];
 function puces(){$("cats").innerHTML=[[typeCase(),TYPES[typeCase()]]].concat(CATS).map(function(c){return'<button type="button" class="chip" data-c="'+c[0]+'">'+c[1]+"</button>"}).join("")}
 $("cats").addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;catSel=b.dataset.c;resultats()});
 function ouvrir(d,m,c,dep){cur={d:d,m:m,c:c};LISTE=toutes();catSel=typeCase();puces();$("q").value="";
-  $("shT").textContent=JOURS[d]+" · "+(m==="midi"?"Midi":"Soir")+" · "+nomPlat(c)[1];$("sheet").hidden=false;document.body.classList.add("sheet-on");if(dep&&slotDe(d,m,c)){choixDeplacer();setTimeout(function(){$("shX").focus()},60);return}resultats();
+  $("sheet").hidden=false;document.body.classList.add("sheet-on");if(dep&&slotDe(d,m,c)){choixDeplacer();setTimeout(function(){$("shX").focus()},60);return}resultats();
   setTimeout(function(){if(!slotDe(d,m,c))$("q").focus();else $("shX").focus()},60)}
 function fermer(){$("sheet").hidden=true;document.body.classList.remove("sheet-on");var b=cur&&document.querySelector('[data-d="'+cur.d+'"][data-m="'+cur.m+'"][data-c="'+cur.c+'"]');cur=null;if(b)b.focus()}
 $("shX").onclick=fermer;
@@ -332,10 +342,11 @@ function mots(t){return norm(t).split(/[^a-z0-9]+/).filter(function(w){return w.
 function ligne(x,v){var on=v&&v.k===x.k&&v.id===x.id,inf=[];if(x.min)inf.push("⏱️ "+x.min+" min");if(x.kc)inf.push("≈ "+x.kc+" kcal");if(x.bu&&x.bu.niv)inf.push(x.bu.niv.s+" "+x.bu.niv.t.toLowerCase());inf.push(x.k==="l"?"📖 "+x.cat:"⏱️ Recette rapide");
   return'<li><button type="button" data-k="'+x.k+'" data-id="'+esc(x.id)+'"'+(on?' aria-current="true"':"")+">"+vignette(x)+'<span class="tx"><b>'+esc(x.n)+(on?" ✓":"")+"</b>"+(x.sais?" "+CookSaison.BADGE:"")+"<small>"+esc(inf.join(" · "))+"</small></span>"+(x.k==="l"&&window.CookFavoris?CookFavoris.html(x.id,x.n).replace('class="ckfav"','class="ckfav ligne"'):"")+"</button></li>"}
 function resultats(){if(!cur)return;if(cur.mv){choixDeplacer();return}  /* liste « Déplacer » ouverte : elle reste après le chargement des recettes */
+  $("sheet").classList.remove("dpl");$("shT").textContent=JOURS[cur.d]+" · "+(cur.m==="midi"?"Midi":"Soir")+" · "+nomPlat(cur.c)[1];
   var v=slotDe(cur.d,cur.m,cur.c),q=$("q").value.trim(),nq=norm(q),h="";
   [].forEach.call($("cats").children,function(b){b.setAttribute("aria-pressed",String(b.dataset.c===catSel))});
   if(v){var x=trouver(v);h+='<div class="cur"><span class="note">Actuellement :</span><b>'+esc(v.n)+"</b>"+(v.k==="p"&&!CookSimples.trouver(v.n)?'<span class="note">C’est ton plat perso. Tu peux le garder, le renommer en écrivant un autre nom ci-dessus, ou le remplacer par une recette Poelita ci-dessous.</span>':"")+
-    '<div class="acts">'+(x?'<a class="btn alt small" href="'+esc(x.url)+'">Voir la recette</a>':"")+'<button type="button" class="btn alt small" id="deplacer">⇄ Déplacer</button><button type="button" class="btn danger small" id="retirer">Retirer ce plat</button></div></div>'}
+    '<div class="acts">'+(x?'<a class="btn alt small" href="'+esc(x.url)+'">Voir la recette</a>':"")+'<button type="button" class="btn alt small" id="deplacer">Déplacer</button><button type="button" class="btn danger small" id="retirer">Retirer ce plat</button></div></div>'}
   if(q)h+='<button type="button" class="perso-btn" id="perso"><span aria-hidden="true" style="font-size:1.4rem">✏️</span><span>Ajouter « '+esc(q)+" » comme plat perso</span></button>";
   else if(!v)h+='<p class="note">Pas dans Poelita ? Écris son nom dans le champ ci-dessus.</p>';
   var T=typeCase(),nT=TYPES[T],deT={e:"d’entrée",p:"de plat",a:"d’accompagnement",d:"de dessert"}[cur.c],L=LISTE.filter(function(x){return x.g===T&&(catSel==="fav"?estFav(x):catSel==="perso"?!!x.perso:true)&&(!nq||norm(x.n+" "+x.cat).indexOf(nq)>=0)});
@@ -351,24 +362,37 @@ function resultats(){if(!cur)return;if(cur.mv){choixDeplacer();return}  /* liste
   $("sb").innerHTML=h;$("sb").scrollTop=0}
 $("sb").addEventListener("click",function(e){if(!cur)return;
   if(e.target.closest("#perso")){choisirPerso($("q").value.trim());return}
-  if(e.target.closest("#deplacer")){choixDeplacer();return}
+  if(e.target.closest("#deplacer")){cur.rt=1;choixDeplacer();return}
   if(e.target.closest("#mvRet")){cur.mv=0;resultats();return}
-  var mv=e.target.closest("[data-mv]");if(mv){if(mv.getAttribute("aria-current")!=="true")deplacer(+mv.dataset.mv,mv.dataset.mm);return}
+  if(e.target.closest("#mvOk")){deplacer(cur.d2,cur.m2);return}
+  var mj=e.target.closest("[data-mj]");if(mj){cur.d2=+mj.dataset.mj;if(cur.d2===cur.d)cur.m2=null;else if(!cur.m2)cur.m2=cur.m;choixDeplacer('[data-mj="'+cur.d2+'"]');return}
+  var mr=e.target.closest("[data-mr]");if(mr){cur.m2=mr.dataset.mr;choixDeplacer('[data-mr="'+cur.m2+'"]');return}
   if(e.target.closest("#retirer")){var d=cur.d,m=cur.m,c=cur.c,avant=slotDe(d,m,c);poser(d,m,c,null);dessiner();fermer();toast(nomPlat(c)[1]+" retiré"+(c==="e"?"e":""),function(){poser(d,m,c,avant);dessiner()});return}
   var sb=e.target.closest("[data-simple]");if(sb){choisirPerso(CookSimples.liste().filter(function(s){return s.id===sb.dataset.simple})[0].n);return}
   var b=e.target.closest("[data-k]");if(!b)return;var L=b.dataset.k==="l"?LIVRE:RAPIDES,x=L.filter(function(y){return y.id===b.dataset.id})[0];if(!x)return;
   enregistrer({k:x.k,id:x.id,n:x.n})});
-/* 19/12/2026 : déplacer un plat vers un autre jour / repas (même place : entrée, plat…). Place prise = les deux plats sont échangés. */
-function choixDeplacer(){if(!cur)return;var v=slotDe(cur.d,cur.m,cur.c),C=nomPlat(cur.c);if(!v){cur.mv=0;resultats();return}cur.mv=1;
-  var h='<div class="cur"><span class="note">Déplacer :</span><b>'+esc(v.n)+'</b><span class="note">Choisis le jour et le repas. Il reste '+(cur.c==="e"?"l’entrée":cur.c==="a"?"l’accompagnement":"le "+C[1].toLowerCase())+' du repas choisi. Si la place est déjà prise, les deux plats sont échangés.</span><div class="acts"><button type="button" class="btn alt small" id="mvRet">‹ Retour</button></div></div><ul class="mv">';
-  JOURS.forEach(function(j,d){h+='<li><span class="jn">'+j+(d===auj?'<br><small style="font-weight:700">aujourd’hui</small>':"")+"</span>";
-    REPAS.forEach(function(R){var ici=d===cur.d&&R[0]===cur.m,o=slotDe(d,R[0],cur.c);
-      h+='<button type="button" class="'+R[0]+'" data-mv="'+d+'" data-mm="'+R[0]+'"'+(ici?' aria-current="true"':"")+' aria-label="'+j+" "+R[2].toLowerCase()+(ici?", place actuelle":o?", échanger avec "+esc(o.n):", libre")+'">'+R[1]+" "+R[2]+"<small>"+(ici?"ici":o?"⇄ "+esc(o.n):"libre")+"</small></button>"});
-    h+="</li>"});
-  $("sb").innerHTML=h+"</ul>";$("sb").scrollTop=0}
+/* 19/12/2026 : déplacer un plat vers un autre jour / repas (même place : entrée, plat…). Place prise = les deux plats sont échangés.
+   27/12/2026 : fenêtre à part, sans la recherche de recettes : 1. le jour, 2. midi ou soir, puis un bouton qui annonce le résultat. */
+var CE={e:["cette entrée","entrées"],p:["ce plat","plats"],a:["cet accompagnement","accompagnements"],d:["ce dessert","desserts"]};
+function quand(d,m){return JOURS[d].toLowerCase()+" "+m}
+function choixDeplacer(focus){if(!cur)return;var v=slotDe(cur.d,cur.m,cur.c);if(!v){cur.mv=0;resultats();return}
+  if(!cur.mv){cur.mv=1;cur.d2=cur.d;cur.m2=null}
+  $("sheet").classList.add("dpl");$("shT").textContent="Déplacer "+CE[cur.c][0];
+  var x=trouver(v),s=x?null:CookSimples.trouver(v.n),o=cur.m2?slotDe(cur.d2,cur.m2,cur.c):null;
+  var h='<div class="mvq">'+vignette(x||(s?{img:s.photo,e:s.emo}:null))+"<div><b>"+esc(v.n)+"</b><small>Prévu "+quand(cur.d,cur.m)+'</small></div></div><div class="mvs"><h4>1. Quel jour ?</h4><div class="mvj" role="group" aria-label="Quel jour ?">'+
+    JOURS.map(function(j,d){return'<button type="button" class="day'+(d===auj?" auj":"")+'" data-mj="'+d+'" aria-pressed="'+(d===cur.d2)+'" aria-label="'+j+(d===auj?", aujourd’hui":"")+'"><b>'+JC[d]+"</b><small>"+dateDu(d)+"</small></button>"}).join("")+
+    '</div></div><div class="mvs"><h4>2. Midi ou soir ?</h4><div class="mvr" role="group" aria-label="Midi ou soir ?">'+
+    REPAS.map(function(R){var ici=cur.d2===cur.d&&R[0]===cur.m,p=slotDe(cur.d2,R[0],cur.c);
+      return'<button type="button" class="'+R[0]+'" data-mr="'+R[0]+'" aria-pressed="'+(cur.m2===R[0])+'"'+(ici?" disabled":"")+"><b>"+R[1]+" "+R[2]+"</b><small>"+(ici?"Sa place actuelle":p?"Déjà prévu : "+esc(p.n):"Libre")+"</small></button>"}).join("")+"</div></div>"+
+    (o?'<p class="mvi" role="status">Les deux '+CE[cur.c][1]+' échangeront leur place.</p>':"")+
+    '<div class="mvs"><button type="button" class="btn" id="mvOk"'+(cur.m2?"":" disabled")+">"+(!cur.m2?"Choisis un autre moment":(o?"Échanger avec ":"Déplacer à ")+quand(cur.d2,cur.m2))+"</button></div>"+
+    (cur.rt?'<div class="mvs"><button type="button" class="btn alt" id="mvRet">Retour</button></div>':"");
+  $("sb").innerHTML=h;if(typeof focus==="string"){var f=$("sb").querySelector(focus);if(f)f.focus({preventScroll:true})}else $("sb").scrollTop=0}
+/* après un déplacement, la page se place sur la carte arrivée */
+function montrer(d,m,c){var b=$("jour").querySelector('[data-dep][data-d="'+d+'"][data-m="'+m+'"][data-c="'+c+'"]');if(b)b.closest(".c").scrollIntoView({block:"center"})}
 function deplacer(d2,m2){var d=cur.d,m=cur.m,c=cur.c,v=slotDe(d,m,c),o=slotDe(d2,m2,c);if(!v)return;
-  poser(d2,m2,c,v);poser(d,m,c,o);fermer();choisirJour(d2,true);
-  toast(v.n+" → "+JOURS[d2]+" "+(m2==="midi"?"midi":"soir")+(o?" (échangé avec "+o.n+")":""),function(){poser(d,m,c,v);poser(d2,m2,c,o);choisirJour(d,true)})}
+  poser(d2,m2,c,v);poser(d,m,c,o);fermer();choisirJour(d2);montrer(d2,m2,c);
+  toast(o?"C’est échangé : "+quand(d2,m2)+" et "+quand(d,m)+".":"C’est déplacé à "+quand(d2,m2)+".",function(){poser(d,m,c,v);poser(d2,m2,c,o);choisirJour(d,true)})}
 function choisirPerso(t){if(!t)return;enregistrer({k:"p",n:t.slice(0,80)})}
 function enregistrer(v){var d=cur.d,m=cur.m,c=cur.c,avant=slotDe(d,m,c);poser(d,m,c,v);dessiner();fermer();
   toast(JOURS[d]+" "+(m==="midi"?"midi":"soir")+" · "+nomPlat(c)[1].toLowerCase()+" : "+v.n,function(){poser(d,m,c,avant);dessiner()})}
