@@ -71,10 +71,10 @@
     fruitsmer: re(FDM.filter(function (m) { return m !== 'moule'; })),
     lait: re(LAIT.filter(function (m) { return !/^(gratine|biscuit|sables)/.test(m); })), oeuf: re(OEUF.filter(function (m) { return !/^(flan|quiche|biscuit|nougat|macaron|madeleine)/.test(m); }))
   };
-  /* faux amis : sans blé malgré leur nom */
+  /* faux amis : sans blé malgré leur nom ; bouillon et sauce soja acceptés seulement s'il est écrit « sans gluten » (27/12/2026, versions : sansalcool.js) */
   function sansOeuf(t) { return t.replace(/ (?:feuilles? (?:de |d )?)?(?:lasagnes?|nouilles?|pates?|tagliatelles?|gnocchis?|cannellonis?|biscuits?|mayonnaise)(?: [a-z0-9]+){0,5} sans oeufs? /g, ' ').replace(/ sans oeufs? /g, ' '); }
   function sansBle(t) {
-    return t.replace(/ sucre (?:roux|semoule) /g, ' sucre ').replace(/ (?:vermicelles?|nouilles?|pates?|galettes?|feuilles?) (?:de |d )(?:riz|haricots? mungo|soja) /g, ' riz ').replace(/ pate de citronnelle /g, ' citronnelle ');
+    return t.replace(/ (?:bouillons?(?: de (?:legumes?|volaille|poule|boeuf))?|sauces? soja|tamari) sans gluten(?= )/g, ' ').replace(/ sucre (?:roux|semoule) /g, ' sucre ').replace(/ (?:vermicelles?|nouilles?|pates?|galettes?|feuilles?) (?:de |d )(?:riz|haricots? mungo|soja) /g, ' riz ').replace(/ pate de citronnelle /g, ' citronnelle ');
   }
   function etapes(fiche, ing) {
     var t = (fiche.steps || []).map(function (e) { return typeof e === 'string' ? e : (e && e.t || ''); }).filter(function (x) { return !/^\s*(?:astuces?|conseils?|variantes?|suggestions?|id[ée]e)\b/i.test(x); }).join(' . ');
