@@ -185,6 +185,7 @@ footer a{font-weight:800}
 <script src="../friscan/data.js?v=41"></script>
 <script src="mesrecettes.js?v=1"></script>
 <script src="liens-recettes.js?v=2"></script>
+<script src="planif.js?v=4"></script> <!-- 27/12/2026 : semaines datées du planificateur -->
 <script src="../friscan/livre.js?v=18"></script>
 <script src="../recettes/calories.js?v=17"></script>
 <script src="budget.js?v=7"></script>
@@ -310,7 +311,7 @@ function aucuneIdee(){return LIVRE.length?'<p>Aucun plat ne correspond à ton pr
 /* ---------- ce soir : planificateur, sinon semaine batch ---------- */
 /* 13/12/2026 : avant 14 h, le repas de midi ; ensuite celui du soir */
 var MOM=now.getHours()<14?"midi":"soir";
-function ceSoir(){var P=lg("cookapli.planning",null),x=P&&P.j&&P.j[jour]&&P.j[jour][MOM]&&P.j[jour][MOM].p;
+function ceSoir(){var P=CookPlanif.lire(),x=P&&P.j&&P.j[jour]&&P.j[jour][MOM]&&P.j[jour][MOM].p;
   if(x&&x.n){var sl=x.k==="r"||x.k==="l"?CookLivre.slugDe(x.id):"",r=sl?LIVRE.filter(function(y){return y.id===sl})[0]||LIVRE.filter(function(y){return norm(y.n)===norm(x.n)})[0]:null;if(r)sl=r.id; /* 24/12/2026 : ancien identifiant « boeuf » du planificateur : retrouvé par le nom */
     return{n:x.n,r:r,url:sl?"../recettes/#"+sl:"planning.html",st:"Prévu dans ton planificateur",cls:""}}
   var B=lg("cookapli.batch",null),pl=B&&B.plan&&B.plan.plats;
