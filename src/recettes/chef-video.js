@@ -9,6 +9,7 @@
 var CSS = `
 .cv-modal{position:fixed;inset:0;z-index:40;background:rgba(10,32,36,.62);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
 .cv-modal[hidden]{display:none!important}
+.cv-modal,.cv-modal button{touch-action:manipulation}
 .cv-dialog{width:min(1180px,100%);max-height:100%;overflow:auto;background:#eef8fb;border-radius:22px;padding:12px 14px 14px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#1f2a24;font:1rem/1.5 "Economica","Arial Narrow",Arial,sans-serif}
 .cv-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
 .cv-top b{font-size:1.35rem;line-height:1.15;color:#0f6b78;min-width:0}
@@ -55,6 +56,7 @@ var CSS = `
 .cv-opts .cv-ctl[aria-pressed=false]{background:#fff!important;border:1px dashed #9db4b9!important;color:#1f2a24!important;font-weight:400}
 .cv-opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.9rem;color:#5d6f73}
 .cv-opts label{display:inline-flex;gap:6px;align-items:center}
+.cv-opts label[hidden]{display:none}
 .cv-opts select{border:1px solid #d3e6ea;border-radius:10px;background:#fff;color:#1f2a24;padding:3px 8px;max-width:210px;font:inherit}
 .cv-segs{display:flex;gap:3px;height:8px}
 .cv-segs button{flex:1 1 0;min-width:0;border:0;padding:0;border-radius:4px;background:#d3e6ea;cursor:pointer;position:relative;overflow:hidden}
@@ -994,6 +996,13 @@ Player.prototype.chooseChef = function (k, start) {
   this.mountChef(); this.setGesture(this.clips[this.S.i].acts[0].g); this.syncOpts();
   if (start) this.play(this.S.pending);
 };
+/* iPhone (27/12/2026, capture d'une testeuse) : la page restait agrandie d'environ 7 % et la fenêtre du chef dépassait à droite.
+   Zoom maximal de 1 tant que la fenêtre est ouverte, réglage d'origine remis à la fermeture. */
+function sansZoom(oui) {
+  var m = IOS && document.querySelector('meta[name="viewport"]'); if (!m) return;
+  if (oui) { if (m.dataset.cv == null) { m.dataset.cv = m.content; m.content += ", maximum-scale=1"; } }
+  else if (m.dataset.cv != null) { m.content = m.dataset.cv; delete m.dataset.cv; }
+}
 Player.prototype.open = function (recipe, stepIndex, opts) {
   opts = opts || {};
   this.recipe = recipe; this.clips = buildClips(recipe);
@@ -1015,12 +1024,13 @@ Player.prototype.open = function (recipe, stepIndex, opts) {
   this.markCurrent(); this.fill.style.width = "0"; this.setStatus("idle"); this.syncOpts(); this.fillVoices();
   this.note.textContent = speechOk ? "Une mini-vidéo par phrase. À la fin de chaque phrase, la vidéo s’arrête : rejoue-la ou continue." : "Ce navigateur ne sait pas lire à voix haute : la vidéo passe avec les sous-titres.";
   this.lastFocus = document.activeElement;
+  sansZoom(true);
   this.root.hidden = false; document.documentElement.style.overflow = "hidden";
   if (this.S.chef && !opts.pick) this.showStart(); else this.showPicker(start);
 };
 Player.prototype.close = function () {
   this.stopAll(); this.setStatus("idle"); this.hideOv();
-  this.root.hidden = true; document.documentElement.style.overflow = "";
+  this.root.hidden = true; document.documentElement.style.overflow = ""; sansZoom(false);
   if (this.lastFocus && this.lastFocus.focus) try { this.lastFocus.focus({ preventScroll: true }); } catch (e) {}
 };
 
