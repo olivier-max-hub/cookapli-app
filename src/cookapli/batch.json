@@ -2398,6 +2398,177 @@
 "cuisson": "four",
 "saison": "hiver",
 "prot": "Bœuf"
+},
+{
+"n": "Haricots blancs mijotés à la provençale",
+"avec": "Féculent",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Parmentier de lentilles aux patates douces",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Wok de légumes, tofu et sauce cacahuète",
+"avec": "Riz",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan",
+"fin": "Réchauffer à la poêle avec un peu d’eau pour délayer la sauce."
+},
+{
+"n": "Courgettes farcies au riz et aux légumes",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Vegan",
+"fin": "Réchauffer 15 min au four, à cœur."
+},
+{
+"n": "Aubergines rôties aux pois chiches et tahini",
+"avec": "Riz ou quinoa",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Vegan",
+"fin": "Réchauffer 10 min au four ; ajouter la sauce tahini et le persil au moment de servir."
+},
+{
+"n": "Risotto aux champignons et au potimarron",
+"src": "livre",
+"type": "plat",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Champignons farcis aux lentilles et aux noix",
+"avec": "Féculent",
+"src": "livre",
+"type": "plat",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "tout",
+"prot": "Vegan",
+"fin": "Réchauffer 10 min au four."
+},
+{
+"n": "Légumes méditerranéens rôtis",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "four",
+"saison": "ete",
+"prot": "Vegan"
+},
+{
+"n": "Pommes de terre grenaille au romarin",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "possible",
+"congele": false,
+"cuisson": "four",
+"saison": "tout",
+"prot": "Vegan",
+"fin": "Réchauffer 10 min au four."
+},
+{
+"n": "Salade de quinoa aux légumes frais",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Vegan",
+"fin": "Ajouter la vinaigrette au moment de servir."
+},
+{
+"n": "Purée de chou-fleur",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Haricots verts à l’ail et aux amandes",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "possible",
+"congele": false,
+"cuisson": "plaque",
+"saison": "ete",
+"prot": "Vegan",
+"fin": "Réchauffer à la poêle ; ajouter les amandes au moment de servir."
+},
+{
+"n": "Carottes rôties au cumin et au sirop d’érable",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Vegan"
+},
+{
+"n": "Millet aux herbes fraîches",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Pois chiches grillés au paprika",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "jourmeme",
+"congele": false,
+"cuisson": "four",
+"saison": "tout",
+"prot": "Vegan"
+},
+{
+"n": "Potimarron rôti au thym et aux graines de courge",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Vegan"
 }
 ]
 }
