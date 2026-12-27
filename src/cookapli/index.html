@@ -49,7 +49,7 @@ h2{margin:0;font-size:1.3rem;font-weight:900;color:var(--deep)}
 .soir.vide p{margin:0;color:var(--mute);font-weight:600}
 .soir.chr{padding:0;border-radius:16px}.soir.chr:has(>.ckfav) b{padding-right:48px}.soir .pills{margin-top:4px}
 /* 21/12/2026 : bouton « Changer » dans la carte « Ce soir », sous la photo et le nom (pas sur la photo) */
-.soirw{display:flex;flex-direction:column;gap:6px;padding:10px}.soirw .soir{padding:0}.soirw .autre{min-height:34px;padding:3px 16px}
+.soirw{display:flex;flex-direction:column;gap:6px;padding:10px}.soirw .soir{padding:0}#toast button{margin-left:12px;border:2px solid var(--acc);border-radius:99px;background:#fff;color:var(--acc);font:inherit;font-weight:800;min-height:40px;padding:4px 14px;cursor:pointer;pointer-events:auto}#toast:not(.on) button{pointer-events:none}.prv{margin:4px 0 2px;text-align:center;font-weight:600;color:var(--mute)}.prv b{font-weight:800}.choix{min-height:48px;margin-top:4px;border:0;border-radius:99px;background:var(--acc);color:#fff;font:inherit;font-weight:800;font-size:1.1rem;cursor:pointer}
 .autre{align-self:center;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:99px;padding:6px 16px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
 /* 24/12/2026 : ingrédients manquants en rouge doux, écriture fine */
 .mq{display:block;margin-top:4px;font-size:.95rem;font-weight:500;color:#b5483f}.bts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.bts.fl{gap:28px}#saisFl .bts{margin-top:14px}
@@ -205,7 +205,8 @@ function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return
 function lg(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}}
 function ls(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function norm(x){return String(x||"").replace(/œ/gi,"oe").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
-function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("on")},3000)}
+function toast(m,annuler){var t=$("toast");t.textContent=m;if(annuler){var b=document.createElement("button");b.type="button";b.textContent="Annuler";b.onclick=function(){t.classList.remove("on");annuler()};t.appendChild(b)}
+  t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("on")},annuler?6000:3000)}
 function melange(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
 /* 11/12/2026 : une seule source de recettes, le Livre (livre.js, copie gardée sur le téléphone, relue en arrière-plan) */
 var HAS=typeof ING!=="undefined"&&!!window.CookLivre,LIVRE=HAS?CookLivre.recettes():[];
@@ -282,7 +283,8 @@ function accomp(r){if(!aAccompagner(r)||!window.CookLiensRecettes)return null;va
 function repas(r){var a=accomp(r);return a?[r,a]:[r]}
 function possible(r){return !manque(r)&&r.ing.some(function(x){return inFridge(x[0])})}
 function manque(r){var vu={},n=0;repas(r).forEach(function(y){n+=y.unk||0;y.ing.forEach(function(x){if(!x[2]&&!have(x[0])&&!vu[x[0]]){vu[x[0]]=1;n++}})});return n}
-function idees(){if(!HAS)return [];var T=LIVRE.filter(function(r){return r.img&&(estComplet(r)||accomp(r))&&okR(r)}),P=T.filter(possible);return P.length>1?P:T}
+var PREVU="";
+function idees(){if(!HAS)return [];var T=LIVRE.filter(function(r){return r.id!==PREVU&&r.img&&(estComplet(r)||accomp(r))&&okR(r)}),P=T.filter(possible);return P.length>1?P:T}
 function manqueTxt(r){var n=manque(r);return n?'<span class="mq">Il te manque '+n+' ingrédient'+(n>1?'s':'')+(accomp(r)?', accompagnement compris':'')+'</span>':''}
 function accompHtml(r){var a=accomp(r);return a?'<a class="acc" href="'+esc(a.url)+'">'+(a.img?'<img src="'+esc(a.img)+'" alt="">':'')+'<span>À servir avec<b>'+esc(a.n)+'</b></span></a>':''}
 /* 27/12/2026 : flèches ‹ › : sens = 1 (idée suivante), -1 (idée précédente), 0 (garder l'idée affichée) ; « vus » garde l'ordre des idées déjà montrées pour ce repas */
@@ -321,18 +323,24 @@ function ceSoir(){var P=CookPlanif.lire(),x=P&&P.j&&P.j[jour]&&P.j[jour][MOM]&&P
   return null}
 function dessinerSoir(){var s=ceSoir(),el=$("soir");
   /* 13/12/2026 : rien de prévu -> un plat complet faisable avec tes réserves, sans parler des formules payantes */
-  if(!s){var c=ideeDuJour(0);el.innerHTML='<div class="card soir vide"><b style="font-size:1.2rem">Rien de prévu '+(MOM==="midi"?"ce midi":"ce soir")+'</b>'+(c?'<p>'+(accomp(c)?(manque(c)?'Une idée de plat avec son accompagnement :':'Un plat et son accompagnement, tout est dans tes réserves :'):manque(c)?'Une idée de plat complet :':'Un plat complet, tout est dans tes réserves :')+'</p><a class="soir chr" href="'+esc(c.url)+'">'+img(c).replace('<img ','<img class="ph" ')+'<span style="min-width:0"><span class="k">'+(accomp(c)?"Plat à accompagner":c.min&&c.min<=30?"30 min chrono":"Plat complet")+'</span><b>'+esc(c.n)+'</b><span class="pills">'+pills(c)+'</span>'+manqueTxt(c)+'</span>'+FAVH(c)+'</a>'+accompHtml(c)+flechesIdee():aucuneIdee())+'</div>';
+  if(!s){PREVU="";var c=ideeDuJour(0);el.innerHTML='<div class="card soir vide"><b style="font-size:1.2rem">Rien de prévu '+(MOM==="midi"?"ce midi":"ce soir")+'</b>'+(c?'<p>'+(accomp(c)?(manque(c)?'Une idée de plat avec son accompagnement :':'Un plat et son accompagnement, tout est dans tes réserves :'):manque(c)?'Une idée de plat complet :':'Un plat complet, tout est dans tes réserves :')+'</p><a class="soir chr" href="'+esc(c.url)+'">'+img(c).replace('<img ','<img class="ph" ')+'<span style="min-width:0"><span class="k">'+(accomp(c)?"Plat à accompagner":c.min&&c.min<=30?"30 min chrono":"Plat complet")+'</span><b>'+esc(c.n)+'</b><span class="pills">'+pills(c)+'</span>'+manqueTxt(c)+'</span>'+FAVH(c)+'</a>'+accompHtml(c)+flechesIdee():aucuneIdee())+'</div>';
     brancherFleches("idee",function(sens){ideeDuJour(sens);dessinerSoir()});return}
-  /* 21/12/2026 : « Changer » remplace le plat prévu par un plat complet (possible tout de suite d'abord), pour ce repas seulement (le planificateur et le batch ne changent pas) ; le plat prévu revient au repas suivant */
-  var KC="cookapli.soirChange",cle=now.toDateString()+MOM,ch=lg(KC,null),c2=ch&&ch.d===cle?ideeDuJour(0):null;
-  var chg=function(){return HAS?'<button type="button" class="autre" id="soirChg">Changer</button>':''};
-  var brancher=function(){var b1=$("soirChg");
-    if(b1)b1.onclick=function(){if(!idees().length){toast("Aucun autre plat pour ton profil");return}if(c2)ideeDuJour(1);ls(KC,{d:cle});dessinerSoir()};
-  };
-  if(c2){el.innerHTML='<div class="card soirw"><a class="soir" href="'+esc(c2.url)+'">'+img(c2).replace('<img ','<img class="ph" ')+'<span style="min-width:0"><span class="k">'+(MOM==="midi"?"Ce midi":"Ce soir")+'</span><b>'+esc(c2.n)+'</b><span class="st">'+(accomp(c2)?'Plat à accompagner':'Plat complet')+(manque(c2)?'':', tout est dans tes réserves')+'</span><span class="pills">'+pills(c2)+'</span>'+manqueTxt(c2)+'</span></a>'+accompHtml(c2)+'<div class="bts">'+chg()+'</div></div>';brancher();return}
+  /* 27/12/2026 (demande d'Olivier) : mêmes flèches ‹ › que « Rien de prévu », à la place de « Changer » : › montre d'autres idées, ‹ revient jusqu'au plat prévu.
+     Parcourir ne change rien ; seul « Choisir ce plat » remplace le plat (et son accompagnement) dans le planificateur, avec Annuler. */
+  var KC="cookapli.soirChange",cle=now.toDateString()+MOM,ch=lg(KC,null);PREVU=s.r?s.r.id:"";var IDS=idees(),c2=ch&&ch.d===cle&&IDS.length?ideeDuJour(0):null;
+  var mem=lg("cookapli.chronoJour",null)||{},vus=mem.d===cle&&mem.vus||[];vus=vus.filter(function(id){return IDS.some(function(r){return r.id===id})});
+  var fl=IDS.length?fleches("idee",!c2,c2&&vus[0]!==c2.id?"Idée précédente":"Revenir au plat prévu","Idée suivante"):"";
+  var brancher=function(){brancherFleches("idee",function(sens){
+      if(!c2){ls(KC,{d:cle});if(vus.length)ls("cookapli.chronoJour",{d:cle,id:vus[0],vus:vus})}
+      else if(sens<0&&vus.indexOf(c2.id)<=0)localStorage.removeItem(KC);
+      else ideeDuJour(sens);dessinerSoir()});
+    var b=$("soirOk");if(b)b.onclick=function(){var P=CookPlanif.lire(),av=JSON.stringify(P),a=accomp(c2),J=P.j[jour]=P.j[jour]||{},R=J[MOM]=J[MOM]||{};
+      R.p={k:"l",id:c2.id,n:c2.n};if(a)R.a={k:"l",id:a.id,n:a.n};else delete R.a;CookPlanif.ecrire(P);localStorage.removeItem(KC);dessinerSoir();
+      toast("C’est noté pour "+(MOM==="midi"?"ce midi":"ce soir"),function(){CookPlanif.ecrire(JSON.parse(av));ls(KC,{d:cle});dessinerSoir()})}};
+  if(c2){el.innerHTML='<div class="card soirw"><a class="soir" href="'+esc(c2.url)+'">'+img(c2).replace('<img ','<img class="ph" ')+'<span style="min-width:0"><span class="k">Une autre idée</span><b>'+esc(c2.n)+'</b><span class="st">'+(accomp(c2)?'Plat à accompagner':'Plat complet')+(manque(c2)?'':', tout est dans tes réserves')+'</span><span class="pills">'+pills(c2)+'</span>'+manqueTxt(c2)+'</span></a>'+accompHtml(c2)+(s.n?'<p class="prv">Prévu '+(MOM==="midi"?"ce midi":"ce soir")+' : <b>'+esc(s.n)+'</b></p>':'')+fl+'<button type="button" class="choix" id="soirOk">Choisir ce plat</button></div>';brancher();return}
   var nom=s.n;
   if(!nom&&s.nk){nom="Ton plat batch";fetch("batch.json?v=18").then(function(r){return r.json()}).then(function(j){var e=(j.recettes||[]).filter(function(e){return norm(e.n)===s.nk})[0];if(e){var b=el.querySelector("b");if(b)b.textContent=e.n}}).catch(function(){})}
-  el.innerHTML='<div class="card soirw"><a class="soir" href="'+esc(s.url)+'">'+(s.r&&s.r.img?'<img class="ph" src="'+esc(s.r.img)+'" alt="">':'<span class="ph" aria-hidden="true">'+esc(s.r&&s.r.e||"🍲")+'</span>')+'<span style="min-width:0"><span class="k">'+(MOM==="midi"?"Ce midi":"Ce soir")+'</span><b>'+esc(nom)+'</b><span class="st '+s.cls+'">'+esc(s.st)+'</span>'+(s.r?'<span class="pills">'+pills(s.r)+'</span>':'')+'</span></a>'+chg()+'</div>';brancher()}
+  el.innerHTML='<div class="card soirw"><a class="soir" href="'+esc(s.url)+'">'+(s.r&&s.r.img?'<img class="ph" src="'+esc(s.r.img)+'" alt="">':'<span class="ph" aria-hidden="true">'+esc(s.r&&s.r.e||"🍲")+'</span>')+'<span style="min-width:0"><span class="k">'+(MOM==="midi"?"Ce midi":"Ce soir")+'</span><b>'+esc(nom)+'</b><span class="st '+s.cls+'">'+esc(s.st)+'</span>'+(s.r?'<span class="pills">'+pills(s.r)+'</span>':'')+'</span></a>'+fl+'</div>';brancher()}
 
 /* ---------- tu peux cuisiner maintenant (recettes rapides) ---------- */
 function dessinerPoss(){var el=$("poss");if(!HAS){el.innerHTML="";return}
