@@ -572,6 +572,8 @@ var ICON_PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h3v12
 /* ---------------- Utilitaires ---------------- */
 var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+/* 27/12/2026 : plus de bouton « Son coupé » (appuyé par erreur, il rendait les chefs muets partout) ; l'ancien réglage est effacé */
+try { localStorage.removeItem("mr-sound"); } catch (e) {}
 var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 var speechOk = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
 
@@ -650,7 +652,7 @@ function Player() {
     '<button class="cv-ctl" type="button" data-a="replay"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3a5 5 0 1 1-4.6 3H1.2A7 7 0 1 0 3 3.2V1L.5 4.5 4 6.5V4.4A5 5 0 0 1 8 3z" fill="currentColor"/></svg>Rejouer</button>' +
     '<button class="cv-ctl main" type="button" data-a="play"><span class="cv-pi"></span><span class="cv-pl">Lancer</span></button>' +
     '<button class="cv-ctl" type="button" data-a="next">Continuer<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2h2v12h-2zM2 2.5v11L10 8z" fill="currentColor"/></svg></button>' +
-    '<span class="cv-grow"></span><div class="cv-opts"><button class="cv-ctl" type="button" data-a="sound">Son</button><button class="cv-ctl" type="button" data-a="auto">Enchaîner</button>' +
+    '<span class="cv-grow"></span><div class="cv-opts"><button class="cv-ctl" type="button" data-a="auto">Enchaîner</button>' +
     '<button class="cv-ctl" type="button" data-a="chef">Changer de chef</button><label>Voix de l’appareil <select class="cv-voice"><option value="">Automatique</option></select></label></div></div>' +
     '<p class="cv-note">Une mini-vidéo par phrase. À la fin de chaque phrase, la vidéo s’arrête : rejoue-la ou continue.</p></div>' +
     '<details class="cv-chap"><summary>Toutes les étapes</summary><ol></ol></details></div></div>';
@@ -669,7 +671,7 @@ function Player() {
   /* clignement des yeux de temps en temps, quand la bouche est fermée */
   (function blink() { setTimeout(function () { if (!root.hidden && self._face === "n") { self.face("y"); setTimeout(function () { if (self._face === "y") self.face("n"); }, 150); } blink(); }, 2600 + Math.random() * 2800); })();
   this.btn = {}; root.querySelectorAll("[data-a]").forEach(function (b) { self.btn[b.dataset.a] = b; });
-  this.S = { i: 0, status: "idle", chef: store.get("mr-chef") || null, sound: store.get("mr-sound") !== "0", auto: store.get("mr-auto") === "1",
+  this.S = { i: 0, status: "idle", chef: store.get("mr-chef") || null, auto: store.get("mr-auto") === "1",
     voiceURI: store.get("mr-voice") || "", token: 0, frac: 0, elapsed: 0, tStart: 0, est: 3000, actIdx: 0, mode: "silent", restart: false, pending: 0 };
   this.timers = {};
 
@@ -679,7 +681,6 @@ function Player() {
   this.btn.replay.onclick = function () { self.play(self.S.i); };
   this.btn.prev.onclick = function () { self.play(self.S.i - 1); };
   this.btn.next.onclick = function () { self.play(self.S.i + 1); };
-  this.btn.sound.onclick = function () { var S = self.S; S.sound = !S.sound; store.set("mr-sound", S.sound ? "1" : "0"); self.syncOpts(); if (S.status === "playing" || S.status === "paused") self.play(S.i); };
   this.btn.auto.onclick = function () { var S = self.S; S.auto = !S.auto; store.set("mr-auto", S.auto ? "1" : "0"); self.syncOpts(); };
   this.btn.chef.onclick = function () { var S = self.S, active = S.status === "playing" || S.status === "paused"; self.chooseChef(S.chef === "m" ? "f" : "m", false); if (active) self.play(S.i); };
   this.voiceSel.onchange = function () { var S = self.S; S.voiceURI = self.voiceSel.value; store.set("mr-voice", S.voiceURI); if (S.status === "playing" || S.status === "paused") self.play(S.i); };
@@ -700,9 +701,7 @@ function Player() {
 }
 Player.prototype.syncOpts = function () {
   /* 08/12/2026 : sur le téléphone, la couleur seule ne suffisait pas à voir l'état : le texte le dit aussi */
-  this.btn.sound.setAttribute("aria-pressed", String(this.S.sound));
   this.btn.auto.setAttribute("aria-pressed", String(this.S.auto));
-  this.btn.sound.textContent = this.S.sound ? "🔊 Son activé" : "🔇 Son coupé";
   this.btn.auto.textContent = this.S.auto ? "✓ Enchaîner" : "✕ Pas d’enchaînement";
   this.btn.chef.textContent = this.S.chef ? "Chef " + CHEFS[this.S.chef].name + " · changer" : "Changer de chef";
 };
@@ -897,7 +896,7 @@ Player.prototype.playAudio = function (url, text, tok) {
     } catch (e) { this.an = null; }
   }
   if (this.actx && this.actx.state === "suspended") { try { this.actx.resume(); } catch (e) {} }
-  var a = this.audio, fallback = function () { if (tok !== S.token) return; a.onended = a.onerror = null; S.mode = speechOk && S.sound ? "voice" : "silent"; self.startMouth(); if (S.mode === "voice") self.speak(text, tok); };
+  var a = this.audio, fallback = function () { if (tok !== S.token) return; a.onended = a.onerror = null; S.mode = speechOk ? "voice" : "silent"; self.startMouth(); if (S.mode === "voice") self.speak(text, tok); };
   a.onended = function () { if (tok === S.token) self.finish(tok); };
   a.onerror = fallback;
   a.onloadedmetadata = function () { if (tok === S.token && a.duration && isFinite(a.duration)) { S.est = a.duration * 1000; if (self.clips[S.i].ingr) self.renderIngr(true); } };
@@ -921,8 +920,8 @@ Player.prototype.play = function (i) {
   this.renderIngr(!!c.ingr);
   this.markCurrent(); this.fill.style.width = "0";
   this.setStatus("playing");
-  var url = S.sound ? (audioUrl(S.chef, c.text) || (c.oldText ? audioUrl(S.chef, c.oldText) : null)) : null;
-  S.mode = url ? "audio" : S.sound && speechOk ? "voice" : "silent";
+  var url = audioUrl(S.chef, c.text) || (c.oldText ? audioUrl(S.chef, c.oldText) : null);
+  S.mode = url ? "audio" : speechOk ? "voice" : "silent";
   if (url) this.playAudio(url, c.text, tok);
   this.startMouth(); this.startTick();
   if (S.mode === "voice") this.speak(c.text, tok);
