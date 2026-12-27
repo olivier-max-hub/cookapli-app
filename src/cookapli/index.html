@@ -52,7 +52,7 @@ h2{margin:0;font-size:1.3rem;font-weight:900;color:var(--deep)}
 .soirw{display:flex;flex-direction:column;gap:6px;padding:10px}.soirw .soir{padding:0}.soirw .autre{min-height:34px;padding:3px 16px}
 .autre{align-self:center;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:99px;padding:6px 16px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
 /* 24/12/2026 : ingrédients manquants en rouge doux, écriture fine */
-.mq{display:block;margin-top:4px;font-size:.95rem;font-weight:500;color:#b5483f}.bts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.bts.fl{gap:28px}
+.mq{display:block;margin-top:4px;font-size:.95rem;font-weight:500;color:#b5483f}.bts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.bts.fl{gap:28px}#saisFl .bts{margin-top:14px}
 .acc{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:14px;background:var(--pale);color:inherit;text-decoration:none;font-size:.95rem;font-weight:600}.acc img{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none}.acc b{display:block;font-size:1.02rem;line-height:1.2}
 .flch{width:48px;height:48px;border-radius:50%;border:2px solid var(--acc);background:#fff;color:var(--acc);padding:0;display:grid;place-items:center;cursor:pointer}.flch:disabled{opacity:.35;cursor:default}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
@@ -171,6 +171,7 @@ footer a{font-weight:800}
   <section aria-labelledby="hSais" id="secSais">
     <div class="sh" style="justify-content:center"><h2 id="hSais">Inspiration de saison</h2></div>
     <div class="grid2" id="sais"></div>
+    <div id="saisFl"></div>
   </section>
 
   <footer>
@@ -296,9 +297,13 @@ function ideeDuJour(sens){var S=window.CookSaison,K="cookapli.chronoJour",cle=no
   else if(!C.length)j=0;
   if(j>=0){ls(K,{d:cle,id:vus[j],vus:vus});return trouve(vus[j])}
   var r=melange(C).map(function(x){return{r:x,s:sc(x)}}).sort(function(a,b){return a.s-b.s})[0].r;ls(K,{d:cle,id:r.id,vus:vus.concat(r.id)});return r}
+/* deux flèches ‹ › partagées par « Rien de prévu » et « Inspiration de saison » (27/12/2026) */
+function fleches(id,debut,av,ap){
+  return '<div class="bts fl"><button type="button" class="flch" id="'+id+'Av" aria-label="'+av+'"'+(debut?' disabled':'')+'><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="flch" id="'+id+'Ap" aria-label="'+ap+'"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>'}
+function brancherFleches(id,aller){[["Av",-1],["Ap",1]].forEach(function(x){var b=$(id+x[0]);if(b)b.onclick=function(){aller(x[1]);var n=$(id+x[0]);if(n)(n.disabled?$(id+"Ap"):n).focus({preventScroll:true})}})}
 /* flèches de la carte « Rien de prévu » : pas de retour possible depuis la première idée tant que tout n'a pas été vu */
 function flechesIdee(){var L=idees(),m=lg("cookapli.chronoJour",null)||{},vus=m.vus||[],debut=L.length<2||vus[0]===m.id&&L.some(function(r){return vus.indexOf(r.id)<0});
-  return L.length<2?'':'<div class="bts fl"><button type="button" class="flch" id="ideeAv" aria-label="Idée précédente"'+(debut?' disabled':'')+'><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="flch" id="ideeAp" aria-label="Idée suivante"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>'}
+  return L.length<2?'':fleches("idee",debut,"Idée précédente","Idée suivante")}
 /* Livre pas encore lu, ou profil trop restrictif */
 function aucuneIdee(){return LIVRE.length?'<p>Aucun plat ne correspond à ton profil.</p>':'<p>Les recettes se chargent…</p>'}
 
@@ -316,7 +321,7 @@ function ceSoir(){var P=lg("cookapli.planning",null),x=P&&P.j&&P.j[jour]&&P.j[jo
 function dessinerSoir(){var s=ceSoir(),el=$("soir");
   /* 13/12/2026 : rien de prévu -> un plat complet faisable avec tes réserves, sans parler des formules payantes */
   if(!s){var c=ideeDuJour(0);el.innerHTML='<div class="card soir vide"><b style="font-size:1.2rem">Rien de prévu '+(MOM==="midi"?"ce midi":"ce soir")+'</b>'+(c?'<p>'+(accomp(c)?(manque(c)?'Une idée de plat avec son accompagnement :':'Un plat et son accompagnement, tout est dans tes réserves :'):manque(c)?'Une idée de plat complet :':'Un plat complet, tout est dans tes réserves :')+'</p><a class="soir chr" href="'+esc(c.url)+'">'+img(c).replace('<img ','<img class="ph" ')+'<span style="min-width:0"><span class="k">'+(accomp(c)?"Plat à accompagner":c.min&&c.min<=30?"30 min chrono":"Plat complet")+'</span><b>'+esc(c.n)+'</b><span class="pills">'+pills(c)+'</span>'+manqueTxt(c)+'</span>'+FAVH(c)+'</a>'+accompHtml(c)+flechesIdee():aucuneIdee())+'</div>';
-    [["ideeAv",-1],["ideeAp",1]].forEach(function(x){var b=$(x[0]);if(b)b.onclick=function(){ideeDuJour(x[1]);dessinerSoir();var n=$(x[0]);(n.disabled?$("ideeAp"):n).focus({preventScroll:true})}});return}
+    brancherFleches("idee",function(sens){ideeDuJour(sens);dessinerSoir()});return}
   /* 21/12/2026 : « Changer » remplace le plat prévu par un plat complet (possible tout de suite d'abord), pour ce repas seulement (le planificateur et le batch ne changent pas) ; le plat prévu revient au repas suivant */
   var KC="cookapli.soirChange",cle=now.toDateString()+MOM,ch=lg(KC,null),c2=ch&&ch.d===cle?ideeDuJour(0):null;
   var chg=function(){return HAS?'<button type="button" class="autre" id="soirChg">Changer</button>':''};
@@ -373,12 +378,21 @@ if(vite.length){var v=$("vite"),d0=joursRestants(vite[0]);
   v.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>'+esc(vite.slice(0,2).map(function(f){return f.name}).join(" et ")+(vite.length>2?" et "+(vite.length-2)+" autre"+(vite.length>3?"s":""):""))+" "+(d0<0?"à finir au plus vite":d0===0?"à finir aujourd'hui":"à finir d'ici "+(d0===1?"demain":d0+" jours"))+'</span><b>Idées</b>';v.hidden=false}
 
 /* ---------- inspiration de saison ---------- */
-function dessinerSaison(){if(!HAS)return;var S=window.CookSaison;
+/* 27/12/2026 (demande d'Olivier) : flèches ‹ ›, deux recettes à la fois. « vus » garde l'ordre des recettes montrées aujourd'hui, « i » la paire affichée ;
+   aucune répétition avant d'avoir tout vu, puis les flèches tournent en boucle (la dernière paire est complétée par la première recette si le nombre est impair) */
+function dessinerSaison(sens){if(!HAS)return;var S=window.CookSaison;
   var L=LIVRE.filter(function(r){return r.img&&okR(r)&&(!S||S.ok(S.texteRapide(r,ING)))});
-  var KEY="cookapli.onglets.saison",mem=lg(KEY,null),jourCle=now.toDateString(),choix;
-  if(mem&&mem.d===jourCle)choix=mem.ids.map(function(id){return L.filter(function(r){return r.id===id})[0]}).filter(Boolean);
-  if(!choix||choix.length<2){choix=melange(L.slice()).slice(0,2);ls(KEY,{d:jourCle,ids:choix.map(function(r){return r.id})})}
-  $("sais").innerHTML=choix.map(function(r){return '<a class="sais" href="'+esc(r.url)+'"><img src="'+esc(r.img)+'" alt="" loading="lazy"><b>'+esc(r.n)+'</b><span class="pills">'+pills(r)+'</span>'+FAVH(r)+'</a>'}).join("")||'<p class="vide2">Les idées de saison arrivent bientôt.</p>'}
+  var KEY="cookapli.onglets.saison",mem=lg(KEY,null),jourCle=now.toDateString(),jour0=mem&&mem.d===jourCle,trouve=function(id){return L.filter(function(r){return r.id===id})[0]};
+  var vus=(jour0&&(mem.vus||mem.ids)||[]).filter(trouve),i=jour0&&mem.i||0,reste=melange(L.filter(function(r){return vus.indexOf(r.id)<0}));
+  if(sens>0)i+=2;else if(sens<0)i=i>0?i-2:reste.length?0:vus.length-1-(vus.length-1)%2;
+  if(i>=vus.length&&!reste.length)i=0;
+  i=Math.min(i,vus.length+vus.length%2);
+  while(vus.length<i+2&&reste.length)vus.push(reste.shift().id);
+  if(L.length)ls(KEY,{d:jourCle,vus:vus,i:i});
+  var choix=vus.slice(i,i+2).map(trouve);if(choix.length===1&&vus.length>1)choix.push(trouve(vus[0]));
+  $("sais").innerHTML=choix.map(function(r){return '<a class="sais" href="'+esc(r.url)+'"><img src="'+esc(r.img)+'" alt="" loading="lazy"><b>'+esc(r.n)+'</b><span class="pills">'+pills(r)+'</span>'+FAVH(r)+'</a>'}).join("")||'<p class="vide2">Les idées de saison arrivent bientôt.</p>';
+  $("saisFl").innerHTML=L.length<3?"":fleches("sais",i===0&&reste.length>0,"Recettes de saison précédentes","Recettes de saison suivantes");
+  brancherFleches("sais",dessinerSaison)}
 
 
 dessinerSoir();dessinerPoss();dessinerSaison();dessinerRacc();
