@@ -572,6 +572,7 @@ var ICON_PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h3v12
 /* ---------------- Utilitaires ---------------- */
 var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 var speechOk = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
 
 /* ---------------- Voix ---------------- */
@@ -886,12 +887,13 @@ Player.prototype.playAudio = function (url, text, tok) {
   var self = this, S = this.S;
   if (!this.audio) {
     /* crossOrigin : dans l'appli, les voix viennent du site ; sans cela l'analyseur de la bouche rend le son muet */
-    this.audio = new Audio(); this.audio.crossOrigin = "anonymous"; this.audio.preload = "auto";
-    /* iPhone (15/12/2026) : le son passe par l'analyseur (bouche) ; sans cela, le bouton silencieux coupe la voix des chefs */
+    this.audio = new Audio(); if (!IOS) this.audio.crossOrigin = "anonymous"; this.audio.preload = "auto";
+    /* iPhone (27/12/2026, retour d'une testeuse) : la voix ne passe plus par l'analyseur de la bouche. Sur iOS, un son envoyé
+       dans l'AudioContext peut rester muet sans erreur (bouton silencieux, contexte interrompu). Lecture directe, bouche animée au hasard. */
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) { this.actx = new AC(); var src = this.actx.createMediaElementSource(this.audio); this.an = this.actx.createAnalyser(); this.an.fftSize = 512; src.connect(this.an); this.an.connect(this.actx.destination); }
+      if (AC && !IOS) { this.actx = new AC(); var src = this.actx.createMediaElementSource(this.audio); this.an = this.actx.createAnalyser(); this.an.fftSize = 512; src.connect(this.an); this.an.connect(this.actx.destination); }
     } catch (e) { this.an = null; }
   }
   if (this.actx && this.actx.state === "suspended") { try { this.actx.resume(); } catch (e) {} }
