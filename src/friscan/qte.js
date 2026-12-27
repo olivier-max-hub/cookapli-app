@@ -129,10 +129,13 @@ function qteEtat(id, str, k, R) {
 
 /* « J'ai fait cette recette » hors de Friscan (Livre de recettes) : lignes = [{ id, t }] (ingrédient reconnu, texte de la ligne),
    k = multiplicateur de quantités. Retire seulement ce que la recette utilise, produits qui périment le plus tôt d'abord.
-   Renvoie { pris: [noms], gardes: [noms sans quantité connue], annuler: fonction } */
+   Renvoie { pris: [noms], gardes: [produits en réserve non retirés, quantité inconnue], base: [réserves de base utilisées, laissées],
+   vide: true si l'utilisateur n'a encore rien ajouté (hors réserves de base par défaut), annuler: fonction } */
 function qteCuisiner(lignes, k) {
   var R = qteReserves(), avant = { f: localStorage.getItem('friscan.fridge'), p: localStorage.getItem('friscan.placard'), q: localStorage.getItem('friscan.placardQte') };
-  var vus = {}, pris = [], gardes = [], nom = function (id) { return typeof ING !== 'undefined' && ING[id] ? ING[id].n.toLowerCase() : id; };
+  var parDefaut = typeof PLACARD_DEFAUT !== 'undefined' ? PLACARD_DEFAUT : [];
+  var vide = !R.fr.length && !R.pl.some(function (x) { return parDefaut.indexOf(x) < 0 || (R.plQ[x] && R.plQ[x].qty != null); });
+  var vus = {}, pris = [], gardes = [], base = [], nom = function (id) { return typeof ING !== 'undefined' && ING[id] ? ING[id].n.toLowerCase() : id; };
   lignes.forEach(function (l) {
     if (!l.id || vus[l.id]) return; vus[l.id] = 1;
     var ids = [l.id].concat(R.eq[l.id] || []);
@@ -142,22 +145,35 @@ function qteCuisiner(lignes, k) {
     if (!items.length && !pls.length) return;                                   /* pas en réserve */
     var b = qteBesoin(l.t, l.id, k);
     var avecQ = items.filter(function (f) { return f.qty != null; }), plAvecQ = pls.filter(function (x) { return R.plQ[x] && R.plQ[x].qty != null; });
-    if (!b) return;                                                              /* la recette ne donne pas de quantité (« sel ») */
-    if (!avecQ.length && !plAvecQ.length) { gardes.push(nom(l.id)); return; }    /* quantité en réserve inconnue */
-    for (var i = 0; i < avecQ.length && b.q > 0.0005; i++) { var r = qtePrendre(avecQ[i], b, avecQ[i].ing); if (r) b = r; }
+    /* 27/12/2026 : quantité inconnue (réserve ou recette) → le produit est bien en réserve, on le dit au lieu de l'ignorer */
+    if (!b || (!avecQ.length && !plAvecQ.length)) { (items.length || plAvecQ.length ? gardes : base).push(nom(l.id)); return; }
+    var pris1 = false;
+    for (var i = 0; i < avecQ.length && b.q > 0.0005; i++) { var r = qtePrendre(avecQ[i], b, avecQ[i].ing); if (r) { b = r; pris1 = true; } }
     for (var j = 0; j < plAvecQ.length && b.q > 0.0005; j++) {
-      var o = R.plQ[plAvecQ[j]], r2 = qtePrendre(o, b, plAvecQ[j]); if (r2) b = r2;
+      var o = R.plQ[plAvecQ[j]], r2 = qtePrendre(o, b, plAvecQ[j]); if (r2) { b = r2; pris1 = true; }
       if (o.qty <= 0) { delete R.plQ[plAvecQ[j]]; R.pl = R.pl.filter(function (x) { return x !== plAvecQ[j]; }); }
     }
-    pris.push(nom(l.id));
+    (pris1 ? pris : gardes).push(nom(l.id));                                     /* unités non convertibles : rien n'a été retiré */
   });
   R.fr = R.fr.filter(function (f) { return f.qty == null || f.qty > 0; });
   try {
     localStorage.setItem('friscan.fridge', JSON.stringify(R.fr)); localStorage.setItem('friscan.placard', JSON.stringify(R.pl)); localStorage.setItem('friscan.placardQte', JSON.stringify(R.plQ));
   } catch (e) {}
-  return { pris: pris, gardes: gardes, annuler: function () {
+  return { pris: pris, gardes: gardes, base: base, vide: vide, annuler: function () {
     try { ['f', 'p', 'q'].forEach(function (c) { var k2 = { f: 'friscan.fridge', p: 'friscan.placard', q: 'friscan.placardQte' }[c]; if (avant[c] == null) localStorage.removeItem(k2); else localStorage.setItem(k2, avant[c]); }); } catch (e) {}
   } };
+}
+
+/* textes de « J'ai fait cette recette » (27/12/2026) : une seule définition, à utiliser partout où ce bouton existe */
+var QTE_CUISINE_AIDE = 'Poelita retire de tes réserves ce que tu as utilisé.';
+/* res = résultat de qteCuisiner → { texte, lien } ; lien = texte du bouton vers Mes réserves, ou null */
+function qteCuisineTexte(res) {
+  var g = res.gardes, liste = g.join(', ');
+  if (res.pris.length) return { texte: 'Retiré de tes réserves : ' + res.pris.join(', ') + '.' + (g.length ? ' À vérifier toi-même, quantité inconnue : ' + liste + '.' : ''), lien: g.length ? 'Voir mes réserves' : null };
+  if (g.length) return { texte: 'Rien n’a été retiré de tes réserves, car la quantité à enlever n’est pas connue pour : ' + liste + '. S’il n’en reste plus, enlève ce qui est fini dans Mes réserves.', lien: 'Voir mes réserves' };
+  if (res.vide) return { texte: 'Tu n’as pas encore ajouté tes produits dans Mes réserves, il n’y a donc rien à retirer. Ajoute ce que tu as chez toi : la prochaine fois, Poelita mettra tes réserves à jour pour toi.', lien: 'Remplir mes réserves' };
+  if (res.base.length) return { texte: 'Tes réserves ne changent pas : seuls tes produits de base ont servi (' + res.base.join(', ') + ').', lien: null };
+  return { texte: 'Tes réserves ne changent pas : cette recette n’a utilisé aucun des produits que tu y as rangés.', lien: null };
 }
 
 /* quantité demandée par une ligne de recette pour k fois la recette → { q, u } ou null si illisible */
