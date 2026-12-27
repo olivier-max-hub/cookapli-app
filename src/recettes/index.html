@@ -403,8 +403,8 @@ header{border-radius:0 0 24px 24px}
 <script src="calories.js?v=16"></script>
 <script src="../cookapli/simples.js?v=2"></script> <!-- 25/12/2026 : salade verte, riz… dans « Ton repas équilibré » -->
 <script src="../cookapli/bilan.js?v=1"></script>
-<script src="../cookapli/filtres.js?v=7"></script>
-<script src="../cookapli/sansalcool.js?v=1"></script>
+<script src="../cookapli/filtres.js?v=8"></script>
+<script src="../cookapli/sansalcool.js?v=2"></script>
 <script src="../cookapli/batch.js?v=5"></script>
 <script src="../cookapli/restes.js?v=4"></script> <!-- 15/12/2026 : lien Anti-gaspi pour les restes (jaunes/blancs) -->
 <script src="../cookapli/liens-recettes.js?v=1"></script> <!-- 26/12/2026 : liens vers les préparations et « À servir avec » -->
@@ -836,6 +836,7 @@ function showRecipe(r,silent){
     if(ba.avert)ab.appendChild(el("p","falc-a",ba.avert));if(ba.sans)ab.appendChild(el("p","falc-s","🌿 "+ba.sans));if(ba.extrait)ab.appendChild(el("p","falc-s",ba.extrait));
     if(ba.option){var ao=el("p","falc-o","Pour l’avoir directement dans tes recettes : ");var al=el("a",null,"coche « Sans alcool »");al.href="../cookapli/perso.html";ao.appendChild(al);ao.appendChild(document.createTextNode("."));ab.appendChild(ao)}
     if(ba.traces)ab.appendChild(el("p","falc-t",ba.traces));sh.appendChild(ab)}} /* 26/12/2026 : alcool, version sans alcool et avertissement */
+  if(window.CookSansAlcool&&f&&!r.perso){var bg=CookSansAlcool.blocGluten(r.slug,f);if(bg){var gb=el("div","falc");gb.appendChild(el("p","falc-s","🌾 "+bg.sans));gb.appendChild(el("p","falc-t",bg.avert));sh.appendChild(gb)}} /* 27/12/2026 : version sans gluten (bouillon, sauce soja) */
   var kc=kcalRecette(r),bu=budgetRecette(r);
   if(f&&f.m){var info=el("div","finfo");
     function tuile(cls,b,sm,ti){var d=el("div",cls);if(ti)d.title=ti;d.appendChild(el("b",null,b));d.appendChild(el("small",null,sm));info.appendChild(d)}
