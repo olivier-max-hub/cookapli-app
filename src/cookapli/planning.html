@@ -73,9 +73,11 @@ p{margin:0}
 .c .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .c .crs{position:absolute;left:6px;top:6px;z-index:2;font-size:.68rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase;border-radius:8px;padding:3px 7px;background:#fff;color:var(--acc-deep);box-shadow:0 1px 4px rgba(0,0,0,.15)}
 /* 27/12/2026 : plus aucun bouton sur la photo : « Déplacer » et « Changer » en toutes lettres sous le plat */
-.c .bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line);background:var(--line);gap:1px}
-.c .bar button{border:0;background:var(--acc-pale);color:var(--acc-deep);font:800 .92rem/1.1 var(--font);min-height:44px;padding:4px 2px;cursor:pointer}
-.c .bar button:focus-visible{outline-offset:-3px}
+/* 27/12/2026 (Olivier : fond pas assez contrasté) : vrais boutons, contour vert pour déplacer / retirer, vert plein pour changer ; mêmes boutons dans la semaine proposée */
+.bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:0 6px 8px}
+.bar button{border:2px solid var(--acc);border-radius:99px;background:#fff;color:var(--acc);font:800 .92rem/1.1 var(--font);min-height:44px;padding:4px 0;cursor:pointer}
+.bar button+button{background:var(--acc);color:#fff}
+@media (max-width:375px){.c .bar{grid-template-columns:minmax(0,1fr)}}
 /* fenêtre « Déplacer » : le jour, puis midi ou soir, puis un bouton qui dit ce qui va se passer (pas de glisser-déposer) */
 .sheet.dpl .champ,.sheet.dpl .chips{display:none}
 .mvq{display:flex;align-items:center;gap:12px}
@@ -173,8 +175,7 @@ p{margin:0}
 .pr .t{padding:10px 12px;display:grid;gap:7px;align-content:center}.pr .t b{font-size:1.12rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .pr .avec{display:flex;gap:7px;align-items:center;font-weight:700;color:#3d5559;font-size:.95rem;line-height:1.2}.pr .avec img{flex:none;width:32px;height:32px;border-radius:8px;object-fit:cover}
 .pr .vegtag{justify-self:start}
-.pr .bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line)}
-.pr .bar button{border:0;background:var(--acc-pale);color:var(--acc-deep);font:800 1.08rem/1.1 var(--font);min-height:48px;cursor:pointer}.pr .bar button:focus-visible{outline-offset:-3px}
+.pr .bar{gap:10px;padding:10px 12px 12px}.pr .bar button{font-size:1.1rem;min-height:46px}
 .pvide{display:flex;align-items:center;gap:10px;border:2px dashed #9cc3c9;border-radius:16px;padding:8px 12px;font-weight:700;color:#3d5559}.pvide span{flex:1;min-width:0}
 .pval{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:8;background:#f1fafc;border-top:1px solid var(--line);padding:10px 0;margin-bottom:-10px}.pval .btn{width:100%;min-height:54px;font-size:1.25rem}
 .pval .btn:disabled{background:#e6eef0;border-color:#e6eef0;color:#4a5d60;cursor:default}
@@ -204,7 +205,7 @@ body.v-prop #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <div id="jour" class="stack" aria-live="polite"></div>
   <p class="legend">Touche une recette pour l’ouvrir<br>Calories et budget : estimations indicatives, sans valeur médicale</p>
   <div class="card top"><span class="compte" id="compte"></span><button type="button" class="btn danger small" id="vider">Vider la semaine</button></div>
-  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 9</p>
+  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 10</p>
 </div></div></main>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
@@ -473,7 +474,7 @@ function accompDe(x){var T=[];CookLiensRecettes.avec({slug:x.id},function(s){var
   return T.map(function(a){return[manquants(a),a]}).sort(function(a,b){return a[0]-b[0]}).map(function(a){return a[1]})}
 var parId={};
 function candidats(){if(CAND)return CAND;parId={};LIVRE.forEach(function(x){if(x.k==="l"){infosLivre(x);parId[x.id]=x}});var rec={},lim=Date.now()-21*864e5,h=lsGet(HI,[]);(Array.isArray(h)?h:[]).forEach(function(y){if(y.t>lim)rec[y.id]=1});
-  CAND=toutes().filter(function(x){return x.g==="plat"&&x.f&&x.f.ing&&x.f.ing.length&&(x.img||x.perso)}).map(function(x){var t=txtR(x);
+  CAND=toutes().filter(function(x){return x.g==="plat"&&!/difficile/i.test(x.f&&x.f.m&&x.f.m.diff||"")&&x.f&&x.f.ing&&x.f.ing.length&&(x.img||x.perso)}).map(function(x){var t=txtR(x);
     return{x:x,t:t,a:[],uni:x.uni||!!x.perso,f:FAMS.filter(function(F){return F[1].test(t)}).map(function(F){return F[0]}),
       s:(x.sais?0:4)+(CookSaison.hors(x.n)?12:0)+(estFav(x)?-3:0)+(rec[x.id]?8:0)+Math.min(5,manquants(x)*.4)+(PETIT_BUDGET&&x.bu?x.bu.niv.n*3:0)+(EQUILIBRE&&x.kc?x.kc/150:0)+(DEBUTANT&&window.CookAccueil?CookAccueil.niveau(x.f.m&&x.f.m.diff)*2:0)}})
     .filter(function(c){if(c.uni)return true;c.a=accompDe(c.x);return c.a.length>0});return CAND}
