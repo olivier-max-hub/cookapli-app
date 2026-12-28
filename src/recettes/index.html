@@ -1152,13 +1152,13 @@ $("q").addEventListener("input",function(e){if(EXT){try{var f=EXT_F[EXT==="anti-
 function setup(){var p=document.createElement("div");p.className="msg";
   p.innerHTML="<b>Dernière étape :</b> dans ta feuille Google Sheets, va dans <i>Fichier, Partager, Publier sur le Web</i>, choisis l’onglet « Liste de recettes » et le format « Valeurs séparées par des virgules (.csv) », puis clique sur Publier. Colle le lien obtenu dans <code>CSV_URL</code> au début du script de ce fichier.";
   $("list").appendChild(p);$("status").textContent="Liste non connectée"}
-/* 05/12/2026 : sous-titre = nombre total de recettes, ou nombre de recettes proposées sur la page (30 minutes chrono, recettes avec un ingrédient de saison) */
-var STATUS_NOTE="";function setStatus(n){var st=$("status");if(!st||!recipes.length||EXT)return;st.textContent=n==null?recipes.length+" recettes"+STATUS_NOTE:n+(n>1?" recettes proposées":" recette proposée")}
-function show(rows,note){recipes=ajoutePerso(parse(rows));STATUS_NOTE=note;$("status").textContent=recipes.length+" recettes"+note;renderChips();renderList();route()}
+/* 05/12/2026 : sous-titre = « Choisis ta recette » (28/12/2026 : plus de nombre total de recettes), ou nombre de recettes proposées sur la page (30 minutes chrono, recettes avec un ingrédient de saison) */
+var STATUS_NOTE="",STATUS_TOUT="Choisis ta recette";function setStatus(n){var st=$("status");if(!st||!recipes.length||EXT)return;st.textContent=n==null?STATUS_TOUT+STATUS_NOTE:n+(n>1?" recettes proposées":" recette proposée")}
+function show(rows,note){recipes=ajoutePerso(parse(rows));STATUS_NOTE=note;$("status").textContent=STATUS_TOUT+note;renderChips();renderList();route()}
 /* 12/12/2026 : la dernière liste gardée s'affiche tout de suite (plus d'attente du réseau à chaque ouverture) ;
    la version en ligne ne redessine la page que si la liste a changé */
 var csvVu=null;
-function noteSeule(note){STATUS_NOTE=note;var st=$("status");if(st&&!/propos/.test(st.textContent))st.textContent=recipes.length+" recettes"+note}
+function noteSeule(note){STATUS_NOTE=note;var st=$("status");if(st&&!/propos/.test(st.textContent))st.textContent=STATUS_TOUT+note}
 function load(){
   if(!CSV_URL){setup();return}
   if(csvVu==null){var t0=null;try{t0=localStorage.getItem("recettes-csv")}catch(e){}if(t0){csvVu=t0;show(csv(t0),"")}}

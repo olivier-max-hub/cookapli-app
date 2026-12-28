@@ -601,7 +601,7 @@ if (window.CookBudget) CookBudget.charger().then(d => { if (d) { renderRecettes(
 
 let picked = null;
 function renderRecettes() {
-  $('#r-state').textContent = rState || (mine.length ? `${mine.length} recettes. Choisis-en une pour ajouter ce qui te manque.` : '');
+  $('#r-state').textContent = rState || (mine.length ? 'Choisis une recette pour ajouter ce qui te manque.' : '');
   const q = norm($('#r-q').value).trim();
   const items = mine.filter(r => !q || norm(r.n + ' ' + r.cat).includes(q));
   $('#r-list').innerHTML = items.map(r => `<button type="button" class="ccard" data-slug="${esc(r.slug)}" aria-pressed="${picked === r.slug}">${carteLivre(r)}</button>`).join('')
