@@ -377,7 +377,7 @@ header{border-radius:0 0 24px 24px}
 <script src="../cookapli/planif.js?v=4"></script>
 <script>if(location.hash==="#anti-gaspi")location.replace("../cookapli/anti-gaspi.html");else if(location.hash==="#saison")location.replace("../cookapli/saisons.html")</script> <!-- 13/12/2026 : Anti-gaspi et Calendrier des saisons = pages seules (anciens liens) -->
 <script src="../cookapli/accueil.js?v=25"></script> <!-- 13/12/2026 : CookAccueil.niveau/duree pour « Je débute » -->
-<script src="../cookapli/liens-livre.js?v=13"></script>
+<script src="../cookapli/liens-livre.js?v=14"></script>
 <script src="../cookapli/mesrecettes.js?v=1"></script> <!-- 21/12/2026 : recettes perso -->
 <script src="../cookapli/partage.js?v=2"></script>
 <script src="../cookapli/favoris.js?v=3"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes et la fiche --> <!-- 12/12/2026 : dans le head : styles de l'en-tête prêts avant le premier affichage (pas de saut) -->
@@ -555,7 +555,7 @@ function pickUpdate(){var bar=$("pickgo");if(!pick){bar.textContent="";return}
 function choisir(r){menu[pick.c]={slug:r.slug,name:r.name};saveMenu();track("menu",r.name);pick=null;document.body.classList.remove("picking");pickUpdate();location.replace("#equilibre");toast("C’est noté : « "+r.name+" » est dans ton repas équilibré")}
 function vegStamp(big,vegan){var s=el("span","veg"+(big?" big":"")+(vegan?" vegan":""),vegan?"Vegan":"Végétarien");return s}
 
-function renderChips(){var names=catList().map(function(c){return c.name}),cats=["Tout"].concat(names);if(cats.indexOf(cat)<0&&cat!==CHRONO&&cat!==FAV&&cat!==PERSO)cat="Tout";var box=$("chips");box.textContent="";
+function renderChips(){var names=catList().map(function(c){return c.name}),cats=["Tout"].concat(names);if(cats.indexOf(cat)<0&&cat!==CHRONO&&cat!==FAV&&cat!==PERSO&&cat!==CLASSIQUES)cat="Tout";var box=$("chips");box.textContent="";
   function chip(c){if(isGaspi(c)){var g=document.createElement("a");g.className="chip chipgaspi";g.href=ANTIGASPI_PAGE;if(EXT==="anti-gaspi")g.setAttribute("aria-pressed","true");g.textContent="♻️ "+c;g.style.textDecoration="none";box.appendChild(g);return}var b=document.createElement("button");b.className="chip"+(isGaspi(c)?" chipgaspi":"");b.textContent=(isGaspi(c)?"♻️ ":"")+c;b.setAttribute("aria-pressed",c===cat&&!EXT&&!document.body.classList.contains("view-eq"));b.onclick=c==="Tout"?versLivre:function(){sel=null;track("categorie",c);cat=c;renderChips();renderList();toTop()};box.appendChild(b)}
   /* même ordre que les tuiles : Tout, 30 minutes chrono, Équilibre alimentaire, Anti gaspi, puis les catégories */
   chip("Tout");
@@ -564,7 +564,7 @@ function renderChips(){var names=catList().map(function(c){return c.name}),cats=
   /* 12/12/2026 : Équilibre alimentaire et Anti gaspi retirés du menu du Livre (futures options payantes, déjà sur l'accueil) */
   names.filter(function(c){return!isGaspi(c)}).forEach(chip);
   /* 12/12/2026 : sur téléphone, « ‹ page › » + points à la place de la barre (../cookapli/liens-livre.js) */
-  if(window.CookLiens)CookLiens.glisser($("livreSwipe"),EXT==="possibles"?"pos":EXT==="presque"?"pres":EXT==="anti-gaspi"?"gas":document.body.classList.contains("view-eq")?"eq":cat===CHRONO?"chr":cat===FAV?"fav":cat===PERSO?"per":sel&&sel.saison?"sai":cat!=="Tout"?"cat:"+cat:"tout")}
+  if(window.CookLiens)CookLiens.glisser($("livreSwipe"),EXT==="possibles"?"pos":EXT==="presque"?"pres":EXT==="anti-gaspi"?"gas":document.body.classList.contains("view-eq")?"eq":cat===CHRONO?"chr":cat===FAV?"fav":cat===PERSO?"per":cat===CLASSIQUES?"cla":sel&&sel.saison?"sai":cat!=="Tout"?"cat:"+cat:"tout")}
 /* informations des pastilles affichées sur chaque miniature (recettes dont les informations sont validées) */
 function infosCarte(r){
   var f=fiches[r.slug]||r.fiche;if(!f||!f.m)return null;
@@ -608,9 +608,9 @@ function renderList(){var box=$("list");box.textContent="";setStatus(null);
   /* 15/12/2026 : la recherche trouve aussi les recettes par leurs ingrédients (ex. « topinambour ») : titres d'abord, puis ingrédients */
   var ingTxt=ingRech;
   var parNom=function(r){return srch(r.name+" "+r.type+" "+r.region).indexOf(q)>=0};
-  var items=recipes.filter(function(r){return(cat==="Tout"||r.cat===cat)&&okL(r)&&(!q||parNom(r)||ingTxt(r).indexOf(q)>=0)&&(!sel||pick||selOk(r,srch))});
+  var items=recipes.filter(function(r){return(cat==="Tout"||(cat===CLASSIQUES?estClassique(r):r.cat===cat))&&okL(r)&&(!q||parNom(r)||ingTxt(r).indexOf(q)>=0)&&(!sel||pick||selOk(r,srch))});
   if(q){var nomOk=items.filter(parNom);items=nomOk.concat(items.filter(function(r){return!parNom(r)}))}
-  if(sel&&!pick)setStatus(items.length);
+  if((sel||cat===CLASSIQUES)&&!pick)setStatus(items.length);
   /* 25/12/2026 : accompagnement du repas équilibré : salade verte, riz… en premier */
   if(pick&&pick.c==="accompagnement"){var SM=simplesMenu(FA).filter(function(r){return!q||srch(r.name).indexOf(q)>=0});
     if(SM.length){box.appendChild(el("p","picksort","Tout simple, à faire le jour même"));var gs=el("div","grid eqsimples");SM.forEach(function(r){gs.appendChild(carteLivre(r))});box.appendChild(gs);if(!items.length){pickUpdate();return}}}
@@ -627,7 +627,7 @@ function renderList(){var box=$("list");box.textContent="";setStatus(null);
   items=saisonDabord(items,function(r){return CookSaison.texteFiche(r.name,fiches[r.slug])});
   /* 22/12/2026 : une catégorie après l'autre, avec son titre (pas sur la page d'une seule catégorie) */
   CookLiens.groupes(items,function(r){return r.cat}).forEach(function(c){
-    if(cat==="Tout")box.insertAdjacentHTML("beforeend",CookLiens.titre(c));
+    if(cat==="Tout"||cat===CLASSIQUES)box.insertAdjacentHTML("beforeend",CookLiens.titre(c));
     var g=el("div","grid");c.l.forEach(function(r){g.appendChild(carteLivre(r))});box.appendChild(g)});
   if(pick)pickUpdate()}
 
@@ -641,6 +641,14 @@ function carteLivre(r,bord){var b=document.createElement("button");b.className="
   b.onclick=function(){if(pick){pick.sel=pick.sel===r.slug?null:r.slug;pickUpdate();return}viaList=true;location.hash=r.slug};return b}
 /* ===== 20/12/2026 : Mes préférés : recettes gardées avec le cœur (dernière ajoutée en premier) ===== */
 var FAV="Mes préférés";
+/* ===== 28/12/2026 : Les classiques : grands plats français. La recette garde sa catégorie (Plat, Plat unique… servent aussi à l'accueil,
+   au Batch et au Planificateur) : pour en ajouter une, écrire ici son slug. Une recette absente du Livre est ignorée. ===== */
+var CLASSIQUES="Les classiques",L_CLASSIQUES=["ballotin-de-foie-gras-de-canard","pate-de-foies-de-volailles","poireaux-vinaigrette","soupe-poireaux-pommes-de-terre","salade-de-frisee-aux-lardons-et-aux-ufs-poches","endives-aux-noix-et-au-roquefort",
+  "coq-au-vin-simone","blanquette-de-dinde-aux-legumes","petit-sale-aux-lentilles","baekehoffe","tartiflette","moules-marinieres","vols-au-vent-aux-fruits-de-mer","croque-monsieur","omelette-au-fromage","ratatouille-provencale",
+  "creme-brulee","flan-patissier","tarte-aux-pommes","clafoutis-aux-cerises","pain-perdu","galette-des-rois-a-la-frangipane","kugelhopf","quatre-quarts",
+  /* en relecture, pas encore dans le Livre */
+  "quiche-lorraine","gratin-dauphinois","blanquette-de-veau","b-uf-bourguignon","pot-au-feu"];
+function estClassique(r){return!r.perso&&L_CLASSIQUES.indexOf(r.slug)>=0}
 function renderFav(box){box.appendChild(backBar());
   var L=window.CookFavoris?CookFavoris.liste():[],q=slug(query).replace(/-/g," "),ok=function(r){return!q||slug(r.name+" "+r.cat+" "+r.type).replace(/-/g," ").indexOf(q)>=0||ingRech(r).indexOf(q)>=0};
   var items=L.map(function(s){return recipes.filter(function(r){return r.slug===s})[0]}).filter(function(r){return r&&ok(r)});
@@ -1068,6 +1076,12 @@ function renderCats(box){
     var pi=document.createElement("img");pi.src="mes-recettes-perso.webp";pi.alt="";pi.onerror=function(){pi.remove()};pp.appendChild(pi);
     var pc=el("span","ic","📓");pc.setAttribute("aria-hidden","true");pp.appendChild(pc);
     var pt=el("span","tx");pt.appendChild(el("b",null,PERSO));pt.appendChild(el("small",null,PR.length?PR.length+(PR.length>1?" recettes":" recette"):"Ajoute les tiennes"));pa.appendChild(pp);pa.appendChild(pt);g.appendChild(pa)}
+  /* 28/12/2026 : carte « Les classiques », photo du coq au vin */
+  var CR=recipes.filter(estClassique);if(CR.length){var ca=el("a","lcat lclas");ca.href="#classiques";var cp=el("span","ph");cp.style.background="#f3dcc0";
+    var cr=CR.filter(function(r){return r.slug==="coq-au-vin-simone"&&r.img})[0]||CR.filter(function(r){return r.img})[0];
+    if(cr){var ci=document.createElement("img");ci.src=cr.img;ci.alt="";ci.onerror=function(){ci.remove()};cp.appendChild(ci)}
+    var cc=el("span","ic","🥘");cc.setAttribute("aria-hidden","true");cp.appendChild(cc);
+    var ct=el("span","tx");ct.appendChild(el("b",null,CLASSIQUES));ct.appendChild(el("small",null,CR.length+(CR.length>1?" recettes":" recette")));ca.appendChild(cp);ca.appendChild(ct);g.appendChild(ca)}
   var cl=catList().map(function(c,i){return{c:c,i:i}});
   cl.filter(function(x){return!isGaspi(x.c.name)}).forEach(function(x){var c=x.c,i=x.i,ga=isGaspi(c.name);
     var a=document.createElement("a");a.className="lcat";a.href=ga?ANTIGASPI_PAGE:"#categorie-"+slug(c.name);
@@ -1134,6 +1148,7 @@ function route(){var h=decodeURIComponent(location.hash.slice(1));
   if(pick&&!estRecette){pick=null;document.body.classList.remove("picking");pickUpdate();renderList()}
   if(h==="preferes"){if(current)hideRecipe();if(cat!==FAV||sel){sel=null;track("categorie",FAV);cat=FAV;query="";$("q").value="";renderChips();renderList();toTop()}return}
   if(h==="mes-recettes"){if(current)hideRecipe();if(cat!==PERSO||sel){sel=null;track("categorie",PERSO);cat=PERSO;query="";$("q").value="";renderChips();renderList();toTop()}return}
+  if(h==="classiques"){if(current)hideRecipe();if(cat!==CLASSIQUES||sel){sel=null;track("categorie",CLASSIQUES);cat=CLASSIQUES;query="";$("q").value="";renderChips();renderList();toTop()}return}
   if(h==="chrono"){if(current)hideRecipe();if(cat!==CHRONO||sel){sel=null;track("categorie",CHRONO);cat=CHRONO;renderChips();renderList();toTop()}return}
   if(h.indexOf("categorie-")===0){var cn=catList().filter(function(c){return"categorie-"+slug(c.name)===h})[0];
     if(current)hideRecipe();
