@@ -252,7 +252,8 @@ var CSS = `
 var CHEFS = { f: { name: "Louise", role: "Cuisinière", pitch: 1.12 }, m: { name: "Gabriel", role: "Cuisinier", pitch: 0.82 } };
 
 /* ---------------- Texte → français parlé ---------------- */
-var IRREG = { jeter: "jette", rejeter: "rejette", prélever: "prélève", lever: "lève", soulever: "soulève", peler: "pèle", appeler: "appelle", acheter: "achète", ficeler: "ficelle", feuilleter: "feuillette", tenir: "tiens", maintenir: "maintiens", retenir: "retiens", venir: "viens", offrir: "offre", cueillir: "cueille", bouillir: "fais bouillir", frire: "fais frire", rôtir: "fais rôtir", mettre: "mets", faire: "fais", prendre: "prends", cuire: "fais cuire", battre: "bats", remettre: "remets", couvrir: "couvre", ouvrir: "ouvre", servir: "sers", répartir: "répartis", laisser: "laisse", rendre: "rends", sortir: "sors", recouvrir: "recouvre", plonger: "plonge", manger: "mange", dissoudre: "dissous", moudre: "mouds", peindre: "peins", étendre: "étends", fondre: "fais fondre", réduire: "réduis", attendre: "attends", reprendre: "reprends", rabattre: "rabats", étaler: "étale", répandre: "répands", tordre: "tords", plier: "plie", replier: "replie", déposer: "dépose" };
+var IRREG = { jeter: "jette", rejeter: "rejette", prélever: "prélève", lever: "lève", soulever: "soulève", peler: "pèle", appeler: "appelle", acheter: "achète", ficeler: "ficelle", feuilleter: "feuillette", tenir: "tiens", maintenir: "maintiens", retenir: "retiens", venir: "viens", offrir: "offre", cueillir: "cueille", bouillir: "fais bouillir", frire: "fais frire", rôtir: "fais rôtir", mettre: "mets", faire: "fais", prendre: "prends", cuire: "fais cuire", battre: "bats", remettre: "remets", couvrir: "couvre", ouvrir: "ouvre", servir: "sers", répartir: "répartis", laisser: "laisse", rendre: "rends", sortir: "sors", recouvrir: "recouvre", plonger: "plonge", manger: "mange", dissoudre: "dissous", moudre: "mouds", peindre: "peins", étendre: "étends", fondre: "fais fondre", réduire: "réduis", attendre: "attends", reprendre: "reprends", rabattre: "rabats", étaler: "étale", répandre: "répands", tordre: "tords", plier: "plie", replier: "replie", déposer: "dépose",
+  précuire: "fais précuire", détendre: "détends", éteindre: "éteins", eteindre: "éteins", etendre: "étends", refaire: "refais", introduire: "introduis", descendre: "descends", remplire: "remplis", fraire: "fais" };
 function toTu(w) {
   var lw = w.toLowerCase();
   if (IRREG[lw]) return IRREG[lw];
@@ -263,13 +264,21 @@ function toTu(w) {
 }
 var VERB = /^[a-zà-ÿ]+(er|ir|re|ez)$/i;
 var NON_VERBE = /^(sucre|beurre|poivre|lait|hier|fer|cuiller|plaisir|désir|avenir|saladier|papier|panier|tablier|évier|premier|dernier|léger|entier|dîner|déjeuner|soir|loisir|heure|chère|cher|hiver|super|clair|noir|tendre|libre|maigre|aigre|propre|entre|contre|autre|notre|votre|quatre|litre|centre|ordre|lustre|sabre)$/i;
+/* 29/12/2026 : impératif + pronom. « les cuire » → « fais-les cuire » (et non « fais cuire-les ») ; « y ajouter » → « ajoutes-y » ; null si ce n'est pas un verbe */
+function tuPronom(p, vb, suite) {   // suite : reste de la phrase, pour savoir si « l’ » remplace un féminin
+  var t = NON_VERBE.test(vb) || /^(chair|air)$/i.test(vb) ? null : toTu(vb); if (!t) return null;
+  p = p.toLowerCase().trim(); if (/^l[’']$/.test(p)) p = /^\s*(?:et|puis) la [a-zà-ÿ]+(?:er|ir|re)(?![a-zà-ÿ])/i.test(suite || "") ? "la" : "le";
+  var w = t.split(" "); if (/^(y|en)$/.test(p) && w.length === 1 && /e$/.test(w[0])) w[0] += "s";
+  w[0] += "-" + p; return w.join(" ");
+}
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function lowerFirst(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
 function imperative(sentence) {
   var s = sentence.trim(), m = s.match(/^Bien\s+([a-zà-ÿ]+)(?![a-zà-ÿ])(.*)$/i), v;
-  var pr = function (p) { p = p.toLowerCase(); return p === "l’" || p === "l'" ? "le" : p; };
   var mp = s.match(/^(?:(La|Le|Les|Y)\s+|(L’|L'))([a-zà-ÿ]+(?:er|ir|re))(?![a-zà-ÿ])(.*)$/);
-  if (mp && toTu(mp[3])) s = cap(toTu(mp[3])) + "-" + pr(mp[1] || mp[2]) + mp[4];
+  var mb = s.match(/^Bien (les?\s+|la\s+|l[’'])([a-zà-ÿ]+(?:er|ir|re))(?![a-zà-ÿ])(.*)$/i);
+  if (mp && tuPronom(mp[1] || mp[2], mp[3])) s = cap(tuPronom(mp[1] || mp[2], mp[3])) + mp[4];
+  else if (mb && tuPronom(mb[1], mb[2])) s = cap(tuPronom(mb[1], mb[2])) + " bien" + mb[3];
   else if (m) { v = toTu(m[1]); if (v) s = cap(v) + " bien" + m[2]; }
   else {
     m = s.match(/^([A-Za-zÀ-ÿ]+)(?![a-zà-ÿ])(.*)$/);
@@ -277,8 +286,8 @@ function imperative(sentence) {
   }
   if (/^(il faut|il suffit|on peut|vous pouvez|tu peux|il est|c’est|c'est)\b/i.test(s)) return s;
   s = s.replace(/(\bet|\bpuis|,) bien ([a-zà-ÿ]+(?:er|ir))(?![a-zà-ÿ])/gi, function (a, c, vb) { var t = toTu(vb); return t ? c + " " + t + " bien" : a; });
-  s = s.replace(/, (le|la|les) ([a-zà-ÿ]+(?:er|ir|re))(?![a-zà-ÿ])/gi, function (a, p, vb) { var t = toTu(vb); return t && t.indexOf(" ") < 0 ? ", " + t + "-" + pr(p) : a; });
-  s = s.replace(/\b(et|puis) (?:(le|la|les|y)\s+|(l’|l'))([a-zà-ÿ]+(?:er|ir|re))(?![a-zà-ÿ])/gi, function (a, c, p1, p2, vb) { var t = toTu(vb); if (!t) return a; if (t.indexOf(" ") > 0) { var w = t.split(" "); return c + " " + w[0] + "-" + pr(p1 || p2) + " " + w.slice(1).join(" "); } return c + " " + t + "-" + pr(p1 || p2); });
+  s = s.replace(/(\bet|\bpuis|,) bien (les?\s|la\s|l[’'])([a-zà-ÿ]+(?:er|ir|re))(?![a-zà-ÿ])/gi, function (a, c, p, vb, pos, tout) { var t = tuPronom(p, vb, tout.slice(pos + a.length)); return t ? c + " " + t + " bien" : a; });
+  s = s.replace(/(\bet|\bpuis|,) (les?\s+|la\s+|y\s+|en\s+|l[’'])([a-zà-ÿ]+(?:er|ir|re))(?![a-zà-ÿ])/gi, function (a, c, p, vb, pos, tout) { var t = tuPronom(p, vb, tout.slice(pos + a.length)); return t ? c + " " + t : a; });
   s = s.replace(/\b(puis|et|ou) ([A-Za-zÀ-ÿ]+)(?![a-zà-ÿ])/g, function (a, c, vb) {
     if (!VERB.test(vb) || /^(le|la|les|une?|des|du|de|sucre|beurre|poivre|lait|eau|mettre)$/i.test(vb) && !IRREG[vb.toLowerCase()]) return a;
     var t = toTu(vb); return t ? c + " " + t : a;
