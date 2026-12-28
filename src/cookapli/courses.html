@@ -193,7 +193,7 @@ body.withbar .scanbar{display:flex}
 @media (max-width:420px){.scanbar a{font-size:.95rem}}
 body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom,0px))}
 </style>
-<link rel="stylesheet" href="vignettes.css?v=2">
+<link rel="stylesheet" href="vignettes.css?v=3">
 </head>
 <body>
 <header class="hdr gut">
@@ -266,8 +266,9 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
 <script src="../friscan/data.js?v=42"></script>
 <script src="../friscan/qte.js?v=4"></script>
 <script src="mesrecettes.js?v=1"></script>
-<script src="filtres.js?v=9"></script>
-<script src="sansalcool.js?v=4"></script>
+<script src="filtres.js?v=10"></script>
+<script src="sanssel.js?v=1"></script>
+<script src="sansalcool.js?v=5"></script>
 <script src="budget.js?v=7"></script>
 <script src="../recettes/calories.js?v=18"></script>
 <script src="commentaire.js?v=9" data-context="Poelita · Liste de courses" defer></script>
@@ -637,9 +638,10 @@ $('#r-list').addEventListener('click', e => {
 $('#r-q').addEventListener('input', renderRecettes);
 
 /* ---------- presque prêtes (même règle que Friscan : 1 ou 2 manquants) ---------- */
+const FSEL = !!window.CookFiltres && CookFiltres.lire().includes('sel'), txtSel = r => FSEL && r.f ? CookFiltres.texteFiche(r.n, r.f, '') : '', salee = x => / zalsel(?:non)? /.test(x.sel) ? 1 : 0;
 function allRecipes() {
   /* 11/12/2026 : une seule source, le Livre (plus de « recettes rapides » à part) */
-  return mine.map(r => ({ n: r.n, sub: r.cat, mineSlug: r.slug, href: SITE_LIVRE + '#' + r.slug, carte: x => carteLivre(r, x), ings: [...new Set(r.lines.filter(l => l.id).map(l => l.id))], qty: id => (r.lines.find(l => l.id === id) || {}).t || '' }));
+  return mine.map(r => ({ n: r.n, sub: r.cat, sel: txtSel(r), mineSlug: r.slug, href: SITE_LIVRE + '#' + r.slug, carte: x => carteLivre(r, x), ings: [...new Set(r.lines.filter(l => l.id).map(l => l.id))], qty: id => (r.lines.find(l => l.id === id) || {}).t || '' }));
 }
 function renderPresque() {
   const f = fridge();
@@ -654,7 +656,8 @@ function renderPresque() {
     return { r, miss, mq, used: r.ings.filter(inFridge).length };
   })
     .filter(x => x.miss.length >= 1 && x.miss.length <= 2 && x.r.ings.length >= 3)
-    .sort((a, b) => a.miss.length - b.miss.length || b.used - a.used || a.r.n.localeCompare(b.r.n, 'fr'))
+    /* 28/12/2026 : « Sans sel ajouté » : les recettes déjà salées en dernier */
+    .sort((a, b) => salee(a.r) - salee(b.r) || a.miss.length - b.miss.length || b.used - a.used || a.r.n.localeCompare(b.r.n, 'fr'))
     .slice(0, 40);
   const nb = $('#n-presque'); nb.hidden = !res.length; nb.textContent = res.length;
   $('#p-list').innerHTML = res.map((x, i) => `<div class="cwrap"><a class="ccard" href="${esc(x.r.href)}">${x.r.carte(`<small>${x.used ? `Utilise ${x.used} produit${x.used > 1 ? 's' : ''} de tes réserves` : 'D’après tes réserves de base'}</small><div class="miss">${x.miss.map(id => `<span>${IG[id].e} ${esc(IG[id].n)}${x.mq[id] ? ` (${esc(qteTxt(x.mq[id]))})` : ''}</span>`).join('')}</div>`)}</a>

@@ -102,7 +102,8 @@
     return { sans: 'Version sans gluten : prends ' + (soja ? 'une sauce soja' : 'un bouillon de légumes') + ' « sans gluten ».',
       avert: '⚠️ ' + (soja ? 'La plupart des sauces soja contiennent du blé' : 'Beaucoup de bouillons cubes contiennent du gluten') + '. Vérifie aussi l’étiquette pour ' + (g.note ? g.note + ' et ' : '') + 'les épices.' };
   }
-  function actif() { return coche('alcool') || coche('gluten'); } /* une version adaptée est à appliquer */
+  function selActif() { return coche('sel') && !!window.CookSansSel; } /* 28/12/2026 : sel retiré en dernier, sur la version sans alcool ou sans gluten (sanssel.js) */
+  function actif() { return coche('alcool') || coche('gluten') || selActif(); } /* une version adaptée est à appliquer */
   function actifAlcool() { return F.lire().indexOf('alcool') >= 0; }
   function contient(f) { return !!f && (f.ing || []).concat(f.steps || []).some(function (x) { return F.alcool(txt(x)); }); }
   /* « l'eau » et « l’eau » : les deux apostrophes sont dans les fiches */
@@ -125,8 +126,8 @@
     return r;
   }
   /* fiche à utiliser partout : version sans alcool ou sans gluten si l'option est cochée, sinon la fiche telle quelle */
-  function fiche(slug, f) { if (f && V[slug] && actifAlcool()) f = version(slug, f) || f; if (f && GLUTEN[slug] && coche('gluten')) f = sansGluten(slug, f) || f; return f; }
-  function fiches(T) { if (!T || !actif()) return T; var o = {}, s; for (s in T) o[s] = T[s]; for (s in V) if (o[s]) o[s] = fiche(s, o[s]); for (s in GLUTEN) if (o[s]) o[s] = fiche(s, o[s]); return o; }
+  function fiche(slug, f) { if (f && V[slug] && actifAlcool()) f = version(slug, f) || f; if (f && GLUTEN[slug] && coche('gluten')) f = sansGluten(slug, f) || f; if (f && selActif()) f = window.CookSansSel.version(slug, f); return f; }
+  function fiches(T) { if (!T || !actif()) return T; var o = {}, s; for (s in T) o[s] = T[s]; if (selActif()) { for (s in o) o[s] = fiche(s, o[s]); return o; } for (s in V) if (o[s]) o[s] = fiche(s, o[s]); for (s in GLUTEN) if (o[s]) o[s] = fiche(s, o[s]); return o; }
   /* bloc de la fiche recette : { titre, texte, option } ou null */
   function bloc(slug, f) {
     if (!f) return null; var on = actifAlcool(), v = V[slug], ok = v && (f.sa || version(slug, f));
