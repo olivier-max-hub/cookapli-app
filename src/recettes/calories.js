@@ -188,6 +188,7 @@ A(/\b(?:pates|spaghettis?|tagliatelles?|penne|macaronis?|coquillettes|fusilli|fa
  A(/brocolis?/,35,{p:400,u:{tete:400}}),
  A(/chou[- ]fleur/,30,{p:800}),
  A(/choux? de bruxelles/,45,{}),
+ A(/choucroute/,20,{}), /* 28/12/2026 */
  A(/\bchoux?\b/,30,{p:1000}),
  A(/pousses? de soja|germes? de soja/,30,{}),
  A(/poireaux?/,30,{p:150}),

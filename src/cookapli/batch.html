@@ -193,7 +193,7 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
 .c .iamini{font-size:.55rem;padding:2px 4px;right:3px;bottom:3px}
 @media (prefers-reduced-motion:reduce){.c.neuf{animation:none}}
 </style>
-<link rel="stylesheet" href="vignettes.css?v=1">
+<link rel="stylesheet" href="vignettes.css?v=2">
 </head>
 <body>
 <header class="hdr gut ps-tete">
@@ -282,15 +282,15 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
 </div>
 <div id="toast" role="status" aria-live="polite"><span></span></div>
 
-<script src="../friscan/data.js?v=41"></script>
+<script src="../friscan/data.js?v=42"></script>
 <script src="quantites.js?v=1"></script> <!-- 24/12/2026 : quantités réalistes (pâtes et œufs entiers…) -->
 <script src="budget.js?v=7"></script>
 <script src="filtres.js?v=9"></script>
-<script src="sansalcool.js?v=2"></script>
+<script src="sansalcool.js?v=4"></script>
 <script src="accueil.js?v=25"></script>
 <script src="favoris.js?v=3"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les plats -->
 <script src="saison.js?v=2"></script>
-<script src="../recettes/calories.js?v=17"></script>
+<script src="../recettes/calories.js?v=18"></script>
 <script src="../recettes/chef-texte.js?v=3"></script>
 <script src="../recettes/chef-video.js?v=6"></script>
 <script src="simples.js?v=2"></script>
@@ -539,9 +539,11 @@ function slugDe(c){var m=/recettes\/#(.+)$/.exec(c.url||"");return m?decodeURICo
 function favBatch(c){var s=slugDe(c);return window.CookFavoris&&s?CookFavoris.html(s,c.n).replace('class="ckfav"','class="ckfav petit"'):""}
 var CUIS={four:"🔥 Four",plaque:"🍳 Feux",cru:"🥗 Sans cuisson",friture:"🍳 Friture"},JC=["Lun","Mar","Mer","Jeu","Ven"],JOUR=0;
 function pastilles(c,x,sl){if(c.simple)return '<span class="pill jm">⏰ Le jour même, '+c.temps+'</span>'+estim(c);var st=stock(c,x),au=sl.filter(function(y){return !meme(x,y)});
-  return '<span class="pill '+st+'">'+(st==="cong"?"❄️ Congélateur":"🧊 Frigo")+'</span><span class="pill">'+(CUIS[c.e.cuisson]||"")+'</span>'+
+  return '<span class="pill '+st+'">'+(st==="cong"?"❄️ Congélateur":"🧊 Frigo")+'</span><span class="pill">'+(CUIS[c.e.cuisson]||"")+'</span>'+rapide30(c)+
     estim(c)+
     (au.length?'<span class="pill">Aussi '+esc(au.map(nomCr).join(", ").toLowerCase())+'</span>':'')}
+/* 28/12/2026 : temps total de la recette, affiché ici seulement si elle est prête en 30 min au plus (vignette orange vg-ra, vignettes.css) */
+function rapide30(c){var m=!c.simple&&c.f&&c.f.m,p=m?minutes(m.prep):0,t=p?p+minutes(m.cuisson):0;return t>0&&t<=30?'<span class="pill vg-tm vg-ra">⏱ '+t+' min</span>':''}
 function estim(c){var kc=kcal(c),bu=budget(c);
   return (kc?'<span class="pill kc vg-kc" title="Estimation indicative, sans valeur médicale">≈ '+kc+' kcal</span>':'')+
     (bu?'<span class="pill vg-bu'+bu.niv.n+'" title="Budget par personne : estimation à partir de prix moyens">'+bu.niv.s+'</span>':'')}
@@ -598,7 +600,7 @@ function fermer(){if(!CH)return;var c=CH;CH=null;$("sheet").hidden=true;document
 function optionsChoix(){var t=CH.t,cur=CH.p&&CH.p.c;if(t!=="p")return possibles(t,CH.sl,null);
   var pris={};PLAN.plats.forEach(function(p){if(p!==CH.p)pris[p.c.k]=1});return liste("plat").filter(function(c){return !pris[c.k]&&tenable(c,CH.sl)})}
 function ligneChoix(c){var st=c.simple?"⏰ Le jour même, "+c.temps:(CH.sl.some(function(x){return stock(c,x)==="cong"})?"❄️ Congélateur":"🧊 Frigo")+" · "+(CUIS[c.e.cuisson]||"")+(CH.t==="p"?" · "+(complet(c)?"plat complet":"à accompagner"):""),g=c.simple?0:regime(c);
-  return '<li><button type="button" data-k="'+esc(c.k)+'"'+(CH.p&&CH.p.c.k===c.k?' aria-current="true"':"")+'><span class="ph" aria-hidden="true">'+(c.img?'<img src="'+esc(c.img)+'" alt="" loading="lazy" onerror="this.remove()">':c.emo||"🍲")+'</span><span class="tx"><b>'+esc(c.n)+'</b><small>'+esc(st)+(g?" · "+(g===2?"vegan":"végétarien"):"")+'</small></span></button></li>'}
+  return '<li><button type="button" data-k="'+esc(c.k)+'"'+(CH.p&&CH.p.c.k===c.k?' aria-current="true"':"")+'><span class="ph" aria-hidden="true">'+(c.img?'<img src="'+esc(c.img)+'" alt="" loading="lazy" onerror="this.remove()">':c.emo||"🍲")+'</span><span class="tx"><b>'+esc(c.n)+'</b><small>'+(rapide30(c)?rapide30(c)+' ':'')+esc(st)+(g?" · "+(g===2?"vegan":"végétarien"):"")+'</small></span></button></li>'}
 function listeChoix(){var t=CH.t,q=norm($("q").value),fav=window.CookFavoris?CookFavoris.liste():[];
   function ok(c){return (!q||norm(c.n).indexOf(q)>=0)&&(!CH.fav||fav.indexOf(slugDe(c))>=0)}
   $("cats").innerHTML='<button type="button" class="chip" data-f="0" aria-pressed="'+!CH.fav+'">'+TYPES[t][3]+'</button><button type="button" class="chip" data-f="1" aria-pressed="'+CH.fav+'">❤️ Mes préférés</button>';
@@ -793,7 +795,7 @@ document.querySelector(".steps").onclick=function(e){var b=e.target.closest("[da
 
 /* ---------- chargement ---------- */
 function demarrer(){PLAN=restaurer();if(PLAN&&PLAN.plats.length<Math.min(nbPlats(creneaux().length),PLAN.dispo||0))S.plan.cfg="";if(PLAN&&S.plan.cfg!==cfgAct()){PLAN=null;if(location.hash!=="#semaine")nouvelle()}var h=location.hash;aller(PLAN&&h==="#cuisine"?4:PLAN&&h==="#courses"?3:PLAN&&h!=="#semaine"?2:1);tic()}
-fetch("batch.json?v=18").then(function(r){return r.json()}).then(function(j){BATCH=(j.recettes||[]);demarrer();
+fetch("batch.json?v=20").then(function(r){return r.json()}).then(function(j){BATCH=(j.recettes||[]);demarrer();
   /* Livre : liste et fiches à jour (même cache que le Livre de recettes) */
   var M=typeof MES_RECETTES!=="undefined"?MES_RECETTES:null;if(!M)return;
   Promise.all([M.csv?fetch(M.csv+"&t="+Date.now()).then(function(r){return r.ok?r.text():null}).catch(function(){return null}):null,

@@ -193,7 +193,7 @@ body.withbar .scanbar{display:flex}
 @media (max-width:420px){.scanbar a{font-size:.95rem}}
 body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom,0px))}
 </style>
-<link rel="stylesheet" href="vignettes.css?v=1">
+<link rel="stylesheet" href="vignettes.css?v=2">
 </head>
 <body>
 <header class="hdr gut">
@@ -263,13 +263,13 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
 <div id="toast" role="status" aria-live="polite"><span id="toast-txt"></span><button type="button" id="toast-undo" hidden>Annuler</button></div>
 
 <!-- Référentiel d'ingrédients partagé avec Friscan (même site) -->
-<script src="../friscan/data.js?v=41"></script>
+<script src="../friscan/data.js?v=42"></script>
 <script src="../friscan/qte.js?v=4"></script>
 <script src="mesrecettes.js?v=1"></script>
 <script src="filtres.js?v=9"></script>
-<script src="sansalcool.js?v=2"></script>
+<script src="sansalcool.js?v=4"></script>
 <script src="budget.js?v=7"></script>
-<script src="../recettes/calories.js?v=17"></script>
+<script src="../recettes/calories.js?v=18"></script>
 <script src="commentaire.js?v=9" data-context="Poelita · Liste de courses" defer></script>
 <script>
 'use strict';
@@ -580,7 +580,7 @@ async function loadMine() {
 const SITE_LIVRE = SRC && SRC.site ? SRC.site : '../recettes/';
 function lite(min, pers, kc, bu) {
   let h = '';
-  if (min) h += `<span class="vg-tm" title="Préparation et cuisson">⏱️ ${min >= 60 ? Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + String(min % 60).padStart(2, '0') : '') : min + ' min'}</span>`;
+  if (min) h += `<span class="vg-tm${min <= 30 ? ' vg-ra' : ''}" title="Préparation et cuisson">⏱️ ${min >= 60 ? Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + String(min % 60).padStart(2, '0') : '') : min + ' min'}</span>`;
   if (kc) h += `<span class="kc vg-kc" title="Calories par personne, estimation indicative sans valeur médicale">≈ ${kc} kcal</span>`;
   if (bu) h += `<span class="bu${bu.niv.n} vg-bu${bu.niv.n}" title="Budget par personne : ${esc(bu.niv.t)} (estimation à partir de prix moyens)">${bu.niv.s}</span>`;
   if (pers) h += `<span class="vg-pe" title="Personnes">👤 ${esc(pers)}</span>`;
@@ -601,7 +601,7 @@ if (window.CookBudget) CookBudget.charger().then(d => { if (d) { renderRecettes(
 
 let picked = null;
 function renderRecettes() {
-  $('#r-state').textContent = rState || (mine.length ? `${mine.length} recettes. Choisis-en une pour ajouter ce qui te manque.` : '');
+  $('#r-state').textContent = rState || (mine.length ? 'Choisis une recette pour ajouter ce qui te manque.' : '');
   const q = norm($('#r-q').value).trim();
   const items = mine.filter(r => !q || norm(r.n + ' ' + r.cat).includes(q));
   $('#r-list').innerHTML = items.map(r => `<button type="button" class="ccard" data-slug="${esc(r.slug)}" aria-pressed="${picked === r.slug}">${carteLivre(r)}</button>`).join('')

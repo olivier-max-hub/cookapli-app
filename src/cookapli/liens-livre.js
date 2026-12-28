@@ -63,7 +63,8 @@
   function pages() {
     return [{ k: 'tout', h: L + '#tout', t: 'Tout', e: '📖' }, { k: 'pos', h: L + '#possibles', t: 'Recettes possibles', e: '✅', c: 'cpos' },
       { k: 'pres', h: L + '#presque', t: 'Presque prêtes', e: '🤏', c: 'cpres' }, { k: 'chr', h: L + '#chrono', t: '30 min chrono', e: '⏱️', c: 'cchr' },
-      { k: 'fav', h: L + '#preferes', t: 'Mes préférés', e: '❤️', c: 'cfav' }, { k: 'per', h: L + '#mes-recettes', t: 'Mes recettes perso', e: '📓', c: 'cper' }] /* 21/12/2026 : recettes perso (mesrecettes.js) */ /* 20/12/2026 : Mes préférés (cœur des cartes, ../cookapli/favoris.js) */ /* 12/12/2026 : sans Équilibre alimentaire ni Anti gaspi (pages seules) ; 13/12/2026 : sans Recettes de saison (Calendrier des saisons, page seule) */
+      { k: 'fav', h: L + '#preferes', t: 'Mes préférés', e: '❤️', c: 'cfav' }, { k: 'per', h: L + '#mes-recettes', t: 'Mes recettes perso', e: '📓', c: 'cper' },
+      { k: 'cla', h: L + '#classiques', t: 'Les classiques', e: '🥘' }] /* 21/12/2026 : recettes perso (mesrecettes.js) */ /* 20/12/2026 : Mes préférés (cœur des cartes, ../cookapli/favoris.js) */ /* 12/12/2026 : sans Équilibre alimentaire ni Anti gaspi (pages seules) ; 13/12/2026 : sans Recettes de saison (Calendrier des saisons, page seule) */
       .concat(categories().map(function (c) { return { k: 'cat:' + c, h: L + '#categorie-' + slug(c), t: c, e: catIcon(c) }; }));
   }
   var P = [], ICI = -1;

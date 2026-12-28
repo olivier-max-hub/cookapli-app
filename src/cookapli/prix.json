@@ -607,6 +607,12 @@
    "n": 25,
    "ref": 2
   },
+  "choucroute": {
+   "e": 4,
+   "src": "ref",
+   "n": 0,
+   "ref": 4
+  },
   "poireau": {
    "e": 2.99,
    "src": "op",
