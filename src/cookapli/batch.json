@@ -2622,6 +2622,16 @@
 "cuisson": "plaque",
 "saison": "hiver",
 "prot": "Bœuf"
+},
+{
+"n": "Choucroute alsacienne",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Porc"
 }
 ]
 }

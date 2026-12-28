@@ -402,12 +402,12 @@ header{border-radius:0 0 24px 24px}
 <div id="toast" role="status"></div>
 <script src="../cookapli/quantites.js?v=1"></script> <!-- 24/12/2026 : quantités réalistes, partagées avec le Batch cooking -->
 <script src="../cookapli/budget.js?v=7"></script>
-<script src="calories.js?v=17"></script>
+<script src="calories.js?v=18"></script>
 <script src="../cookapli/simples.js?v=2"></script> <!-- 25/12/2026 : salade verte, riz… dans « Ton repas équilibré » -->
 <script src="../cookapli/bilan.js?v=1"></script>
 <script src="../cookapli/filtres.js?v=9"></script>
-<script src="../cookapli/sansalcool.js?v=3"></script>
-<script src="../cookapli/batch.js?v=6"></script>
+<script src="../cookapli/sansalcool.js?v=4"></script>
+<script src="../cookapli/batch.js?v=7"></script>
 <script src="../cookapli/restes.js?v=5"></script> <!-- 15/12/2026 : lien Anti-gaspi pour les restes (jaunes/blancs) -->
 <script src="../cookapli/liens-recettes.js?v=3"></script> <!-- 26/12/2026 : liens vers les préparations et « À servir avec » -->
 <script src="../cookapli/saison.js?v=2"></script>
@@ -647,7 +647,7 @@ var CLASSIQUES="Les classiques",L_CLASSIQUES=["ballotin-de-foie-gras-de-canard",
   "coq-au-vin-simone","blanquette-de-dinde-aux-legumes","petit-sale-aux-lentilles","baekehoffe","tartiflette","moules-marinieres","vols-au-vent-aux-fruits-de-mer","croque-monsieur","omelette-au-fromage","ratatouille-provencale",
   "creme-brulee","flan-patissier","tarte-aux-pommes","clafoutis-aux-cerises","pain-perdu","galette-des-rois-a-la-frangipane","kugelhopf","quatre-quarts",
   /* ajoutés le 28/12/2026 */
-  "quiche-lorraine","gratin-dauphinois","blanquette-de-veau","b-uf-bourguignon","pot-au-feu"];
+  "quiche-lorraine","gratin-dauphinois","blanquette-de-veau","b-uf-bourguignon","pot-au-feu","choucroute-alsacienne"];
 function estClassique(r){return!r.perso&&L_CLASSIQUES.indexOf(r.slug)>=0}
 function renderFav(box){box.appendChild(backBar());
   var L=window.CookFavoris?CookFavoris.liste():[],q=slug(query).replace(/-/g," "),ok=function(r){return!q||slug(r.name+" "+r.cat+" "+r.type).replace(/-/g," ").indexOf(q)>=0||ingRech(r).indexOf(q)>=0};
@@ -741,7 +741,7 @@ var ckIngP=null;
 function ckLoadING(cb){if(typeof ING!=="undefined")return cb();
   /* référentiel d'ingrédients puis calcul des quantités en réserve (communs avec Friscan) */
   var ckSrc=function(u){return new Promise(function(ok,ko){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})};
-  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=41").then(function(){return ckSrc("../friscan/qte.js?v=4").catch(function(){})});
+  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=42").then(function(){return ckSrc("../friscan/qte.js?v=4").catch(function(){})});
   ckIngP.then(cb,function(){cb()})}
 function ckNorm(t){return " "+String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe").replace(/[^a-z0-9]+/g," ").trim()+" "}
 var ckP=null,ckM={};function ckGuess(t){if(typeof ING==="undefined")return null;if(typeof devineIng==="function")return devineIng(t);var txt=ckNorm(t);if(Object.prototype.hasOwnProperty.call(ckM,txt))return ckM[txt];
