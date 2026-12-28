@@ -54,10 +54,10 @@ h2{margin:0;font-size:1.3rem;font-weight:900;color:var(--deep)}
 /* 24/12/2026 : ingrédients manquants en rouge doux, écriture fine */
 .mq{display:block;margin-top:4px;font-size:.95rem;font-weight:500;color:#b5483f}.bts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.bts.fl{gap:28px}#saisFl .bts{margin-top:14px}
 .acc{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:14px;background:var(--pale);color:inherit;text-decoration:none;font-size:.95rem;font-weight:600}.acc img{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none}.acc b{display:block;font-size:1.02rem;line-height:1.2}.acc .tacc{margin-left:auto;flex:none}
-/* 28/12/2026 : repère « 30 min chrono » (couleurs : vg-tm, vignettes.css) */
+/* 28/12/2026 : repère « 30 min chrono » (couleurs : vg-ra, vignettes.css) */
 .pill.chrono{display:flex;width:fit-content;align-items:center;gap:5px;margin:2px 0 4px;padding:3px 10px 3px 6px;border-radius:99px;font-size:.92rem;font-weight:900}.chrono svg{flex:none}
 /* 28/12/2026 : ce qui manque pour le repas -> liste de courses, sans quitter l'accueil */
-.crs{align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 18px;border-radius:99px;border:2px solid var(--acc);background:#fff;color:var(--acc);font:inherit;font-weight:800;font-size:1rem;text-decoration:none;text-align:center;cursor:pointer}.crs svg{flex:none}.crs.ok{border-color:transparent;background:#e9f6e2;color:#1f6b3d}
+.vliste{align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 18px;border-radius:99px;border:2px solid var(--acc);background:#fff;color:var(--acc);font:inherit;font-weight:800;font-size:1rem;text-decoration:none;text-align:center;cursor:pointer}.vliste svg{flex:none}.vliste.ok{border-color:transparent;background:#e9f6e2;color:#1f6b3d}
 .flch{width:48px;height:48px;border-radius:50%;border:2px solid var(--acc);background:#fff;color:var(--acc);padding:0;display:grid;place-items:center;cursor:pointer}.flch:disabled{opacity:.35;cursor:default}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--acc);background:var(--acc);color:#fff;font-weight:900;text-decoration:none;font-size:.98rem}
@@ -131,7 +131,7 @@ footer a{font-weight:800}
 .btns2 .btn{justify-content:space-between;gap:10px;padding:0 10px 0 18px;min-height:48px}
 .btns2 .btn .cr{flex:none}
 </style>
-<link rel="stylesheet" href="vignettes.css?v=1">
+<link rel="stylesheet" href="vignettes.css?v=2">
 </head>
 <body>
 <header class="top gut">
@@ -271,7 +271,7 @@ function budgetDe(r){try{if(!CookBudget.pret())return null;return r.f&&window.Co
 /* 20/12/2026 : cœur « Mes préférés » (favoris.js) sur les cartes des recettes du Livre */
 function FAVH(r){return window.CookFavoris&&r&&r.livre&&r.id?CookFavoris.html(r.id,r.n):""}
 function pills(r){var kc=kcalDe(r),bu=budgetDe(r);
-  return (r.min?'<span class="pill vg-tm">⏱ '+r.min+' min</span>':'')+(kc?'<span class="pill kc vg-kc">≈ '+kc+' kcal</span>':'')+(bu?'<span class="pill bu bu'+bu.niv.n+' vg-bu'+bu.niv.n+'">'+esc(bu.niv.s)+'</span>':'')+(r.diff?'<span class="pill vg-df'+(/difficile/i.test(r.diff)?' difficile':/moyen/i.test(r.diff)?' moyen':'')+'">'+esc(r.diff)+'</span>':'')}
+  return (r.min?'<span class="pill vg-tm'+(r.min<=30?' vg-ra':'')+'">⏱ '+r.min+' min</span>':'')+(kc?'<span class="pill kc vg-kc">≈ '+kc+' kcal</span>':'')+(bu?'<span class="pill bu bu'+bu.niv.n+' vg-bu'+bu.niv.n+'">'+esc(bu.niv.s)+'</span>':'')+(r.diff?'<span class="pill vg-df'+(/difficile/i.test(r.diff)?' difficile':/moyen/i.test(r.diff)?' moyen':'')+'">'+esc(r.diff)+'</span>':'')}
 function img(r){return r.img?'<img src="'+esc(r.img)+'" alt="" loading="lazy">':'<span class="ph" aria-hidden="true">'+esc(r.e||"🍽️")+'</span>'}
 
 /* ---------- plat proposé quand rien n'est prévu (gardé pour le repas en cours) ---------- */
@@ -294,7 +294,7 @@ var RAPIDE_MANQUE=2;
 function duree(r){return repas(r).reduce(function(m,y){return Math.max(m,y.min||999)},0)}
 function rapide(r){return duree(r)<=30}
 function rang(r){var n=manque(r),v=rapide(r);return v&&possible(r)?0:v&&n<=RAPIDE_MANQUE?1:possible(r)?2:3}
-function chronoHtml(){return '<span class="pill vg-tm chrono"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 14l3-3.5M12 6V2.5M9.5 2.5h5M18.5 7l1.5-1.5"/></svg>30 min chrono</span>'}
+function chronoHtml(){return '<span class="pill vg-tm vg-ra chrono"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 14l3-3.5M12 6V2.5M9.5 2.5h5M18.5 7l1.5-1.5"/></svg>30 min chrono</span>'}
 /* 28/12/2026 (demande d'Olivier) : ajouter à la liste de courses tout ce qui manque pour le repas (plat + accompagnement), mêmes règles que la fiche :
    un article déjà dans la liste est complété, jamais doublé ; le même repas ajouté deux fois ne compte qu'une fois. L = recettes du repas. */
 function manquants(L){var M={},ord=[];L.forEach(function(r){((r.f||{}).ing||[]).forEach(function(l){var t=String(l.t||"");
@@ -307,7 +307,7 @@ function articleDe(l,m){return l.filter(function(y){return !y.done&&(m.id?y.ing=
 function dejaListe(l,m){var y=articleDe(l,m);return !!y&&m.q.every(function(q){return (y.src||[]).indexOf(q.src)>=0})}
 function coursesHtml(L){var M=manquants(L);if(!M.length)return '';var l=lireCourses(),n=M.filter(function(m){return !dejaListe(l,m)}).length;
   var ic='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>';
-  return n?'<button type="button" class="crs" id="soirCrs">'+ic+(n>1?'Ajouter les '+n+' manquants à ma liste':'Ajouter le manquant à ma liste')+'</button>':'<a class="crs ok" href="courses.html">✓ Dans ta liste de courses · Voir</a>'}
+  return n?'<button type="button" class="vliste" id="soirCrs">'+ic+(n>1?'Ajouter les '+n+' manquants à ma liste':'Ajouter le manquant à ma liste')+'</button>':'<a class="vliste ok" href="courses.html">✓ Dans ta liste de courses · Voir</a>'}
 function majPastille(){var o=document.querySelector('a[data-k="courses"]');if(!o)return;var n=lireCourses().filter(function(x){return !x.done}).length,p=o.querySelector(".pas");
   if(!n){if(p)p.remove();return}if(!p){p=document.createElement("span");p.className="pas";o.appendChild(p)}p.setAttribute("aria-label",n+" articles");p.textContent=n>99?"99+":n}
 function brancherCourses(L){var b=$("soirCrs");if(!b)return;b.onclick=function(){var av=lireCourses(),l=JSON.parse(JSON.stringify(av)),n=0;
@@ -318,7 +318,7 @@ function brancherCourses(L){var b=$("soirCrs");if(!b)return;b.onclick=function()
 var PREVU="";
 function idees(){if(!HAS)return [];var T=LIVRE.filter(function(r){return r.id!==PREVU&&r.img&&(estComplet(r)||accomp(r))&&okR(r)}),P=T.filter(possible);return P.length>1?T.filter(function(r){return rang(r)<3}):T}
 function manqueTxt(r){var n=manque(r);return n?'<span class="mq">Il te manque '+n+' ingrédient'+(n>1?'s':'')+(accomp(r)?', accompagnement compris':'')+'</span>':''}
-function accompHtml(r){var a=accomp(r);return a?'<a class="acc" href="'+esc(a.url)+'">'+(a.img?'<img src="'+esc(a.img)+'" alt="">':'')+'<span>À servir avec<b>'+esc(a.n)+'</b></span>'+(a.min?'<span class="pill vg-tm tacc">⏱ '+a.min+' min</span>':'')+'</a>':''}
+function accompHtml(r){var a=accomp(r);return a?'<a class="acc" href="'+esc(a.url)+'">'+(a.img?'<img src="'+esc(a.img)+'" alt="">':'')+'<span>À servir avec<b>'+esc(a.n)+'</b></span>'+(a.min?'<span class="pill vg-tm'+(a.min<=30?' vg-ra':'')+' tacc">⏱ '+a.min+' min</span>':'')+'</a>':''}
 /* 27/12/2026 : flèches ‹ › : sens = 1 (idée suivante), -1 (idée précédente), 0 (garder l'idée affichée) ; « vus » garde l'ordre des idées déjà montrées pour ce repas */
 function ideeDuJour(sens){var S=window.CookSaison,K="cookapli.chronoJour",cle=now.toDateString()+MOM,m=lg(K,null),L=idees();if(!L.length)return null;
   var trouve=function(id){return L.filter(function(r){return r.id===id})[0]},meme=m&&m.d===cle,vus=meme?(m.vus||[m.id]).filter(trouve):[],i=meme?vus.indexOf(m.id):-1;

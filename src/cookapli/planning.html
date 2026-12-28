@@ -186,7 +186,7 @@ p{margin:0}
 .lic h3{margin:0 0 6px;font-size:1.15rem;font-weight:800;color:var(--acc-deep)}.lic ul{list-style:none;margin:0;padding:0}.lic li{padding:9px 0;border-top:1px solid var(--line);font-weight:800}.lic li small{display:block;font-weight:700;color:#3d5559;font-size:.92rem}
 body.v-prop #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 </style>
-<link rel="stylesheet" href="vignettes.css?v=1">
+<link rel="stylesheet" href="vignettes.css?v=2">
 </head>
 <body>
 <header class="hdr gut ps-tete">
@@ -322,7 +322,7 @@ function duree(m){return m>=60?Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padS
 function infos(x){if(x.k==="l")infosLivre(x);if(x.bu===undefined)x.bu=budgetDe(x);
   if(x.sais===undefined&&window.CookSaison)try{x.sais=CookSaison.ok(x.k==="r"?CookSaison.texteRapide(x.src,ING):CookSaison.texteFiche(x.n,x.f))}catch(e){x.sais=false}return x}
 function pastilles(x){var h="",df=x.f&&x.f.m&&String(x.f.m.diff||"").trim();
-  if(x.min)h+='<span class="pill vg-tm">⏱ '+duree(x.min)+"</span>";
+  if(x.min)h+='<span class="pill vg-tm'+(x.min<=30?' vg-ra':'')+'">⏱ '+duree(x.min)+"</span>";
   if(x.kc)h+='<span class="pill kc vg-kc">≈ '+x.kc+" kcal</span>";
   if(x.bu&&x.bu.niv)h+='<span class="pill bu bu'+x.bu.niv.n+' vg-bu'+x.bu.niv.n+'" title="'+esc(x.bu.niv.t)+'">'+esc(x.bu.niv.s)+"</span>";
   if(df&&!/^[-–—]?$/.test(df))h+='<span class="pill df vg-df'+(/difficile/i.test(df)?' difficile':/moyen/i.test(df)?' moyen':'')+'">'+esc(df)+"</span>";
@@ -386,8 +386,8 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("sheet")
 $("q").addEventListener("input",function(){if(cur)cur.mv=0;resultats()});
 $("q").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();var t=$("q").value.trim();if(t)choisirPerso(t)}});
 function mots(t){return norm(t).split(/[^a-z0-9]+/).filter(function(w){return w.length>=4&&!/^(avec|pour|sans|sauce|maison|facon|leur|dans)$/.test(w)})}
-function ligne(x,v){var on=v&&v.k===x.k&&v.id===x.id,inf=[];if(x.min)inf.push("⏱️ "+x.min+" min");if(x.kc)inf.push("≈ "+x.kc+" kcal");if(x.bu&&x.bu.niv)inf.push(x.bu.niv.s+" "+x.bu.niv.t.toLowerCase());inf.push(x.k==="l"?"📖 "+x.cat:"⏱️ Recette rapide");
-  return'<li><button type="button" data-k="'+x.k+'" data-id="'+esc(x.id)+'"'+(on?' aria-current="true"':"")+">"+vignette(x)+'<span class="tx"><b>'+esc(x.n)+(on?" ✓":"")+"</b>"+(x.sais?" "+CookSaison.BADGE:"")+"<small>"+esc(inf.join(" · "))+"</small></span>"+(x.k==="l"&&window.CookFavoris?CookFavoris.html(x.id,x.n).replace('class="ckfav"','class="ckfav ligne"'):"")+"</button></li>"}
+function ligne(x,v){var on=v&&v.k===x.k&&v.id===x.id,inf=[];if(x.min>30)inf.push("⏱️ "+x.min+" min");if(x.kc)inf.push("≈ "+x.kc+" kcal");if(x.bu&&x.bu.niv)inf.push(x.bu.niv.s+" "+x.bu.niv.t.toLowerCase());inf.push(x.k==="l"?"📖 "+x.cat:"⏱️ Recette rapide");
+  return'<li><button type="button" data-k="'+x.k+'" data-id="'+esc(x.id)+'"'+(on?' aria-current="true"':"")+">"+vignette(x)+'<span class="tx"><b>'+esc(x.n)+(on?" ✓":"")+"</b>"+(x.sais?" "+CookSaison.BADGE:"")+"<small>"+(x.min&&x.min<=30?'<span class="pill vg-tm vg-ra">⏱ '+x.min+" min</span> ":"")+esc(inf.join(" · "))+"</small></span>"+(x.k==="l"&&window.CookFavoris?CookFavoris.html(x.id,x.n).replace('class="ckfav"','class="ckfav ligne"'):"")+"</button></li>"}
 function resultats(){if(!cur)return;if(cur.mv){choixDeplacer();return}  /* liste « Déplacer » ouverte : elle reste après le chargement des recettes */
   $("sheet").classList.remove("dpl");$("sb").classList.remove("rgb");$("shT").textContent=JOURS[cur.d]+" · "+(cur.m==="midi"?"Midi":"Soir")+" · "+nomPlat(cur.c)[1];
   var v=slotDe(cur.d,cur.m,cur.c),q=$("q").value.trim(),nq=norm(q),h="";

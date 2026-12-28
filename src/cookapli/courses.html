@@ -193,7 +193,7 @@ body.withbar .scanbar{display:flex}
 @media (max-width:420px){.scanbar a{font-size:.95rem}}
 body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom,0px))}
 </style>
-<link rel="stylesheet" href="vignettes.css?v=1">
+<link rel="stylesheet" href="vignettes.css?v=2">
 </head>
 <body>
 <header class="hdr gut">
@@ -580,7 +580,7 @@ async function loadMine() {
 const SITE_LIVRE = SRC && SRC.site ? SRC.site : '../recettes/';
 function lite(min, pers, kc, bu) {
   let h = '';
-  if (min) h += `<span class="vg-tm" title="Préparation et cuisson">⏱️ ${min >= 60 ? Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + String(min % 60).padStart(2, '0') : '') : min + ' min'}</span>`;
+  if (min) h += `<span class="vg-tm${min <= 30 ? ' vg-ra' : ''}" title="Préparation et cuisson">⏱️ ${min >= 60 ? Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + String(min % 60).padStart(2, '0') : '') : min + ' min'}</span>`;
   if (kc) h += `<span class="kc vg-kc" title="Calories par personne, estimation indicative sans valeur médicale">≈ ${kc} kcal</span>`;
   if (bu) h += `<span class="bu${bu.niv.n} vg-bu${bu.niv.n}" title="Budget par personne : ${esc(bu.niv.t)} (estimation à partir de prix moyens)">${bu.niv.s}</span>`;
   if (pers) h += `<span class="vg-pe" title="Personnes">👤 ${esc(pers)}</span>`;

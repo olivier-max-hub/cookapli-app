@@ -25,7 +25,7 @@
   function couvrir(x, im, a, b, w, h) { var k = Math.max(w / im.naturalWidth, h / im.naturalHeight), sw = w / k, sh = h / k; x.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, a, b, w, h); }
   function pastilles(r) {
     var L = [];
-    if (r.temps) L.push(['vg-tm', '⏱ ' + r.temps]);
+    if (r.temps) L.push([r.rapide ? 'vg-tm vg-ra' : 'vg-tm', '⏱ ' + r.temps]);
     if (r.bu) L.push(['vg-bu' + r.bu.n, r.bu.txt]);
     if (r.diff) L.push(['vg-df' + (/difficile/i.test(r.diff) ? ' difficile' : /moyen/i.test(r.diff) ? ' moyen' : ''), r.diff]);
     if (r.pers) L.push(['vg-pe', r.pers + ' pers.']);
