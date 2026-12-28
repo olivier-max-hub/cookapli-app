@@ -188,13 +188,13 @@ footer a{font-weight:800}
 
 <script src="../friscan/data.js?v=41"></script>
 <script src="mesrecettes.js?v=1"></script>
-<script src="liens-recettes.js?v=2"></script>
+<script src="liens-recettes.js?v=3"></script>
 <script src="planif.js?v=4"></script> <!-- 27/12/2026 : semaines datées du planificateur -->
 <script src="../friscan/livre.js?v=18"></script>
 <script src="../recettes/calories.js?v=17"></script>
 <script src="budget.js?v=7"></script>
 <script src="filtres.js?v=9"></script>
-<script src="sansalcool.js?v=2"></script>
+<script src="sansalcool.js?v=3"></script>
 <script src="accueil.js?v=25"></script>
 <script>document.getElementById("lienVit").replaceWith(CookAccueil.lienVitrine());</script>
 <script src="favoris.js?v=3"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes -->
@@ -374,7 +374,7 @@ function dessinerSoir(){var s=ceSoir(),el=$("soir");
   /* plat prévu au planificateur : ce qui manque (avec son accompagnement prévu) peut encore partir dans la liste ; pas pour un plat du batch, déjà cuisiné */
   var RP=s.r&&!s.batch?[s.r].concat(s.a||[]):[];
   var nom=s.n;
-  if(!nom&&s.nk){nom="Ton plat batch";fetch("batch.json?v=18").then(function(r){return r.json()}).then(function(j){var e=(j.recettes||[]).filter(function(e){return norm(e.n)===s.nk})[0];if(e){var b=el.querySelector("b");if(b)b.textContent=e.n}}).catch(function(){})}
+  if(!nom&&s.nk){nom="Ton plat batch";fetch("batch.json?v=19").then(function(r){return r.json()}).then(function(j){var e=(j.recettes||[]).filter(function(e){return norm(e.n)===s.nk})[0];if(e){var b=el.querySelector("b");if(b)b.textContent=e.n}}).catch(function(){})}
   el.innerHTML='<div class="card soirw"><a class="soir" href="'+esc(s.url)+'">'+(s.r&&s.r.img?'<img class="ph" src="'+esc(s.r.img)+'" alt="">':'<span class="ph" aria-hidden="true">'+esc(s.r&&s.r.e||"🍲")+'</span>')+'<span style="min-width:0"><span class="k">'+(MOM==="midi"?"Ce midi":"Ce soir")+'</span><b>'+esc(nom)+'</b><span class="st '+s.cls+'">'+esc(s.st)+'</span>'+(s.r?'<span class="pills">'+pills(s.r)+'</span>':'')+'</span></a>'+coursesHtml(RP)+fl+'</div>';brancher();brancherCourses(RP)}
 
 /* ---------- tu peux cuisiner maintenant (recettes rapides) ---------- */

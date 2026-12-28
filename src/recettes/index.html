@@ -406,10 +406,10 @@ header{border-radius:0 0 24px 24px}
 <script src="../cookapli/simples.js?v=2"></script> <!-- 25/12/2026 : salade verte, riz… dans « Ton repas équilibré » -->
 <script src="../cookapli/bilan.js?v=1"></script>
 <script src="../cookapli/filtres.js?v=9"></script>
-<script src="../cookapli/sansalcool.js?v=2"></script>
-<script src="../cookapli/batch.js?v=5"></script>
-<script src="../cookapli/restes.js?v=4"></script> <!-- 15/12/2026 : lien Anti-gaspi pour les restes (jaunes/blancs) -->
-<script src="../cookapli/liens-recettes.js?v=2"></script> <!-- 26/12/2026 : liens vers les préparations et « À servir avec » -->
+<script src="../cookapli/sansalcool.js?v=3"></script>
+<script src="../cookapli/batch.js?v=6"></script>
+<script src="../cookapli/restes.js?v=5"></script> <!-- 15/12/2026 : lien Anti-gaspi pour les restes (jaunes/blancs) -->
+<script src="../cookapli/liens-recettes.js?v=3"></script> <!-- 26/12/2026 : liens vers les préparations et « À servir avec » -->
 <script src="../cookapli/saison.js?v=2"></script>
 <script src="chef-texte.js?v=3"></script>
 <script>
@@ -646,7 +646,7 @@ var FAV="Mes préférés";
 var CLASSIQUES="Les classiques",L_CLASSIQUES=["ballotin-de-foie-gras-de-canard","pate-de-foies-de-volailles","poireaux-vinaigrette","soupe-poireaux-pommes-de-terre","salade-de-frisee-aux-lardons-et-aux-ufs-poches","endives-aux-noix-et-au-roquefort",
   "coq-au-vin-simone","blanquette-de-dinde-aux-legumes","petit-sale-aux-lentilles","baekehoffe","tartiflette","moules-marinieres","vols-au-vent-aux-fruits-de-mer","croque-monsieur","omelette-au-fromage","ratatouille-provencale",
   "creme-brulee","flan-patissier","tarte-aux-pommes","clafoutis-aux-cerises","pain-perdu","galette-des-rois-a-la-frangipane","kugelhopf","quatre-quarts",
-  /* en relecture, pas encore dans le Livre */
+  /* ajoutés le 28/12/2026 */
   "quiche-lorraine","gratin-dauphinois","blanquette-de-veau","b-uf-bourguignon","pot-au-feu"];
 function estClassique(r){return!r.perso&&L_CLASSIQUES.indexOf(r.slug)>=0}
 function renderFav(box){box.appendChild(backBar());

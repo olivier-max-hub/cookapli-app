@@ -2569,6 +2569,59 @@
 "cuisson": "four",
 "saison": "hiver",
 "prot": "Vegan"
+},
+{
+"n": "Quiche lorraine",
+"conseil": "Salade verte conseillée",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "four",
+"saison": "tout",
+"prot": "Porc"
+},
+{
+"n": "Gratin dauphinois",
+"src": "livre",
+"type": "accompagnement",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "four",
+"saison": "hiver",
+"prot": "Végétarien"
+},
+{
+"n": "Blanquette de veau",
+"avec": "Riz",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Veau"
+},
+{
+"n": "Bœuf bourguignon",
+"avec": "Pommes de terre ou pâtes",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": true,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Bœuf"
+},
+{
+"n": "Pot-au-feu",
+"src": "livre",
+"type": "plat",
+"tenue": "ideale",
+"congele": false,
+"cuisson": "plaque",
+"saison": "hiver",
+"prot": "Bœuf"
 }
 ]
 }
