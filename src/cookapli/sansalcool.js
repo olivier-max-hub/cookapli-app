@@ -9,7 +9,8 @@
    S'il reste de l'alcool après remplacement (fiche modifiée depuis), la version n'est plus proposée et la recette
    est écartée par l'option. Une nouvelle recette avec de l'alcool est donc écartée tant qu'elle n'est pas ajoutée ici.
    Toujours du citron et jamais de vinaigre, de vin désalcoolisé ni d'extrait de vanille : ils peuvent contenir de l'alcool.
-   À charger après filtres.js. */
+   À charger après filtres.js.
+   27/12/2026 : même principe pour « Sans gluten », voir GLUTEN plus bas. */
 (function () {
   var F = window.CookFiltres; if (!F) return;
   var BLANC10 = ['10 cl de bouillon de légumes', '1 c. à café de jus de citron'], FAC = ' (facultatif)';
@@ -62,7 +63,45 @@
   var TRACES = '⚠️ « Sans alcool » veut dire sans alcool ajouté, pas zéro trace. Vinaigre, sauce soja, extrait de vanille, pâtes toutes prêtes ou boissons dites « sans alcool » peuvent en contenir : lis les étiquettes. Si tu dois l’éviter totalement (grossesse, traitement, sevrage), demande l’avis de ton médecin ou de ton pharmacien.';
   var EXTRAIT = 'l’extrait de vanille, les arômes et les essences sont souvent à base d’alcool. Prends plutôt une gousse, de la vanille en poudre ou du sucre vanillé.';
   function txt(x) { return typeof x === 'string' ? x : (x && x.t) || ''; }
-  function actif() { return F.lire().indexOf('alcool') >= 0; }
+  /* 27/12/2026 : plats vegan que seuls le bouillon ou la sauce soja écartaient du « sans gluten » (fiches relues une à une).
+     Option « Sans gluten » cochée : la ligne devient « bouillon de légumes sans gluten » ou « sauce soja sans gluten », partout (fiche, courses…).
+     e : remplacements dans les étapes ; plus : ingrédient cité dans les étapes mais absent de la liste ; note : autre produit du commerce à vérifier.
+     S'il reste du gluten (fiche modifiée depuis), la recette est de nouveau écartée. */
+  var GLUTEN = {
+    'chili-sin-carne-aux-haricots-rouges-et-proteines-de-soja': { plus: '25 cl de bouillon de légumes sans gluten', note: 'les protéines de soja' },
+    'tomates-farcies-vegetales': { note: 'les protéines de soja' },
+    'curry-de-brocoli-et-lentilles-corail': {},
+    'curry-de-lentilles-corail-aux-epinards': {},
+    'curry-de-lentilles-corail-et-legumes': {},
+    'tajine-de-legumes-abricots-et-pois-chiches': { e: [['semoule complète ou boulgour', 'riz complet ou quinoa']] },
+    'curry-de-chou-frise-et-pois-chiches-au-lait-de-coco': {},
+    'curry-de-choux-de-bruxelles-et-lentilles-corail': {},
+    'curry-de-feves-au-lait-de-coco': {},
+    'pad-thai-vegetal-au-tofu-marine-et-cacahuetes': {},
+    'poelee-de-tofu-brocoli-et-noix-de-cajou': {},
+    'poelee-de-choux-de-bruxelles-champignons-et-tofu-fume': { note: 'le tofu fumé' },
+    'tofu-saute-au-pamplemousse-et-aux-legumes-croquants': {},
+    'tofu-saute-aux-legumes': { note: 'la poêlée de légumes surgelés' }
+  };
+  function coche(id) { return F.lire().indexOf(id) >= 0; }
+  function sansGluten(slug, f) {
+    var g = GLUTEN[slug]; if (!g || !f || !f.ing) return null; if (f.sg) return f;
+    var c = {}, k; for (k in f) c[k] = f[k];
+    c.sg = 1;
+    c.ing = f.ing.map(function (x) { var t = txt(x), n = t.replace(/(bouillons? de l[ée]gumes|sauce soja)(?! sans gluten)/gi, '$1 sans gluten'); if (n === t) return x; var y = {}, j; if (typeof x === 'object') for (j in x) y[j] = x[j]; y.t = n; return y; });
+    if (g.e && f.steps) c.steps = f.steps.map(function (x) { var t = txt(x), n = remplacer(t, g.e); return n === t ? x : { t: n }; });
+    if (g.plus) { c.ing.push({ t: g.plus }); if (f.al) c.al = f.al.filter(function (a) { return a !== 'gluten'; }); }
+    return F.raisons(F.texteFiche('', c, ''), ['gluten']).length ? null : c;
+  }
+  /* note de la fiche recette, quand l'option « Sans gluten » est cochée : { sans, avert } ou null */
+  function blocGluten(slug, f) {
+    var g = GLUTEN[slug]; if (!g || !f || !f.sg) return null;
+    var soja = f.ing.some(function (x) { return /sauce soja sans gluten/i.test(txt(x)); });
+    return { sans: 'Version sans gluten : prends ' + (soja ? 'une sauce soja' : 'un bouillon de légumes') + ' « sans gluten ».',
+      avert: '⚠️ ' + (soja ? 'La plupart des sauces soja contiennent du blé' : 'Beaucoup de bouillons cubes contiennent du gluten') + '. Vérifie aussi l’étiquette pour ' + (g.note ? g.note + ' et ' : '') + 'les épices.' };
+  }
+  function actif() { return coche('alcool') || coche('gluten'); } /* une version adaptée est à appliquer */
+  function actifAlcool() { return F.lire().indexOf('alcool') >= 0; }
   function contient(f) { return !!f && (f.ing || []).concat(f.steps || []).some(function (x) { return F.alcool(txt(x)); }); }
   /* « l'eau » et « l’eau » : les deux apostrophes sont dans les fiches */
   function motif(m) { return typeof m !== 'string' ? m : new RegExp(m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/['’]/g, "['’]"), 'g'); }
@@ -83,16 +122,16 @@
     if (MEMO) MEMO.set(f, r);
     return r;
   }
-  /* fiche à utiliser partout : version sans alcool si l'option est cochée, sinon la fiche telle quelle */
-  function fiche(slug, f) { return f && V[slug] && actif() && version(slug, f) || f; }
-  function fiches(T) { if (!T || !actif()) return T; var o = {}, s; for (s in T) o[s] = T[s]; for (s in V) if (o[s]) o[s] = fiche(s, o[s]); return o; }
+  /* fiche à utiliser partout : version sans alcool ou sans gluten si l'option est cochée, sinon la fiche telle quelle */
+  function fiche(slug, f) { if (f && V[slug] && actifAlcool()) f = version(slug, f) || f; if (f && GLUTEN[slug] && coche('gluten')) f = sansGluten(slug, f) || f; return f; }
+  function fiches(T) { if (!T || !actif()) return T; var o = {}, s; for (s in T) o[s] = T[s]; for (s in V) if (o[s]) o[s] = fiche(s, o[s]); for (s in GLUTEN) if (o[s]) o[s] = fiche(s, o[s]); return o; }
   /* bloc de la fiche recette : { titre, texte, option } ou null */
   function bloc(slug, f) {
-    if (!f) return null; var on = actif(), v = V[slug], ok = v && (f.sa || version(slug, f));
+    if (!f) return null; var on = actifAlcool(), v = V[slug], ok = v && (f.sa || version(slug, f));
     var ex = on && (f.ing || []).some(function (x) { return /\b(?:extrait|essence|ar[oô]me)s? (?:de |d.)/i.test(txt(x)) || /vanille liquide/i.test(txt(x)); });
     if (on && !contient(f) && (ok || ex)) return { sans: ok ? 'Version sans alcool : ' + v.d : '', extrait: ex ? 'À savoir : ' + EXTRAIT : '', traces: TRACES };
     if (!contient(f) && !(ok && !on)) return null;
     return { avert: AVERT, sans: ok ? 'Version sans alcool : ' + v.d : '', traces: ok ? TRACES : '', option: !on && !!ok };
   }
-  window.CookSansAlcool = { V: V, actif: actif, contient: contient, version: version, fiche: fiche, fiches: fiches, bloc: bloc, AVERT: AVERT, TRACES: TRACES };
+  window.CookSansAlcool = { V: V, actif: actif, contient: contient, version: version, fiche: fiche, fiches: fiches, bloc: bloc, sansGluten: sansGluten, blocGluten: blocGluten, AVERT: AVERT, TRACES: TRACES };
 })();

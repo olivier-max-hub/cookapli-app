@@ -108,6 +108,7 @@ const ING = {
   frites:        { n: 'Frites / potatoes',  e: '🍟', g: 'surgele',  k: ['frite', 'potatoes', 'pommes noisettes', 'rosti'], t: ['en:french-fries'], u: 'g', r: 'surg', kc: 150 },
   legumes_surgeles:{ n: 'Légumes surgelés', e: '🧊', g: 'surgele',  k: ['poelee', 'surgele', 'jardiniere', 'macedoine', 'wok de legumes'], t: ['en:frozen-vegetables'], u: 'g', r: 'surg', kc: 40 },
   quinoa:        { n: 'Quinoa',             e: '🌾', g: 'feculent', k: ['quinoa'], t: ['en:quinoa'], u: 'g', r: 'fec', kc: 360 },
+  millet:        { n: 'Millet',             e: '🌾', g: 'feculent', k: ['millet'], t: ['en:millet'], u: 'g', r: 'fec', kc: 360 },  /* 27/12/2026 */
   avoine:        { n: 'Flocons d’avoine',   e: '🥣', g: 'feculent', k: ['flocons d avoine', 'avoine', 'porridge'], t: ['en:oat-flakes', 'en:rolled-oats'], u: 'g', r: 'fec', kc: 370 },
   cereales:      { n: 'Céréales / muesli',  e: '🥣', g: 'feculent', k: ['muesli', 'granola', 'cereales', 'corn flakes'], t: ['en:breakfast-cereals'], u: 'g', r: 'epsu', kc: 380 },
   polenta:       { n: 'Polenta',            e: '🌽', g: 'feculent', k: ['polenta'], t: ['en:polenta'], u: 'g', r: 'fec', kc: 360 },
@@ -288,7 +289,7 @@ const ING = {
   moutarde:      { n: 'Moutarde',           e: '🟡', g: 'epicerie', k: ['moutarde'], t: ['en:mustards'], p: 1, u: 'g', r: 'epis', kc: 150 },
   vinaigre:      { n: 'Vinaigre',           e: '🍶', g: 'epicerie', k: ['vinaigre'], t: ['en:vinegars'], p: 1, u: 'ml', r: 'epis', kc: 20 },
   bouillon:      { n: 'Bouillon',           e: '🍲', g: 'epicerie', k: ['bouillon', 'fond de volaille', 'fond de veau', 'fond brun'], t: ['en:broths', 'en:stock-cubes'], p: 1, u: 'p', pu: 10, r: 'epis', kc: 250 },
-  sauce_soja:    { n: 'Sauce soja',         e: '🥢', g: 'epicerie', k: ['soja', 'soy', 'nuoc mam', 'sauce poisson', 'sauce huitre', 'sauce teriyaki', 'sauce de poisson', 'sauce d huitre', 'sauce de soja'], t: ['en:soy-sauces'], p: 1, u: 'ml', r: 'epis', kc: 60, d: 1.1 },
+  sauce_soja:    { n: 'Sauce soja',         e: '🥢', g: 'epicerie', k: ['soja', 'soy', 'tamari', 'nuoc mam', 'sauce poisson', 'sauce huitre', 'sauce teriyaki', 'sauce de poisson', 'sauce d huitre', 'sauce de soja'], t: ['en:soy-sauces'], p: 1, u: 'ml', r: 'epis', kc: 60, d: 1.1 },
   levure_maltee: { n: 'Levure maltée (flocons)', e: '🌾', g: 'epicerie', k: ['levure maltee', 'flocons de levure', 'levure nutritionnelle', 'levure en paillettes'], t: ['en:nutritional-yeasts'], u: 'g', r: 'epsu', kc: 340 },
   bicarbonate:   { n: 'Bicarbonate alimentaire', e: '🧂', g: 'epicerie', k: ['bicarbonate', 'bicarbonate alimentaire', 'bicarbonate de soude', 'bicarbonate de sodium'], t: ['en:baking-sodas'], p: 1, u: 'g', r: 'epsu', kc: 0 },  /* 19/12/2026 */
   levure:        { n: 'Levure chimique',    e: '🧁', g: 'epicerie', k: ['levure', 'levure chimique', 'poudre a lever'], t: ['en:baking-powders'], p: 1, u: 'g', pu: 11, r: 'epsu', kc: 100 },
