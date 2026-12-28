@@ -138,7 +138,9 @@ async function analyser() {
     /* 26/12/2026 : version sans alcool (../cookapli/sansalcool.js), lue quand l'option est cochée */
     var fs = W.CookSansAlcool && W.CookSansAlcool.version(r.slug, f); if (fs && fs !== f) ajoute(W.chefRecette(r, fs));
     /* 27/12/2026 : version sans gluten (bouillon ou sauce soja sans gluten), même fichier */
-    var fg = W.CookSansAlcool && W.CookSansAlcool.sansGluten && W.CookSansAlcool.sansGluten(r.slug, f); if (fg && fg !== f) ajoute(W.chefRecette(r, fg)); });
+    var fg = W.CookSansAlcool && W.CookSansAlcool.sansGluten && W.CookSansAlcool.sansGluten(r.slug, f); if (fg && fg !== f) ajoute(W.chefRecette(r, fg));
+    /* 28/12/2026 : versions sans sel ajouté (../cookapli/sanssel.js), seules ou avec sans alcool / sans gluten */
+    var SS = W.CookSansSel; if (SS) { var fag = fs && W.CookSansAlcool.sansGluten(r.slug, fs); [f, fs, fg, fag].forEach(function (x) { if (!x) return; var y = SS.version(r.slug, x); if (y !== x) ajoute(W.chefRecette(r, y)); }); } });
   if (typeof RECETTES !== "undefined") RECETTES.forEach(function (r) { if (r.steps && r.steps.length) { nbR++; ajoute(recetteRapide(r)); } });
   /* Batch cooking (10/12/2026) : phrases fixes de la séance (cookapli/batch-voix.js) et « jour même » de chaque plat (batch.json) */
   var nbB = 0;

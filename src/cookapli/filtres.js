@@ -8,6 +8,7 @@
     { id: 'vege', n: 'Végétarien', court: 'végétarien', g: 'regime', d: 'Sans viande ni poisson' },
     { id: 'vegan', n: 'Végan', court: 'végan', g: 'regime', d: 'Aucun produit animal (ni lait, ni œufs, ni miel)' },
     { id: 'alcool', n: 'Sans alcool', court: 'sans alcool', g: 'regime', d: 'Vin, bière, rhum… remplacés dans les recettes' },
+    { id: 'sel', n: 'Sans sel ajouté', court: 'sans sel ajouté', g: 'regime', d: 'Sel retiré, herbes, épices ou citron à la place' },
     { id: 'gluten', n: 'Sans gluten', court: 'sans gluten', g: 'allergie', d: 'Blé, seigle, orge, pâtes, pain…' },
     { id: 'lait', n: 'Sans lait', court: 'sans lait', g: 'allergie', d: 'Lait, beurre, crème, fromage, yaourt…' },
     { id: 'oeuf', n: 'Sans œufs', court: 'sans œufs', g: 'allergie', d: 'Œufs, mayonnaise, meringue, brioche…' },
@@ -46,6 +47,34 @@
   function sansAlcool(t) {
     return t.replace(/ (?:vinaigres?|vinaire) (?:balsamique )?(?:de |d |au |aux )(?:vin |cidre |alcool |xeres |champagne |riz |jerez )(?:(?:blanc|rouge|rose|vieux) )?/g, ' vinaigre ').replace(/ vinaigre ou (?:de )?(?:cidre|vin(?: blanc| rouge)?|xeres) /g, ' vinaigre ').replace(/ levure de biere /g, ' levure ')
       .replace(/ (?:vins?|bieres?|cidres?|rhum|champagne)(?: (?:blanc|rouge|rose|blonde|brune|ambree|petillant))? sans alcool /g, ' ').replace(/ sans alcool /g, ' ');
+  }
+  /* 28/12/2026 : option « Sans sel ajouté » (versions sans sel : sanssel.js). SALES = ingrédients salés par nature : la recette reste en dernier
+     dans le Livre avec un avertissement, jamais proposée d'office. A_CHOISIR = produits qui existent sans sel ajouté : simple conseil.
+     Lu ligne par ligne ; un ingrédient facultatif ne compte pas. Fromages peu salés (fromage blanc, ricotta, mascarpone…) : non comptés. */
+  var SALES = [
+    ['de la charcuterie ou de la viande salée', ['jambon', 'lardon', 'lard ', 'bacon', 'pancetta', 'coppa', 'speck', 'chorizo', 'saucisse', 'saucisson', 'merguez', 'chipolata', 'andouille', 'boudin', 'rillettes?', 'bresaola', 'serrano', 'prosciutto', 'knack', 'mortadelle', 'chair a saucisse', 'poitrine (?:de porc )?(?:fumee|salee)', '[a-z]+ (?:de porc )?demi sel', '(?:palette|travers|echine|jambonneau|magret|filet)s? (?:de [a-z]+ )?fumee?s?', 'poulet fume', 'dinde fumee', 'confits? de canard', 'pate de campagne', 'pate en croute', 'nuggets?', 'cordons? bleus?']],
+    ['du poisson fumé ou salé', ['(?:saumon|truite|hareng|maquereau|thon|poisson)s? fumee?s?', 'saumon frais et fume', 'haddock', 'anchois', 'morue', 'tarama', 'oeufs? de (?:lump|truite|saumon)', 'surimi']],
+    ['des coquillages ou des crustacés', ['huitre', 'moules? (?:de |fraiche|decortique|surgele)', 'moules $', 'crevette', 'gambas', 'langoustine', 'crabe', 'coques? (?:fraiche|surgele)', 'palourde', 'bulot', 'fruits? de mer']],
+    ['du fromage', ['fromages?(?! blanc)', 'parmesan', 'parmigiano', 'grana ', 'pecorino', 'emmental', 'gruyere', 'comte ', 'beaufort', 'cheddar', 'gouda', 'edam ', 'mimolette', 'raclette', 'reblochon', 'tomme ', 'cantal', 'saint nectaire', 'camembert', 'brie ', 'coulommiers', 'munster', 'maroilles', 'roquefort', 'bleu d', 'gorgonzola', 'feta ', 'chevre(?! ou brebis)', 'saint moret', 'st moret', 'boursin', 'kiri ', 'vache qui rit', 'halloumi', 'mozzarella', 'burrata', 'fourme', 'morbier', 'vacherin', 'saint agur', 'st agur', 'provolone', 'scamorza', 'manchego', 'philadelphia', 'carre frais']],
+    ['une sauce ou une pâte salée (soja, poisson, curry…)', ['sauces? (?:de )?soja', 'soja sauce', 'tamari', 'nuoc mam', 'sauces? (?:de )?poisson', 'sauces? d ?huitre', 'sauces? huitre', 'teriyaki', 'worcester', 'sauces? (?:pour )?nems?', 'miso', 'hoisin', 'pate de curry', 'algue nori']],
+    ['des olives, des câpres, des cornichons ou du pesto', ['olives? (?:noire|verte|denoyautee|de kalamata|kalamata)', 'olives $', 'capres?', 'cornichon', 'pickles', 'tapenade', 'pesto']],
+    ['de la choucroute', ['choucroute']],
+    ['des biscuits apéritifs', ['chips', 'bretzels? sale', 'cacahuetes? salee', 'crackers?']]];
+  var A_CHOISIR = [
+    ['le bouillon', ['bouillon', 'fonds? de (?:veau|volaille)', 'fumet']], ['les conserves', ['(?:en |de )?conserves? ', 'en boites? ', 'boites? de']],
+    ['le concentré de tomate', ['concentre de tomates?']], ['la moutarde', ['moutarde']], ['la mayonnaise', ['mayonnaise']], ['le ketchup', ['ketchup']],
+    ['le pain', ['pains?(?! d epice)', 'baguette', 'chapelure', 'biscotte', 'buns? ', 'toasts?', 'tortillas? ', 'croutons?']],
+    ['la pâte à tarte', ['pates? (?:feuilletee|brisee|a pizza)', 'feuilles? de brick', 'pate filo']], ['les gnocchis', ['gnocchi']], ['le tofu fumé', ['tofu fume']],
+    ['les cacahuètes', ['cacahuete']]];
+  SALES.concat(A_CHOISIR).forEach(function (x) { x[2] = re(x[1]); });
+  /* recettes où le sel aide à conserver : écartées quand l'option est cochée */
+  var SEL_CONSERVE = / (?:ballotin de foie gras|foie gras|boeuf seche) /;
+  function lignesSel(fiche, option) { return (fiche.ing || []).filter(function (i) { var t = typeof i === 'string' ? i : (i.t || ''); return !/:\s*$/.test(t) && /facultati|optionnel|si souhait/i.test(t) === !!option; }).map(function (i) {
+    return norm(typeof i === 'string' ? i : i.t).replace(/ huiles? (?:d |aux? )olives? /g, ' huile ').replace(/ non salee?s? /g, ' ').replace(/ absence de pate de crevettes? /g, ' ').replace(/ sauces? (?:d )?huitres? /g, ' sauce soja ').replace(/ sel /g, ' '); }); }
+  /* { sales: […], choisir: […], option: […] (salé mais facultatif), non: vrai si la recette est à écarter } : libellés à afficher */
+  function sel(nom, fiche) {
+    var L = lignesSel(fiche || {}), O = lignesSel(fiche || {}, true), c = function (T, L) { return T.filter(function (x) { return L.some(function (t) { return x[2].test(t); }); }).map(function (x) { return x[0]; }); };
+    return { sales: c(SALES, L), choisir: c(A_CHOISIR, L.concat(O)), option: c(SALES, O), non: SEL_CONSERVE.test(norm(nom)) };
   }
   function alcool(texte) { return R.alcool.test(sansAlcool(norm(texte))); }
   var R = {
@@ -91,6 +120,7 @@
     f = f || lire(); var P = String(texte || '').split(' zetapesz '), t = norm(P[0]), e = P[1] ? norm(P[1]) : '', out = [], vg = t.indexOf(' vgnok ') >= 0;
     f.forEach(function (id) {
       var r = R[id], g = id === 'gluten';
+      if (id === 'sel') { if (/ zalsel(?:non)? /.test(e)) out.push(id); return; }
       /* « Vegan » garantit l'absence de produits animaux, sauf une pâte de curry du commerce pour une allergie */
       if (vg && /^(vege|vegan|poisson|fruitsmer|lait|oeuf)$/.test(id)) { if (/^(poisson|fruitsmer)$/.test(id) && re(PATE_CURRY).test(t)) out.push(id); return; }
       if (id === 'alcool') { if (t.indexOf(' saoknok ') < 0 && (r.test(sansAlcool(t)) || e && (e.indexOf(' zalalcool ') >= 0 || r.test(sansAlcool(e))))) out.push(id); return; }
@@ -110,7 +140,8 @@
   function texteFiche(nom, fiche, type) {
     if (!fiche || !fiche.ing || !fiche.ing.length) return null;
     var ing = fiche.ing.map(function (i) { return typeof i === 'string' ? i : (i.t || ''); }).join(' , ');
-    return (/vegan/i.test(type || '') ? ' vgnok , ' : '') + (fiche.sa ? ' saoknok , ' : '') + nom + ' , ' + ing + ' zetapesz ' + (fiche.al ? fiche.al.map(function (id) { return 'zal' + id; }).join(' ') : etapes(fiche, ing));
+    var s = sel(nom, fiche), zs = s.non ? ' zalselnon ' : s.sales.length ? ' zalsel ' : '';
+    return (/vegan/i.test(type || '') ? ' vgnok , ' : '') + (fiche.sa ? ' saoknok , ' : '') + nom + ' , ' + ing + ' zetapesz ' + (fiche.al ? fiche.al.map(function (id) { return 'zal' + id; }).join(' ') : etapes(fiche, ing)) + zs;
   }
   /* allergènes trouvés dans les étapes seulement : gardés par livre.js, qui ne garde pas les étapes elles-mêmes */
   function allergenesEtapes(fiche) {
@@ -118,11 +149,17 @@
     return Object.keys(RE_ETAPES).filter(function (id) { return RE_ETAPES[id].test(id === 'gluten' ? sansBle(e) : id === 'alcool' ? sansAlcool(e) : e); });
   }
   function okTexte(t, f) { f = f || lire(); if (!f.length) return true; if (t == null) return false; return ok(t, f); }
+  /* listes du Livre : comme okTexte, mais une recette salée par nature reste (à ranger en dernier avec selDernier) */
+  function okListe(t, f) { f = f || lire(); return okTexte(t, / zalselnon /.test(t || '') ? f : f.filter(function (id) { return id !== 'sel'; })); }
+  /* texte(x) = texteFiche de l'élément ; l'ordre est gardé dans chaque groupe */
+  function selDernier(L, texte, f) { f = f || lire(); if (f.indexOf('sel') < 0) return L; var a = [], b = []; L.forEach(function (x) { (/ zalsel /.test(texte(x) || '') ? b : a).push(x); }); return a.concat(b); }
+  /* pastille « déjà salée » des listes, quand l'option est cochée */
+  function badgeSel(t, f) { f = f || lire(); return f.indexOf('sel') >= 0 && / zalsel(?:non)? /.test(t || '') ? '<span class="vg-sel">🧂 Déjà salée</span>' : ''; }
   function libelle(f) { f = f || lire(); return f.map(function (id) { for (var i = 0; i < LISTE.length; i++) if (LISTE[i].id === id) return LISTE[i].court; return id; }).join(', '); }
   /* recettes avec des œufs crus : un avertissement s'affiche sur la fiche (règle d'Olivier, 18/11/2026 : à vérifier pour chaque nouvelle recette ;
      ajouter le nom ici, ou « crus: 1 » sur une recette rapide de Friscan) */
   var CRUS = re(['tiramisu', 'tirami su', 'glacage royal', 'glacage choux', 'nougat glace', 'cheesecake au citron sans cuisson', 'mousse au chocolat(?! aquafaba)', 'mayonnaise maison', 'aioli', 'steak tartare', 'tartare de boeuf']);
   var AVERT_CRUS = '⚠️ Œufs crus : déconseillé aux femmes enceintes, aux jeunes enfants, aux personnes âgées ou fragiles. Prends des œufs très frais et garde la préparation au frigo.';
   function oeufsCrus(nom, flag) { return !!flag || CRUS.test(norm(nom)); }
-  window.CookFiltres = { LISTE: LISTE, oeufsCrus: oeufsCrus, AVERT_CRUS: AVERT_CRUS, lire: lire, ecrire: ecrire, raisons: raisons, ok: ok, okTexte: okTexte, texteFriscan: texteFriscan, texteFiche: texteFiche, allergenesEtapes: allergenesEtapes, alcool: alcool, libelle: libelle, norm: norm };
+  window.CookFiltres = { LISTE: LISTE, oeufsCrus: oeufsCrus, AVERT_CRUS: AVERT_CRUS, lire: lire, ecrire: ecrire, raisons: raisons, ok: ok, okTexte: okTexte, texteFriscan: texteFriscan, texteFiche: texteFiche, allergenesEtapes: allergenesEtapes, alcool: alcool, sel: sel, okListe: okListe, selDernier: selDernier, badgeSel: badgeSel, libelle: libelle, norm: norm };
 })();

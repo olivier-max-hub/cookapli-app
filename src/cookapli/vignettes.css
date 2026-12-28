@@ -13,3 +13,6 @@
 .vg-df.moyen{color:#8a4500!important}
 .vg-df.difficile{color:#b3261e!important}
 .vg-tm *,.vg-pe *,.vg-kc *,.vg-bu1 *,.vg-bu2 *,.vg-bu3 *,.vg-df *{color:inherit!important}
+
+/* 28/12/2026 : recette salée par nature (fromage, charcuterie…), affichée seulement avec l'option « Sans sel ajouté » */
+.vg-sel{display:inline-block;align-self:flex-start;width:max-content;background:#fff1c9;color:#3a2a00;font-weight:700;font-size:.72rem;border-radius:999px;padding:2px 8px;line-height:1.4}

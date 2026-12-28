@@ -372,7 +372,7 @@ header{border-radius:0 0 24px 24px}
 .eqt .ill{width:56px;height:56px;border-radius:50%;background:#e3f6f8;display:grid!important;place-items:center;font-size:1.8rem!important}
 .eqt{min-height:76px!important;padding:12px 16px!important}.eqt b{color:#0b4f59;font-size:1.25rem!important}.eqt .kc{font-size:.85rem}.eqt small{color:#3d5559;font-weight:700}
 </style>
-<link rel="stylesheet" href="../cookapli/vignettes.css?v=2">
+<link rel="stylesheet" href="../cookapli/vignettes.css?v=3">
 <script src="../cookapli/onglets.js?v=22"></script>
 <script src="../cookapli/planif.js?v=4"></script>
 <script>if(location.hash==="#anti-gaspi")location.replace("../cookapli/anti-gaspi.html");else if(location.hash==="#saison")location.replace("../cookapli/saisons.html")</script> <!-- 13/12/2026 : Anti-gaspi et Calendrier des saisons = pages seules (anciens liens) -->
@@ -405,8 +405,9 @@ header{border-radius:0 0 24px 24px}
 <script src="calories.js?v=18"></script>
 <script src="../cookapli/simples.js?v=2"></script> <!-- 25/12/2026 : salade verte, riz… dans « Ton repas équilibré » -->
 <script src="../cookapli/bilan.js?v=1"></script>
-<script src="../cookapli/filtres.js?v=9"></script>
-<script src="../cookapli/sansalcool.js?v=4"></script>
+<script src="../cookapli/filtres.js?v=10"></script>
+<script src="../cookapli/sanssel.js?v=1"></script>
+<script src="../cookapli/sansalcool.js?v=5"></script>
 <script src="../cookapli/batch.js?v=7"></script>
 <script src="../cookapli/restes.js?v=5"></script> <!-- 15/12/2026 : lien Anti-gaspi pour les restes (jaunes/blancs) -->
 <script src="../cookapli/liens-recettes.js?v=3"></script> <!-- 26/12/2026 : liens vers les préparations et « À servir avec » -->
@@ -590,6 +591,9 @@ function infosCarte(r){
 /* préférences alimentaires choisies dans Poelita (végétarien, sans gluten…) */
 var FA=window.CookFiltres?CookFiltres.lire():[];
 function okL(r){return!FA.length||CookFiltres.okTexte(CookFiltres.texteFiche(r.name,fiches[r.slug],r.type),FA)}
+/* 28/12/2026 : « Sans sel ajouté » : dans les listes, une recette salée par nature reste, en dernier (filtres.js) */
+function txtF(r){return CookFiltres.texteFiche(r.name,fiches[r.slug],r.type)}
+function okListe(r){return!FA.length||CookFiltres.okListe(txtF(r),FA)}
 function okRap(r){return!FA.length||CookFiltres.ok(CookFiltres.texteFriscan(r,typeof ING!=="undefined"?ING:null),FA)}
 function noteFiltres(box){if(!FA.length)return;var p=el("p","fnote","🥗 Recettes "+CookFiltres.libelle(FA)+" · ");var a=el("a",null,"modifier");a.href="../cookapli/perso.html";p.appendChild(a);box.appendChild(p)}
 function renderList(){var box=$("list");box.textContent="";setStatus(null);
@@ -608,7 +612,7 @@ function renderList(){var box=$("list");box.textContent="";setStatus(null);
   /* 15/12/2026 : la recherche trouve aussi les recettes par leurs ingrédients (ex. « topinambour ») : titres d'abord, puis ingrédients */
   var ingTxt=ingRech;
   var parNom=function(r){return srch(r.name+" "+r.type+" "+r.region).indexOf(q)>=0};
-  var items=recipes.filter(function(r){return(cat==="Tout"||(cat===CLASSIQUES?estClassique(r):r.cat===cat))&&okL(r)&&(!q||parNom(r)||ingTxt(r).indexOf(q)>=0)&&(!sel||pick||selOk(r,srch))});
+  var items=recipes.filter(function(r){return(cat==="Tout"||(cat===CLASSIQUES?estClassique(r):r.cat===cat))&&okListe(r)&&(!q||parNom(r)||ingTxt(r).indexOf(q)>=0)&&(!sel||pick||selOk(r,srch))});
   if(q){var nomOk=items.filter(parNom);items=nomOk.concat(items.filter(function(r){return!parNom(r)}))}
   if((sel||cat===CLASSIQUES)&&!pick)setStatus(items.length);
   /* 25/12/2026 : accompagnement du repas équilibré : salade verte, riz… en premier */
@@ -625,6 +629,7 @@ function renderList(){var box=$("list");box.textContent="";setStatus(null);
   else if(PETIT_BUDGET){items=items.slice().sort(function(a,b){return ppLivre(a)-ppLivre(b)});box.appendChild(el("p","picksort","Petit budget : de la moins chère à la plus chère"))}
   /* recettes de saison d'abord (l'ordre ci-dessus est gardé dans chaque groupe) */
   items=saisonDabord(items,function(r){return CookSaison.texteFiche(r.name,fiches[r.slug])});
+  if(FA.length)items=CookFiltres.selDernier(items,txtF,FA);
   /* 22/12/2026 : une catégorie après l'autre, avec son titre (pas sur la page d'une seule catégorie) */
   CookLiens.groupes(items,function(r){return r.cat}).forEach(function(c){
     if(cat==="Tout"||cat===CLASSIQUES)box.insertAdjacentHTML("beforeend",CookLiens.titre(c));
@@ -635,7 +640,7 @@ function renderList(){var box=$("list");box.textContent="";setStatus(null);
 function carteLivre(r,bord){var b=document.createElement("button");b.className="card";b.style.borderTop="4px solid "+(bord||"hsl("+hue(r.cat||r.name)+" 65% 55%)");
   if(r.veg){var vr=el("div","vegrow");vr.appendChild(el("span","vegtag"+(r.vegan?" vegan":""),r.vegan?"Vegan":"Végétarien"));b.appendChild(vr)}
   b.appendChild(thumb(r));
-  var t=document.createElement("div");t.className="t";var n=document.createElement("b");n.textContent=r.name;var inf=infosCarte(r);t.appendChild(n);if(r._s)t.insertAdjacentHTML("beforeend",CookSaison.BADGE);if(inf)t.appendChild(inf);else{var s=document.createElement("small");s.textContent=[r.type,r.region].filter(Boolean).join(", ");t.appendChild(s)}b.appendChild(t);
+  var t=document.createElement("div");t.className="t";var n=document.createElement("b");n.textContent=r.name;var inf=infosCarte(r);t.appendChild(n);if(r._s)t.insertAdjacentHTML("beforeend",CookSaison.BADGE);if(FA.length)t.insertAdjacentHTML("beforeend",CookFiltres.badgeSel(txtF(r),FA));if(inf)t.appendChild(inf);else{var s=document.createElement("small");s.textContent=[r.type,r.region].filter(Boolean).join(", ");t.appendChild(s)}b.appendChild(t);
   if(window.CookFavoris&&!pick)b.appendChild(CookFavoris.el(r.slug,r.name));
   b.dataset.slug=r.slug;
   b.onclick=function(){if(pick){pick.sel=pick.sel===r.slug?null:r.slug;pickUpdate();return}viaList=true;location.hash=r.slug};return b}
@@ -850,12 +855,13 @@ function showRecipe(r,silent){
   if(f&&f.r){var rr=net(f.r,"");if(rr)sh.appendChild(el("p","rend",rr))}
   if(pick&&r.cat===courseCat(pick.c)){var pc=el("button","btn vbtn","✓ Choisir pour mon menu ("+course(pick.c)[1]+")");pc.type="button";pc.onclick=function(){hideRecipe();choisir(r)};sh.appendChild(pc)}
   if(window.CookFiltres&&CookFiltres.oeufsCrus(r.name))sh.appendChild(el("p","fcrus",CookFiltres.AVERT_CRUS));
-  if(FA.length&&f){var rz=CookFiltres.raisons(CookFiltres.texteFiche(r.name,f,r.type),FA);if(rz.length)sh.appendChild(el("p","fwarn","⚠️ Cette recette ne respecte pas tes préférences : "+CookFiltres.libelle(rz)+"."))}
+  if(FA.length&&f){var rz=CookFiltres.raisons(CookFiltres.texteFiche(r.name,f,r.type),FA).filter(function(x){return x!=="sel"});if(rz.length)sh.appendChild(el("p","fwarn","⚠️ Cette recette ne respecte pas tes préférences : "+CookFiltres.libelle(rz)+"."))}
   if(window.CookSansAlcool&&f&&!r.perso){var ba=CookSansAlcool.bloc(r.slug,f);if(ba){var ab=el("div","falc");
     if(ba.avert)ab.appendChild(el("p","falc-a",ba.avert));if(ba.sans)ab.appendChild(el("p","falc-s","🌿 "+ba.sans));if(ba.extrait)ab.appendChild(el("p","falc-s",ba.extrait));
     if(ba.option){var ao=el("p","falc-o","Pour l’avoir directement dans tes recettes : ");var al=el("a",null,"coche « Sans alcool »");al.href="../cookapli/perso.html";ao.appendChild(al);ao.appendChild(document.createTextNode("."));ab.appendChild(ao)}
     if(ba.traces)ab.appendChild(el("p","falc-t",ba.traces));sh.appendChild(ab)}} /* 26/12/2026 : alcool, version sans alcool et avertissement */
   if(window.CookSansAlcool&&f&&!r.perso){var bg=CookSansAlcool.blocGluten(r.slug,f);if(bg){var gb=el("div","falc");gb.appendChild(el("p","falc-s","🌾 "+bg.sans));gb.appendChild(el("p","falc-t",bg.avert));sh.appendChild(gb)}} /* 27/12/2026 : version sans gluten (bouillon, sauce soja) */
+  if(window.CookSansSel&&f&&FA.indexOf("sel")>=0){var bs=CookSansSel.bloc(r,f);if(bs){var sb=el("div","falc");if(bs.avert)sb.appendChild(el("p","falc-a",bs.avert));if(bs.sans)sb.appendChild(el("p","falc-s","🌿 "+bs.sans));if(bs.choisir)sb.appendChild(el("p",null,bs.choisir));if(bs.note)sb.appendChild(el("p",null,bs.note));sb.appendChild(el("p","falc-t",bs.nota));sh.appendChild(sb)}} /* 28/12/2026 : version sans sel ajouté, recettes déjà salées */
   var kc=kcalRecette(r),bu=budgetRecette(r);
   if(f&&f.m){var info=el("div","finfo");
     function tuile(cls,b,sm,ti){var d=el("div",cls);if(ti)d.title=ti;d.appendChild(el("b",null,b));d.appendChild(el("small",null,sm));info.appendChild(d)}
@@ -1020,13 +1026,14 @@ function renderChrono(box){
   var q=slug(query).replace(/-/g," "),ok=function(t){return!q||slug(t).replace(/-/g," ").indexOf(q)>=0};
   noteFiltres(box);
   var items=(rapides||[]).filter(function(r){return okRap(r)&&ok(r.n+" "+r.cat)}).map(function(r){return{f:r,min:r.min,n:r.n}})
-    .concat(recipes.filter(function(r){return livreChrono(r)&&okL(r)&&(ok(r.name+" "+r.cat+" "+r.type)||(q&&ingRech(r).indexOf(q)>=0))}).map(function(r){return{l:r,min:livreMin(r),n:r.name}}))
+    .concat(recipes.filter(function(r){return livreChrono(r)&&okListe(r)&&(ok(r.name+" "+r.cat+" "+r.type)||(q&&ingRech(r).indexOf(q)>=0))}).map(function(r){return{l:r,min:livreMin(r),n:r.name}}))
     .sort(function(a,b){return a.min-b.min||a.n.localeCompare(b.n,"fr")});
   if(PETIT_BUDGET){var ppR=function(it){if(it.l)return ppLivre(it.l);var bf=it.f.ing&&typeof ING!=="undefined"&&typeof CookBudget!=="undefined"&&CookBudget.pret()?CookBudget.recetteFriscan(it.f,ING):null;return bf&&bf.pp?bf.pp:Infinity};
     items.forEach(function(it){it.pp=ppR(it)});items.sort(function(a,b){return a.pp-b.pp||a.min-b.min})}
   else if(EQUILIBRE){var kcR=function(it){if(it.l)return kcLivre(it.l);var k=it.f.ing&&typeof ING!=="undefined"&&typeof CookBudget!=="undefined"&&CookBudget.kcalFriscan?CookBudget.kcalFriscan(it.f,ING):null;return k||Infinity};
     items.forEach(function(it){it.kc=kcR(it)});items.sort(function(a,b){return a.kc-b.kc||a.min-b.min})}
   items=saisonDabord(items,function(it){return it.l?CookSaison.texteFiche(it.l.name,fiches[it.l.slug]):CookSaison.texteRapide(it.f,typeof ING!=="undefined"?ING:null)});
+  if(FA.length)items=CookFiltres.selDernier(items,function(it){return it.l?txtF(it.l):""},FA);
   if(rapides||items.length)setStatus(items.length);
   box.appendChild(el("p","picksort",(PETIT_BUDGET?"Petit budget : de la moins chère à la plus chère. ":EQUILIBRE?"De saison d’abord, puis de la moins à la plus calorique. ":"")+"Des recettes prêtes en 30 minutes au maximum, préparation et cuisson comprises : celles du Livre et les recettes rapides de Poelita, qui s’ouvrent dans « Mes réserves »."));
   if(!rapides&&!items.length){box.appendChild(el("p","msg","Chargement des recettes rapides…"));return}
