@@ -664,7 +664,7 @@ $("sb").addEventListener("click",function(e){if(!RT)return;var b=e.target.closes
 var frigo=lsGet("friscan.fridge",[]);if(!Array.isArray(frigo))frigo=[];
 var placard=lsGet("friscan.placard",null);if(!Array.isArray(placard))placard=typeof PLACARD_DEFAUT!=="undefined"?PLACARD_DEFAUT:[];
 function enReserve(id){if(!id)return false;return[id].concat(typeof SUBST!=="undefined"&&SUBST[id]||[]).some(function(x){return placard.indexOf(x)>=0||frigo.some(function(p){return p.ing===x})})}
-function lignesR(x){return((x.f&&x.f.ing)||[]).filter(function(i){return !i.l&&i.t&&!/:\s*$/.test(i.t)&&!/facultati|optionnel|pour servir|bouquet garni/i.test(i.t)}).map(function(i){return{id:guess(i.t),t:i.t}}).filter(function(i){return i.id||!(typeof estEau==="function"&&estEau(i.t))})}
+function lignesR(x){return((x.f&&x.f.ing)||[]).filter(function(i){return !i.l&&i.t&&!/:\s*$/.test(i.t)&&!/facultati|optionnel|pour servir/i.test(i.t)}).map(function(i){return{id:guess(i.t),t:i.t}}).filter(function(i){return i.id||!(typeof estEau==="function"&&estEau(i.t))})}
 function persR(f){var m=String(f&&f.m&&f.m.pers||f&&f.pers||"").match(/\d+/);return m?+m[0]:4}
 /* R = recettes, une par case ; N = personnes de chaque case (sinon le réglage). Une recette servie plusieurs fois est comptée d'un bloc (une tarte entière, pas deux moitiés arrondies). */
 function coursesDe(R,N){var M={},ord=[],T=[];R.forEach(function(x,i){var nb=N&&N[i]||RG.nb,t=T.filter(function(o){return o.x.n===x.n})[0];if(t)t.nb+=nb;else T.push({x:x,nb:nb})});
