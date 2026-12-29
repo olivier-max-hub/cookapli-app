@@ -200,7 +200,7 @@ body.v-prop #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <div id="semCourses"></div>
   <p class="legend">Touche une recette pour l’ouvrir<br>Calories et budget : estimations indicatives, sans valeur médicale</p>
   <div class="card top"><span class="compte" id="compte"></span><button type="button" class="btn danger small" id="vider">Vider la semaine</button></div>
-  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 15</p>
+  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 16</p>
 </div></div></main>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
@@ -228,7 +228,7 @@ body.v-prop #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 <script src="saison.js?v=3"></script>
 <script src="quantites.js?v=1"></script>
 <script src="liens-recettes.js?v=3"></script>
-<script src="planif.js?v=4"></script> <!-- 27/12/2026 : deux semaines datées -->
+<script src="planif.js?v=5"></script> <!-- 27/12/2026 : deux semaines datées -->
 <script src="../recettes/calories.js?v=18"></script>
 <script>
 (function(){
@@ -449,7 +449,7 @@ $("sb").addEventListener("click",function(e){if(!cur)return;
   var mw=e.target.closest("[data-w]");if(mw){cur.w2=+mw.dataset.w;if(ici0()&&cur.m2===cur.m)cur.m2=null;choixDeplacer('[data-w="'+cur.w2+'"]');return}
   var mj=e.target.closest("[data-mj]");if(mj){cur.d2=+mj.dataset.mj;if(ici0())cur.m2=null;else if(!cur.m2)cur.m2=cur.m;choixDeplacer('[data-mj="'+cur.d2+'"]');return}
   var mr=e.target.closest("[data-mr]");if(mr){cur.m2=mr.dataset.mr;choixDeplacer('[data-mr="'+cur.m2+'"]');return}
-  if(e.target.closest("#retirer")){var d=cur.d,m=cur.m,c=cur.c,avant=slotDe(d,m,c);poser(d,m,c,null);dessiner();fermer();toast(nomPlat(c)[1]+" retiré"+(c==="e"?"e":""),function(){poser(d,m,c,avant);dessiner()});return}
+  if(e.target.closest("#retirer")){var d=cur.d,m=cur.m,c=cur.c,R=remplacer(d,m,c,null);fermer();toast(nomPlat(c)[1]+" retiré"+(c==="e"?"e":"")+(R.n?", ses ingrédients aussi":""),R.annuler);return}
   var sb=e.target.closest("[data-simple]");if(sb){choisirPerso(CookSimples.liste().filter(function(s){return s.id===sb.dataset.simple})[0].n);return}
   var b=e.target.closest("[data-k]");if(!b)return;var L=b.dataset.k==="l"?LIVRE:RAPIDES,x=L.filter(function(y){return y.id===b.dataset.id})[0];if(!x)return;
   enregistrer({k:x.k,id:x.id,n:x.n})});
@@ -478,8 +478,8 @@ function deplacer(d2,m2,w2){var d=cur.d,m=cur.m,c=cur.c,w=W,v=slotDe(d,m,c),o=sl
   poser(d2,m2,c,v,w2);poser(d,m,c,o,w);fermer();semaine(w2);choisirJour(d2);montrer(d2,m2,c);
   toast(txt,function(){poser(d,m,c,v,w);poser(d2,m2,c,o,w2);semaine(w);choisirJour(d,true)})}
 function choisirPerso(t){if(!t)return;enregistrer({k:"p",n:t.slice(0,80)})}
-function enregistrer(v){var d=cur.d,m=cur.m,c=cur.c,avant=slotDe(d,m,c);poser(d,m,c,v);dessiner();fermer();
-  toast(JOURS[d]+" "+(m==="midi"?"midi":"soir")+" · "+nomPlat(c)[1].toLowerCase()+" : "+v.n,function(){poser(d,m,c,avant);dessiner()})}
+function enregistrer(v){var d=cur.d,m=cur.m,c=cur.c,avant=slotDe(d,m,c),R;if(avant&&(avant.id||avant.n)===(v.id||v.n)){fermer();return}R=remplacer(d,m,c,v);fermer();
+  toast(JOURS[d]+" "+(m==="midi"?"midi":"soir")+" · "+nomPlat(c)[1].toLowerCase()+" : "+v.n+(R.n?". Courses mises à jour":""),R.annuler)}
 
 /* ---------- « Propose-moi ma semaine » (27/12/2026, retour de Margaux) ----------
    Un bouton remplit les repas libres (plat + accompagnement conseillé si le plat n'est pas complet) ; « Changer » en propose un autre, « Retirer » laisse le repas libre ;
@@ -579,7 +579,7 @@ function dessinerHero(){var el=$("hero"),n=0,pl0=0;for(var d=0;d<7;d++)["midi","
 $("hero").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
   if(b.dataset.mo){RG.mo=bascule(RG.mo,b.dataset.mo);garderRg();dessinerHero();var f=$("hero").querySelector('[data-mo="'+b.dataset.mo+'"]');if(f)f.focus();return}
   if("w1"in b.dataset){allerSemaine(1);scrollTo(0,0);return}
-  if("av"in b.dataset){var K=W?"n":"j",avant=P[K];P[K]=JSON.parse(JSON.stringify(P.av));cases(P[K],function(v){delete v.c;delete v.b});sauver();dessiner();toast("La semaine dernière est reprise",function(){P[K]=avant;sauver();dessiner()});return}
+  if("av"in b.dataset){var K=W?"n":"j",avant=P[K];P[K]=JSON.parse(JSON.stringify(P.av));cases(P[K],function(v){delete v.c;delete v.b;delete v.nb});sauver();dessiner();toast("La semaine dernière est reprise",function(){P[K]=avant;sauver();dessiner()});return}
   if("rep"in b.dataset){ajuster();ouvrirVue("proposition");return}
   if("prop"in b.dataset){PP=null;CAND=null;ouvrirVue("proposition")}});
 
@@ -668,16 +668,16 @@ function lignesR(x){return((x.f&&x.f.ing)||[]).filter(function(i){return !i.l&&i
 function persR(f){var m=String(f&&f.m&&f.m.pers||f&&f.pers||"").match(/\d+/);return m?+m[0]:4}
 /* R = recettes, une par case ; N = personnes de chaque case (sinon le réglage). Une recette servie plusieurs fois est comptée d'un bloc (une tarte entière, pas deux moitiés arrondies). */
 function coursesDe(R,N){var M={},ord=[],T=[];R.forEach(function(x,i){var nb=N&&N[i]||RG.nb,t=T.filter(function(o){return o.x.n===x.n})[0];if(t)t.nb+=nb;else T.push({x:x,nb:nb})});
-  T.forEach(function(o){var x=o.x,I=lignesR(x),b=persR(x.f),k=CookQte.facteur(x.n,I.map(function(i){return i.t}),o.nb/b,b).k;
-    I.forEach(function(i){var c=i.id||"t:"+norm(i.t);if(!M[c]){M[c]={id:i.id,nom:i.id?ING[i.id].n:i.t,q:[],src:[],res:enReserve(i.id),r:i.id&&ING[i.id].r||"autre"};ord.push(c)}M[c].q.push({t:i.t,k:k,id:i.id});if(M[c].src.indexOf(x.n)<0)M[c].src.push(x.n)})});
-  return ord.map(function(c){var o=M[c];o.q=CookQte.somme(o.q);return o})}
+  T.forEach(function(o){var x=o.x,I=lignesR(x),b=persR(x.f),F=CookQte.facteur(x.n,I.map(function(i){return i.t}),o.nb/b,b),k=F.k;
+    I.forEach(function(i){var c=i.id||"t:"+norm(i.t);if(!M[c]){M[c]={id:i.id,nom:i.id?ING[i.id].n:i.t,q:[],src:[],res:enReserve(i.id),r:i.id&&ING[i.id].r||"autre"};ord.push(c)}M[c].q.push({t:i.t,k:k,id:i.id,n:x.n,b:b,e:F.entier?1:0});if(M[c].src.indexOf(x.n)<0)M[c].src.push(x.n)})});
+  return ord.map(function(c){var o=M[c];o.t=o.q.map(function(q){return{n:q.n,t:q.t,k:q.k,b:q.b,e:q.e}});o.q=CookQte.somme(o.q);return o})}
 function ajouterCourses(L){var l=lsGet("cookapli.courses",[]),S=cleSem(W);if(!Array.isArray(l))l=[];
   L.forEach(function(x){var s=l.filter(function(y){return !y.done&&(x.id?y.ing===x.id:!y.ing&&norm(y.name)===norm(x.nom))})[0];
     if(s){s.qty=s.qty||[];s.src=s.src||[];s.pl=Array.isArray(s.pl)?s.pl:[];var suivi=function(n){return s.pl.some(function(p){return p.src.indexOf(n)>=0})};
-      s.pl.push({s:S,q:x.q.slice(),src:x.src.filter(function(n){return s.src.indexOf(n)<0||suivi(n)}),av:s.src.filter(function(n){return !suivi(n)})});x.q.forEach(function(q){s.qty.push(q)});x.src.forEach(function(n){if(s.src.indexOf(n)<0)s.src.push(n)})}
-    else l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:x.nom,raw:x.nom,ing:x.id||null,qty:x.q.slice(),src:x.src.slice(),done:false,added:Date.now(),pl:[{s:S,q:x.q.slice(),src:x.src.slice(),av:[]}]})});ecrireCourses(l)}
+      s.pl.push({s:S,t:x.t,q:x.q.slice(),src:x.src.filter(function(n){return s.src.indexOf(n)<0||suivi(n)}),av:s.src.filter(function(n){return !suivi(n)})});x.q.forEach(function(q){s.qty.push(q)});x.src.forEach(function(n){if(s.src.indexOf(n)<0)s.src.push(n)})}
+    else l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:x.nom,raw:x.nom,ing:x.id||null,qty:x.q.slice(),src:x.src.slice(),done:false,added:Date.now(),pl:[{s:S,t:x.t,q:x.q.slice(),src:x.src.slice(),av:[]}]})});ecrireCourses(l)}
 function valider(){var av={P:JSON.stringify(P),c:lsGet("cookapli.courses",null),h:lsGet(HI,[]),PP:PP},R=[],n=0,h=Array.isArray(av.h)?av.h.slice():[],lim=Date.now()-21*864e5,pr=null;
-  var K={};aValider().forEach(function(o){var d=+o.k[0],m=o.k.slice(1);if(pr===null)pr=d;if(!K[o.k]){K[o.k]=1;n++}R.push(o.x);poser(d,m,o.c,{k:"l",id:o.x.id,n:o.x.n,c:1});h.push({id:o.x.id,t:Date.now()})});
+  var K={};aValider().forEach(function(o){var d=+o.k[0],m=o.k.slice(1);if(pr===null)pr=d;if(!K[o.k]){K[o.k]=1;n++}R.push(o.x);poser(d,m,o.c,{k:"l",id:o.x.id,n:o.x.n,c:1,nb:RG.nb});h.push({id:o.x.id,t:Date.now()})});
   if(!n)return;var L=coursesDe(R),A=L.filter(function(x){return !x.res});ajouterCourses(A);lsSet(HI,h.filter(function(x){return x.t>lim}));
   FIN={n:n,A:A,res:L.filter(function(x){return x.res}),av:av};SEL=pr;try{sessionStorage.setItem("cookapli.planning.jour",pr)}catch(e){}PP=null;garderBr();
   history.replaceState(null,"","#pret");vue();scrollTo(0,0)}
@@ -690,7 +690,7 @@ function etatCourses(){var l=lsGet("cookapli.courses",[]),E={L:[],n:0,perso:[],a
   l.forEach(function(x){if(!x)return;(Array.isArray(x.pl)?x.pl.reduce(function(a,p){return a.concat(p.av||[])},[]):x.src||[]).forEach(function(n){anc[n]=1});(x.src||[]).forEach(function(n){noms[n]=1})});
   cases(J(),function(v){if(v.c)ok[v.n]=1});
   cases(J(),function(v,d){if(!W&&d<auj)return;if(v.k==="p"&&!CookSimples.trouver(v.n)){E.perso.push(v.n);return}E.n++;if(noms[v.n])E.dans++;if(v.c||anc[v.n]&&!ok[v.n])return;var x=recCase(v);if(x)E.L.push({v:v,x:x});else E.att++});return E}
-function dessinerSC(){var E=etatCourses(),el=$("semCourses"),U={},n,a=E.L.some(function(o){return !o.v.nb}),bt=E.L.filter(function(o){return o.v.nb})[0];E.L.forEach(function(o){U[o.v.n]=1});n=Object.keys(U).length;
+function dessinerSC(){var E=etatCourses(),el=$("semCourses"),U={},n,a=E.L.some(function(o){return !o.v.b}),bt=E.L.filter(function(o){return o.v.b&&o.v.nb})[0];E.L.forEach(function(o){U[o.v.n]=1});n=Object.keys(U).length;
   if(!E.n){el.innerHTML="";return}
   el.innerHTML='<div class="card" style="display:grid;gap:12px"><h2 class="ph2" style="margin:0">🛒 Courses de la semaine</h2>'+
     (n?'<p style="margin:0;font-weight:700">'+(n>1?n+" recettes ne sont":"1 recette n’est")+' pas encore dans ta liste de courses.</p>'+
@@ -700,8 +700,13 @@ function dessinerSC(){var E=etatCourses(),el=$("semCourses"),U={},n,a=E.L.some(f
     :E.att?'<p style="margin:0;font-weight:700">Recettes en cours de chargement…</p>'
     :'<p style="margin:0;font-weight:700">✓ Toutes tes recettes ont été envoyées dans tes courses.</p><a class="btn alt" href="courses.html">Voir mes courses</a>'+(E.dans?"":'<button type="button" class="btn alt" data-sr>Les envoyer à nouveau</button>'))+
     (E.perso.length?'<p class="note" style="margin:0">Sans ingrédients connus, à ajouter toi-même : '+esc(E.perso.filter(function(x,i,t){return t.indexOf(x)===i}).join(", "))+"</p>":"")+"</div>"}
+/* plat changé ou retiré : si ses ingrédients étaient dans les courses, ils en partent et ceux du nouveau les remplacent. Renvoie de quoi tout annuler. */
+function remplacer(d,m,c,v){var avP=JSON.stringify(P),avC=lsGet("cookapli.courses",null),a=slotDe(d,m,c),n=false;poser(d,m,c,v);
+  if(a&&a.c){n=CookPlanif.suivreCourses(avP,P);var x=v&&(W||d>=auj)?recCase(v):null;
+    if(x){v.nb=a.nb||RG.nb;ajouterCourses(coursesDe([x],[v.nb]).filter(function(y){return !y.res}));v.c=1;sauver();n=true}else ecrireCourses(lsGet("cookapli.courses",null))}
+  dessiner();return{n:n,annuler:function(){P=JSON.parse(avP);sauver();if(n)ecrireCourses(avC);dessiner()}}}
 function envoyerSem(){var E=etatCourses(),avP=JSON.stringify(P),avC=lsGet("cookapli.courses",null);if(!E.L.length)return;
-  var L=coursesDe(E.L.map(function(o){return o.x}),E.L.map(function(o){return o.v.nb||RG.nb})),A=L.filter(function(x){return !x.res});ajouterCourses(A);E.L.forEach(function(o){o.v.c=1});sauver();dessiner();
+  var L=coursesDe(E.L.map(function(o){return o.x}),E.L.map(function(o){return o.v.b&&o.v.nb||RG.nb})),A=L.filter(function(x){return !x.res});ajouterCourses(A);E.L.forEach(function(o){if(!o.v.b||!o.v.nb)o.v.nb=RG.nb;o.v.c=1});sauver();dessiner();
   toast(A.length?pl(A.length,"produit")+" dans tes courses":"Rien à acheter : tout est dans tes réserves",function(){P=JSON.parse(avP);sauver();ecrireCourses(avC);dessiner()})}
 $("semCourses").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
   if("sc"in b.dataset)envoyerSem();

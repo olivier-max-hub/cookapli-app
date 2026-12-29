@@ -268,7 +268,7 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
     <div id="minut" aria-live="polite"></div>
   </section>
 
-<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 19</p>
+<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 20</p>
 </div></main>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="box">
@@ -302,7 +302,7 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
 <script src="../recettes/chef-video.js?v=7"></script>
 <script src="simples.js?v=2"></script>
 <script src="bilan.js?v=1"></script> <!-- 25/12/2026 : calories et budget du repas entier -->
-<script src="planif.js?v=4"></script> <!-- 24/12/2026 : même rangement par catégorie que le planificateur -->
+<script src="planif.js?v=5"></script> <!-- 24/12/2026 : même rangement par catégorie que le planificateur -->
 <script src="batch-voix.js?v=1"></script>
 <script>
 (function(){
@@ -638,12 +638,12 @@ var LIGNES=[];
 /* recettes pas encore envoyées dans les courses ; si tout est envoyé, toute la liste reste visible */
 function aAcheter(){var T=tousPlats(),L=T.filter(function(p){return !dejaCourses(nomPlanif(p.c))});return L.length?L:T}
 function courses(){var P=aAcheter(),M={},ord=[];
-  P.forEach(function(p){var c=p.c,k=fac(p).k;
+  P.forEach(function(p){var c=p.c,F=fac(p),k=F.k;
     c.ing.forEach(function(x){if(!x.id&&typeof estEau==="function"&&estEau(x.t))return;  /* 10/12/2026 : eau du robinet jamais à acheter */
       var cle=x.id||"t:"+norm(x.t),q=c.r?x.q:x.t;
       if(!M[cle]){M[cle]={id:x.id,nom:x.id?ING[x.id].n:x.t,q:[],src:[],res:enReserve(x.id),r:x.id&&ING[x.id].r||"autre"};ord.push(cle)}
-      if(q)M[cle].q.push({t:q,k:k,id:x.id});if(M[cle].src.indexOf(nomPlanif(c))<0)M[cle].src.push(nomPlanif(c))})});
-  return ord.map(function(k){var o=M[k];o.k=k;o.q=CookQte.somme(o.q);o.on=!o.res;return o})}
+      if(q)M[cle].q.push({t:q,k:k,id:x.id,n:nomPlanif(c),b:c.pers||S.pers,e:F.entier?1:0});if(M[cle].src.indexOf(nomPlanif(c))<0)M[cle].src.push(nomPlanif(c))})});
+  return ord.map(function(k){var o=M[k];o.k=k;o.t=o.q.map(function(q){return{n:q.n,t:q.t,k:q.k,b:q.b,e:q.e}});o.q=CookQte.somme(o.q);o.on=!o.res;return o})}
 function dessiner3(){LIGNES=courses();var RC=HAS&&typeof RAYONS_COURSES!=="undefined"?RAYONS_COURSES:{},G={},ordre=Object.keys(RC).concat(["autre"]);
   LIGNES.forEach(function(l,i){l.i=i;(G[l.r]=G[l.r]||[]).push(l)});
   var nb=LIGNES.filter(function(l){return l.on}).length,nr=LIGNES.filter(function(l){return l.res}).length;
@@ -652,18 +652,18 @@ function dessiner3(){LIGNES=courses();var RC=HAS&&typeof RAYONS_COURSES!=="undef
   $("liste").innerHTML=ordre.filter(function(r){return G[r]}).map(function(r){return '<div class="ray"><h3>'+esc(RC[r]?RC[r].n:"Autres")+'</h3><ul>'+G[r].map(function(l){
     return '<li><label class="it"><input type="checkbox" data-i="'+l.i+'"'+(l.on?" checked":"")+'><span><b>'+esc(l.nom)+'</b><small>'+esc(l.q.join(" + "))+(l.q.length?" · ":"")+esc(l.src.join(", "))+'</small>'+(l.res?'<small class="res">✓ déjà dans tes réserves</small>':'')+'</span></label></li>'}).join("")+'</ul></div>'}).join("");
   majAjout()}
-function majAjout(){var T=tousPlats();if(T.length&&T.every(function(p){return dejaCourses(nomPlanif(p.c))})){$("ajout").disabled=true;$("ajout").textContent="✓ Déjà dans ta liste de courses";$("voirListe").hidden=false;return}var nb=LIGNES.filter(function(l){return l.on}).length;$("ajout").disabled=!nb;$("ajout").textContent=nb?"🛒 Ajouter "+nb+" article"+(nb>1?"s":"")+" à ma liste de courses":"Rien à acheter : tout est en réserve"}
+function majAjout(){var T=tousPlats();if(T.length&&T.every(function(p){return dejaCourses(nomPlanif(p.c))})){var E=ecarts().length;$("ajout").disabled=!E;$("ajout").textContent=E?"↻ Mettre à jour ma liste de courses":"✓ Déjà dans ta liste de courses";$("voirListe").hidden=false;return}var nb=LIGNES.filter(function(l){return l.on}).length;$("ajout").disabled=!nb;$("ajout").textContent=nb?"🛒 Ajouter "+nb+" article"+(nb>1?"s":"")+" à ma liste de courses":"Rien à acheter : tout est en réserve"}
 $("liste").onchange=function(e){var c=e.target.closest("[data-i]");if(!c)return;LIGNES[+c.dataset.i].on=c.checked;majAjout()};
-$("ajout").onclick=function(){var l=lsGet("cookapli.courses",[]);if(!Array.isArray(l))l=[];var n=0,SP=lundiPl();
+$("ajout").onclick=function(){var tout=tousPlats().every(function(p){return dejaCourses(nomPlanif(p.c))});accorderCourses();if(tout){toast("Ta liste de courses est à jour");dessiner3();return}var l=lsGet("cookapli.courses",[]);if(!Array.isArray(l))l=[];var n=0,SP=lundiPl();
   /* 29/12/2026 : pl = même trace que planning.html (ajouterCourses), pour « Vider la semaine et ses courses » ; b = recettes du Batch */
   LIGNES.filter(function(x){return x.on}).forEach(function(x){var same=l.filter(function(y){return !y.done&&(x.id?y.ing===x.id:!y.ing&&norm(y.name)===norm(x.nom))})[0];
     var src=x.src.slice(); /* 03/12/2026 : « Batch cooking » n'est plus ajouté comme si c'était une recette */
     if(same){same.src=same.src||[];var nouv=x.src.some(function(s){return same.src.indexOf(s)<0||(Array.isArray(same.pl)?same.pl:[]).some(function(p){return p.s!==SP&&(p.b||p.src).indexOf(s)>=0})});if(nouv){same.qty=same.qty||[];same.pl=Array.isArray(same.pl)?same.pl:[];var suivi=function(s){return same.pl.some(function(p){return p.src.indexOf(s)>=0})};
-      same.pl.push({s:SP,q:x.q.slice(),src:src.filter(function(s){return same.src.indexOf(s)<0||suivi(s)}),av:same.src.filter(function(s){return !suivi(s)}),b:src.slice()});x.q.forEach(function(q){same.qty.push(q)})}src.forEach(function(s){if(same.src.indexOf(s)<0)same.src.push(s)})}
-    else l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:x.nom,raw:x.nom,ing:x.id||null,qty:x.q.slice(),src:src,done:false,added:Date.now(),pl:[{s:SP,q:x.q.slice(),src:x.src.slice(),av:[],b:x.src.slice()}]});n++});
+      same.pl.push({s:SP,t:x.t,q:x.q.slice(),src:src.filter(function(s){return same.src.indexOf(s)<0||suivi(s)}),av:same.src.filter(function(s){return !suivi(s)}),b:src.slice()});x.q.forEach(function(q){same.qty.push(q)})}src.forEach(function(s){if(same.src.indexOf(s)<0)same.src.push(s)})}
+    else l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:x.nom,raw:x.nom,ing:x.id||null,qty:x.q.slice(),src:src,done:false,added:Date.now(),pl:[{s:SP,t:x.t,q:x.q.slice(),src:x.src.slice(),av:[],b:x.src.slice()}]});n++});
   lsSet("cookapli.courses",l);
   /* 30/12/2026 : recettes notées comme envoyées, ici et dans le planificateur, pour ne jamais compter deux fois leurs ingrédients */
-  if(!S.env||S.env.s!==SP)S.env={s:SP,n:{}};tousPlats().forEach(function(p){S.env.n[nomPlanif(p.c)]=1});sauver();
+  if(!S.env||S.env.s!==SP)S.env={s:SP,n:{}};tousPlats().forEach(function(p){S.env.n[nomPlanif(p.c)]=portionsPl(p)});sauver();
   var PL=CookPlanif.lire();Object.keys(PL.n).forEach(function(d){Object.keys(PL.n[d]||{}).forEach(function(m){Object.keys(PL.n[d][m]||{}).forEach(function(c){var v=PL.n[d][m][c];if(v&&v.b&&S.env.n[v.n])v.c=1})})});CookPlanif.ecrire(PL);
   var h=lsGet(HIST,[]);if(!Array.isArray(h))h=[];var t=Date.now();PLAN.plats.forEach(function(p){h.push({k:p.c.k,t:t})});lsSet(HIST,h.filter(function(x){return x.t>t-60*864e5}));
   toast(n+" article"+(n>1?"s":"")+" ajouté"+(n>1?"s":"")+" à ta liste de courses");$("voirListe").hidden=false;$("ajout").textContent="✓ Ajouté à ta liste";$("ajout").disabled=true};
@@ -792,9 +792,16 @@ function dansListe(n){var l=lsGet("cookapli.courses",[]);return Array.isArray(l)
 function envoye(n){return !!(S.env&&S.env.s===lundiPl()&&S.env.n[n]&&dansListe(n))}
 /* envoyée d'ici ou depuis le planificateur (c:1) */
 function dejaCourses(n){if(envoye(n))return true;var J=CookPlanif.lire().n,o=false;Object.keys(J).forEach(function(d){Object.keys(J[d]||{}).forEach(function(m){Object.keys(J[d][m]||{}).forEach(function(c){var v=J[d][m][c];if(v&&v.b&&v.c&&v.n===n)o=true})})});return o&&dansListe(n)}
+/* plan modifié après l'envoi des courses (plat changé, nombre de personnes) : recettes dont la part dans la liste n'est plus la bonne */
+function portionsPl(p){return S.pers*p.sl.length}
+function ecarts(){if(!S.env||S.env.s!==lundiPl())return[];var T={},J=CookPlanif.lire().n,la={};tousPlats().forEach(function(p){var n=nomPlanif(p.c);T[n]=(T[n]||0)+portionsPl(p)});
+  Object.keys(J).forEach(function(d){Object.keys(J[d]||{}).forEach(function(m){Object.keys(J[d][m]||{}).forEach(function(c){var v=J[d][m][c];if(v)la[v.n]=1})})});
+  return Object.keys(S.env.n).filter(function(n){return S.env.n[n]!==(T[n]||0)&&(T[n]||!la[n])&&dansListe(n)}).map(function(n){return{n:n,nb:T[n]||0}})}
+function accorderCourses(){var E=ecarts(),l=lsGet("cookapli.courses",[]),t=JSON.stringify(l);if(!E.length||!Array.isArray(l))return false;
+  E.forEach(function(e){l=CookPlanif.regler(l,e.n,e.nb,S.env.s);if(e.nb)S.env.n[e.n]=e.nb;else delete S.env.n[e.n]});sauver();lsSet("cookapli.courses",l);return JSON.stringify(l)!==t}
 function momentPl(x){return S.repas==="dejdin"?x.m:"soir"}
 function envoiPlanif(){var L=[];PLAN.plats.forEach(function(p){p.sl.forEach(function(x){L.push({x:x,c:"p",p:p})})});PLAN.plus.forEach(function(p){p.sl.forEach(function(x){L.push({x:x,c:p.t,p:p})})});
-  return L.map(function(o){var v=o.p.c.simple?{k:"p",n:o.p.c.n}:idPlanif(o.p.c);v.b=1;v.nb=S.pers;if(envoye(v.n))v.c=1;return{d:o.x.d,m:momentPl(o.x),c:o.c,v:v}})}
+  return L.map(function(o){var v=o.p.c.simple?{k:"p",n:o.p.c.n}:idPlanif(o.p.c);v.b=1;v.nb=S.pers;if(dejaCourses(v.n))v.c=1;return{d:o.x.d,m:momentPl(o.x),c:o.c,v:v}})}
 /* repas de la semaine prochaine choisis par l'utilisateur (pas par un Batch précédent, b:1) que cet envoi remplacerait : {jour+moment: [noms]} */
 function dejaPrevus(J){var o={};envoiPlanif().forEach(function(e){var a=((J[e.d]||{})[e.m]||{})[e.c];if(a&&!a.b&&(a.id||a.n)!==(e.v.id||e.v.n))(o[e.d+e.m]=o[e.d+e.m]||[]).push(a.n)});return o}
 function versPlanif(b){if(!PLAN)return;PLANIF_BTN=b&&b.focus?b:null;var D=dejaPrevus(CookPlanif.lire().n),K=Object.keys(D).sort();if(!K.length){envoyerPlanif(null);return}
@@ -805,13 +812,13 @@ function fermerPl(){$("shP").hidden=true;document.body.classList.remove("sheet-o
 $("shP").onclick=function(e){var b=e.target.closest("[data-pl]"),v=b?+b.dataset.pl:e.target===this?0:-1;if(v<0)return;fermerPl();if(v)envoyerPlanif(v===1?dejaPrevus(CookPlanif.lire().n):null)};
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("shP").hidden)fermerPl()});
 function envoyerPlanif(garder){PLANIF_CLE=cleSeance();garder=garder||{};
-  var P=CookPlanif.lire(),J=P.n,n=0,rem=0,vus={};
+  var P=CookPlanif.lire(),av=JSON.stringify(P),J=P.n,n=0,rem=0,vus={},maj;
   /* b:1 = case remplie par le Batch : si la semaine est envoyée une 2e fois, une entrée, un accompagnement ou un dessert retiré depuis disparaît aussi */
   creneaux().forEach(function(x){var m=momentPl(x),R=J[x.d]&&J[x.d][m];if(R&&!garder[x.d+m])["e","a","d"].forEach(function(c){if(R[c]&&R[c].b&&!plusDe(c,x))delete R[c]})});
   envoiPlanif().forEach(function(e){var k=e.d+e.m,a;if(garder[k])return;J[e.d]=J[e.d]||{};J[e.d][e.m]=J[e.d][e.m]||{};a=J[e.d][e.m][e.c];
     if(a&&(a.id||a.n)!==(e.v.id||e.v.n))rem++;else if(a&&a.c)e.v.c=1;J[e.d][e.m][e.c]=e.v;if(!vus[k]){vus[k]=1;n++}});
-  CookPlanif.ecrire(P);
-  toast(n?n+" repas ajouté"+(n>1?"s":"")+" à la semaine prochaine"+(rem?" ("+rem+" plat"+(rem>1?"s":"")+" remplacé"+(rem>1?"s":"")+")":""):"Rien d'ajouté : tes repas sont gardés");
+  CookPlanif.ecrire(P);maj=CookPlanif.suivreCourses(av,P);maj=accorderCourses()||maj;if(LIGNES.length)dessiner3();
+  toast(n?n+" repas ajouté"+(n>1?"s":"")+" à la semaine prochaine"+(rem?" ("+rem+" plat"+(rem>1?"s":"")+" remplacé"+(rem>1?"s":"")+")":"")+(maj?". Courses mises à jour":""):"Rien d'ajouté : tes repas sont gardés");
   $("voirPlanif").hidden=false;$("planif").innerHTML=textePlanif(true);
   [].forEach.call(document.querySelectorAll("[data-planif]"),function(b){b.outerHTML='<a class="btn alt" href="planning.html#prochaine">✓ Ajouté · Voir la semaine prochaine</a>'})}
 $("planif").onclick=function(){versPlanif(this)};

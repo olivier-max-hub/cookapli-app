@@ -36,6 +36,54 @@
     P.s = s; ecrire(P); return P;
   }
   function ecrire(P) { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
+  /* 30/12/2026 (demande d'Olivier) : un plat changé ou retiré quitte aussi la liste de courses. Chaque produit garde dans pl[].t le détail des lignes envoyées :
+     { n: recette, t: ligne de la fiche, k: facteur, b: personnes de la fiche, e: 1 si toujours entière (tarte) }.
+     regler(liste, recette, personnes, lundi) : remet la recette à ce nombre de personnes (0 = la retire) et recalcule les quantités.
+     Jamais touchés : produits cochés (done), quantité modifiée à la main ; un produit demandé à la main reste, seule sa part part. */
+  function regler(l, n, nb, S) {
+    function a(p) { return Array.isArray(p.t) && p.t.some(function (q) { return q.n === n; }); }
+    if (!window.CookQte || !Array.isArray(l)) return l;
+    var ici = l.some(function (x) { return x && (x.pl || []).some(function (p) { return p.s === S && a(p); }); });
+    return l.map(function (x) {
+      if (!x || x.done || !Array.isArray(x.pl) || !x.pl.some(function (p) { return a(p) && (!ici || p.s === S); })) return x;
+      var y = JSON.parse(JSON.stringify(x)), garde = nb > 0, ok = true; y.qty = y.qty || []; y.src = y.src || [];
+      y.pl = y.pl.filter(function (p) {
+        if (!a(p) || ici && p.s !== S) return true;
+        var T = p.t.filter(function (q) { if (q.n !== n) return true; if (!garde) return false; var k = nb / q.b; q.k = q.e ? Math.max(1, Math.ceil(k - .05)) : k; return true; });
+        garde = false;
+        var q2 = CookQte.somme(T.map(function (q) { return { t: q.t, k: q.k, id: x.ing }; })), pos = -1;
+        p.q.forEach(function (q) { var i = y.qty.indexOf(q); if (i < 0) ok = false; else { y.qty.splice(i, 1); if (pos < 0) pos = i; } });
+        y.qty.splice.apply(y.qty, [pos < 0 ? y.qty.length : pos, 0].concat(q2)); p.t = T; p.q = q2;
+        if (!a(p)) { p.src = p.src.filter(function (s) { return s !== n; }); if (p.b) p.b = p.b.filter(function (s) { return s !== n; }); }
+        return T.length > 0;
+      });
+      if (!ok) return x;
+      if (!y.pl.some(function (p) { return a(p) || (p.av || []).indexOf(n) >= 0; }) && !x.pl.some(function (p) { return (p.av || []).indexOf(n) >= 0; })) y.src = y.src.filter(function (s) { return s !== n; });
+      if (!y.pl.length) { delete y.pl; if (!y.manual && !y.garde && !y.src.length) return null; }
+      return y;
+    }).filter(Boolean);
+  }
+  function courses() { try { var l = JSON.parse(localStorage.getItem('cookapli.courses') || 'null'); return Array.isArray(l) ? l : null; } catch (e) { return null; } }
+  function comptes(P) {
+    var o = {};
+    ['j', 'n'].forEach(function (w) { var j = P[w] || {}; Object.keys(j).forEach(function (d) { Object.keys(j[d] || {}).forEach(function (m) { Object.keys(j[d][m] || {}).forEach(function (c) {
+      var v = j[d][m][c]; if (!v || !v.c || !v.nb) return; var x = o[v.n] = o[v.n] || { j: 0, n: 0 }; x[w] += v.nb; }); }); }); });
+    return o;
+  }
+  /* à appeler après toute écriture du planificateur qui remplace ou retire un plat : avant = semaine d'avant (objet ou texte). true si la liste a changé. */
+  function suivreCourses(avant, P) {
+    var l = courses(); if (!l || !window.CookQte) return false;
+    var A = comptes(typeof avant === 'string' ? JSON.parse(avant) : avant), B = comptes(P), t0 = JSON.stringify(l);
+    Object.keys(A).forEach(function (n) {
+      var a = A[n], b = B[n] || { j: 0, n: 0 }; if (a.j + a.n === b.j + b.n) return;
+      ['j', 'n'].forEach(function (w) {
+        if (a[w] === b[w]) return; var S = iso(lundi(w === 'n' ? 1 : 0)), la = l.some(function (x) { return x && (x.pl || []).some(function (p) { return p.s === S && (p.t || []).some(function (q) { return q.n === n; }); }); });
+        l = regler(l, n, la ? b[w] : b.j + b.n, S);
+      });
+    });
+    if (JSON.stringify(l) === t0) return false;
+    try { localStorage.setItem('cookapli.courses', JSON.stringify(l)); } catch (e) {} return true;
+  }
   function actif() { return !window.CookFormules || !CookFormules.actif || CookFormules.actif('planif'); }
 
   var css = '.cpl-fond{position:fixed;inset:0;z-index:200;background:rgba(10,40,45,.45);display:flex;align-items:flex-end;justify-content:center;font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
@@ -77,9 +125,9 @@
       if (e.target === fond || e.target.closest('[data-x]')) { fermer(); return; }
       var s = e.target.closest('[data-w]'); if (s) { w = +s.dataset.w; contenu(); fond.querySelector('[data-w="' + w + '"]').focus(); return; }
       var b = e.target.closest('button.cr2'); if (!b) return;
-      var d = +b.dataset.d, m = b.dataset.m, P2 = lire(), J2 = w ? P2.n : P2.j;
+      var d = +b.dataset.d, m = b.dataset.m, P2 = lire(), av2 = JSON.stringify(P2), J2 = w ? P2.n : P2.j;
       if (!J2[d]) J2[d] = {}; if (!J2[d][m]) J2[d][m] = {};
-      J2[d][m][c] = { k: rec.k, id: rec.id, n: rec.n }; ecrire(P2);
+      var v2 = J2[d][m][c]; if (!v2 || v2.id !== rec.id) J2[d][m][c] = { k: rec.k, id: rec.id, n: rec.n }; ecrire(P2); suivreCourses(av2, P2);
       fond.querySelector('.cpl').innerHTML = '<h2>📅 Planificateur</h2><p class="ok">✓ ' + esc(rec.n) + ' : ' + JOURS[d].toLowerCase() + ' ' + m + (w ? ', semaine prochaine' : '') + '</p>' +
         '<div class="bas"><button type="button" class="s" data-x>Fermer</button><a class="p" href="' + u('planning.html') + (w ? '#prochaine' : '') + '">Voir ma semaine</a></div>';
       if (typeof window.track === 'function') try { track('planif-depuis-fiche', rec.n); } catch (x) {}
@@ -93,5 +141,5 @@
     b.onclick = function () { ouvrir(rec); };
     return b;
   }
-  window.CookPlanif = { lire: lire, ecrire: ecrire, lundi: lundi, dates: dates, choixSemaine: choixSemaine, pleine: pleine, actif: actif, ouvrir: ouvrir, bouton: bouton, plat: plat };
+  window.CookPlanif = { regler: regler, suivreCourses: suivreCourses, lire: lire, ecrire: ecrire, lundi: lundi, dates: dates, choixSemaine: choixSemaine, pleine: pleine, actif: actif, ouvrir: ouvrir, bouton: bouton, plat: plat };
 })();
