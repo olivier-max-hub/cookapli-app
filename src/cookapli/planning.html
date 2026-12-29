@@ -168,15 +168,9 @@ p{margin:0}
 .co i{width:24px;height:24px;flex:none;border:2px solid var(--acc);border-radius:7px;font:800 1rem/20px var(--font);text-align:center;color:#fff}
 .co [aria-checked="true"]{background:var(--acc-pale)}.co [aria-checked="true"] i{background:var(--acc)}
 .reg{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px}.reg p{flex:1;min-width:0}.reg small{display:block;font-size:.95rem;color:#3d5559}
-.pjr{display:grid;gap:8px}.pjr h3{margin:4px 0 0;font-size:1.25rem;font-weight:800;color:var(--acc-deep)}.pjr .mm{font-weight:800;color:#3d5559}
-.pr{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 8px rgba(15,107,120,.14);min-width:0}
-.pr .go{display:grid;grid-template-columns:120px minmax(0,1fr);color:inherit;text-decoration:none}
-.pr .th{position:relative;min-height:120px;background:#e3f6f8;display:grid;place-items:center;font-size:2.2rem}.pr .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pr .t{padding:10px 12px;display:grid;gap:7px;align-content:center}.pr .t b{font-size:1.12rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
-.pr .avec{display:flex;gap:7px;align-items:center;font-weight:700;color:#3d5559;font-size:.95rem;line-height:1.2}.pr .avec img{flex:none;width:32px;height:32px;border-radius:8px;object-fit:cover}
-.pr .vegtag{justify-self:start}
-.pr .bar{gap:10px;padding:10px 12px 12px}.pr .bar button{font-size:1.1rem;min-height:46px}
-.pvide{display:flex;align-items:center;gap:10px;border:2px dashed #9cc3c9;border-radius:16px;padding:8px 12px;font-weight:700;color:#3d5559}.pvide span{flex:1;min-width:0}
+/* 29/12/2026 (Valentin, Olivier) : la semaine proposée a le même affichage que le planificateur : un jour à la fois, 4 cases par repas */
+#vProp .days{margin:0}.day:disabled{opacity:.4;cursor:default}#pjour{display:grid;gap:14px}
+.c .fait{justify-self:start}.bloc .rr{display:flex;justify-content:center;margin-top:10px}
 .pval{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:8;background:#f1fafc;border-top:1px solid var(--line);padding:10px 0;margin-bottom:-10px}.pval .btn{width:100%;min-height:54px;font-size:1.25rem}
 .pval .btn:disabled{background:#e6eef0;border-color:#e6eef0;color:#4a5d60;cursor:default}
 .rg{display:grid;gap:9px}.sheet.dpl .sb .chips{display:flex;flex-wrap:wrap;overflow:visible}#hero:empty{display:none}.rg .chip{flex:auto;min-height:44px}.rg .jj{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.rg .jj button{border:2px solid var(--line);background:#fff;color:var(--acc-deep);border-radius:14px;min-height:48px;padding:0;font:800 1rem var(--font);cursor:pointer}.rg .jj button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -205,7 +199,7 @@ body.v-prop #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <div id="jour" class="stack" aria-live="polite"></div>
   <p class="legend">Touche une recette pour l’ouvrir<br>Calories et budget : estimations indicatives, sans valeur médicale</p>
   <div class="card top"><span class="compte" id="compte"></span><button type="button" class="btn danger small" id="vider">Vider la semaine</button></div>
-  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 11</p>
+  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 13</p>
 </div></div></main>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
@@ -255,6 +249,8 @@ var JOURS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"],RE
 var PLATS=[["e","Entrée","une entrée","entree"],["p","Plat","un plat","plat"],["a","Accompagnement","un accompagnement","accomp"],["d","Dessert","un dessert","dessert"]];
 /* 27/12/2026 : deux semaines (planif.js) : W = 0 semaine en cours (P.j), 1 semaine prochaine (P.n) */
 var P=CookPlanif.lire(),W=0;try{W=location.hash==="#prochaine"||sessionStorage.getItem("cookapli.planning.sem")===P.s?1:0}catch(e){}
+/* 29/12/2026 (retour de Valentin) : une semaine proposée laissée ouverte (recette, autre onglet) se retrouve telle quelle ; OUV = « lundi:semaine » de la proposition affichée */
+var OUV="cookapli.semaine.ouverte";try{var o0=sessionStorage.getItem(OUV);if((o0===P.s+":0"||o0===P.s+":1")&&/^(#proposition)?$/.test(location.hash)){W=+o0.slice(-1);if(!location.hash)history.replaceState(null,"","#proposition")}}catch(e){}
 function sauver(){CookPlanif.ecrire(P)}
 function J(w){return(w==null?W:w)?P.n:P.j}
 function slotDe(d,m,c,w){var j=J(w);return j[d]&&j[d][m]&&j[d][m][c]||null}
@@ -332,10 +328,11 @@ function pastilles(x){var h="",df=x.f&&x.f.m&&String(x.f.m.diff||"").trim();
   if(df&&!/^[-–—]?$/.test(df))h+='<span class="pill df vg-df'+(/difficile/i.test(df)?' difficile':/moyen/i.test(df)?' moyen':'')+'">'+esc(df)+"</span>";
   if(x.k==="r")h+='<span class="pill">Recette rapide</span>';
   return(h?'<span class="pills">'+h+"</span>":"")+(x.sais&&window.CookSaison?CookSaison.BADGE:"")}
-function carte(d,m,C){var v=slotDe(d,m,C[0]),dm=' data-d="'+d+'" data-m="'+m+'" data-c="'+C[0]+'"',crs='<span class="crs">'+C[1]+"</span>";
+function carte(d,m,C,fixe){var v=slotDe(d,m,C[0]),dm=' data-d="'+d+'" data-m="'+m+'" data-c="'+C[0]+'"',crs='<span class="crs">'+C[1]+"</span>";
   if(!v)return'<button type="button" class="c vide"'+dm+' aria-label="'+JOURS[d]+" "+m+", ajouter "+C[2]+'"><span class="plus" aria-hidden="true">+</span>'+C[1]+"<small>Toucher pour choisir</small></button>";
   var x=trouver(v),lib=esc(JOURS[d]+" "+m+", "+C[1].toLowerCase()+" : "+v.n),
     bar='<div class="bar"><button type="button" data-dep="1"'+dm+' aria-label="'+lib+', déplacer à un autre moment">Déplacer</button><button type="button"'+dm+' aria-label="'+lib+', changer de recette">Changer</button></div>';
+  if(fixe)bar="";
   /* recette pas encore chargée : carte simple qui ouvre quand même la recette */
   if(!x&&v.k!=="p")x={k:v.k,n:v.n,url:"../recettes/#"+(v.k==="r"?ANC[v.id]||v.id:v.id),img:"",e:"🍽️",bu:null,sais:false};
   var ph=x?"":CookSimples.photo(v.n); /* accompagnement simple du Batch : sa photo */
@@ -357,7 +354,7 @@ function dessiner(){var n=0,h="";
   REPAS.forEach(function(R){h+='<section class="bloc '+R[0]+'" aria-label="'+JOURS[d]+" "+R[2].toLowerCase()+'"><div class="bh"><span class="ico" aria-hidden="true">'+R[1]+"</span><h3>"+R[2]+'</h3><span class="n">'+nbPlats(d,R[0])+' / 4</span></div><div class="g">'+PLATS.map(function(C){return carte(d,R[0],C)}).join("")+"</div>"+bilan(d,R[0])+"</section>"});
   $("jour").innerHTML=h;$("compte").textContent=n+" repas planifié"+(n>1?"s":"")+" sur 14";$("vider").hidden=!n}
 /* 27/12/2026 : une proposition appartient à sa semaine ; sans ça, les 7 repas de la semaine prochaine restaient en mémoire sur « Cette semaine » */
-function semaine(w){if(w!==W){PP=null;W=w;garderBr()}try{sessionStorage.setItem("cookapli.planning.sem",w?P.s:"")}catch(e){}}
+function semaine(w){if(w!==W){W=w;reprendreBr()}try{sessionStorage.setItem("cookapli.planning.sem",w?P.s:"")}catch(e){}}
 $("semaines").addEventListener("click",function(e){var b=e.target.closest("[data-w]");if(b)allerSemaine(+b.dataset.w)});
 function allerSemaine(w){semaine(w);choisirJour(w?0:auj);$("semaines").querySelector('[data-w="'+w+'"]').focus({preventScroll:true})}
 function choisirJour(d,haut){if(d<0||d>6)return;SEL=d;try{sessionStorage.setItem("cookapli.planning.jour",d)}catch(e){}dessiner();
@@ -455,11 +452,17 @@ function enregistrer(v){var d=cur.d,m=cur.m,c=cur.c,avant=slotDe(d,m,c);poser(d,
    Un bouton remplit les repas libres (plat + accompagnement conseillé si le plat n'est pas complet) ; « Changer » en propose un autre, « Retirer » laisse le repas libre ;
    « Valider » écrit dans la semaine affichée et envoie dans la liste de courses ce qui n'est pas dans les réserves. Rien n'est enregistré avant la validation.
    Trois vues dans cette page : le planificateur, la proposition (#proposition) et le résultat (#pret). */
-var RG=(function(){var r=lsGet("cookapli.semaine",{})||{};return{mo:Array.isArray(r.mo)&&r.mo.length?r.mo:["soir"],j:Array.isArray(r.j)&&r.j.length?r.j:[0,1,2,3,4,5,6],nb:+r.nb||(prof&&(prof.famille||prof.profil==="famille")?4:2),t:+r.t||45,non:Array.isArray(r.non)?r.non:[]}})();
-var RT=null,CAND=null,VUS=[],PP=null,FIN=null,BR="cookapli.semaine.brouillon",HI="cookapli.semaine.hist";
-/* brouillon gardé le temps de la visite : ouvrir une recette puis revenir ne perd pas la proposition */
-try{var b0=JSON.parse(sessionStorage.getItem(BR)||"null");if(b0&&b0.s===P.s&&b0.w===W){PP=b0.p;VUS=b0.v}}catch(e){}
-function garderBr(){try{if(PP)sessionStorage.setItem(BR,JSON.stringify({s:P.s,w:W,p:PP,v:VUS}));else sessionStorage.removeItem(BR)}catch(e){}}
+var RG=(function(){var r=lsGet("cookapli.semaine",{})||{};return{mo:Array.isArray(r.mo)&&r.mo.length?r.mo:["soir"],j:Array.isArray(r.j)&&r.j.length?r.j:[0,1,2,3,4,5,6],nb:+r.nb||(prof&&(prof.famille||prof.profil==="famille")?4:2),t:+r.t||45,pl:Array.isArray(r.pl)?r.pl:["e","a","d"],non:Array.isArray(r.non)?r.non:[]}})();
+/* 29/12/2026 : menu complet par défaut (entrée, plat, accompagnement, dessert) ; RG.pl = ce qui accompagne le plat.
+   PP[jour+moment] = {e,p,a,d} : identifiant de la recette, "" = rien trouvé (ou accompagnement inutile : plat complet), 0 = retiré par l'utilisateur.
+   Temps : la limite choisie vaut pour le plat ; les autres recettes 30 min au plus chacune, et jamais plus que cette limite s'il en manque. */
+var RT=null,CAND=null,POOL={},VUS=[],PP=null,FIN=null,BR="cookapli.semaine.brouillon",HI="cookapli.semaine.hist";
+/* brouillon gardé jusqu'à la validation (ou une nouvelle proposition), un par semaine : d[0] en cours, d[1] prochaine ; oublié au changement de semaine */
+function lireBr(){var b=lsGet(BR,null);return b&&b.s===P.s&&Array.isArray(b.d)?b:{s:P.s,d:[null,null]}}
+function reprendreBr(){var x=lireBr().d[W];PP=x&&x.p||null;VUS=x&&x.v||[]}
+function garderBr(){var b=lireBr();b.d[W]=PP?{p:PP,v:VUS}:null;lsSet(BR,b)}
+function enAttente(){return !!PP&&tousMoments().some(function(k){return PP[k]&&PLATS.some(function(C){return PP[k][C[0]]&&pris0(k,C[0])})})}
+reprendreBr();
 function garderRg(){lsSet("cookapli.semaine",RG)}
 function pl(n,s){return n+" "+s+(n>1?"s":"")}
 var FAIM=[["poisson","Poisson"],["viande","Viande"],["champ","Champignons"],["fromage","Fromage"],["epice","Plats épicés"]];
@@ -475,34 +478,58 @@ var FAMS=[["mer",RN.poisson],["volaille",/ (poulet|dinde|canard|volaille|magret)
 function manquants(x){return lignesR(x).filter(function(l){return !enReserve(l.id)}).length}
 /* accompagnements conseillés, celui où il manque le moins d'ingrédients d'abord
    un repas complet : « Plat unique » du Livre, recette perso, ou « Plat » avec un accompagnement conseillé (AVEC, liens-recettes.js : liste choisie à la main) qui convient au profil */
-function accompDe(x){var T=[];CookLiensRecettes.avec({slug:x.id},function(s){var a=parId[s];if(a&&a.g==="accomp"&&a.f&&okLivre(a)&&!RG.non.some(function(k){return RN[k].test(txtR(a))}))T.push(a);return !!a});
+function accompDe(x){if(!x.id)return[];var T=[];CookLiensRecettes.avec({slug:x.id},function(s){var a=parId[s];if(a&&a.g==="accomp"&&a.f&&okLivre(a)&&!RG.non.some(function(k){return RN[k].test(txtR(a))}))T.push(a);return !!a});
   return T.map(function(a){return[manquants(a),a]}).sort(function(a,b){return a[0]-b[0]}).map(function(a){return a[1]})}
 var parId={};
 function candidats(){if(CAND)return CAND;parId={};LIVRE.forEach(function(x){if(x.k==="l"){infosLivre(x);parId[x.id]=x}});var rec={},lim=Date.now()-21*864e5,h=lsGet(HI,[]);(Array.isArray(h)?h:[]).forEach(function(y){if(y.t>lim)rec[y.id]=1});
-  CAND=toutes().filter(function(x){return x.g==="plat"&&!/difficile/i.test(x.f&&x.f.m&&x.f.m.diff||"")&&x.f&&x.f.ing&&x.f.ing.length&&(x.img||x.perso)}).map(function(x){var t=txtR(x);
-    return{x:x,t:t,a:[],uni:x.uni||!!x.perso,f:FAMS.filter(function(F){return F[1].test(t)}).map(function(F){return F[0]}),
-      s:(x.sais?0:4)+(CookSaison.hors(x.n)?12:0)+(estFav(x)?-3:0)+(rec[x.id]?8:0)+Math.min(5,manquants(x)*.4)+(PETIT_BUDGET&&x.bu?x.bu.niv.n*3:0)+(EQUILIBRE&&x.kc?x.kc/150:0)+(DEBUTANT&&window.CookAccueil?CookAccueil.niveau(x.f.m&&x.f.m.diff)*2:0)}})
-    .filter(function(c){if(c.uni)return true;c.a=accompDe(c.x);return c.a.length>0});return CAND}
+  var TT=toutes(),bonne=function(x){return !/difficile/i.test(x.f&&x.f.m&&x.f.m.diff||"")&&x.f&&x.f.ing&&x.f.ing.length&&(x.img||x.perso)};
+  function note(x){var t=txtR(x);return{x:x,t:t,a:[],mot:norm(x.n).split(/[^a-z0-9]+/)[0],f:FAMS.filter(function(F){return F[1].test(t)}).map(function(F){return F[0]}),
+      s:(x.sais?0:4)+(CookSaison.hors(x.n)?12:0)+(estFav(x)?-3:0)+(rec[x.id]?8:0)+Math.min(5,manquants(x)*.4)+(PETIT_BUDGET&&x.bu?x.bu.niv.n*3:0)+(EQUILIBRE&&x.kc?x.kc/150:0)+(DEBUTANT&&window.CookAccueil?CookAccueil.niveau(x.f.m&&x.f.m.diff)*2:0)}}
+  CAND=TT.filter(function(x){return x.g==="plat"&&bonne(x)}).map(function(x){var c=note(x);c.uni=x.uni||!!x.perso;return c})
+    .filter(function(c){if(c.uni)return true;c.a=accompDe(c.x);return c.a.length>0});
+  /* entrées et desserts : les plus légers un peu avantagés, le repas a déjà un plat */
+  POOL={};[["e","entree"],["a","accomp"],["d","dessert"]].forEach(function(G){POOL[G[0]]=TT.filter(function(x){return x.g===G[1]&&bonne(x)}).map(function(x){var c=note(x);if(x.kc)c.s+=x.kc/120;return c})});
+  return CAND}
+/* recettes possibles pour une case ; une recette que le profil n'accepte plus n'y est pas */
+function liste(c){var L=candidats();return c==="p"?L:POOL[c]||[]}
+function recDe(c,id){return id?liste(c).filter(function(y){return y.x.id===id})[0]||null:null}
 function goutOk(c){return !RG.non.some(function(k){return RN[k].test(c.t)})}
 /* repas à remplir : jours choisis, jamais un jour passé (ni le midi après 14 h) ; un repas qui a déjà un plat n'est pas touché */
 function futur(d,m){if(W)return true;var h=new Date().getHours();return d>auj||d===auj&&(m==="soir"||h<14)}
 function tousMoments(){var L=[];RG.j.slice().sort().forEach(function(d){["midi","soir"].forEach(function(m){if(RG.mo.indexOf(m)>=0&&futur(d,m))L.push(d+m)})});return L}
-/* seuls les repas affichés comptent : ni jour passé, ni jour ou moment décoché */
-function aValider(){return PP?tousMoments().filter(function(k){return PP[k]&&libre(k)&&parC(PP[k].id)}):[]}
+/* seules les cases affichées comptent : ni jour passé, ni jour ou moment décoché, ni case déjà remplie */
+function aValider(){var L=[];if(PP)tousMoments().forEach(function(k){PLATS.forEach(function(C){var c=C[0],y=PP[k]&&pris0(k,c)&&recDe(c,PP[k][c]);if(y)L.push({k:k,c:c,x:y.x})})});return L}
 function libre(k){return !slotDe(+k[0],k.slice(1),"p")}
-function platDe(k){var c=PP&&PP[k];if(c)return parC(c.id);var v=slotDe(+k[0],k.slice(1),"p"),x=v&&trouver(v);return x?candidats().filter(function(y){return y.x===x})[0]||null:null}
-function parC(id){return candidats().filter(function(c){return c.x.id===id})[0]||null}
-function choisirPlat(k){var L=[],pris={};for(var d=0;d<7;d++)["midi","soir"].forEach(function(m){L.push(d+m);[0,1].forEach(function(w){var v=slotDe(d,m,"p",w);if(v)pris[v.id]=1})});Object.keys(PP).forEach(function(y){if(PP[y])pris[PP[y].id]=1});
-  var i=L.indexOf(k),nb={},vois={};L.forEach(function(y,j){if(y===k)return;var c=platDe(y);if(!c)return;c.f.forEach(function(f){nb[f]=(nb[f]||0)+1;if(Math.abs(j-i)<=2)vois[f]=1})});
-  var C=candidats().filter(function(c){return !pris[c.x.id]&&goutOk(c)}),R=C.filter(function(c){return c.x.min&&c.x.min<=RG.t||RG.t>=999});
-  var N=R.filter(function(c){return VUS.indexOf(c.x.id)<0});if(!N.length&&R.length){VUS=[];N=R}
+function pris0(k,c){return !slotDe(+k[0],k.slice(1),c)}
+/* recette d'une case, proposée ou déjà prévue */
+function dansCase(k,c){var v=slotDe(+k[0],k.slice(1),c);if(!v)return PP&&PP[k]?recDe(c,PP[k][c]):null;var x=trouver(v);return x?liste(c).filter(function(y){return y.x===x})[0]||null:null}
+function okTemps(c,y){return RG.t>=999||!!y.x.min&&y.x.min<=RG.t}
+function choisir(k,c){var L=[],pris={},d;for(d=0;d<7;d++)["midi","soir"].forEach(function(m){L.push(d+m);PLATS.forEach(function(C){[0,1].forEach(function(w){var v=slotDe(d,m,C[0],w);if(v)pris[v.id]=1})})});
+  Object.keys(PP).forEach(function(y){PLATS.forEach(function(C){var v=PP[y][C[0]];if(v)pris[v]=1})});
+  var i=L.indexOf(k),nb={},vois={},mots={},table={},moi=dansCase(k,"p"),B=liste(c);
+  L.forEach(function(y,j){var o=y!==k&&dansCase(y,c);if(!o)return;o.f.forEach(function(f){nb[f]=(nb[f]||0)+1;if(Math.abs(j-i)<=2)vois[f]=1});mots[o.mot]=(mots[o.mot]||0)+1});
+  PLATS.forEach(function(C){var o=C[0]!==c&&dansCase(k,C[0]);if(o){o.f.forEach(function(f){table[f]=1});table["mot "+o.mot]=1}});
+  if(c==="a"&&moi&&moi.a.length)B=B.filter(function(y){return moi.a.indexOf(y.x)>=0});
+  B=B.filter(function(y){return goutOk(y)&&okTemps(c,y)&&(c!=="p"||y.uni||RG.pl.indexOf("a")<0||y.a.some(function(a){return okTemps("a",{x:a})}))});var C0=B.filter(function(y){return !pris[y.x.id]});
+  /* dernier recours pour l'accompagnement seulement : un conseillé déjà servi dans la semaine */
+  if(!C0.length&&c==="a"&&!PP[k].a)C0=B;
+  if(c!=="p"&&RG.t<999){var V=C0.filter(function(y){return y.x.min<=30&&VUS.indexOf(y.x.id)<0});if(V.length)C0=V}
+  var N=C0.filter(function(y){return VUS.indexOf(y.x.id)<0});if(!N.length&&C0.length){VUS=VUS.filter(function(v){return !C0.some(function(y){return y.x.id===v})});N=C0}
   if(!N.length)return null;
-  return N.map(function(c){return{c:c,s:c.s+Math.random()*7+c.f.reduce(function(a,f){return a+(vois[f]?5:0)+(nb[f]||0)*1.5},0)}}).sort(function(a,b){return a.s-b.s})[0].c}
-function mettre(k){var c=choisirPlat(k);if(!c)return false;var pa={};Object.keys(PP).forEach(function(y){if(y!==k&&PP[y]&&PP[y].a)pa[PP[y].a]=1});var a=c.a.filter(function(x){return !pa[x.id]})[0]||c.a[0];PP[k]={id:c.x.id,a:a?a.id:""};VUS.push(c.x.id);return true}
-function proposer(garde){if(!garde)VUS=[];PP={};tousMoments().filter(libre).forEach(mettre);garderBr()}
-/* après un changement de réglage : les plats qui conviennent encore restent, le reste est complété */
-function ajuster(){var avant=PP,L=tousMoments().filter(libre);PP={};L.forEach(function(k){var a=avant[k],c=a&&parC(a.id);if(a===0)PP[k]=0;else if(c&&goutOk(c)&&(RG.t>=999||c.x.min&&c.x.min<=RG.t))PP[k]=a});
-  L.forEach(function(k){if(!(k in PP))mettre(k)});garderBr()}
+  return N.map(function(y){return{c:y,s:y.s+Math.random()*7+y.f.reduce(function(a,f){return a+(c==="p"?(vois[f]?5:0)+(nb[f]||0)*1.5:(table[f]?6:0)+(nb[f]||0))},0)+(c==="p"?0:(mots[y.mot]||0)*2.5+(table["mot "+y.mot]?5:0))+
+    (c==="p"&&!y.uni&&RG.pl.indexOf("a")>=0&&y.a.every(function(a){return pris[a.id]})?15:0)}}).sort(function(a,b){return a.s-b.s})[0].c}
+function mettre(k,c){if(!PP[k])PP[k]=vide0();var y=choisir(k,c);if(!y)return false;PP[k][c]=y.x.id;VUS.push(y.x.id);if(c==="p")accorder(k);return true}
+function vide0(){return{e:"",p:"",a:"",d:""}}
+/* le plat a changé : un plat complet n'a pas besoin d'accompagnement, les autres gardent le leur s'il va avec */
+function accorder(k){var R=PP[k],p=recDe("p",R.p);if(R.a===0||!p||!pris0(k,"a")||RG.pl.indexOf("a")<0)return;
+  if(p.uni){R.a="";return}var a=recDe("a",R.a);if(a&&p.a.indexOf(a.x)>=0)return;R.a="";mettre(k,"a")}
+function remplir(k){if(!PP[k])PP[k]=vide0();["p","e","d"].forEach(function(c){if((c==="p"||RG.pl.indexOf(c)>=0)&&PP[k][c]===""&&pris0(k,c))mettre(k,c)});if(PP[k].p&&PP[k].a==="")accorder(k)}
+/* seuls les repas sans plat sont remplis d'office ; ailleurs, « + » propose une case à la fois */
+function proposer(garde){if(!garde)VUS=[];PP={};tousMoments().filter(libre).forEach(remplir);garderBr()}
+/* après un changement de réglage : les recettes qui conviennent encore restent, le reste est complété */
+function ajuster(){var avant=PP||{},L=tousMoments();PP={};L.forEach(function(k){var a=avant[k];if(!a)return;PP[k]=vide0();PLATS.forEach(function(C){var c=C[0],y=recDe(c,a[c]);
+    if(a[c]===0)PP[k][c]=0;else if(y&&goutOk(y)&&okTemps(c,y)&&(c==="p"||RG.pl.indexOf(c)>=0||!libre(k)))PP[k][c]=a[c]})});
+  L.filter(libre).forEach(remplir);garderBr()}
 
 function cocher(a,x){return'<div class="co" role="group" aria-label="Pour quels repas ?">'+REPAS.map(function(R){var o=a.indexOf(R[0])>=0;return'<button type="button" role="checkbox" data-'+x+'="'+R[0]+'" aria-checked="'+o+'"><i aria-hidden="true">'+(o?"✓":"")+"</i>"+R[1]+" "+R[2]+"</button>"}).join("")+"</div>"}
 function bascule(a,m){var r=a.indexOf(m)>=0?a.filter(function(x){return x!==m}):["midi","soir"];if(!r.length){info("Garde au moins Midi ou Soir");return a}return r}
@@ -511,63 +538,83 @@ var MOS=null;
 function dessinerHero(){var el=$("hero"),n=0,pl0=0;for(var d=0;d<7;d++)["midi","soir"].forEach(function(m){if(futur(d,m)&&libre(d+m))n++;if(slotDe(d,m,"p"))pl0++});
   if(!n){el.innerHTML="";return}
   if(!pl0&&!MOS&&LIVRE.length){var L=LIVRE.filter(function(x){return x.g==="plat"&&x.uni&&x.img&&!x.perso&&CookSaison.ok(x.n)});MOS=[];while(L.length&&MOS.length<4)MOS.push(L.splice(Math.floor(Math.random()*L.length),1)[0])}
-  if(pl0){el.innerHTML='<button type="button" class="btn alt" data-prop style="width:100%">Compléter ma semaine</button>';return}
-  el.innerHTML='<div class="hero">'+(MOS&&MOS.length?'<div class="mos" aria-hidden="true">'+MOS.map(function(x){return'<img src="'+esc(x.img)+'" alt="">'}).join("")+"</div>":"")+'<div class="ht"><h2>Pas d’idée pour la semaine ?</h2><p>Poelita choisit tes repas, tu changes ce qui ne te plaît pas.</p><h3>Pour quels repas ?</h3>'+cocher(RG.mo,"mo")+
-    '<button type="button" class="btn" data-prop style="min-height:54px;font-size:1.2rem">Propose-moi ma semaine</button>'+(!W&&auj>=5?'<button type="button" class="btn alt" data-w1>Prévoir plutôt la semaine prochaine</button>':"")+
+  var att=enAttente(),rep=att?'<button type="button" class="btn" data-rep style="min-height:54px;width:100%;font-size:1.1rem">Reprendre ma semaine proposée</button>':"";
+  if(pl0){el.innerHTML=rep+'<button type="button" class="btn alt" data-prop style="width:100%'+(att?";margin-top:10px":"")+'">'+(att?"Refaire une proposition":"Compléter ma semaine")+"</button>";return}
+  el.innerHTML='<div class="hero">'+(MOS&&MOS.length?'<div class="mos" aria-hidden="true">'+MOS.map(function(x){return'<img src="'+esc(x.img)+'" alt="">'}).join("")+"</div>":"")+'<div class="ht"><h2>Pas d’idée pour la semaine ?</h2><p>Poelita choisit tes menus, de l’entrée au dessert, et tu changes ce qui ne te plaît pas.</p><h3>Pour quels repas ?</h3>'+cocher(RG.mo,"mo")+rep+
+    (att?'<button type="button" class="btn alt" data-prop>Propose-moi une autre semaine</button>':'<button type="button" class="btn" data-prop style="min-height:54px;font-size:1.2rem">Propose-moi ma semaine</button>')+(!W&&auj>=5?'<button type="button" class="btn alt" data-w1>Prévoir plutôt la semaine prochaine</button>':"")+
     (P.av?'<button type="button" class="btn alt" data-av>Reprendre la semaine dernière</button>':"")+"</div></div>"}
 $("hero").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
   if(b.dataset.mo){RG.mo=bascule(RG.mo,b.dataset.mo);garderRg();dessinerHero();var f=$("hero").querySelector('[data-mo="'+b.dataset.mo+'"]');if(f)f.focus();return}
   if("w1"in b.dataset){allerSemaine(1);scrollTo(0,0);return}
   if("av"in b.dataset){var K=W?"n":"j",avant=P[K];P[K]=JSON.parse(JSON.stringify(P.av));sauver();dessiner();toast("La semaine dernière est reprise",function(){P[K]=avant;sauver();dessiner()});return}
+  if("rep"in b.dataset){ajuster();ouvrirVue("proposition");return}
   if("prop"in b.dataset){PP=null;CAND=null;ouvrirVue("proposition")}});
 
 /* ---------- vues ---------- */
 function ouvrirVue(h){if(location.hash.slice(1)===h)vue();else location.hash=h;scrollTo(0,0)}
 addEventListener("hashchange",function(){$("toast").classList.remove("on");if(location.hash==="#prochaine"&&!W){semaine(1);SEL=0}vue();scrollTo(0,0)});
-function vue(){var v=location.hash==="#proposition"?"prop":location.hash==="#pret"&&FIN?"fin":"";$("vPlan").hidden=!!v;$("vProp").hidden=!v;document.body.classList.toggle("v-prop",v==="prop");if(v!=="fin")FIN=null;
+function vue(){var v=location.hash==="#proposition"?"prop":location.hash==="#pret"&&FIN?"fin":"";$("vPlan").hidden=!!v;$("vProp").hidden=!v;document.body.classList.toggle("v-prop",v==="prop");if(v!=="fin")FIN=null;try{if(v==="prop")sessionStorage.setItem(OUV,P.s+":"+W);else sessionStorage.removeItem(OUV)}catch(e){}
   if(!v)dessiner();else if(v==="prop")dessinerProp();else dessinerFin()}
-function resume(){var J={};tousMoments().forEach(function(k){J[k[0]]=1});return[pl(Object.keys(J).length||RG.j.length,"jour")+", "+(RG.mo.length>1?"midi et soir":(RG.mo[0]==="soir"?"le soir":"le midi")),pl(RG.nb,"personne")+" · "+(RG.t>=999?"toutes durées":duree(RG.t)+" maximum")+(RG.non.length?" · sans "+FAIM.filter(function(x){return RG.non.indexOf(x[0])>=0}).map(function(x){return x[1].toLowerCase()}).join(", "):"")]}
+function resume(){var J={};tousMoments().forEach(function(k){J[k[0]]=1});return[pl(Object.keys(J).length||RG.j.length,"jour")+", "+(RG.mo.length>1?"midi et soir":(RG.mo[0]==="soir"?"le soir":"le midi")),PLATS.filter(function(C){return C[0]==="p"||RG.pl.indexOf(C[0])>=0}).map(function(C,i){return i?C[1].toLowerCase():C[1]}).join(", ")+" · "+pl(RG.nb,"personne")+" · "+(RG.t>=999?"toutes durées":"plat en "+duree(RG.t)+" maximum")+(RG.non.length?" · sans "+FAIM.filter(function(x){return RG.non.indexOf(x[0])>=0}).map(function(x){return x[1].toLowerCase()}).join(", "):"")]}
 function nomSemaine(){return(W?"Semaine prochaine":"Cette semaine")+", "+CookPlanif.dates(W)}
 /* semaine entamée : on dit les jours qui restent, pas ceux qui sont passés */
 function joursProposes(){return W||!auj?nomSemaine():"Cette semaine : "+(auj<6?"du "+JOURS[auj].toLowerCase()+" "+dateDu(auj)+" au ":"")+"dimanche "+dateDu(6)}
-function carteProp(k,c){var x=c.x,a=parId[PP[k].a];infos(x);
-  return'<div class="pr"><a class="go" href="'+esc(x.url)+'" aria-label="'+esc(x.n)+', voir la recette"><span class="th" aria-hidden="true">🍽️'+(x.img?'<img src="'+esc(x.img)+'" alt="" onerror="this.remove()">':"")+(x.img&&x.ia?'<span class="iamini">image IA?</span>':"")+'</span><span class="t">'+(x.vg?'<span class="vegtag'+(x.vg===2?" vegan":"")+'">'+(x.vg===2?"Vegan":"Végétarien")+"</span>":"")+"<b>"+esc(x.n)+"</b>"+pastilles(x)+
-    (a?'<span class="avec">'+(a.img?'<img src="'+esc(a.img)+'" alt="" onerror="this.remove()">':"")+"<span>Avec : "+esc(a.n)+"</span></span>":"")+'</span></a><div class="bar"><button type="button" data-ret="'+k+'" aria-label="Retirer '+esc(x.n)+'">Retirer</button><button type="button" data-chg="'+k+'" aria-label="Changer '+esc(x.n)+'">Changer</button></div></div>'}
+function carteProp(k,C){var c=C[0],d=+k[0],m=k.slice(1),at='="'+k+c+'"',lib=JOURS[d]+" "+m+", "+C[1].toLowerCase();
+  if(!pris0(k,c))return carte(d,m,C,true).replace('<span class="t">','<span class="t"><span class="pill pe fait">Déjà prévu</span>');
+  var y=PP[k]&&recDe(c,PP[k][c]),p=dansCase(k,"p");
+  if(!y)return'<button type="button" class="c vide" data-chg'+at+' aria-label="'+lib+' : proposer '+C[2]+'"><span class="plus" aria-hidden="true">+</span>'+C[1]+"<small>"+(c==="a"&&p&&p.uni&&PP[k]&&PP[k].a===""?"Facultatif : le plat est déjà complet":"Toucher pour proposer")+"</small></button>";
+  var x=infos(y.x),n=esc(lib+" : "+x.n),vg=x.vg?'<span class="vegrow"><span class="vegtag'+(x.vg===2?" vegan":"")+'">'+(x.vg===2?"Vegan":"Végétarien")+"</span></span>":"";
+  return'<div class="c'+(vg?" vg":"")+'">'+vg+'<a class="go" href="'+esc(x.url)+'" aria-label="'+n+', voir la recette"><span class="th" aria-hidden="true">🍽️'+(x.img?'<img src="'+esc(x.img)+'" alt="" onerror="this.remove()">':"")+'<span class="crs">'+C[1]+"</span>"+(x.img&&x.ia?'<span class="iamini">image IA?</span>':"")+'</span><span class="t"><b>'+esc(x.n)+"</b>"+pastilles(x)+
+    '</span></a><div class="bar"><button type="button" data-ret'+at+' aria-label="'+n+', retirer">Retirer</button><button type="button" data-chg'+at+' aria-label="'+n+', changer">Changer</button></div></div>'}
+function bilanProp(k){return CookBilan.html(PLATS.map(function(C){var v=slotDe(+k[0],k.slice(1),C[0]);if(v){var s=CookSimples.trouver(v.n),x=trouver(v);if(x){infos(x);return{n:x.n,kc:x.kc,bu:x.bu}}return s?estimSimple(s):{n:v.n,kc:0,bu:null}}
+  var y=PP[k]&&recDe(C[0],PP[k][C[0]]);return y?{n:y.x.n,kc:infos(y.x).kc,bu:y.x.bu}:null}).filter(Boolean))}
+function joursProp(){var o={};tousMoments().forEach(function(k){o[k[0]]=1});return Object.keys(o).map(Number).sort()}
+function choisirJourP(d){SEL=d;try{sessionStorage.setItem("cookapli.planning.jour",d)}catch(e){}dessinerProp();var y=$("pdays").getBoundingClientRect().top;if(y<0||y>innerHeight/2)scrollTo(0,scrollY+$("pjour").getBoundingClientRect().top-$("pdays").offsetHeight-12)}
+function voisinP(s){var D=joursProp(),i=D.indexOf(SEL)+s;return i>=0&&i<D.length?D[i]:null}
 function dessinerProp(){var el=$("vProp"),h='<div><button type="button" class="btn alt small" data-plan>← Planificateur</button></div><div><h2 class="ph2">Ta semaine proposée</h2><p class="note">'+joursProposes()+"</p></div>";
   if(!LIVRE.length||!Object.keys(FICHES).length){el.innerHTML=h+'<p class="vide">Les recettes se chargent…</p>';return}
-  if(!PP)proposer();
-  var L=tousMoments(),n=aValider().length,vides=0,g={};
-  L.forEach(function(k){(g[k[0]]=g[k[0]]||[]).push(k)});
-  var lst=Object.keys(g).map(function(d){return'<section class="pjr"><h3>'+JOURS[d]+" "+dateDu(+d)+"</h3>"+g[d].map(function(k){var m=k.slice(1),t=RG.mo.length>1?'<span class="mm">'+(m==="midi"?"☀️ Midi":"🌙 Soir")+"</span>":"",c=PP[k]&&parC(PP[k].id);
-      if(!libre(k))return t+'<div class="pvide"><span>Déjà prévu : '+esc(slotDe(+d,m,"p").n)+"</span></div>";
-      if(c)return t+carteProp(k,c);if(PP[k]!==0)vides++;
-      return t+'<div class="pvide"><span>Pas de repas prévu</span><button type="button" class="btn alt small" data-chg="'+k+'">Proposer un plat</button></div>'}).join("")+"</section>"}).join("");
-  var s=resume();
+  candidats();if(!PP)proposer();
+  var L=tousMoments(),D=joursProp(),n=aValider().length,s=resume(),manque=L.filter(libre).some(function(k){var p=dansCase(k,"p");return PLATS.some(function(C){var c=C[0];return(c==="p"||RG.pl.indexOf(c)>=0)&&pris0(k,c)&&PP[k]&&PP[k][c]!==0&&!recDe(c,PP[k][c])&&!(c==="a"&&(!p||p.uni))})});
   h+=cocher(RG.mo,"mo")+'<div class="reg"><p>'+s[0]+"<small>"+s[1]+'</small></p><button type="button" class="btn alt small" data-reg>Modifier</button></div>'+
     (FA.length?'<p class="note">🥗 Ton profil est respecté : '+esc(CookFiltres.libelle(FA))+"</p>":"")+
-    (vides?'<p class="mvi">Pas assez de plats avec ces réglages : touche « Modifier » pour en proposer plus.</p>':"")+
-    (L.length?lst+'<button type="button" class="btn alt" data-autre>Tout changer</button>':'<p class="mvi">Il ne reste aucun de ces repas cette semaine.</p>'+(W?"":'<button type="button" class="btn" data-w1>Voir la semaine prochaine</button>'))+
-    '<div class="pval"><button type="button" class="btn" data-val'+(n?"":" disabled")+">"+(n?"Valider mes repas":"Aucun repas à valider")+"</button></div>";
-  el.innerHTML=h}
+    (manque?'<p class="mvi">Pas assez de recettes avec ces réglages pour remplir tous les menus : touche « Modifier » pour en proposer plus.</p>':"");
+  if(!L.length){el.innerHTML=h+'<p class="mvi">Il ne reste aucun de ces repas cette semaine.</p>'+(W?"":'<button type="button" class="btn" data-w1>Voir la semaine prochaine</button>');return}
+  if(D.indexOf(SEL)<0)SEL=D[0];
+  h+='<div class="days" id="pdays" role="group" aria-label="Jour de la semaine proposée">'+JOURS.map(function(j,d){var on=function(m){return PLATS.some(function(C){return !pris0(d+m,C[0])||PP[d+m]&&recDe(C[0],PP[d+m][C[0]])})};
+    return'<button type="button" class="day'+(estAuj(d)?" auj":"")+'" data-pj="'+d+'" aria-pressed="'+(d===SEL)+'" aria-label="'+j+(estAuj(d)?", aujourd’hui":"")+'"'+(D.indexOf(d)<0?" disabled":"")+"><b>"+JC[d]+"</b><small>"+dateDu(d)+'</small><span class="dots" aria-hidden="true"><i'+(on("midi")?' class="on"':"")+"></i><i"+(on("soir")?' class="on"':"")+"></i></span></button>"}).join("")+"</div>";
+  h+='<div id="pjour"><div class="jt"><button type="button" class="nav" data-pn="-1" aria-label="Jour précédent"'+(voisinP(-1)===null?" disabled":"")+">‹</button><h2>"+JOURS[SEL]+"</h2>"+(estAuj(SEL)?'<span class="badge">Aujourd’hui</span>':"")+'<button type="button" class="nav" data-pn="1" aria-label="Jour suivant"'+(voisinP(1)===null?" disabled":"")+">›</button></div>";
+  REPAS.forEach(function(R){var k=SEL+R[0];if(L.indexOf(k)<0)return;var nb=PLATS.filter(function(C){return dansCase(k,C[0])||!pris0(k,C[0])}).length,moi=PLATS.some(function(C){return pris0(k,C[0])&&PP[k]&&recDe(C[0],PP[k][C[0]])});
+    h+='<section class="bloc '+R[0]+'" aria-label="'+JOURS[SEL]+" "+R[2].toLowerCase()+'"><div class="bh"><span class="ico" aria-hidden="true">'+R[1]+"</span><h3>"+R[2]+'</h3><span class="n">'+nb+' / 4</span></div><div class="g">'+PLATS.map(function(C){return carteProp(k,C)}).join("")+"</div>"+bilanProp(k)+
+      (moi?'<div class="rr"><button type="button" class="btn alt small" data-rr="'+k+'">Retirer ce repas</button></div>':libre(k)?'<div class="rr"><button type="button" class="btn alt small" data-rp="'+k+'">Proposer un menu</button></div>':"")+"</section>"});
+  el.innerHTML=h+'</div><button type="button" class="btn alt" data-autre>Tout changer</button><div class="pval"><button type="button" class="btn" data-val'+(n?"":" disabled")+">"+(n?"Valider mes repas":"Aucun repas à valider")+"</button></div>"}
+/* glisser du doigt : jour suivant ou précédent, comme dans le planificateur */
+(function(){var x0=null,y0=0;$("vProp").addEventListener("touchstart",function(e){x0=e.touches.length===1&&e.target.closest("#pjour")?e.touches[0].clientX:null;y0=e.touches[0].clientY},{passive:true});
+  $("vProp").addEventListener("touchend",function(e){if(x0===null)return;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)){var v=voisinP(dx<0?1:-1);if(v!==null)choisirJourP(v)}},{passive:true})})();
 $("vProp").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var D=b.dataset,y=scrollY;
   function refaire(t,av,sel){garderBr();dessinerProp();scrollTo(0,y);var f=sel&&$("vProp").querySelector(sel);if(f)f.focus({preventScroll:true});if(t)toast(t,av?function(){PP=av;garderBr();dessinerProp();scrollTo(0,y)}:null)}
   var av=PP&&JSON.parse(JSON.stringify(PP));
   if("plan"in D){ouvrirVue("");return}
   if(D.mo){RG.mo=bascule(RG.mo,D.mo);garderRg();ajuster();refaire("",null,'[data-mo="'+D.mo+'"]');return}
   if("reg"in D){ouvrirReglages();return}
-  if("w1"in D){semaine(1);SEL=0;PP=null;dessinerProp();scrollTo(0,0);return}
+  if("w1"in D){semaine(1);SEL=0;vue();scrollTo(0,0);return}
   if("autre"in D){proposer(1);dessinerProp();scrollTo(0,0);toast("Voici une autre semaine",function(){PP=av;garderBr();dessinerProp()});return}
-  if(D.chg){var a=PP[D.chg];if(!mettre(D.chg)){toast("Aucun autre plat avec ces réglages");return}refaire(a?"Plat changé":"Plat ajouté",av,'[data-chg="'+D.chg+'"]');return}
-  if(D.ret){PP[D.ret]=0;refaire("Repas retiré",av,'[data-chg="'+D.ret+'"]');return}
+  if(D.pj){choisirJourP(+D.pj);return}
+  if(D.pn){var v=voisinP(+D.pn);if(v!==null){choisirJourP(v);var f=$("vProp").querySelector('[data-pn="'+D.pn+'"]');if(f&&!f.disabled)f.focus({preventScroll:true})}return}
+  if(D.chg||D.ret){var kc=D.chg||D.ret,k=kc.slice(0,-1),c=kc.slice(-1),nom=PLATS.filter(function(C){return C[0]===c})[0][1],masc=c!=="e";
+    if(D.ret){PP[k][c]=0;refaire(nom+(masc?" retiré":" retirée"),av,'[data-chg="'+kc+'"]');return}
+    var a=PP[k]&&PP[k][c];if(!mettre(k,c)){toast("Aucune autre recette avec ces réglages");return}refaire(nom+(a?" changé":" ajouté")+(masc?"":"e"),av,'[data-chg="'+kc+'"]');return}
+  if(D.rr){PP[D.rr]={e:0,p:0,a:0,d:0};refaire("Repas retiré",av,'[data-rp="'+D.rr+'"]');return}
+  if(D.rp){PP[D.rp]=vide0();remplir(D.rp);refaire("Menu proposé",av,'[data-rr="'+D.rp+'"]');return}
   if("val"in D)valider()});
 
 /* ---------- réglages ---------- */
 function ouvrirReglages(){RT=JSON.parse(JSON.stringify(RG));$("sheet").hidden=false;$("sheet").classList.add("dpl");$("sb").classList.add("rgb");document.body.classList.add("sheet-on");$("shT").textContent="Mes réglages";dessinerRg();$("sb").scrollTop=0;$("shX").focus()}
 function dessinerRg(sel){function on(a,x){return'aria-pressed="'+(a.indexOf(x)>=0)+'"'}
   $("sb").innerHTML='<div class="rg"><h3>Quels repas ?</h3>'+cocher(RT.mo,"rmo")+'</div><div class="rg"><h3>Quels jours ?</h3><div class="jj">'+JC.map(function(j,d){return'<button type="button" data-rj="'+d+'" '+on(RT.j,d)+' aria-label="'+JOURS[d]+'">'+j+"</button>"}).join("")+
-    '</div></div><div class="rg"><h3>Pour combien ?</h3><div class="nb"><button type="button" data-rn="-1" aria-label="Une personne de moins">−</button><b>'+pl(RT.nb,"personne")+'</b><button type="button" data-rn="1" aria-label="Une personne de plus">+</button></div></div><div class="rg"><h3>Temps maximum, cuisson comprise</h3><div class="chips">'+
+    '</div></div><div class="rg"><h3>Pour combien ?</h3><div class="nb"><button type="button" data-rn="-1" aria-label="Une personne de moins">−</button><b>'+pl(RT.nb,"personne")+'</b><button type="button" data-rn="1" aria-label="Une personne de plus">+</button></div></div><div class="rg"><h3>Avec le plat</h3><div class="chips">'+PLATS.filter(function(C){return C[0]!=="p"}).map(function(C){return'<button type="button" class="chip" data-rm="'+C[0]+'" '+on(RT.pl,C[0])+">"+C[1]+"</button>"}).join("")+
+    '</div></div><div class="rg"><h3>Temps maximum pour le plat, cuisson comprise</h3><div class="chips">'+
     [[30,"30 min"],[45,"45 min"],[60,"1 h"],[999,"Peu importe"]].map(function(t){return'<button type="button" class="chip" data-rt="'+t[0]+'" aria-pressed="'+(RT.t===t[0])+'">'+t[1]+"</button>"}).join("")+
-    '</div></div><div class="rg"><h3>Je n’aime pas</h3><div class="chips">'+FAIM.map(function(x){return'<button type="button" class="chip" data-rx="'+x[0]+'" '+on(RT.non,x[0])+">"+x[1]+"</button>"}).join("")+
+    '</div><p class="note">Entrée, accompagnement et dessert : 30 min au plus chacun, autant que possible.</p></div><div class="rg"><h3>Je n’aime pas</h3><div class="chips">'+FAIM.map(function(x){return'<button type="button" class="chip" data-rx="'+x[0]+'" '+on(RT.non,x[0])+">"+x[1]+"</button>"}).join("")+
     '</div></div><p class="mvi">Tes régimes et tes allergies viennent de <a href="perso.html">Mon profil</a>.</p><button type="button" class="btn" data-rok'+(RT.j.length?"":" disabled")+">Voir ma semaine</button>";
   var f=sel&&$("sb").querySelector(sel);if(f)f.focus({preventScroll:true})}
 $("sb").addEventListener("click",function(e){if(!RT)return;var b=e.target.closest("button");if(!b)return;var D=b.dataset;
@@ -575,6 +622,7 @@ $("sb").addEventListener("click",function(e){if(!RT)return;var b=e.target.closes
   if(D.rmo){RT.mo=bascule(RT.mo,D.rmo);dessinerRg('[data-rmo="'+D.rmo+'"]')}
   else if(D.rj){RT.j=tg(RT.j,+D.rj);dessinerRg('[data-rj="'+D.rj+'"]')}
   else if(D.rn){RT.nb=Math.min(12,Math.max(1,RT.nb+ +D.rn));dessinerRg('[data-rn="'+D.rn+'"]')}
+  else if(D.rm){RT.pl=tg(RT.pl,D.rm);dessinerRg('[data-rm="'+D.rm+'"]')}
   else if(D.rt){RT.t=+D.rt;dessinerRg('[data-rt="'+D.rt+'"]')}
   else if(D.rx){RT.non=tg(RT.non,D.rx);dessinerRg('[data-rx="'+D.rx+'"]')}
   else if("rok"in D){RG=RT;garderRg();CAND=null;fermer();ajuster();dessinerProp();scrollTo(0,0)}});
@@ -593,8 +641,7 @@ function ajouterCourses(L){var l=lsGet("cookapli.courses",[]);if(!Array.isArray(
     if(s){s.qty=s.qty||[];s.src=s.src||[];x.q.forEach(function(q){s.qty.push(q)});x.src.forEach(function(n){if(s.src.indexOf(n)<0)s.src.push(n)})}
     else l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:x.nom,raw:x.nom,ing:x.id||null,qty:x.q.slice(),src:x.src.slice(),done:false,added:Date.now()})});lsSet("cookapli.courses",l)}
 function valider(){var av={P:JSON.stringify(P),c:lsGet("cookapli.courses",null),h:lsGet(HI,[]),PP:PP},R=[],n=0,h=Array.isArray(av.h)?av.h.slice():[],lim=Date.now()-21*864e5,pr=null;
-  aValider().forEach(function(k){var c=parC(PP[k].id),d=+k[0],m=k.slice(1),a=parId[PP[k].a];if(pr===null)pr=d;n++;R.push(c.x);poser(d,m,"p",{k:"l",id:c.x.id,n:c.x.n});h.push({id:c.x.id,t:Date.now()});
-    if(a&&!slotDe(d,m,"a")){R.push(a);poser(d,m,"a",{k:"l",id:a.id,n:a.n})}});
+  var K={};aValider().forEach(function(o){var d=+o.k[0],m=o.k.slice(1);if(pr===null)pr=d;if(!K[o.k]){K[o.k]=1;n++}R.push(o.x);poser(d,m,o.c,{k:"l",id:o.x.id,n:o.x.n});h.push({id:o.x.id,t:Date.now()})});
   if(!n)return;var L=coursesDe(R),A=L.filter(function(x){return !x.res});ajouterCourses(A);lsSet(HI,h.filter(function(x){return x.t>lim}));
   FIN={n:n,A:A,res:L.filter(function(x){return x.res}),av:av};SEL=pr;try{sessionStorage.setItem("cookapli.planning.jour",pr)}catch(e){}PP=null;garderBr();
   history.replaceState(null,"","#pret");vue();scrollTo(0,0)}
@@ -621,7 +668,7 @@ if(window.CookBudget&&CookBudget.charger)CookBudget.charger().then(function(d){i
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
 <script src="commentaire.js?v=9" data-context="Poelita · Planificateur semaine" defer></script>
-<script src="onglets.js?v=22"></script>
+<script src="onglets.js?v=23"></script>
 <script>(function(){var e=document.getElementById("crf");if(e&&window.CookFormules)e.innerHTML=CookTete("plus")})();</script>
 </body>
 </html>
