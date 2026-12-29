@@ -378,13 +378,14 @@ function ouvrirVider(){var R=coursesSemaine(),n=R.noms.length,L=R.noms.slice(0,6
   $("sb").scrollTop=0;$("shX").focus()}
 $("sb").addEventListener("click",function(e){var b=e.target.closest("[data-vid]");if(!b)return;var v=+b.dataset.vid;fermer();if(v)vider(v===2);else $("vider").focus()});
 /* Courses liées à la semaine affichée. Chaque produit envoyé par « Valider mes repas » garde sa trace : pl = [{s: lundi de la semaine, q: quantités ajoutées, src: recettes ajoutées, av: recettes déjà là avant}].
-   Sans trace (ajouté depuis une fiche, l'accueil, le Batch, ou avant le 29/12) : retiré seulement si toutes ses recettes sont dans cette semaine et aucune dans l'autre.
+   Le Batch laisse la même trace avec b = ses recettes : elle ne compte que si l'une d'elles est encore dans la semaine (la liste peut être envoyée sans remplir le planificateur).
+   Sans trace (ajouté depuis une fiche, l'accueil, ou avant le 29/12) : retiré seulement si toutes ses recettes sont dans cette semaine et aucune dans l'autre.
    Jamais touchés : produits écrits à la main (manual, garde) ou déjà cochés (done). */
 function cleSem(w){var d=CookPlanif.lundi(w);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function nomsSem(w){var j=J(w),o={};Object.keys(j).forEach(function(d){Object.keys(j[d]||{}).forEach(function(m){Object.keys(j[d][m]||{}).forEach(function(c){var v=j[d][m][c];if(v&&v.n)o[v.n]=1})})});return o}
 function coursesSemaine(){var l=lsGet("cookapli.courses",[]),S=cleSem(W),ici=nomsSem(W),autre=nomsSem(W?0:1),noms=[],moins=0;if(!Array.isArray(l))l=[];
   function de(L){return L.length>0&&L.every(function(s){return ici[s]&&!autre[s]})}
-  var N=l.map(function(x){if(!x||x.done)return x;var src=x.src||[],T=Array.isArray(x.pl)?x.pl:[],g=T.filter(function(p){return p.s===S}),reste=T.filter(function(p){return p.s!==S}),main=x.manual||x.garde;
+  var N=l.map(function(x){if(!x||x.done)return x;var src=x.src||[],T=Array.isArray(x.pl)?x.pl:[],g=T.filter(function(p){return p.s===S&&(!p.b||p.b.some(function(s){return ici[s]}))}),reste=T.filter(function(p){return g.indexOf(p)<0}),main=x.manual||x.garde;
     if(!g.length){if(T.length||main||!de(src))return x;noms.push(x.name);return null}
     var tenus={};reste.forEach(function(p){p.src.forEach(function(s){tenus[s]=1})});
     if(g.some(function(p){return p.src.some(function(s){return autre[s]&&!tenus[s]})}))return x;

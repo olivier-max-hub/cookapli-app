@@ -239,7 +239,7 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
     <p style="text-align:center;font-size:.85rem;font-weight:700;color:#3d5559">Calories et budget : estimations indicatives, sans valeur médicale</p>
     <div class="pact" style="margin:0"><button type="button" class="btn alt small" id="refaire">↻ Proposer une autre semaine</button></div>
     <div class="card"><h2>Ma semaine en un coup d'œil</h2><ul class="semaine" id="semaine"></ul></div>
-    <div class="card stack" id="planifBox"><button type="button" class="btn alt" id="planif">📅 Mettre ma semaine dans le planificateur</button><a class="btn alt small" href="planning.html" id="voirPlanif" hidden>Voir ma semaine dans le planificateur</a></div>
+    <div class="card stack" id="planifBox"><button type="button" class="btn alt" id="planif">📅 Mettre dans la semaine prochaine</button><a class="btn alt small" href="planning.html#prochaine" id="voirPlanif" hidden>Voir la semaine prochaine dans le planificateur</a></div>
     <button type="button" class="btn" id="go3">Voir mes courses ➜</button>
   </section>
 
@@ -268,7 +268,7 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
     <div id="minut" aria-live="polite"></div>
   </section>
 
-<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 17</p>
+<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 18</p>
 </div></main>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="box">
@@ -278,6 +278,12 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
       <div class="chips" id="cats" role="group" aria-label="Recettes affichées"></div>
     </div>
     <div class="sb" id="sb"></div>
+  </div>
+</div>
+<div class="sheet" id="shP" hidden role="dialog" aria-modal="true" aria-labelledby="shPT">
+  <div class="box">
+    <div class="sh"><div class="t"><h3 id="shPT">Des repas sont déjà prévus</h3><button type="button" class="x" data-pl="0" aria-label="Fermer">✕</button></div></div>
+    <div class="sb" id="shPB"></div>
   </div>
 </div>
 <div id="toast" role="status" aria-live="polite"><span></span></div>
@@ -569,7 +575,7 @@ function dessinerJour(){if(JOUR>=S.jours)JOUR=0;var cr=creneaux(),d=JOUR;
   $("plats").innerHTML='<div class="jt"><button type="button" class="nav" data-nav="-1" aria-label="Jour précédent"'+(d===0?" disabled":"")+'>‹</button><h2>'+JOURS[d]+'</h2><button type="button" class="nav" data-nav="1" aria-label="Jour suivant"'+(d===S.jours-1?" disabled":"")+'>›</button></div>'+
     cr.filter(function(x){return x.d===d}).map(function(x){var p=platDe(x);return '<section class="bloc '+x.m+'" aria-label="'+esc(JOURS[d]+" "+x.m)+'"><div class="bh"><span class="ico" aria-hidden="true">'+(x.m==="midi"?"☀️":"🌙")+'</span><h3>'+(x.m==="midi"?"Midi":"Soir")+'</h3>'+(p?'<span class="n">'+(complet(p.c)?"Plat complet":"Plat à accompagner")+'</span>':"")+'</div><div class="g">'+["e","p","a","d"].map(function(t){return carte(t,x)}).join("")+'</div>'+bilan(x)+notes(x)+'</section>'}).join("")}
 function allerJour(d,haut){if(d<0||d>=S.jours)return;JOUR=d;dessinerJour();if(haut)scrollTo(0,Math.max(0,scrollY+$("plats").getBoundingClientRect().top-130))}
-function dessiner2(){if(!PLAN)return;var fait=PLANIF_CLE===cleSeance();$("planif").textContent=fait?"✓ Semaine ajoutée au planificateur":"📅 Mettre ma semaine dans le planificateur";$("voirPlanif").hidden=!fait;var P=PLAN.plats,n=creneaux().length,couv=P.reduce(function(a,p){return a+p.sl.length},0);
+function dessiner2(){if(!PLAN)return;var fait=PLANIF_CLE===cleSeance();$("planif").innerHTML=textePlanif(fait);$("voirPlanif").hidden=!fait;var P=PLAN.plats,n=creneaux().length,couv=P.reduce(function(a,p){return a+p.sl.length},0);
   $("recap2").textContent=couv+" repas · "+S.pers+" personne"+(S.pers>1?"s":"")+" · "+P.length+" plats";
   var m=$("manque");
   if(!P.length){m.hidden=false;m.textContent="Aucun plat de saison ne correspond encore à ton profil. De nouvelles recettes arrivent bientôt.";}
@@ -634,7 +640,7 @@ function courses(){var P=tousPlats(),M={},ord=[];
     c.ing.forEach(function(x){if(!x.id&&typeof estEau==="function"&&estEau(x.t))return;  /* 10/12/2026 : eau du robinet jamais à acheter */
       var cle=x.id||"t:"+norm(x.t),q=c.r?x.q:x.t;
       if(!M[cle]){M[cle]={id:x.id,nom:x.id?ING[x.id].n:x.t,q:[],src:[],res:enReserve(x.id),r:x.id&&ING[x.id].r||"autre"};ord.push(cle)}
-      if(q)M[cle].q.push({t:q,k:k,id:x.id});if(M[cle].src.indexOf(c.n)<0)M[cle].src.push(c.n)})});
+      if(q)M[cle].q.push({t:q,k:k,id:x.id});if(M[cle].src.indexOf(nomPlanif(c))<0)M[cle].src.push(nomPlanif(c))})});
   return ord.map(function(k){var o=M[k];o.k=k;o.q=CookQte.somme(o.q);o.on=!o.res;return o})}
 function dessiner3(){LIGNES=courses();var RC=HAS&&typeof RAYONS_COURSES!=="undefined"?RAYONS_COURSES:{},G={},ordre=Object.keys(RC).concat(["autre"]);
   LIGNES.forEach(function(l,i){l.i=i;(G[l.r]=G[l.r]||[]).push(l)});
@@ -646,11 +652,13 @@ function dessiner3(){LIGNES=courses();var RC=HAS&&typeof RAYONS_COURSES!=="undef
   majAjout()}
 function majAjout(){var nb=LIGNES.filter(function(l){return l.on}).length;$("ajout").disabled=!nb;$("ajout").textContent=nb?"🛒 Ajouter "+nb+" article"+(nb>1?"s":"")+" à ma liste de courses":"Rien à acheter : tout est en réserve"}
 $("liste").onchange=function(e){var c=e.target.closest("[data-i]");if(!c)return;LIGNES[+c.dataset.i].on=c.checked;majAjout()};
-$("ajout").onclick=function(){var l=lsGet("cookapli.courses",[]);if(!Array.isArray(l))l=[];var n=0;
+$("ajout").onclick=function(){var l=lsGet("cookapli.courses",[]);if(!Array.isArray(l))l=[];var n=0,J1=CookPlanif.lundi(1),SP=J1.getFullYear()+"-"+("0"+(J1.getMonth()+1)).slice(-2)+"-"+("0"+J1.getDate()).slice(-2);
+  /* 29/12/2026 : pl = même trace que planning.html (ajouterCourses), pour « Vider la semaine et ses courses » ; b = recettes du Batch */
   LIGNES.filter(function(x){return x.on}).forEach(function(x){var same=l.filter(function(y){return !y.done&&(x.id?y.ing===x.id:!y.ing&&norm(y.name)===norm(x.nom))})[0];
     var src=x.src.slice(); /* 03/12/2026 : « Batch cooking » n'est plus ajouté comme si c'était une recette */
-    if(same){var nouv=x.src.some(function(s){return same.src.indexOf(s)<0});if(nouv)x.q.forEach(function(q){same.qty.push(q)});src.forEach(function(s){if(same.src.indexOf(s)<0)same.src.push(s)})}
-    else l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:x.nom,raw:x.nom,ing:x.id||null,qty:x.q.slice(),src:src,done:false,added:Date.now()});n++});
+    if(same){same.src=same.src||[];var nouv=x.src.some(function(s){return same.src.indexOf(s)<0});if(nouv){same.qty=same.qty||[];same.pl=Array.isArray(same.pl)?same.pl:[];var suivi=function(s){return same.pl.some(function(p){return p.src.indexOf(s)>=0})};
+      same.pl.push({s:SP,q:x.q.slice(),src:src.filter(function(s){return same.src.indexOf(s)<0||suivi(s)}),av:same.src.filter(function(s){return !suivi(s)}),b:src.slice()});x.q.forEach(function(q){same.qty.push(q)})}src.forEach(function(s){if(same.src.indexOf(s)<0)same.src.push(s)})}
+    else l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:x.nom,raw:x.nom,ing:x.id||null,qty:x.q.slice(),src:src,done:false,added:Date.now(),pl:[{s:SP,q:x.q.slice(),src:x.src.slice(),av:[],b:x.src.slice()}]});n++});
   lsSet("cookapli.courses",l);
   var h=lsGet(HIST,[]);if(!Array.isArray(h))h=[];var t=Date.now();PLAN.plats.forEach(function(p){h.push({k:p.c.k,t:t})});lsSet(HIST,h.filter(function(x){return x.t>t-60*864e5}));
   toast(n+" article"+(n>1?"s":"")+" ajouté"+(n>1?"s":"")+" à ta liste de courses");$("voirListe").hidden=false;$("ajout").textContent="✓ Ajouté à ta liste";$("ajout").disabled=true};
@@ -727,7 +735,7 @@ function montrer(lire){var e=SE[SI],sv=seance(),co=sv.coche||{};
   if(e.chk)h+='<ul class="schk">'+e.chk.map(function(x,j){var id=SI+"."+j;return'<li><label><input type="checkbox" data-c="'+id+'"'+(co[id]?" checked":"")+'><span><b>'+esc(x.t)+'</b>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span></label></li>'}).join("")+'</ul>';
   if(e.astuce)h+='<p class="fin">💡 '+esc(e.astuce)+'</p>';
   if(e.url)h+='<a class="btn alt small" href="'+esc(e.url)+'">Voir la fiche complète</a>';
-  if(e.fin&&planifActif())h+='<button type="button" class="btn alt" data-planif>📅 Mettre ma semaine dans le planificateur</button>';
+  if(e.fin&&planifActif())h+='<button type="button" class="btn alt" data-planif>'+textePlanif(false)+'</button>';
   $("sCorps").innerHTML=h;
   $("sTimers").innerHTML=(e.minut||[]).map(function(m,j){return'<button type="button" class="btn small" data-m="'+j+'">⏱ Lancer '+joliDuree(m.v)+'</button>'}).join("");
   $("sPrec").disabled=SI===0;$("sLire").hidden=!(e.voix&&e.voix.length);$("sSuiv").textContent=e.fin?"Terminer ✓":SI===SE.length-2?"J'ai fini ➜":"Suivant ➜";
@@ -769,21 +777,34 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
    Même format que planif.js / planning.html (cookapli.planning : P.j[jour][midi|soir][e|p|a|d] = {k, id, n}). Batch et planificateur : même offre Premium. */
 function planifActif(){return !window.CookFormules||!CookFormules.actif||CookFormules.actif("planif")}
 function idPlanif(c){return c.r?{k:"r",id:c.r.id,n:c.r.n}:{k:"l",id:slug((LIVRE[norm(c.n)]||{}).n||c.n),n:(LIVRE[norm(c.n)]||{}).n||c.n}}
-var PLANIF_CLE="";
-function versPlanif(){if(!PLAN)return;PLANIF_CLE=cleSeance();
-  /* 27/12/2026 : le Batch se prépare le week-end pour les jours suivants : samedi et dimanche, il remplit « Semaine prochaine » */
-  var WE=[0,6].indexOf(new Date().getDay())>=0,P=CookPlanif.lire(),J=WE?P.n:P.j,n=0,rem=0,vus={};
+function nomPlanif(c){return c.simple?c.n:idPlanif(c).n}
+var PLANIF_CLE="",PLANIF_BTN=null;
+/* 29/12/2026 : quel que soit le jour, le Batch remplit TOUJOURS « Semaine prochaine » (P.n), et le bouton le dit avec les dates */
+function textePlanif(fait){return '<span>'+(fait?"✓ Ajouté à la semaine prochaine":"📅 Mettre dans la semaine prochaine")+'<small style="display:block;font-weight:700">'+(fait?"":"Planificateur, ")+"du "+CookPlanif.dates(1)+'</small></span>'}
+function momentPl(x){return S.repas==="dejdin"?x.m:"soir"}
+function envoiPlanif(){var L=[];PLAN.plats.forEach(function(p){p.sl.forEach(function(x){L.push({x:x,c:"p",p:p})})});PLAN.plus.forEach(function(p){p.sl.forEach(function(x){L.push({x:x,c:p.t,p:p})})});
+  return L.map(function(o){var v=o.p.c.simple?{k:"p",n:o.p.c.n}:idPlanif(o.p.c);v.b=1;return{d:o.x.d,m:momentPl(o.x),c:o.c,v:v}})}
+/* repas de la semaine prochaine choisis par l'utilisateur (pas par un Batch précédent, b:1) que cet envoi remplacerait : {jour+moment: [noms]} */
+function dejaPrevus(J){var o={};envoiPlanif().forEach(function(e){var a=((J[e.d]||{})[e.m]||{})[e.c];if(a&&!a.b&&(a.id||a.n)!==(e.v.id||e.v.n))(o[e.d+e.m]=o[e.d+e.m]||[]).push(a.n)});return o}
+function versPlanif(b){if(!PLAN)return;PLANIF_BTN=b&&b.focus?b:null;var D=dejaPrevus(CookPlanif.lire().n),K=Object.keys(D).sort();if(!K.length){envoyerPlanif(null);return}
+  var n=K.length;$("shPB").innerHTML='<p style="margin:0;font-weight:700">Semaine prochaine, du '+CookPlanif.dates(1)+' :</p><ul class="semaine dd">'+K.map(function(k){return '<li style="cursor:default"><span class="j">'+JOURS[+k[0]]+" "+k.slice(1)+'</span><span class="p"><span>'+esc(D[k].join(", "))+'</span></span></li>'}).join("")+
+    '</ul><button type="button" class="btn" data-pl="1">Garder '+(n>1?"ces repas":"ce repas")+', remplir le reste</button><button type="button" class="btn alt" data-pl="2">Remplacer par mes plats du Batch</button><button type="button" class="btn alt" data-pl="0">Ne rien ajouter</button>';
+  $("shP").hidden=false;document.body.classList.add("sheet-on");$("shPB").scrollTop=0;$("shP").querySelector(".x").focus()}
+function fermerPl(){$("shP").hidden=true;document.body.classList.remove("sheet-on");if(PLANIF_BTN&&PLANIF_BTN.isConnected)PLANIF_BTN.focus({preventScroll:true})}
+$("shP").onclick=function(e){var b=e.target.closest("[data-pl]"),v=b?+b.dataset.pl:e.target===this?0:-1;if(v<0)return;fermerPl();if(v)envoyerPlanif(v===1?dejaPrevus(CookPlanif.lire().n):null)};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("shP").hidden)fermerPl()});
+function envoyerPlanif(garder){PLANIF_CLE=cleSeance();garder=garder||{};
+  var P=CookPlanif.lire(),J=P.n,n=0,rem=0,vus={};
   /* b:1 = case remplie par le Batch : si la semaine est envoyée une 2e fois, une entrée, un accompagnement ou un dessert retiré depuis disparaît aussi */
-  creneaux().forEach(function(x){var m=S.repas==="dejdin"?x.m:"soir",R=J[x.d]&&J[x.d][m];if(R)["e","a","d"].forEach(function(c){if(R[c]&&R[c].b&&!plusDe(c,x))delete R[c]})});
-  function mettre(p,c){p.sl.forEach(function(x){var d=x.d,m=S.repas==="dejdin"?x.m:"soir";J[d]=J[d]||{};J[d][m]=J[d][m]||{};var v=p.c.simple?{k:"p",n:p.c.n}:idPlanif(p.c),a=J[d][m][c];v.b=1;
-    if(a&&(a.id||a.n)!==(v.id||v.n))rem++;J[d][m][c]=v;if(!vus[d+m]){vus[d+m]=1;n++}})}
-  PLAN.plats.forEach(function(p){mettre(p,"p")});PLAN.plus.forEach(function(p){mettre(p,p.t)});
+  creneaux().forEach(function(x){var m=momentPl(x),R=J[x.d]&&J[x.d][m];if(R&&!garder[x.d+m])["e","a","d"].forEach(function(c){if(R[c]&&R[c].b&&!plusDe(c,x))delete R[c]})});
+  envoiPlanif().forEach(function(e){var k=e.d+e.m,a;if(garder[k])return;J[e.d]=J[e.d]||{};J[e.d][e.m]=J[e.d][e.m]||{};a=J[e.d][e.m][e.c];
+    if(a&&(a.id||a.n)!==(e.v.id||e.v.n))rem++;J[e.d][e.m][e.c]=e.v;if(!vus[k]){vus[k]=1;n++}});
   CookPlanif.ecrire(P);
-  toast(n+" repas ajouté"+(n>1?"s":"")+" au planificateur"+(WE?", semaine prochaine":"")+(rem?" ("+rem+" remplacé"+(rem>1?"s":"")+")":""));
-  $("voirPlanif").hidden=false;if(WE)$("voirPlanif").href="planning.html#prochaine";$("planif").textContent="✓ Semaine ajoutée au planificateur";
-  [].forEach.call(document.querySelectorAll("[data-planif]"),function(b){b.outerHTML='<a class="btn alt" href="planning.html'+(WE?"#prochaine":"")+'">✓ Ajouté · Voir le planificateur</a>'})}
-$("planif").onclick=versPlanif;
-$("sCorps").addEventListener("click",function(e){if(e.target.closest("[data-planif]"))versPlanif()});
+  toast(n?n+" repas ajouté"+(n>1?"s":"")+" à la semaine prochaine"+(rem?" ("+rem+" plat"+(rem>1?"s":"")+" remplacé"+(rem>1?"s":"")+")":""):"Rien d'ajouté : tes repas sont gardés");
+  $("voirPlanif").hidden=false;$("planif").innerHTML=textePlanif(true);
+  [].forEach.call(document.querySelectorAll("[data-planif]"),function(b){b.outerHTML='<a class="btn alt" href="planning.html#prochaine">✓ Ajouté · Voir la semaine prochaine</a>'})}
+$("planif").onclick=function(){versPlanif(this)};
+$("sCorps").addEventListener("click",function(e){var b=e.target.closest("[data-planif]");if(b)versPlanif(b)});
 $("planifBox").hidden=!planifActif();
 
 /* ---------- navigation ---------- */
