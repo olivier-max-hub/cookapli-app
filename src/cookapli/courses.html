@@ -349,6 +349,7 @@ function addEntry({ name, ing = null, qty = '', src = '', manual = false }) {
     const nouv = !src || !same.src.includes(src);
     if (qty && nouv) same.qty.push(qty);
     if (src && nouv) same.src.push(src);
+    if (manual) same.garde = true; /* redemandé à la main : « Vider la semaine » (planificateur) ne le retire pas */
     return same;
   }
   const it = { id: uid(), name: label, raw: name, ing, qty: qty ? [qty] : [], src: src ? [src] : [], done: false, added: Date.now(), manual };
