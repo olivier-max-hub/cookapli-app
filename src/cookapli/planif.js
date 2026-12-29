@@ -71,8 +71,8 @@
     return o;
   }
   /* à appeler après toute écriture du planificateur qui remplace ou retire un plat : avant = semaine d'avant (objet ou texte). true si la liste a changé. */
-  function suivreCourses(avant, P) {
-    var l = courses(); if (!l || !window.CookQte) return false;
+  function calcul(avant, P) {
+    var l = courses(); if (!l || !window.CookQte) return null;
     var A = comptes(typeof avant === 'string' ? JSON.parse(avant) : avant), B = comptes(P), t0 = JSON.stringify(l);
     Object.keys(A).forEach(function (n) {
       var a = A[n], b = B[n] || { j: 0, n: 0 }; if (a.j + a.n === b.j + b.n) return;
@@ -81,8 +81,24 @@
         l = regler(l, n, la ? b[w] : b.j + b.n, S);
       });
     });
-    if (JSON.stringify(l) === t0) return false;
-    try { localStorage.setItem('cookapli.courses', JSON.stringify(l)); } catch (e) {} return true;
+    return JSON.stringify(l) === t0 ? null : l;
+  }
+  function suivreCourses(avant, P) { var l = calcul(avant, P); if (!l) return false; try { localStorage.setItem('cookapli.courses', JSON.stringify(l)); } catch (e) {} return true; }
+  /* même calcul, sans rien écrire : la liste de courses serait-elle modifiée ? */
+  function toucheCourses(avant, P) { return !!calcul(avant, P); }
+  /* 30/12/2026 (choix d'Olivier) : un simple message avant de vider une semaine, retirer ou changer un plat dont les courses sont dans la liste. Pas d'option « garder les courses ».
+     « Continuer » applique ; ✕, Échap ou un toucher à côté = la modification n'est pas faite. */
+  var AVIS = 'Suite à cette modification, les courses qui correspondent seront retirées de la liste.';
+  function prevenir(titre, texte, suite) {
+    style(); var avant = document.activeElement, fond = document.createElement('div'); fond.className = 'cpl-fond avis';
+    fond.innerHTML = '<div class="cpl" role="alertdialog" aria-modal="true" aria-labelledby="cplT" aria-describedby="cplD"><div class="avt"><h2 id="cplT">' + esc(titre) + '</h2><button type="button" class="avx" data-x aria-label="Fermer sans rien changer">✕</button></div><p id="cplD">' + esc(texte || AVIS) + '</p><div class="bas"><button type="button" class="p" data-ok>Continuer</button></div></div>';
+    document.body.appendChild(fond);
+    function fermer(ok) { document.removeEventListener('keydown', touche, true); fond.remove(); if (ok) suite(); else if (avant && avant.isConnected && avant.focus) avant.focus({ preventScroll: true }); }
+    function touche(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermer(false); }
+      else if (e.key === 'Tab') { e.preventDefault(); var b = fond.querySelectorAll('button'); b[document.activeElement === b[1] ? 0 : 1].focus(); } }
+    document.addEventListener('keydown', touche, true);
+    fond.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('[data-ok]')) fermer(true); else if (e.target === fond || e.target.closest('[data-x]')) fermer(false); });
+    fond.querySelector('[data-ok]').focus();
   }
   function actif() { return !window.CookFormules || !CookFormules.actif || CookFormules.actif('planif'); }
 
@@ -94,14 +110,16 @@
     '.cpl button.cr2 small{display:block;font-weight:700;font-size:.75rem;color:#7a5b00;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}' +
     '.cpl .sems{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0 0 12px}.cpl .sems button{min-height:48px;border:2px solid #0f6b78;border-radius:16px;background:#fff;color:#0f6b78;font:800 1rem/1.15 Nunito,"Segoe UI",Arial,sans-serif;cursor:pointer;padding:5px 6px}.cpl .sems small{display:block;font-size:.85rem;font-weight:700}.cpl .sems [aria-pressed="true"]{background:#0f6b78;color:#fff}' +
     '.cpl .auj{color:#c2410c}.cpl .bas{display:flex;gap:10px;margin-top:12px}.cpl .bas a,.cpl .bas button{flex:1;min-height:48px;border-radius:24px;font:900 1rem Nunito,"Segoe UI",Arial,sans-serif;display:grid;place-items:center;text-decoration:none;cursor:pointer}' +
-    '.cpl .bas .p{background:#0f6b78;color:#fff;border:0}.cpl .bas .s{background:#fff;color:#0f6b78;border:2px solid #0f6b78}.cpl .ok{font-size:1.1rem;font-weight:900;color:#1f6b3d;margin:8px 0}';
+    '.cpl .bas .p{background:#0f6b78;color:#fff;border:0}.cpl .bas .s{background:#fff;color:#0f6b78;border:2px solid #0f6b78}.cpl .ok{font-size:1.1rem;font-weight:900;color:#1f6b3d;margin:8px 0}' +
+    '.cpl-fond.avis{z-index:300;align-items:center;padding:16px;box-sizing:border-box}.avis .cpl{border-radius:22px;max-width:440px;padding:18px}.avis p{margin:0;font-size:1.05rem;line-height:1.4;font-weight:700;color:#1f2a24}.avt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}.cpl .avx{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #0f6b78;background:#fff;color:#0f6b78;font:800 1.2rem Nunito,"Segoe UI",Arial,sans-serif;cursor:pointer}';
 
   /* « 28 déc. au 3 janv. » */
   function dates(w) { var a = lundi(w), b = lundi(w), M = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']; b.setDate(b.getDate() + 6);
     return a.getDate() + (a.getMonth() === b.getMonth() ? '' : ' ' + M[a.getMonth()]) + ' au ' + b.getDate() + ' ' + M[b.getMonth()]; }
   function choixSemaine(w) { return '<div class="sems" role="group" aria-label="Quelle semaine ?">' + ['Cette semaine', 'Semaine prochaine'].map(function (n, i) { return '<button type="button" data-w="' + i + '" aria-pressed="' + (i === w) + '">' + n + '<small>' + dates(i) + '</small></button>'; }).join('') + '</div>'; }
+  function style() { if (document.getElementById('cplCss')) return; var st = document.createElement('style'); st.id = 'cplCss'; st.textContent = css; document.head.appendChild(st); }
   function ouvrir(rec) {
-    if (!document.getElementById('cplCss')) { var st = document.createElement('style'); st.id = 'cplCss'; st.textContent = css; document.head.appendChild(st); }
+    style();
     var c = plat(rec.cat), auj = (new Date().getDay() + 6) % 7, w = 0;
     var fond = document.createElement('div'); fond.className = 'cpl-fond';
     function contenu() {
@@ -127,10 +145,12 @@
       var b = e.target.closest('button.cr2'); if (!b) return;
       var d = +b.dataset.d, m = b.dataset.m, P2 = lire(), av2 = JSON.stringify(P2), J2 = w ? P2.n : P2.j;
       if (!J2[d]) J2[d] = {}; if (!J2[d][m]) J2[d][m] = {};
-      var v2 = J2[d][m][c]; if (!v2 || v2.id !== rec.id) J2[d][m][c] = { k: rec.k, id: rec.id, n: rec.n }; ecrire(P2); suivreCourses(av2, P2);
+      var v2 = J2[d][m][c]; if (!v2 || v2.id !== rec.id) J2[d][m][c] = { k: rec.k, id: rec.id, n: rec.n };
+      if (toucheCourses(av2, P2)) prevenir('Remplacer ' + v2.n + ' ?', AVIS, fait); else fait();
+      function fait() { ecrire(P2); suivreCourses(av2, P2);
       fond.querySelector('.cpl').innerHTML = '<h2>📅 Planificateur</h2><p class="ok">✓ ' + esc(rec.n) + ' : ' + JOURS[d].toLowerCase() + ' ' + m + (w ? ', semaine prochaine' : '') + '</p>' +
         '<div class="bas"><button type="button" class="s" data-x>Fermer</button><a class="p" href="' + u('planning.html') + (w ? '#prochaine' : '') + '">Voir ma semaine</a></div>';
-      if (typeof window.track === 'function') try { track('planif-depuis-fiche', rec.n); } catch (x) {}
+      if (typeof window.track === 'function') try { track('planif-depuis-fiche', rec.n); } catch (x) {} }
     });
   }
   /* bouton à placer dans la fiche : CookPlanif.bouton({k:'l'|'r', id, n, cat}) ; rien si l'option n'est pas active */
@@ -141,5 +161,5 @@
     b.onclick = function () { ouvrir(rec); };
     return b;
   }
-  window.CookPlanif = { regler: regler, suivreCourses: suivreCourses, lire: lire, ecrire: ecrire, lundi: lundi, dates: dates, choixSemaine: choixSemaine, pleine: pleine, actif: actif, ouvrir: ouvrir, bouton: bouton, plat: plat };
+  window.CookPlanif = { regler: regler, suivreCourses: suivreCourses, toucheCourses: toucheCourses, prevenir: prevenir, AVIS: AVIS, lire: lire, ecrire: ecrire, lundi: lundi, dates: dates, choixSemaine: choixSemaine, pleine: pleine, actif: actif, ouvrir: ouvrir, bouton: bouton, plat: plat };
 })();

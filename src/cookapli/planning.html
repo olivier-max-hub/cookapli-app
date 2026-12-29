@@ -200,7 +200,7 @@ body.v-prop #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <div id="semCourses"></div>
   <p class="legend">Touche une recette pour l’ouvrir<br>Calories et budget : estimations indicatives, sans valeur médicale</p>
   <div class="card top"><span class="compte" id="compte"></span><button type="button" class="btn danger small" id="vider">Vider la semaine</button></div>
-  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 16</p>
+  <p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:10px">Planificateur semaine · version 17</p>
 </div></div></main>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
@@ -366,18 +366,10 @@ $("jour").addEventListener("click",function(e){var n=e.target.closest("[data-nav
 /* glisser à gauche / à droite pour changer de jour */
 (function(){var x0=null,y0=0;$("jour").addEventListener("touchstart",function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
   $("jour").addEventListener("touchend",function(e){if(x0===null)return;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))choisirJour(SEL+(dx<0?1:-1),true)},{passive:true})})();
-/* 29/12/2026 (demande d'Olivier) : vider la semaine propose aussi de retirer ses ingrédients de la liste de courses, au choix */
-$("vider").onclick=function(){if(!coursesSemaine().n){vider(false);return}ouvrirVider()};
+/* 30/12/2026 (choix d'Olivier) : vider la semaine retire aussi ses courses, sans choix : un message le dit avant */
+$("vider").onclick=function(){if(!coursesSemaine().n){vider(false);return}CookPlanif.prevenir(W?"Vider la semaine prochaine ?":"Vider la semaine ?",CookPlanif.AVIS,function(){vider(true)})};
 function vider(aussi){var avant=JSON.stringify(P),c=lsGet("cookapli.courses",null),R=aussi?coursesSemaine():null;P[W?"n":"j"]={};sauver();if(R)ecrireCourses(R.l);dessiner();
   toast((W?"La semaine prochaine":"La semaine")+" est vidée"+(R?", et ses courses aussi":""),function(){P=JSON.parse(avant);sauver();if(R)ecrireCourses(c);dessiner()})}
-function ouvrirVider(){var R=coursesSemaine(),n=R.noms.length,L=R.noms.slice(0,6),r=n-L.length;
-  $("sheet").hidden=false;$("sheet").classList.add("dpl");$("sb").classList.remove("rgb");document.body.classList.add("sheet-on");$("shT").textContent=W?"Vider la semaine prochaine ?":"Vider la semaine ?";
-  $("sb").innerHTML='<div class="mvs" style="display:grid;gap:12px"><h4 style="margin:0">Retirer aussi ses ingrédients de tes courses ?</h4>'+
-    '<p style="font-weight:700">'+(n?(n>1?pl(n,"produit")+" ne servent":"1 produit ne sert")+" qu’à ces repas : "+esc(L.join(", "))+(r>0?" et "+pl(r,"autre"):"")+".":"")+(R.moins?(n?" ":"")+"La quantité de "+pl(R.moins,n?"autre produit":"produit").replace("autre produits","autres produits")+" sera diminuée.":"")+'</p>'+
-    '<p class="mvi">Ce que tu as ajouté toi-même, ce qui sert à d’autres recettes et ce qui est déjà coché reste dans ta liste.</p>'+
-    '<button type="button" class="btn" data-vid="2">Vider la semaine et ses courses</button><button type="button" class="btn alt" data-vid="1">Vider la semaine, garder les courses</button><button type="button" class="btn alt" data-vid="0">Ne rien vider</button></div>';
-  $("sb").scrollTop=0;$("shX").focus()}
-$("sb").addEventListener("click",function(e){var b=e.target.closest("[data-vid]");if(!b)return;var v=+b.dataset.vid;fermer();if(v)vider(v===2);else $("vider").focus()});
 /* Courses liées à la semaine affichée. Chaque produit envoyé par « Valider mes repas » garde sa trace : pl = [{s: lundi de la semaine, q: quantités ajoutées, src: recettes ajoutées, av: recettes déjà là avant}].
    Le Batch laisse la même trace avec b = ses recettes : elle ne compte que si l'une d'elles est encore dans la semaine (la liste peut être envoyée sans remplir le planificateur).
    Sans trace (ajouté depuis une fiche, l'accueil, ou avant le 29/12) : retiré seulement si toutes ses recettes sont dans cette semaine et aucune dans l'autre.
@@ -449,7 +441,7 @@ $("sb").addEventListener("click",function(e){if(!cur)return;
   var mw=e.target.closest("[data-w]");if(mw){cur.w2=+mw.dataset.w;if(ici0()&&cur.m2===cur.m)cur.m2=null;choixDeplacer('[data-w="'+cur.w2+'"]');return}
   var mj=e.target.closest("[data-mj]");if(mj){cur.d2=+mj.dataset.mj;if(ici0())cur.m2=null;else if(!cur.m2)cur.m2=cur.m;choixDeplacer('[data-mj="'+cur.d2+'"]');return}
   var mr=e.target.closest("[data-mr]");if(mr){cur.m2=mr.dataset.mr;choixDeplacer('[data-mr="'+cur.m2+'"]');return}
-  if(e.target.closest("#retirer")){var d=cur.d,m=cur.m,c=cur.c,R=remplacer(d,m,c,null);fermer();toast(nomPlat(c)[1]+" retiré"+(c==="e"?"e":"")+(R.n?", ses ingrédients aussi":""),R.annuler);return}
+  if(e.target.closest("#retirer")){var d=cur.d,m=cur.m,c=cur.c;prevenirPlat(d,m,c,null,function(){var R=remplacer(d,m,c,null);fermer();toast(nomPlat(c)[1]+" retiré"+(c==="e"?"e":"")+(R.n?", ses courses aussi":""),R.annuler)});return}
   var sb=e.target.closest("[data-simple]");if(sb){choisirPerso(CookSimples.liste().filter(function(s){return s.id===sb.dataset.simple})[0].n);return}
   var b=e.target.closest("[data-k]");if(!b)return;var L=b.dataset.k==="l"?LIVRE:RAPIDES,x=L.filter(function(y){return y.id===b.dataset.id})[0];if(!x)return;
   enregistrer({k:x.k,id:x.id,n:x.n})});
@@ -478,8 +470,8 @@ function deplacer(d2,m2,w2){var d=cur.d,m=cur.m,c=cur.c,w=W,v=slotDe(d,m,c),o=sl
   poser(d2,m2,c,v,w2);poser(d,m,c,o,w);fermer();semaine(w2);choisirJour(d2);montrer(d2,m2,c);
   toast(txt,function(){poser(d,m,c,v,w);poser(d2,m2,c,o,w2);semaine(w);choisirJour(d,true)})}
 function choisirPerso(t){if(!t)return;enregistrer({k:"p",n:t.slice(0,80)})}
-function enregistrer(v){var d=cur.d,m=cur.m,c=cur.c,avant=slotDe(d,m,c),R;if(avant&&(avant.id||avant.n)===(v.id||v.n)){fermer();return}R=remplacer(d,m,c,v);fermer();
-  toast(JOURS[d]+" "+(m==="midi"?"midi":"soir")+" · "+nomPlat(c)[1].toLowerCase()+" : "+v.n+(R.n?". Courses mises à jour":""),R.annuler)}
+function enregistrer(v){var d=cur.d,m=cur.m,c=cur.c,avant=slotDe(d,m,c);if(avant&&(avant.id||avant.n)===(v.id||v.n)){fermer();return}prevenirPlat(d,m,c,v,function(){var R=remplacer(d,m,c,v);fermer();
+  toast(JOURS[d]+" "+(m==="midi"?"midi":"soir")+" · "+nomPlat(c)[1].toLowerCase()+" : "+v.n+(R.n?". Courses mises à jour":""),R.annuler)})}
 
 /* ---------- « Propose-moi ma semaine » (27/12/2026, retour de Margaux) ----------
    Un bouton remplit les repas libres (plat + accompagnement conseillé si le plat n'est pas complet) ; « Changer » en propose un autre, « Retirer » laisse le repas libre ;
@@ -701,6 +693,9 @@ function dessinerSC(){var E=etatCourses(),el=$("semCourses"),U={},n,a=E.L.some(f
     :'<p style="margin:0;font-weight:700">✓ Toutes tes recettes ont été envoyées dans tes courses.</p><a class="btn alt" href="courses.html">Voir mes courses</a>'+(E.dans?"":'<button type="button" class="btn alt" data-sr>Les envoyer à nouveau</button>'))+
     (E.perso.length?'<p class="note" style="margin:0">Sans ingrédients connus, à ajouter toi-même : '+esc(E.perso.filter(function(x,i,t){return t.indexOf(x)===i}).join(", "))+"</p>":"")+"</div>"}
 /* plat changé ou retiré : si ses ingrédients étaient dans les courses, ils en partent et ceux du nouveau les remplacent. Renvoie de quoi tout annuler. */
+/* message avant (planif.js), seulement si des courses de ce plat sont dans la liste */
+function prevenirPlat(d,m,c,v,suite){var a=slotDe(d,m,c),P2=JSON.parse(JSON.stringify(P)),R=a&&P2[W?"n":"j"][d][m];if(!a||!a.c){suite();return}delete R[c];
+  if(CookPlanif.toucheCourses(P,P2))CookPlanif.prevenir((v?"Changer ":"Retirer ")+CE[c][0]+" ?",CookPlanif.AVIS,suite);else suite()}
 function remplacer(d,m,c,v){var avP=JSON.stringify(P),avC=lsGet("cookapli.courses",null),a=slotDe(d,m,c),n=false;poser(d,m,c,v);
   if(a&&a.c){n=CookPlanif.suivreCourses(avP,P);var x=v&&(W||d>=auj)?recCase(v):null;
     if(x){v.nb=a.nb||RG.nb;ajouterCourses(coursesDe([x],[v.nb]).filter(function(y){return !y.res}));v.c=1;sauver();n=true}else ecrireCourses(lsGet("cookapli.courses",null))}

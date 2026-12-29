@@ -268,7 +268,7 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
     <div id="minut" aria-live="polite"></div>
   </section>
 
-<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 20</p>
+<p style="text-align:center;color:#5d7478;font-size:.8rem;margin-top:24px">Batch cooking · version 21</p>
 </div></main>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="box">
@@ -278,12 +278,6 @@ body.sheet-on{overflow:hidden}body.sheet-on #ckoBar{display:none!important}
       <div class="chips" id="cats" role="group" aria-label="Recettes affichées"></div>
     </div>
     <div class="sb" id="sb"></div>
-  </div>
-</div>
-<div class="sheet" id="shP" hidden role="dialog" aria-modal="true" aria-labelledby="shPT">
-  <div class="box">
-    <div class="sh"><div class="t"><h3 id="shPT">Des repas sont déjà prévus</h3><button type="button" class="x" data-pl="0" aria-label="Fermer">✕</button></div></div>
-    <div class="sb" id="shPB"></div>
   </div>
 </div>
 <div id="toast" role="status" aria-live="polite"><span></span></div>
@@ -654,7 +648,8 @@ function dessiner3(){LIGNES=courses();var RC=HAS&&typeof RAYONS_COURSES!=="undef
   majAjout()}
 function majAjout(){var T=tousPlats();if(T.length&&T.every(function(p){return dejaCourses(nomPlanif(p.c))})){var E=ecarts().length;$("ajout").disabled=!E;$("ajout").textContent=E?"↻ Mettre à jour ma liste de courses":"✓ Déjà dans ta liste de courses";$("voirListe").hidden=false;return}var nb=LIGNES.filter(function(l){return l.on}).length;$("ajout").disabled=!nb;$("ajout").textContent=nb?"🛒 Ajouter "+nb+" article"+(nb>1?"s":"")+" à ma liste de courses":"Rien à acheter : tout est en réserve"}
 $("liste").onchange=function(e){var c=e.target.closest("[data-i]");if(!c)return;LIGNES[+c.dataset.i].on=c.checked;majAjout()};
-$("ajout").onclick=function(){var tout=tousPlats().every(function(p){return dejaCourses(nomPlanif(p.c))});accorderCourses();if(tout){toast("Ta liste de courses est à jour");dessiner3();return}var l=lsGet("cookapli.courses",[]);if(!Array.isArray(l))l=[];var n=0,SP=lundiPl();
+$("ajout").onclick=function(){if(ecarts().some(function(e){return !e.nb}))CookPlanif.prevenir("Mettre à jour tes courses ?",CookPlanif.AVIS,envoyerCourses);else envoyerCourses()};
+function envoyerCourses(){var tout=tousPlats().every(function(p){return dejaCourses(nomPlanif(p.c))});accorderCourses();if(tout){toast("Ta liste de courses est à jour");dessiner3();return}var l=lsGet("cookapli.courses",[]);if(!Array.isArray(l))l=[];var n=0,SP=lundiPl();
   /* 29/12/2026 : pl = même trace que planning.html (ajouterCourses), pour « Vider la semaine et ses courses » ; b = recettes du Batch */
   LIGNES.filter(function(x){return x.on}).forEach(function(x){var same=l.filter(function(y){return !y.done&&(x.id?y.ing===x.id:!y.ing&&norm(y.name)===norm(x.nom))})[0];
     var src=x.src.slice(); /* 03/12/2026 : « Batch cooking » n'est plus ajouté comme si c'était une recette */
@@ -666,7 +661,7 @@ $("ajout").onclick=function(){var tout=tousPlats().every(function(p){return deja
   if(!S.env||S.env.s!==SP)S.env={s:SP,n:{}};tousPlats().forEach(function(p){S.env.n[nomPlanif(p.c)]=portionsPl(p)});sauver();
   var PL=CookPlanif.lire();Object.keys(PL.n).forEach(function(d){Object.keys(PL.n[d]||{}).forEach(function(m){Object.keys(PL.n[d][m]||{}).forEach(function(c){var v=PL.n[d][m][c];if(v&&v.b&&S.env.n[v.n])v.c=1})})});CookPlanif.ecrire(PL);
   var h=lsGet(HIST,[]);if(!Array.isArray(h))h=[];var t=Date.now();PLAN.plats.forEach(function(p){h.push({k:p.c.k,t:t})});lsSet(HIST,h.filter(function(x){return x.t>t-60*864e5}));
-  toast(n+" article"+(n>1?"s":"")+" ajouté"+(n>1?"s":"")+" à ta liste de courses");$("voirListe").hidden=false;$("ajout").textContent="✓ Ajouté à ta liste";$("ajout").disabled=true};
+  toast(n+" article"+(n>1?"s":"")+" ajouté"+(n>1?"s":"")+" à ta liste de courses");$("voirListe").hidden=false;$("ajout").textContent="✓ Ajouté à ta liste";$("ajout").disabled=true}
 
 /* ---------- écran 4 : séance guidée en cuisine (10/12/2026) ----------
    Version simple ordonnée : préparer la cuisine, mise en place groupée des légumes, puis les plats l'un après l'autre
@@ -783,7 +778,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 function planifActif(){return !window.CookFormules||!CookFormules.actif||CookFormules.actif("planif")}
 function idPlanif(c){return c.r?{k:"r",id:c.r.id,n:c.r.n}:{k:"l",id:slug((LIVRE[norm(c.n)]||{}).n||c.n),n:(LIVRE[norm(c.n)]||{}).n||c.n}}
 function nomPlanif(c){return c.simple?c.n:idPlanif(c).n}
-var PLANIF_CLE="",PLANIF_BTN=null;
+var PLANIF_CLE="";
 /* 29/12/2026 : quel que soit le jour, le Batch remplit TOUJOURS « Semaine prochaine » (P.n), et le bouton le dit avec les dates */
 function textePlanif(fait){return '<span>'+(fait?"✓ Ajouté à la semaine prochaine":"📅 Mettre dans la semaine prochaine")+'<small style="display:block;font-weight:700">'+(fait?"":"Planificateur, ")+"du "+CookPlanif.dates(1)+'</small></span>'}
 /* recettes déjà envoyées dans les courses pour la semaine prochaine (S.env, écran 3), si la liste en garde au moins un produit */
@@ -802,27 +797,25 @@ function accorderCourses(){var E=ecarts(),l=lsGet("cookapli.courses",[]),t=JSON.
 function momentPl(x){return S.repas==="dejdin"?x.m:"soir"}
 function envoiPlanif(){var L=[];PLAN.plats.forEach(function(p){p.sl.forEach(function(x){L.push({x:x,c:"p",p:p})})});PLAN.plus.forEach(function(p){p.sl.forEach(function(x){L.push({x:x,c:p.t,p:p})})});
   return L.map(function(o){var v=o.p.c.simple?{k:"p",n:o.p.c.n}:idPlanif(o.p.c);v.b=1;v.nb=S.pers;if(dejaCourses(v.n))v.c=1;return{d:o.x.d,m:momentPl(o.x),c:o.c,v:v}})}
-/* repas de la semaine prochaine choisis par l'utilisateur (pas par un Batch précédent, b:1) que cet envoi remplacerait : {jour+moment: [noms]} */
+/* repas de la semaine prochaine choisis par l'utilisateur (pas par un Batch précédent, b:1) que cet envoi remplace : {jour+moment: [noms]} */
 function dejaPrevus(J){var o={};envoiPlanif().forEach(function(e){var a=((J[e.d]||{})[e.m]||{})[e.c];if(a&&!a.b&&(a.id||a.n)!==(e.v.id||e.v.n))(o[e.d+e.m]=o[e.d+e.m]||[]).push(a.n)});return o}
-function versPlanif(b){if(!PLAN)return;PLANIF_BTN=b&&b.focus?b:null;var D=dejaPrevus(CookPlanif.lire().n),K=Object.keys(D).sort();if(!K.length){envoyerPlanif(null);return}
-  var n=K.length;$("shPB").innerHTML='<p style="margin:0;font-weight:700">Semaine prochaine, du '+CookPlanif.dates(1)+' :</p><ul class="semaine dd">'+K.map(function(k){return '<li style="cursor:default"><span class="j">'+JOURS[+k[0]]+" "+k.slice(1)+'</span><span class="p"><span>'+esc(D[k].join(", "))+'</span></span></li>'}).join("")+
-    '</ul><button type="button" class="btn" data-pl="1">Garder '+(n>1?"ces repas":"ce repas")+', remplir le reste</button><button type="button" class="btn alt" data-pl="2">Remplacer par mes plats du Batch</button><button type="button" class="btn alt" data-pl="0">Ne rien ajouter</button>';
-  $("shP").hidden=false;document.body.classList.add("sheet-on");$("shPB").scrollTop=0;$("shP").querySelector(".x").focus()}
-function fermerPl(){$("shP").hidden=true;document.body.classList.remove("sheet-on");if(PLANIF_BTN&&PLANIF_BTN.isConnected)PLANIF_BTN.focus({preventScroll:true})}
-$("shP").onclick=function(e){var b=e.target.closest("[data-pl]"),v=b?+b.dataset.pl:e.target===this?0:-1;if(v<0)return;fermerPl();if(v)envoyerPlanif(v===1?dejaPrevus(CookPlanif.lire().n):null)};
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("shP").hidden)fermerPl()});
-function envoyerPlanif(garder){PLANIF_CLE=cleSeance();garder=garder||{};
-  var P=CookPlanif.lire(),av=JSON.stringify(P),J=P.n,n=0,rem=0,vus={},maj;
+/* 30/12/2026 (choix d'Olivier) : le Batch remplace d'office ce qui était prévu aux mêmes moments, sans choix ; un message le dit avant (et pour les courses si elles changent) */
+function versPlanif(){if(!PLAN)return;var A=preparerPlanif(),D=dejaPrevus(JSON.parse(A.av).n),K=Object.keys(D).sort(),cou=CookPlanif.toucheCourses(A.av,A.P)||ecarts().some(function(e){return !e.nb}),t=[];
+  if(K.length)t.push("Tes plats du Batch remplaceront : "+K.map(function(k){return JOURS[+k[0]].toLowerCase()+" "+k.slice(1)+", "+D[k].join(", ")}).join(" ; ")+".");
+  if(cou)t.push(CookPlanif.AVIS);
+  if(t.length)CookPlanif.prevenir(K.length?"Des repas sont déjà prévus":"Mettre à jour la semaine prochaine ?",t.join(" "),envoyerPlanif);else envoyerPlanif()}
+function preparerPlanif(){var P=CookPlanif.lire(),R={P:P,av:JSON.stringify(P),n:0,rem:0},J=P.n,vus={},L=envoiPlanif();
   /* b:1 = case remplie par le Batch : si la semaine est envoyée une 2e fois, une entrée, un accompagnement ou un dessert retiré depuis disparaît aussi */
-  creneaux().forEach(function(x){var m=momentPl(x),R=J[x.d]&&J[x.d][m];if(R&&!garder[x.d+m])["e","a","d"].forEach(function(c){if(R[c]&&R[c].b&&!plusDe(c,x))delete R[c]})});
-  envoiPlanif().forEach(function(e){var k=e.d+e.m,a;if(garder[k])return;J[e.d]=J[e.d]||{};J[e.d][e.m]=J[e.d][e.m]||{};a=J[e.d][e.m][e.c];
-    if(a&&(a.id||a.n)!==(e.v.id||e.v.n))rem++;else if(a&&a.c)e.v.c=1;J[e.d][e.m][e.c]=e.v;if(!vus[k]){vus[k]=1;n++}});
-  CookPlanif.ecrire(P);maj=CookPlanif.suivreCourses(av,P);maj=accorderCourses()||maj;if(LIGNES.length)dessiner3();
-  toast(n?n+" repas ajouté"+(n>1?"s":"")+" à la semaine prochaine"+(rem?" ("+rem+" plat"+(rem>1?"s":"")+" remplacé"+(rem>1?"s":"")+")":"")+(maj?". Courses mises à jour":""):"Rien d'ajouté : tes repas sont gardés");
+  creneaux().forEach(function(x){var m=momentPl(x),S1=J[x.d]&&J[x.d][m];if(S1)["e","a","d"].forEach(function(c){if(S1[c]&&S1[c].b&&!plusDe(c,x))delete S1[c]})});
+  L.forEach(function(e){var k=e.d+e.m,a;J[e.d]=J[e.d]||{};J[e.d][e.m]=J[e.d][e.m]||{};a=J[e.d][e.m][e.c];
+    if(a&&(a.id||a.n)!==(e.v.id||e.v.n))R.rem++;else if(a&&a.c)e.v.c=1;J[e.d][e.m][e.c]=e.v;if(!vus[k]){vus[k]=1;R.n++}});return R}
+function envoyerPlanif(){var R=preparerPlanif(),n=R.n,rem=R.rem,maj;PLANIF_CLE=cleSeance();
+  CookPlanif.ecrire(R.P);maj=CookPlanif.suivreCourses(R.av,R.P);maj=accorderCourses()||maj;if(LIGNES.length)dessiner3();
+  toast(n+" repas ajouté"+(n>1?"s":"")+" à la semaine prochaine"+(rem?" ("+rem+" plat"+(rem>1?"s":"")+" remplacé"+(rem>1?"s":"")+")":"")+(maj?". Courses mises à jour":""));
   $("voirPlanif").hidden=false;$("planif").innerHTML=textePlanif(true);
   [].forEach.call(document.querySelectorAll("[data-planif]"),function(b){b.outerHTML='<a class="btn alt" href="planning.html#prochaine">✓ Ajouté · Voir la semaine prochaine</a>'})}
-$("planif").onclick=function(){versPlanif(this)};
-$("sCorps").addEventListener("click",function(e){var b=e.target.closest("[data-planif]");if(b)versPlanif(b)});
+$("planif").onclick=versPlanif;
+$("sCorps").addEventListener("click",function(e){var b=e.target.closest("[data-planif]");if(b)versPlanif()});
 $("planifBox").hidden=!planifActif();
 
 /* ---------- navigation ---------- */
