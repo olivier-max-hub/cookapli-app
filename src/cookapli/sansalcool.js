@@ -32,6 +32,8 @@
     'la-tourte-du-vendangeur': { d: 'remplace le vin blanc par 8 cl de bouillon de volaille et 1 c. à café de jus de citron.', i: ['8 cl de bouillon de volaille', '1 c. à café de jus de citron'], e: [['le vin blanc', 'le bouillon citronné']] },
     'poelee-de-courge-butternut-et-de-poulet': { d: 'remplace le vin blanc par 10 cl de bouillon de volaille et 1 c. à café de jus de citron.', i: ['10 cl de bouillon de volaille', '1 c. à café de jus de citron'], e: [['le vin', 'le bouillon citronné']] },
     'bourguignon-de-champignons-et-tofu-fume-au-vin-rouge': { d: 'remplace le vin rouge par 20 cl de bouillon de légumes, 5 cl de jus de raisin rouge et 1 c. à soupe de jus de citron.', i: ['20 cl de bouillon de légumes', '5 cl de jus de raisin rouge', '1 c. à soupe de jus de citron'], e: [['le vin rouge et le bouillon de légumes', 'le bouillon de légumes, le jus de raisin et le jus de citron']] },
+    'b-uf-bourguignon': { d: 'remplace le vin rouge par 60 cl de bouillon de bœuf, 15 cl de jus de raisin rouge et 2 c. à soupe de jus de citron.', i: ['60 cl de bouillon de bœuf', '15 cl de jus de raisin rouge', '2 c. à soupe de jus de citron'], e: [['le vin rouge, le bouillon', 'le bouillon, le jus de raisin, le jus de citron']] },
+    'choucroute-alsacienne': { d: 'remplace le vin blanc par 40 cl de bouillon de volaille et 10 cl de jus de pomme.', i: ['40 cl de bouillon de volaille', '10 cl de jus de pomme'], e: [['Verser le vin', 'Verser le bouillon et le jus de pomme']] },
     'saute-de-porc-aux-petits-pois-et-carottes': { d: 'remplace le vin blanc par 10 cl de bouillon de volaille et 1 c. à café de jus de citron.', i: ['100 ml de bouillon de volaille', '1 c. à café de jus de citron'], e: [['le vin blanc et le bouillon', 'le bouillon et le jus de citron']] },
     'poulet-mijote-aux-artichauts-et-aux-olives': { d: 'remplace le vin blanc par 10 cl de bouillon de volaille et 1 c. à café de jus de citron.', i: ['10 cl de bouillon de volaille', '1 c. à café de jus de citron'], e: VIN_EVAPORE },
     'tartiflette': { d: 'ne mets pas le vin blanc, il est facultatif.', i: [], e: [[' et le vin blanc', '']] },
@@ -100,7 +102,8 @@
     return { sans: 'Version sans gluten : prends ' + (soja ? 'une sauce soja' : 'un bouillon de légumes') + ' « sans gluten ».',
       avert: '⚠️ ' + (soja ? 'La plupart des sauces soja contiennent du blé' : 'Beaucoup de bouillons cubes contiennent du gluten') + '. Vérifie aussi l’étiquette pour ' + (g.note ? g.note + ' et ' : '') + 'les épices.' };
   }
-  function actif() { return coche('alcool') || coche('gluten'); } /* une version adaptée est à appliquer */
+  function selActif() { return coche('sel') && !!window.CookSansSel; } /* 28/12/2026 : sel retiré en dernier, sur la version sans alcool ou sans gluten (sanssel.js) */
+  function actif() { return coche('alcool') || coche('gluten') || selActif(); } /* une version adaptée est à appliquer */
   function actifAlcool() { return F.lire().indexOf('alcool') >= 0; }
   function contient(f) { return !!f && (f.ing || []).concat(f.steps || []).some(function (x) { return F.alcool(txt(x)); }); }
   /* « l'eau » et « l’eau » : les deux apostrophes sont dans les fiches */
@@ -123,8 +126,8 @@
     return r;
   }
   /* fiche à utiliser partout : version sans alcool ou sans gluten si l'option est cochée, sinon la fiche telle quelle */
-  function fiche(slug, f) { if (f && V[slug] && actifAlcool()) f = version(slug, f) || f; if (f && GLUTEN[slug] && coche('gluten')) f = sansGluten(slug, f) || f; return f; }
-  function fiches(T) { if (!T || !actif()) return T; var o = {}, s; for (s in T) o[s] = T[s]; for (s in V) if (o[s]) o[s] = fiche(s, o[s]); for (s in GLUTEN) if (o[s]) o[s] = fiche(s, o[s]); return o; }
+  function fiche(slug, f) { if (f && V[slug] && actifAlcool()) f = version(slug, f) || f; if (f && GLUTEN[slug] && coche('gluten')) f = sansGluten(slug, f) || f; if (f && selActif()) f = window.CookSansSel.version(slug, f); return f; }
+  function fiches(T) { if (!T || !actif()) return T; var o = {}, s; for (s in T) o[s] = T[s]; if (selActif()) { for (s in o) o[s] = fiche(s, o[s]); return o; } for (s in V) if (o[s]) o[s] = fiche(s, o[s]); for (s in GLUTEN) if (o[s]) o[s] = fiche(s, o[s]); return o; }
   /* bloc de la fiche recette : { titre, texte, option } ou null */
   function bloc(slug, f) {
     if (!f) return null; var on = actifAlcool(), v = V[slug], ok = v && (f.sa || version(slug, f));

@@ -1,7 +1,9 @@
 /* Vignettes des recettes : UNE couleur par type, partout (miniatures, fiche, planning, batch…). 12/12/2026
    Seule source des couleurs : ne pas redéfinir ces couleurs dans les pages.
-   vg-tm temps · vg-pe personnes · vg-kc calories · vg-bu1/2/3 budget (€ / €€ / €€€) · vg-df difficulté (+ moyen / difficile) */
+   vg-tm temps (+ vg-ra : 30 min au plus, orange) · vg-pe personnes · vg-kc calories · vg-bu1/2/3 budget (€ / €€ / €€€) · vg-df difficulté (+ moyen / difficile) */
 .vg-tm{background:#e3f6f8!important;color:#0b4f59!important}
+/* 28/12/2026 (demande d'Olivier) : recette prête en 30 min au plus = temps en ORANGE, partout. À ajouter à vg-tm quand le temps total (préparation + cuisson) est de 30 min ou moins. */
+.vg-tm.vg-ra{background:#f08a24!important;color:#2e1600!important;font-weight:900!important}
 .vg-pe{background:#ede9fb!important;color:#3f3480!important}
 .vg-kc{background:#1f7a43!important;color:#fff!important}
 .vg-bu1{background:#1c5d99!important;color:#fff!important}
@@ -11,3 +13,6 @@
 .vg-df.moyen{color:#8a4500!important}
 .vg-df.difficile{color:#b3261e!important}
 .vg-tm *,.vg-pe *,.vg-kc *,.vg-bu1 *,.vg-bu2 *,.vg-bu3 *,.vg-df *{color:inherit!important}
+
+/* 28/12/2026 : recette salée par nature (fromage, charcuterie…), affichée seulement avec l'option « Sans sel ajouté » */
+.vg-sel{display:inline-block;align-self:flex-start;width:max-content;background:#fff1c9;color:#3a2a00;font-weight:700;font-size:.72rem;border-radius:999px;padding:2px 8px;line-height:1.4}

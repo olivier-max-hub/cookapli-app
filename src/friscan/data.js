@@ -190,6 +190,7 @@ const ING = {
   brocoli:       { n: 'Brocoli',            e: '🥦', g: 'legume',   k: ['brocoli'], t: ['en:broccoli'], u: 'g', pu: 400, r: 'fl', kc: 35 },
   chou_fleur:    { n: 'Chou-fleur',         e: '🥦', g: 'legume',   k: ['chou fleur', 'romanesco'], t: ['en:cauliflowers'], u: 'g', pu: 800, r: 'fl', kc: 30 },
   chou:          { n: 'Chou',               e: '🥬', g: 'legume',   k: ['chou', 'choux de bruxelles', 'chou rouge', 'chou kale', 'kale', 'chou chinois', 'pak choi'], t: ['en:cabbages', 'en:brussels-sprouts'], u: 'g', pu: 1000, r: 'fl', kc: 30 },
+  choucroute:    { n: 'Choucroute',         e: '🥬', g: 'legume',   k: ['choucroute'], t: ['en:sauerkrauts'], u: 'g', r: 'fl', kc: 20 },  /* 28/12/2026 */
   poireau:       { n: 'Poireaux',           e: '🥬', g: 'legume',   k: ['poireau'], t: ['en:leeks'], u: 'g', pu: 200, r: 'fl', kc: 30 },
   haricots_verts:{ n: 'Haricots verts',     e: '🫛', g: 'legume',   k: ['haricots verts', 'haricot vert', 'haricots beurre', 'mange tout'], t: ['en:green-beans'], u: 'g', r: 'fl', kc: 30 },
   petits_pois:   { n: 'Petits pois',        e: '🫛', g: 'legume',   k: ['petits pois', 'petit pois', 'pois gourmand', 'edamame', 'feves'], t: ['en:peas', 'en:garden-peas'], u: 'g', r: 'surg', kc: 80 },
@@ -285,7 +286,7 @@ const ING = {
   muscade:       { n: 'Muscade',          e: '🌰', g: 'epicerie', k: ['muscade', 'noix de muscade'], t: ['en:nutmegs'], p: 1, u: 'g', r: 'epis', kc: 525 },
   piment_poudre: { n: 'Piment en poudre', e: '🌶️', g: 'epicerie', k: ['piment en poudre', 'piment d espelette', 'espelette', 'piment de cayenne', 'cayenne', 'poudre de chili', 'pointe de piment', 'pincee de piment'], t: ['en:chili-powders'], p: 1, u: 'g', r: 'epis', kc: 300 },
   ras_el_hanout: { n: 'Ras el hanout',    e: '🫙', g: 'epicerie', k: ['ras el hanout', 'raz el hanout'], t: ['en:ras-el-hanout'], p: 1, u: 'g', r: 'epis', kc: 300 },
-  epices:        { n: 'Autres épices',      e: '🌶️', g: 'epicerie', k: ['epice', 'sumac', 'clou de girofle', 'clous de girofle', 'cajun', 'gingembre en poudre', 'gingembre moulu', 'mélange 4 epices', 'quatre epices', 'safran', 'cardamome', 'badiane', 'anis', 'garam masala', 'graines de coriandre', 'coriandre en graines', 'graines de fenouil', 'graines de moutarde', 'graines d anis', 'graines de carvi'], t: ['en:spices'], p: 1, u: 'g', r: 'epis', kc: 300 },
+  epices:        { n: 'Autres épices',      e: '🌶️', g: 'epicerie', k: ['epice', 'sumac', 'clou de girofle', 'genievre', 'baies de genievre', 'clous de girofle', 'cajun', 'gingembre en poudre', 'gingembre moulu', 'mélange 4 epices', 'quatre epices', 'safran', 'cardamome', 'badiane', 'anis', 'garam masala', 'graines de coriandre', 'coriandre en graines', 'graines de fenouil', 'graines de moutarde', 'graines d anis', 'graines de carvi'], t: ['en:spices'], p: 1, u: 'g', r: 'epis', kc: 300 },
   moutarde:      { n: 'Moutarde',           e: '🟡', g: 'epicerie', k: ['moutarde'], t: ['en:mustards'], p: 1, u: 'g', r: 'epis', kc: 150 },
   vinaigre:      { n: 'Vinaigre',           e: '🍶', g: 'epicerie', k: ['vinaigre'], t: ['en:vinegars'], p: 1, u: 'ml', r: 'epis', kc: 20 },
   bouillon:      { n: 'Bouillon',           e: '🍲', g: 'epicerie', k: ['bouillon', 'fond de volaille', 'fond de veau', 'fond brun'], t: ['en:broths', 'en:stock-cubes'], p: 1, u: 'p', pu: 10, r: 'epis', kc: 250 },

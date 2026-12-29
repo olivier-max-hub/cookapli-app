@@ -186,7 +186,7 @@ p{margin:0}
 .lic h3{margin:0 0 6px;font-size:1.15rem;font-weight:800;color:var(--acc-deep)}.lic ul{list-style:none;margin:0;padding:0}.lic li{padding:9px 0;border-top:1px solid var(--line);font-weight:800}.lic li small{display:block;font-weight:700;color:#3d5559;font-size:.92rem}
 body.v-prop #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 </style>
-<link rel="stylesheet" href="vignettes.css?v=1">
+<link rel="stylesheet" href="vignettes.css?v=3">
 </head>
 <body>
 <header class="hdr gut ps-tete">
@@ -220,20 +220,21 @@ body.v-prop #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 </div>
 <div id="toast" role="status" aria-live="polite"><span></span></div>
 
-<script src="../friscan/data.js?v=41"></script>
+<script src="../friscan/data.js?v=42"></script>
 <script src="simples.js?v=2"></script>
 <script src="bilan.js?v=1"></script> <!-- 25/12/2026 : calories et budget du repas entier -->
 <script src="budget.js?v=7"></script>
-<script src="filtres.js?v=9"></script>
-<script src="sansalcool.js?v=2"></script>
+<script src="filtres.js?v=10"></script>
+<script src="sanssel.js?v=1"></script>
+<script src="sansalcool.js?v=5"></script>
 <script src="accueil.js?v=25"></script>
 <script src="mesrecettes.js?v=1"></script>
 <script src="favoris.js?v=3"></script> <!-- 20/12/2026 : cœur et rubrique « Mes préférés » dans le choix des plats -->
 <script src="saison.js?v=3"></script>
 <script src="quantites.js?v=1"></script>
-<script src="liens-recettes.js?v=2"></script>
+<script src="liens-recettes.js?v=3"></script>
 <script src="planif.js?v=4"></script> <!-- 27/12/2026 : deux semaines datées -->
-<script src="../recettes/calories.js?v=17"></script>
+<script src="../recettes/calories.js?v=18"></script>
 <script>
 (function(){
 "use strict";
@@ -294,11 +295,13 @@ function prixPret(){return!!(window.CookBudget&&CookBudget.pret())}
 function budgetDe(x){try{if(!prixPret())return null;if(x.k==="l")return x.f&&window.CookCalc?CookCalc.budget(x.f,guess):null;return CookBudget.recetteFriscan(x.src,ING)}catch(e){return null}}
 var PETIT_BUDGET=!!OPTP.budget;
 var EQUILIBRE=!!OPTP.equilibre;
-function okLivre(r){if(DEBUTANT&&r.f&&r.f.m&&/difficile/i.test(r.f.m.diff||""))return false;if(!FA.length)return true;if(!window.CookFiltres)return true;return CookFiltres.okTexte(r.f?CookFiltres.texteFiche(r.n,r.f,r.t):null,FA)}
+/* 28/12/2026 : large = liste où l'on choisit soi-même (une recette déjà salée y reste, en dernier) ; sinon proposition automatique */
+function txtL(r){return r.f?CookFiltres.texteFiche(r.n,r.f,r.t):null}
+function okLivre(r,large){if(DEBUTANT&&r.f&&r.f.m&&/difficile/i.test(r.f.m.diff||""))return false;if(!FA.length)return true;if(!window.CookFiltres)return true;return CookFiltres[large===true?"okListe":"okTexte"](txtL(r),FA)}
 /* 11/12/2026 : plus de « recettes rapides » à part, toutes les recettes sont celles du Livre ; un ancien repas « r » (recette intégrée) retrouve sa fiche */
 var RAPIDES=[],ANC=typeof RECETTES_ANCIENNES!=="undefined"?RECETTES_ANCIENNES:{};
 function okRapide(x){return !FA.length||!window.CookFiltres||CookFiltres.ok(CookFiltres.texteFriscan(x.src,ING),FA)}
-function toutes(){var L=LIVRE.map(infosLivre).filter(okLivre),R=RAPIDES.filter(okRapide),vus={};
+function toutes(large){var L=LIVRE.map(infosLivre).filter(function(r){return okLivre(r,large)}),R=RAPIDES.filter(okRapide),vus={};
   var T=L.concat(R).filter(function(x){var k=(x.perso?"perso ":"")+norm(x.n);if(vus[k])return false;vus[k]=1;return true});
   T.forEach(function(x){x.bu=budgetDe(x);x.pp=x.bu&&x.bu.pp?x.bu.pp:Infinity});
   /* profil « Petit budget » : de la moins chère à la plus chère */
@@ -308,6 +311,7 @@ function toutes(){var L=LIVRE.map(infosLivre).filter(okLivre),R=RAPIDES.filter(o
   function ordre(a,b){return (PETIT_BUDGET?function(a,b){return a.pp-b.pp||a.n.localeCompare(b.n,"fr")}:EQUILIBRE?function(a,b){return (a.kc||Infinity)-(b.kc||Infinity)||a.n.localeCompare(b.n,"fr")}:function(a,b){return tM(a)-tM(b)||a.n.localeCompare(b.n,"fr")})(a,b)}
   /* recettes de saison d'abord (l'ordre ci-dessus est gardé dans chaque groupe) */
   if(window.CookSaison){T.forEach(function(x){x.sais=CookSaison.ok(x.k==="r"?CookSaison.texteRapide(x.src,ING):CookSaison.texteFiche(x.n,x.f))});T=T.filter(function(x){return x.sais}).concat(T.filter(function(x){return !x.sais}))}
+  if(FA.length&&window.CookFiltres)T=CookFiltres.selDernier(T,function(x){return x.k==="r"?"":txtL(x)},FA);
   return T}
 function trouver(v){if(!v||v.k==="p")return null;var id=v.k==="r"?ANC[v.id]||v.id:v.id;for(var i=0;i<LIVRE.length;i++)if(LIVRE[i].id===id)return LIVRE[i];return null}
 
@@ -322,7 +326,7 @@ function duree(m){return m>=60?Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padS
 function infos(x){if(x.k==="l")infosLivre(x);if(x.bu===undefined)x.bu=budgetDe(x);
   if(x.sais===undefined&&window.CookSaison)try{x.sais=CookSaison.ok(x.k==="r"?CookSaison.texteRapide(x.src,ING):CookSaison.texteFiche(x.n,x.f))}catch(e){x.sais=false}return x}
 function pastilles(x){var h="",df=x.f&&x.f.m&&String(x.f.m.diff||"").trim();
-  if(x.min)h+='<span class="pill vg-tm">⏱ '+duree(x.min)+"</span>";
+  if(x.min)h+='<span class="pill vg-tm'+(x.min<=30?' vg-ra':'')+'">⏱ '+duree(x.min)+"</span>";
   if(x.kc)h+='<span class="pill kc vg-kc">≈ '+x.kc+" kcal</span>";
   if(x.bu&&x.bu.niv)h+='<span class="pill bu bu'+x.bu.niv.n+' vg-bu'+x.bu.niv.n+'" title="'+esc(x.bu.niv.t)+'">'+esc(x.bu.niv.s)+"</span>";
   if(df&&!/^[-–—]?$/.test(df))h+='<span class="pill df vg-df'+(/difficile/i.test(df)?' difficile':/moyen/i.test(df)?' moyen':'')+'">'+esc(df)+"</span>";
@@ -376,7 +380,7 @@ addEventListener("cookapli-favoris",function(){if(cur&&!cur.mv&&catSel==="fav")r
 var cur=null,catSel="plat",LISTE=[];
 function puces(){$("cats").innerHTML=[[typeCase(),TYPES[typeCase()]]].concat(CATS).map(function(c){return'<button type="button" class="chip" data-c="'+c[0]+'">'+c[1]+"</button>"}).join("")}
 $("cats").addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;catSel=b.dataset.c;resultats()});
-function ouvrir(d,m,c,dep){cur={d:d,m:m,c:c};LISTE=toutes();catSel=typeCase();puces();$("q").value="";
+function ouvrir(d,m,c,dep){cur={d:d,m:m,c:c};LISTE=toutes(true);catSel=typeCase();puces();$("q").value="";
   $("sheet").hidden=false;document.body.classList.add("sheet-on");if(dep&&slotDe(d,m,c)){choixDeplacer();setTimeout(function(){$("shX").focus()},60);return}resultats();
   setTimeout(function(){if(!slotDe(d,m,c))$("q").focus();else $("shX").focus()},60)}
 function fermer(){$("sheet").hidden=true;document.body.classList.remove("sheet-on");var b=cur&&document.querySelector('[data-d="'+cur.d+'"][data-m="'+cur.m+'"][data-c="'+cur.c+'"]');cur=null;RT=null;if(b)b.focus()}
@@ -386,8 +390,8 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("sheet")
 $("q").addEventListener("input",function(){if(cur)cur.mv=0;resultats()});
 $("q").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();var t=$("q").value.trim();if(t)choisirPerso(t)}});
 function mots(t){return norm(t).split(/[^a-z0-9]+/).filter(function(w){return w.length>=4&&!/^(avec|pour|sans|sauce|maison|facon|leur|dans)$/.test(w)})}
-function ligne(x,v){var on=v&&v.k===x.k&&v.id===x.id,inf=[];if(x.min)inf.push("⏱️ "+x.min+" min");if(x.kc)inf.push("≈ "+x.kc+" kcal");if(x.bu&&x.bu.niv)inf.push(x.bu.niv.s+" "+x.bu.niv.t.toLowerCase());inf.push(x.k==="l"?"📖 "+x.cat:"⏱️ Recette rapide");
-  return'<li><button type="button" data-k="'+x.k+'" data-id="'+esc(x.id)+'"'+(on?' aria-current="true"':"")+">"+vignette(x)+'<span class="tx"><b>'+esc(x.n)+(on?" ✓":"")+"</b>"+(x.sais?" "+CookSaison.BADGE:"")+"<small>"+esc(inf.join(" · "))+"</small></span>"+(x.k==="l"&&window.CookFavoris?CookFavoris.html(x.id,x.n).replace('class="ckfav"','class="ckfav ligne"'):"")+"</button></li>"}
+function ligne(x,v){var on=v&&v.k===x.k&&v.id===x.id,inf=[];if(x.min>30)inf.push("⏱️ "+x.min+" min");if(x.kc)inf.push("≈ "+x.kc+" kcal");if(x.bu&&x.bu.niv)inf.push(x.bu.niv.s+" "+x.bu.niv.t.toLowerCase());inf.push(x.k==="l"?"📖 "+x.cat:"⏱️ Recette rapide");
+  return'<li><button type="button" data-k="'+x.k+'" data-id="'+esc(x.id)+'"'+(on?' aria-current="true"':"")+">"+vignette(x)+'<span class="tx"><b>'+esc(x.n)+(on?" ✓":"")+"</b>"+(x.sais?" "+CookSaison.BADGE:"")+(FA.length&&x.k==="l"?" "+CookFiltres.badgeSel(txtL(x),FA):"")+"<small>"+(x.min&&x.min<=30?'<span class="pill vg-tm vg-ra">⏱ '+x.min+" min</span> ":"")+esc(inf.join(" · "))+"</small></span>"+(x.k==="l"&&window.CookFavoris?CookFavoris.html(x.id,x.n).replace('class="ckfav"','class="ckfav ligne"'):"")+"</button></li>"}
 function resultats(){if(!cur)return;if(cur.mv){choixDeplacer();return}  /* liste « Déplacer » ouverte : elle reste après le chargement des recettes */
   $("sheet").classList.remove("dpl");$("sb").classList.remove("rgb");$("shT").textContent=JOURS[cur.d]+" · "+(cur.m==="midi"?"Midi":"Soir")+" · "+nomPlat(cur.c)[1];
   var v=slotDe(cur.d,cur.m,cur.c),q=$("q").value.trim(),nq=norm(q),h="";
@@ -609,10 +613,10 @@ if(M)Promise.all([M.csv?fetch(M.csv+"&t="+Date.now()).then(function(r){return r.
   M.fiches?fetch(M.fiches+"?all=1").then(function(r){return r.ok?r.json():null}).catch(function(){return null}):null]).then(function(res){
   if(res[0]){lireCsv(res[0]);try{localStorage.setItem("recettes-csv",res[0])}catch(e){}}
   if(res[1]&&res[1].fiches){var FB=(typeof completerFiches==="function"?completerFiches(res[1].fiches):res[1].fiches);FICHES=SA(FB);lsSet("recettes-fiches",{f:FB,t:Date.now()})}
-  revoirPrix();CAND=null;vue();if(cur){LISTE=toutes();resultats()}});
+  revoirPrix();CAND=null;vue();if(cur){LISTE=toutes(true);resultats()}});
 /* fiches ou prix qui viennent d'arriver : les budgets déjà calculés sont à refaire */
 function revoirPrix(){LIVRE.forEach(function(x){delete x.bu;delete x.sais})}
-if(window.CookBudget&&CookBudget.charger)CookBudget.charger().then(function(d){if(d){revoirPrix();CAND=null;vue()}if(cur){LISTE=toutes();resultats()}});
+if(window.CookBudget&&CookBudget.charger)CookBudget.charger().then(function(d){if(d){revoirPrix();CAND=null;vue()}if(cur){LISTE=toutes(true);resultats()}});
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
