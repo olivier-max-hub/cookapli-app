@@ -349,6 +349,7 @@ function addEntry({ name, ing = null, qty = '', src = '', manual = false }) {
     const nouv = !src || !same.src.includes(src);
     if (qty && nouv) same.qty.push(qty);
     if (src && nouv) same.src.push(src);
+    if (manual) same.garde = true; /* redemandé à la main : « Vider la semaine » (planificateur) ne le retire pas */
     return same;
   }
   const it = { id: uid(), name: label, raw: name, ing, qty: qty ? [qty] : [], src: src ? [src] : [], done: false, added: Date.now(), manual };
@@ -560,7 +561,7 @@ async function loadMine() {
   const cache = store.get('cookapli.recettes', null);
   const frais = cache && cache.v === 3; /* 3 : personnes des 58 anciennes recettes (12/12/2026) */
   if (frais && cache.list && cache.list.length) mine = sansAlc(cache.list).concat(minePerso());
-  if (frais && Date.now() - cache.t < 6 * 3600e3) return;
+  if (frais && Date.now() - cache.t < 6 * 3600e3) { renderRecettes(); renderPresque(); return; } /* 29/12/2026 : sans ça, « Presque prêtes » restait vide au retour d'une recette */
   if (!SRC || !SRC.csv) { rState = mine.length ? '' : 'Tes recettes ne sont pas accessibles depuis cette page.'; return; }
   rState = mine.length ? '' : 'Chargement de tes recettes…'; renderRecettes();
   try {
@@ -795,6 +796,6 @@ window.VOIX_HOTE = {
 <script src="../friscan/voix.js?v=10"></script>
 <script>if (document.documentElement.classList.contains('voix-mobile')) document.getElementById('micv').hidden = false;</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
-<script src="onglets.js?v=22"></script>
+<script src="onglets.js?v=23"></script>
 </body>
 </html>

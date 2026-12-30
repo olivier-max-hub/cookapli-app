@@ -280,7 +280,9 @@ body.view-recipe header{display:none}
 .fhero{position:relative;margin:0 -16px;height:min(72vw,360px);overflow:hidden;background:#e3f6f8}
 .fhero .rphoto{width:100%;height:100%;object-fit:cover;display:block}
 .fhero.ill{height:140px}
-.fback{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:46px;height:46px;border-radius:50%;background:#fff;color:#0f6b78;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.2);z-index:3}
+/* 29/12/2026 : « ‹ Retour » écrit en toutes lettres et toujours visible, même en bas de la fiche (l'iPhone n'a pas de touche retour) */
+.fbackw{position:sticky;top:calc(12px + env(safe-area-inset-top,0px));height:0;z-index:5}
+.fback{position:absolute;top:0;left:-4px;height:46px;padding:0 16px 0 10px;border-radius:23px;background:#fff;color:#0f6b78;display:flex;align-items:center;gap:4px;font-weight:900;font-size:1.05rem;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.28)}
 .fhero .veg,.fhero .veg.big{position:absolute;top:auto;left:auto;right:14px;bottom:38px;height:auto;width:auto;z-index:2;transform:none}
 .fhero .iaq{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:12px;z-index:3;border:0;border-radius:99px;background:rgba(0,0,0,.62);color:#fff;font:inherit;font-weight:700;padding:4px 12px}
 .fhero .iabulle{position:absolute;top:56px;right:12px;z-index:3;width:min(300px,calc(100% - 24px));margin:0;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
@@ -373,8 +375,8 @@ header{border-radius:0 0 24px 24px}
 .eqt{min-height:76px!important;padding:12px 16px!important}.eqt b{color:#0b4f59;font-size:1.25rem!important}.eqt .kc{font-size:.85rem}.eqt small{color:#3d5559;font-weight:700}
 </style>
 <link rel="stylesheet" href="../cookapli/vignettes.css?v=3">
-<script src="../cookapli/onglets.js?v=22"></script>
-<script src="../cookapli/planif.js?v=4"></script>
+<script src="../cookapli/onglets.js?v=23"></script>
+<script src="../cookapli/planif.js?v=5"></script>
 <script>if(location.hash==="#anti-gaspi")location.replace("../cookapli/anti-gaspi.html");else if(location.hash==="#saison")location.replace("../cookapli/saisons.html")</script> <!-- 13/12/2026 : Anti-gaspi et Calendrier des saisons = pages seules (anciens liens) -->
 <script src="../cookapli/accueil.js?v=25"></script> <!-- 13/12/2026 : CookAccueil.niveau/duree pour « Je débute » -->
 <script src="../cookapli/liens-livre.js?v=14"></script>
@@ -841,7 +843,7 @@ function showRecipe(r,silent){
   document.body.classList.add("view-recipe");$("recipe").hidden=false;
   var img=imgUrl(r.img),hero=el("div","fhero"+(img?"":" ill"));
   if(img){var im=document.createElement("img");im.className="rphoto";im.alt=r.name;im.src=img;im.onerror=function(){im.remove();hero.classList.add("ill")};hero.appendChild(im)}
-  var back=el("a","fback");back.href="#";back.setAttribute("aria-label","Retour au Livre de recettes");back.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';back.onclick=function(e){e.preventDefault();leaveRecipe()};hero.appendChild(back);
+  var back=el("a","fback");back.href="#";back.setAttribute("aria-label",viaList||dansAppli()?"Retour":"Retour au Livre de recettes");back.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Retour';back.onclick=function(e){e.preventDefault();leaveRecipe()};var bw=el("div","fbackw");bw.appendChild(back);box.appendChild(bw);
   if(r.veg)hero.appendChild(vegStamp(true,r.vegan));
   if(window.CookFavoris){var fv=CookFavoris.el(r.slug,r.name);fv.classList.add("grand");hero.appendChild(fv)} /* 20/12/2026 : cœur « Mes préférés » sur la fiche */
   if(img&&r.ia){var qb=el("button","iaq","image IA?");qb.type="button";qb.setAttribute("aria-expanded","false");var bl=el("p","iabulle",iaTxt(r.ia));bl.hidden=true;qb.onclick=function(e){e.stopPropagation();bl.hidden=!bl.hidden;qb.setAttribute("aria-expanded",!bl.hidden)};hero.appendChild(qb);hero.appendChild(bl)}
@@ -959,8 +961,15 @@ function kcalDetail(kc){var d=el("details","kdet"),sm=el("summary",null,kc.pp?"C
   if(kc.ko)d.appendChild(el("p","note",kc.ko>1?kc.ko+" ingrédients n’ont pas été reconnus et ne sont pas comptés : le total réel est probablement un peu plus élevé.":"1 ingrédient n’a pas été reconnu et n’est pas compté : le total réel est probablement un peu plus élevé."));
   return d}
 function hideRecipe(){current=null;pile=[];document.body.classList.remove("view-recipe");$("recipe").hidden=true}
+/* 29/12/2026 (retour de Valentin) : la flèche ramène à la page d'où l'on vient (semaine proposée, accueil, courses…), pas toujours au Livre.
+   Chaque étape de l'historique retient si la précédente est dans l'appli : {appli:1}. Page de départ : onglets.js (cookapli.depuis) ;
+   pas document.referrer (vide dans l'appli iPhone) ni URL.origin (« null » avec capacitor://). « Ma recette » exclue : on ne retourne pas dans le formulaire. */
+function marquer(v){if(!history.state)history.replaceState({appli:v},"")}
+function dansAppli(){return !!(history.state&&history.state.appli)}
+function venuAppli(){try{var d=new URL(sessionStorage.getItem("cookapli.depuis"));return history.length>1&&d.protocol===location.protocol&&d.host===location.host&&d.pathname.replace(/index\.html$/,"")!==location.pathname.replace(/index\.html$/,"")&&!/\/ma-recette\.html$/.test(d.pathname)?1:0}catch(e){return 0}}
+marquer(venuAppli());addEventListener("hashchange",function(){marquer(1)});
 function leaveRecipe(){
-  if(viaList){viaList=false;history.back();return}
+  if(viaList||dansAppli()){viaList=false;history.back();return}
   hideRecipe();var keep=cat!=="Tout"?"#categorie-"+slug(cat):"";history.replaceState(null,"",location.pathname+location.search+keep)
 }
 function commentBox(r){var w=document.createElement("form");w.className="cm";

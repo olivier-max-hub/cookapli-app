@@ -189,7 +189,7 @@ footer a{font-weight:800}
 <script src="../friscan/data.js?v=42"></script>
 <script src="mesrecettes.js?v=1"></script>
 <script src="liens-recettes.js?v=3"></script>
-<script src="planif.js?v=4"></script> <!-- 27/12/2026 : semaines datées du planificateur -->
+<script src="planif.js?v=5"></script> <!-- 27/12/2026 : semaines datées du planificateur -->
 <script src="../friscan/livre.js?v=19"></script>
 <script src="../recettes/calories.js?v=18"></script>
 <script src="budget.js?v=7"></script>
@@ -200,7 +200,7 @@ footer a{font-weight:800}
 <script>document.getElementById("lienVit").replaceWith(CookAccueil.lienVitrine());</script>
 <script src="favoris.js?v=3"></script> <!-- 20/12/2026 : cœur « Mes préférés » sur les cartes -->
 <script src="saison.js?v=2"></script>
-<script src="onglets.js?v=22"></script>
+<script src="onglets.js?v=23"></script>
 <script src="../friscan/qte.js?v=4"></script>
 <script src="quantites.js?v=1"></script> <!-- 28/12/2026 : quantités à acheter (liste de courses depuis « Rien de prévu ») -->
 <script>
@@ -369,8 +369,9 @@ function dessinerSoir(){var s=ceSoir(),el=$("soir");
       else if(sens<0&&vus.indexOf(c2.id)<=0)localStorage.removeItem(KC);
       else ideeDuJour(sens);dessinerSoir()});
     var b=$("soirOk");if(b)b.onclick=function(){var P=CookPlanif.lire(),av=JSON.stringify(P),a=accomp(c2),J=P.j[jour]=P.j[jour]||{},R=J[MOM]=J[MOM]||{};
-      R.p={k:"l",id:c2.id,n:c2.n};if(a)R.a={k:"l",id:a.id,n:a.n};else delete R.a;CookPlanif.ecrire(P);localStorage.removeItem(KC);dessinerSoir();
-      toast("C’est noté pour "+(MOM==="midi"?"ce midi":"ce soir"),function(){CookPlanif.ecrire(JSON.parse(av));ls(KC,{d:cle});dessinerSoir()})}};
+      if(!R.p||R.p.id!==c2.id)R.p={k:"l",id:c2.id,n:c2.n};if(a){if(!R.a||R.a.id!==a.id)R.a={k:"l",id:a.id,n:a.n}}else delete R.a;var avC=localStorage.getItem("cookapli.courses");if(CookPlanif.toucheCourses(av,P))CookPlanif.prevenir("Changer ce repas ?",CookPlanif.AVIS,noter);else noter();
+      function noter(){CookPlanif.ecrire(P);var maj=CookPlanif.suivreCourses(av,P);localStorage.removeItem(KC);dessinerSoir();
+      toast("C’est noté pour "+(MOM==="midi"?"ce midi":"ce soir"),function(){CookPlanif.ecrire(JSON.parse(av));if(maj)localStorage.setItem("cookapli.courses",avC);ls(KC,{d:cle});dessinerSoir()})}}};
   if(c2){el.innerHTML='<div class="card soirw"><a class="soir" href="'+esc(c2.url)+'">'+img(c2).replace('<img ','<img class="ph" ')+'<span style="min-width:0"><span class="k">Une autre idée</span>'+(rapide(c2)?chronoHtml():'')+'<b>'+esc(c2.n)+'</b><span class="st">'+(accomp(c2)?'Plat à accompagner':'Plat complet')+(manque(c2)?'':', tout est dans tes réserves')+'</span><span class="pills">'+pills(c2)+'</span>'+manqueTxt(c2)+'</span></a>'+accompHtml(c2)+(s.n?'<p class="prv">Prévu '+(MOM==="midi"?"ce midi":"ce soir")+' : <b>'+esc(s.n)+'</b></p>':'')+coursesHtml(repas(c2))+fl+'<button type="button" class="choix" id="soirOk">Choisir ce plat</button></div>';brancher();brancherCourses(repas(c2));return}
   /* plat prévu au planificateur : ce qui manque (avec son accompagnement prévu) peut encore partir dans la liste ; pas pour un plat du batch, déjà cuisiné */
   var RP=s.r&&!s.batch?[s.r].concat(s.a||[]):[];

@@ -23,7 +23,7 @@
   /* tout ce que contient le profil de base (gratuit), dans l'ordre de la vitrine */
   /* 25/12/2026 : outils qui n'existent que sur téléphone ou dans l'appli : pas cités sur ordinateur (même règle dans presentation.html) */
   var TELEPHONE = ['Scanne chez toi ou en magasin', 'Commande à la voix', 'Étiquettes de pesée'];
-  var INCLUS = ['Ton avatar', 'Courses auto', 'Envoie ta liste de courses', 'Scanne chez toi ou en magasin', 'Commande à la voix', 'Tes produits préférés', 'Étiquettes de pesée', 'Fiche de chaque produit', 'Une recette avec ce que tu as', 'De vraies recettes testées', '30 min chrono', 'Anti-gaspi', 'Un chef qui te guide', 'Profil en fonction de tes besoins', 'Principales allergies', 'Budget par personne', 'Calories par personne', 'Niveau de difficulté', 'Mes recettes perso (limité à 5)', 'Mes préférés', 'Inspirations de saison'];
+  var INCLUS = ['Ton avatar', 'Courses auto', 'Envoie ta liste de courses', 'Scanne chez toi ou en magasin', 'Commande à la voix', 'Tes produits préférés', 'Étiquettes de pesée', 'Fiche de chaque produit', 'Une recette avec ce que tu as', 'De vraies recettes vérifiées', '30 min chrono', 'Anti-gaspi', 'Un chef qui te guide', 'Profil en fonction de tes besoins', 'Principales allergies', 'Budget par personne', 'Calories par personne', 'Niveau de difficulté', 'Mes recettes perso (limité à 5)', 'Mes préférés', 'Inspirations de saison'];
   /* 21/12/2026 : avatar de base (gratuit), gardé dans localStorage « cookapli.avatar » ; affiché dans le rond du profil de l'accueil */
   var AVATARS = ['🧑‍🍳', '👩‍🍳', '👨‍🍳', '🥕', '🍅', '🥑', '🍋', '🍓', '🧁', '🍕', '🐱', '🐻'];
   function avatar() { try { var a = localStorage.getItem('cookapli.avatar'); return AVATARS.indexOf(a) >= 0 ? a : ''; } catch (e) { return ''; } }

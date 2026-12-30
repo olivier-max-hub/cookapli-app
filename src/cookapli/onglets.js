@@ -167,11 +167,27 @@
   /* page gardée en mémoire par le navigateur et retrouvée après Mon profil : image à jour, et page relue si les réglages ont changé */
   function reglages() { return ['cookapli.accueil', 'cookapli.filtres', 'cookapli.formule', 'cookapli.guide'].map(lsv).join('|'); }
   var regl0 = reglages();
-  addEventListener('pageshow', function (e) { if (!e.persisted) return; if (reglages() !== regl0) location.reload(); else dessinerMoi(); });
+  addEventListener('pageshow', function (e) { if (!e.persisted) return; if (reglages() !== regl0 || donnees() !== donn0) location.reload(); else dessinerMoi(); });
+  /* 29/12/2026 : retenir la page quittée (flèche des recettes, recettes/index.html) et l'état des données : une page retrouvée en mémoire
+     ne garde pas d'anciennes réserves, courses ou semaine (Livre et Courses se mettent à jour eux-mêmes) */
+  function donnees() { return page === 'recettes' || page === 'courses' ? '' : ['friscan.fridge', 'friscan.placard', 'cookapli.planning', 'cookapli.courses', 'cookapli.recettesFavorites'].map(lsv).join('|'); }
+  var donn0 = donnees();
+  addEventListener('pagehide', function () { donn0 = donnees(); if (top1) try { sessionStorage.setItem('cookapli.depuis', location.href);
+    var d = JSON.parse(sessionStorage.getItem('cookapli.defil') || '{}'); d[location.href] = Math.round(scrollY); sessionStorage.setItem('cookapli.defil', JSON.stringify(d)); } catch (e) {} });
+  /* retour sur une page dont la liste se dessine après coup : on retrouve l'endroit quitté dès que la page est assez longue (3 s au plus, ou jusqu'au premier geste) */
+  (function () {
+    var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0], y = 0;
+    if (!top1 || page === 'recettes' || !n || n.type !== 'back_forward') return;
+    try { y = JSON.parse(sessionStorage.getItem('cookapli.defil') || '{}')[location.href] || 0; } catch (e) {}
+    if (!y) return; var fin = Date.now() + 3000, stop = false;
+    ['touchstart', 'wheel', 'keydown', 'mousedown', 'hashchange'].forEach(function (e) { addEventListener(e, function () { stop = true; }, { once: true, passive: true }); });
+    (function essai() { if (stop || Date.now() > fin) return;
+      if (Math.abs(scrollY - y) > 2 && document.documentElement.scrollHeight - innerHeight >= y - 2) scrollTo(0, y); setTimeout(essai, 80); })();
+  })();
   /* bouton « Retour » de Mon profil : revient dans l'historique (page et défilement retrouvés) si on en vient directement */
   function retourProfil(box) {
     var d = ''; try { d = sessionStorage.getItem('cookapli.avantProfil') || ''; } catch (e) {}
-    try { if (!d || new URL(d).origin !== location.origin || /\/perso\.html/.test(d)) return; } catch (e) { return; }
+    try { if (!d || new URL(d).host !== location.host || /\/perso\.html/.test(d)) return; } catch (e) { return; }
     var n = history.length, direct = document.referrer && document.referrer.split('#')[0] === d.split('#')[0];
     box.insertAdjacentHTML('afterbegin', CookRetour('Retour', '')); var a = box.firstElementChild; a.href = d;
     a.addEventListener('click', function (e) { if (direct && history.length === n && n > 1) { e.preventDefault(); history.back(); } });
