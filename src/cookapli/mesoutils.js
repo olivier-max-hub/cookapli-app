@@ -4,26 +4,56 @@
 (function () {
   var OUTILS = {
     quecuisiner: ['🍳', 'Des recettes pour toi', 'ce que tu peux cuisiner avec tes réserves'],
-    planif: ['🗓️', 'Planificateur semaine', 'tes repas du lundi au dimanche, midi et soir'],
+    planif: ['🗓️', 'Planificateur semaine', 'tes repas, proposés ou choisis par toi, du lundi au dimanche sur deux semaines, et les courses directement dans ta liste'],
     chrono: ['⏱️', '30 min chrono', 'des recettes prêtes en 30 minutes'],
     antigaspi: ['♻️', 'Anti-gaspi', 'des fiches pratiques pour utiliser ce que tu as déjà'],
     celebrations: ['🎉', 'Repas de fête', 'des menus pour les grandes occasions'],
-    calendrier: ['📅', 'Calendrier des saisons', 'les fruits et légumes de chaque saison'],
+    calendrier: ['📅', 'Calendrier des saisons', 'les fruits et légumes de chaque saison et les recettes qui vont avec'],
     courses: ['🛒', 'Courses auto', 'en un clic, ce qui manque pour ta recette'],
-    equilibre: ['⚖️', 'Ton repas équilibré', 'compose ton repas et estime ses calories'],
-    batch: ['🍱', 'Batch cooking 3 h', 'tes repas de la semaine prêts le week-end']
+    equilibre: ['⚖️', 'Ton repas équilibré', 'compose ton repas, de l\'entrée au dessert, avec ses calories'],
+    batch: ['🍱', 'Batch cooking 3 h', 'tes repas de la semaine prêts le week-end et les courses directement dans ta liste']
   };
   /* options payantes, dans l'ordre de la vitrine */
   var PAYANT = { plus: ['equilibre', 'planif'], premium: ['calendrier', 'batch'] };
   /* 21/12/2026 : options à venir, montrées sans case à cocher (Poelita évolue) */
-  var BIENTOT = { plus: [], premium: [['🧾', 'Scan du ticket de caisse']] };
+  var BIENTOT = { plus: [], premium: [['🧾', 'Enregistre le ticket de caisse', 'prends une photo du ticket de caisse et tes achats vont directement dans tes réserves']] };
   /* 21/12/2026 : options payantes sans case à cocher (toujours là dès que la formule les donne) : [icône, nom, détail, niveau dans onglets.js] */
-  var DONNE = { plus: [['📸', 'Image de profil perso', 'ta propre photo à la place de l\'avatar', 'photoprofil'], ['📓', 'Mes recettes perso sans limite', 'autant de recettes que tu veux', 'persoillimite'], ['📤', 'Partager une recette', 'une carte avec photo, temps et budget', 'partagerecette']] };
-  DONNE.premium = DONNE.plus; /* Premium contient les mêmes : affichées dans les deux, comme sur la vitrine */
+  var DONNE = { plus: [['📸', 'Image de profil perso', 'ajoute la photo de ton choix', 'photoprofil'], ['📓', 'Mes recettes perso sans limite', 'ajoute tes propres recettes sans restriction', 'persoillimite'], ['📤', 'Partager une recette', 'une carte avec photo, temps et budget, via WhatsApp, e-mail ou autre', 'partagerecette']] };
+  DONNE.premium = []; /* 30/12/2026 (Olivier) : Premium ne cite que ce qu'il a en plus, comme sur la vitrine */
+  /* 30/12/2026 : même niveau que Ton repas équilibré ; « Propose-moi ma semaine » n'est plus cité à part (Olivier), il est dans le texte du Planificateur */
+  DONNE.plus.splice(1, 0, ['🧮', 'Bilan du repas', 'les calories et le budget de chaque repas de ta semaine, d\'un coup d\'œil', 'equilibre']);
   /* tout ce que contient le profil de base (gratuit), dans l'ordre de la vitrine */
   /* 25/12/2026 : outils qui n'existent que sur téléphone ou dans l'appli : pas cités sur ordinateur (même règle dans presentation.html) */
   var TELEPHONE = ['Scanne chez toi ou en magasin', 'Commande à la voix', 'Étiquettes de pesée'];
-  var INCLUS = ['Ton avatar', 'Courses auto', 'Envoie ta liste de courses', 'Scanne chez toi ou en magasin', 'Commande à la voix', 'Tes produits préférés', 'Étiquettes de pesée', 'Fiche de chaque produit', 'Une recette avec ce que tu as', 'De vraies recettes vérifiées', '30 min chrono', 'Anti-gaspi', 'Un chef qui te guide', 'Profil en fonction de tes besoins', 'Principales allergies', 'Budget par personne', 'Calories par personne', 'Niveau de difficulté', 'Mes recettes perso (limité à 5)', 'Mes préférés', 'Inspirations de saison'];
+  /* 30/12/2026 (Olivier) : chaque option rappelle ce qu'elle offre, avec les mêmes textes que la vitrine (presentation.html) */
+  var INCLUS = [
+    ['Ton avatar', 'choisis l\'image de ton profil'],
+    ['Scanne chez toi ou en magasin', '+ d\'articles en réserve = + de recettes pour toi'],
+    ['Étiquettes de pesée', 'tes fruits et légumes pesés en magasin se scannent aussi'],
+    ['Commande à la voix', 'ajoute et retire des ingrédients vocalement'],
+    ['Fiche de chaque produit', 'composition et site de la marque en un clic, sans doublon'],
+    ['Tes produits préférés', 'coche ce qui manque, direct aux courses ou aux réserves'],
+    ['Rappel de péremption', 'ce que tu dois consommer vite, sans l\'oublier'],
+    ['Profil en fonction de tes besoins', 'des recettes adaptées à tes options'],
+    ['Principales allergies', 'gluten, lait, œufs, fruits à coque, arachide, poisson, fruits de mer'],
+    ['Végétarien et vegan', 'seulement les recettes adaptées à ton régime'],
+    ['Sans alcool', 'le vin, la bière ou le rhum sont remplacés'],
+    ['Sans sel ajouté', 'le sel est retiré des recettes'],
+    ['Une recette avec ce que tu as', 'tes réserves suffisent'],
+    ['De vraies recettes', 'des recettes vérifiées'],
+    ['Les classiques', 'les grands plats traditionnels'],
+    ['30 min chrono', 'des recettes prêtes en 30 minutes'],
+    ['Inspirations de saison', 'les bons produits du moment'],
+    ['Anti-gaspi', 'des idées pour tes restes et des fiches pratiques'],
+    ['Budget par personne', '€, €€ ou €€€ pour chaque recette'],
+    ['Calories par personne', 'pour chaque recette'],
+    ['Niveau de difficulté', 'facile, moyen ou difficile pour chaque recette'],
+    ['Mes préférés', 'un cœur pour retrouver tes recettes favorites'],
+    ['Mes recettes perso', 'limité à 5 recettes, gardées sur ton appareil'],
+    ['Un chef qui te guide', 'les étapes lues à voix haute'],
+    ['Courses auto', 'en un clic, ce qui manque pour ta recette'],
+    ['Envoie ta liste de courses', 'par WhatsApp, SMS ou e-mail']];
+  var NOTE = { plus: '<b>Tout le gratuit</b>, plus :', premium: '<b>Tout Poelita, sans exception</b> : tout le gratuit, tout Poelita+, plus :' };
   /* 21/12/2026 : avatar de base (gratuit), gardé dans localStorage « cookapli.avatar » ; affiché dans le rond du profil de l'accueil */
   var AVATARS = ['🧑‍🍳', '👩‍🍳', '👨‍🍳', '🥕', '🍅', '🥑', '🍋', '🍓', '🧁', '🍕', '🐱', '🐻'];
   function avatar() { try { var a = localStorage.getItem('cookapli.avatar'); return AVATARS.indexOf(a) >= 0 ? a : ''; } catch (e) { return ''; } }
@@ -46,6 +76,8 @@
     '.mo-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.mo-t b{font-size:1.05rem;font-weight:800;color:#0b4f59;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.mo-t small{font-size:.86rem;color:#3d5559;font-weight:600}.mo-c{flex:none;width:26px;height:26px;margin:0;accent-color:#1f9d55;cursor:pointer}' +
     '.mo-avert{background:#fff6e0;border:1px solid #e9c44a;border-radius:14px;padding:10px 12px;font-size:.92rem;color:#3a2a00;margin:8px 0 0}' +
+    '.mo section.mo-choix{background:#e3f6f8;border:2px solid #0f6b78}.mo-choix h3{margin:14px 2px 4px;font-size:1.08rem;font-weight:900;color:#0b4f59}.mo-choix .mo-reg h3{margin-top:22px}.mo-choix .mo-c{accent-color:#1f9d55}.mo-bientot .mo-t b{white-space:normal}' +
+    '.mo-form{margin:0 2px 6px;color:#3d5559;font-weight:700}.mo-form b{color:#1f2a24}.mo-inc small{display:block;font-size:.86rem;font-weight:600;color:#3d5559}@media(max-width:699px){.mo-inc{grid-template-columns:minmax(0,1fr)}}' +
     '.mo-btns{display:grid;gap:10px}.mo-btn{display:flex;align-items:center;justify-content:center;min-height:48px;border:2px solid #0f6b78;border-radius:99px;background:#0f6b78;color:#fff;font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer;text-decoration:none}' +
     '.mo-av{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.mo-av button{aspect-ratio:1;border:3px solid #e3f6f8;background:#e3f6f8;border-radius:50%;font-size:1.6rem;line-height:1;cursor:pointer;padding:0}.mo-av button[aria-pressed="true"]{border-color:#0f6b78;background:#fff;box-shadow:0 0 0 2px #fff inset}' +
     '.mo-i img{width:32px;height:32px;margin:-3px 0 0 -2px;border-radius:50%;object-fit:cover;display:block}.mo-ph{display:grid;gap:10px;margin-top:14px;justify-items:center}.mo-ph .mo-btn{width:100%}.mo-ph-t{margin:0;justify-self:start;color:#0b4f59;font-size:1.05rem}.mo-ph-r{width:96px;height:96px;padding:0;border:4px solid #e3f6f8;border-radius:50%;overflow:hidden;cursor:pointer;background:#e3f6f8}.mo-ph-r img{width:100%;height:100%;object-fit:cover;display:block}.mo-ph-r[aria-pressed="true"]{border-color:#0f6b78}' +
@@ -79,10 +111,11 @@
        Équilibre alimentaire, puis les options Poelita+ et Premium (grisées si la formule de l'utilisateur ne les donne pas).
        Plus de rubrique « Bientôt disponible ». */
     var sa = el('section', null, '<h2>Ton avatar</h2><p class="mo-note" style="margin:0 2px 10px">Choisis l\'image de ton profil, elle s\'affiche en haut de chaque page.</p><div class="mo-av" role="group" aria-label="Choisis ton avatar"></div><div class="mo-ph"></div>');
-    var sp = el('section', null, '<h2>Choisis tes options personnalisées</h2><div class="mo-base"><span class="mo-i" aria-hidden="true">' + imgProfil() + '</span><span class="mo-t"><b>Mon profil</b><small>Tous les outils essentiels, prêts à cuisiner</small></span><span class="mo-actif">Actif</span></div><p class="mo-inc-t">Inclus dans ton profil :</p><ul class="mo-inc">' + INCLUS.filter(function (t) { return window.COOK_TACTILE !== false || TELEPHONE.indexOf(t) < 0; }).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul><p class="mo-note">Ajoute les options qui te ressemblent. Tu peux en cocher plusieurs.</p><ul class="mo-list"></ul>'),
-      sc = el('section', null, '<h2>Options ' + bdg('plus') + '</h2><ul class="mo-list"></ul>'),
-      sq = el('section', null, '<h2>Options ' + bdg('premium') + '</h2><ul class="mo-list"></ul>'),
-      sf = el('section', null, '<h2>Régime et allergies</h2><ul class="mo-list"></ul><p class="mo-avert"><b>⚠️ Allergies :</b> Poelita repère les ingrédients des recettes, mais ne connaît pas la composition exacte des produits que tu achètes (traces, bouillons, sauces…). Vérifie toujours les étiquettes.</p><p class="mo-avert"><b>🍇 Sans alcool :</b> le vin, la bière ou le rhum des recettes sont remplacés, et les recettes sans version sans alcool ne te sont plus proposées. Cela veut dire « sans alcool ajouté », pas zéro trace.</p><p class="mo-avert"><b>🧂 Sans sel ajouté :</b> le sel est retiré des recettes. Celles qui contiennent déjà un ingrédient salé (fromage, charcuterie, sauce soja…) sont rangées en dernier, avec un avertissement. Poelita ne connaît pas la teneur en sel des produits : vérifie les étiquettes. Cette option ne remplace pas un régime prescrit par un médecin.</p>'),
+    var sp = el('section', null, '<div class="mo-base"><span class="mo-i" aria-hidden="true">' + imgProfil() + '</span><span class="mo-t"><b>Mon profil</b><small>Tous les outils essentiels, prêts à cuisiner</small></span><span class="mo-actif">Actif</span></div><p class="mo-inc-t">Inclus dans ton profil :</p><ul class="mo-inc">' + INCLUS.filter(function (t) { return window.COOK_TACTILE !== false || TELEPHONE.indexOf(t[0]) < 0; }).map(function (t) { return '<li><span>' + t[0] + '<small>' + t[1] + '</small></span></li>'; }).join('') + '</ul>'),
+      sc = el('section', null, '<h2>Options ' + bdg('plus') + '</h2><p class="mo-form">' + NOTE.plus + '</p><ul class="mo-list"></ul>'),
+      sq = el('section', null, '<h2>Options ' + bdg('premium') + '</h2><p class="mo-form">' + NOTE.premium + '</p><ul class="mo-list"></ul>'),
+      /* 30/12/2026 (Olivier) : tout ce qui se coche gratuitement dans UNE carte verte (style « Mon profil »), sous le profil standard */
+      sf = el('section', 'mo-choix', '<h2>Choisis tes options personnalisées</h2><p class="mo-form">Ajoute les options qui te ressemblent. Tu peux en cocher plusieurs.</p><h3>Mes choix personnels</h3><ul class="mo-list mo-perso"></ul><div class="mo-reg"><h3>Régimes et allergies</h3><ul class="mo-list"></ul><p class="mo-avert"><b>⚠️ Allergies :</b> Poelita repère les ingrédients des recettes, mais ne connaît pas la composition exacte des produits que tu achètes (traces, bouillons, sauces…). Vérifie toujours les étiquettes.</p><p class="mo-avert"><b>🍇 Sans alcool :</b> le vin, la bière ou le rhum des recettes sont remplacés, et les recettes sans version sans alcool ne te sont plus proposées. Cela veut dire « sans alcool ajouté », pas zéro trace.</p><p class="mo-avert"><b>🧂 Sans sel ajouté :</b> le sel est retiré des recettes. Celles qui contiennent déjà un ingrédient salé (fromage, charcuterie, sauce soja…) sont rangées en dernier, avec un avertissement. Poelita ne connaît pas la teneur en sel des produits : vérifie les étiquettes. Cette option ne remplace pas un régime prescrit par un médecin.</p></div>'),
       bt = el('div', 'mo-btns');
     var AV = sa.querySelector('.mo-av');
     AVATARS.forEach(function (a, i) {
@@ -113,7 +146,7 @@
     function signal(k) { if (opt.change) opt.change(k); }
     var ICO = { debutant: '👶', budget: '💶', equilibre: '⚖️' };
     function dessiner() {
-      var P = sp.querySelector('ul.mo-list'); P.textContent = '';
+      var P = sf.querySelector('ul.mo-perso'); P.textContent = '';
       A.OPTIONS.forEach(function (o) {
         P.appendChild(ligne(ICO[o.id] || '•', o.n, o.sub, !!s.options[o.id], function (v) {
           var avant = JSON.stringify(s); s.options[o.id] = v; s.choisi = true; vierge = false;
@@ -127,19 +160,19 @@
         inclus.slice(0, 1).forEach(donne); /* l'image de profil perso en premier, comme sur la vitrine */
         g[1].forEach(function (id) { var o = OUTILS[id], x = s.blocs.filter(function (y) { return y.id === id; })[0]; if (!o || !x) return;
           var ok = !window.CookFormules || CookFormules.actif(id);
-          var li = ligne(o[0], o[1], ok ? o[2] : 'Avec la formule ' + CookFormules.NOM[CookFormules.niveau(id)], ok && x.on, function (v) { x.on = v; s.perso = true; s.choisi = true; vierge = false; A.ecrire(s); toast(v ? "C'est noté. « " + o[1] + ' » est sur ton accueil' : "C'est noté. « " + o[1] + ' » est retiré de ton accueil'); signal('outil'); });
+          var li = ligne(o[0], o[1], o[2], ok && x.on, function (v) { x.on = v; s.perso = true; s.choisi = true; vierge = false; A.ecrire(s); toast(v ? "C'est noté. « " + o[1] + ' » est sur ton accueil' : "C'est noté. « " + o[1] + ' » est retiré de ton accueil'); signal('outil'); });
           if (!ok) { li.classList.add('mo-gris'); li.querySelector('input').disabled = true; }
           ul.appendChild(li); });
         inclus.slice(1).forEach(donne);
         function donne(b) {
           var ok = !window.CookFormules || CookFormules.actif(b[3]), li = el('li', ok ? '' : 'mo-gris'), l = el('div', 'mo-l', '<span class="mo-i" aria-hidden="true"></span><span class="mo-t"><b></b><small></small></span>' + (ok ? '<span class="mo-soon">Inclus</span>' : ''));
-          l.style.cursor = 'default'; l.querySelector('.mo-i').textContent = b[0]; l.querySelector('b').textContent = b[1]; l.querySelector('small').textContent = ok ? b[2] : 'Avec Poelita+ ou Premium'; li.appendChild(l); ul.appendChild(li); }
+          l.style.cursor = 'default'; l.querySelector('.mo-i').textContent = b[0]; l.querySelector('b').textContent = b[1]; l.querySelector('small').textContent = b[2]; li.appendChild(l); ul.appendChild(li); }
         (BIENTOT[g[0] === sc ? 'plus' : 'premium'] || []).forEach(function (b) {
-          var li = el('li', 'mo-bientot'), l = el('div', 'mo-l', '<span class="mo-i" aria-hidden="true"></span><span class="mo-t"><b></b><small>bientôt disponible</small></span><span class="mo-soon">Bientôt</span>');
-          l.querySelector('.mo-i').textContent = b[0]; l.querySelector('b').textContent = b[1]; li.appendChild(l); ul.appendChild(li); });
+          var li = el('li', 'mo-bientot'), l = el('div', 'mo-l', '<span class="mo-i" aria-hidden="true"></span><span class="mo-t"><b></b><small></small></span><span class="mo-soon">Bientôt</span>');
+          l.querySelector('.mo-i').textContent = b[0]; l.querySelector('b').textContent = b[1]; l.querySelector('small').textContent = b[2]; li.appendChild(l); ul.appendChild(li); });
       });
     }
-    function filtres() { if (!F) { sf.hidden = true; return; } var ul = sf.querySelector('ul'), f = F.lire(); ul.textContent = '';
+    function filtres() { var rg = sf.querySelector('.mo-reg'); if (!F) { rg.hidden = true; return; } var ul = rg.querySelector('ul'), f = F.lire(); ul.textContent = '';
       F.LISTE.forEach(function (x) { ul.appendChild(ligne(ICF[x.id] || '•', x.n, x.d, f.indexOf(x.id) >= 0, function (v) { f = F.lire().filter(function (i) { return i !== x.id; }); if (v) f.push(x.id); F.ecrire(f); toast("C'est noté. Les propositions te ressemblent"); signal('filtre'); })); });
     }
     var voir = el('a', 'mo-btn', 'Voir mon accueil'); voir.href = './';
