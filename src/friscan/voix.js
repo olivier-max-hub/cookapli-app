@@ -77,8 +77,10 @@
     [/^sachets?$/, 'sachet'], [/^pots?$/, 'pot'], [/^bouteilles?$/, 'bouteille'], [/^tranches?$/, 'tranche'],
     [/^(bocaux|bocal)$/, 'bocal'], [/^barquettes?$/, 'barquette'], [/^tablettes?$/, 'tablette'], [/^gousses?$/, 'gousse'], [/^bottes?$/, 'botte'],
   ];
-  const ADD = /^(?:ajoute[sz]?|rajoute[sz]?|mets|met|mettez|range[sz]?|note[sz]?|j'ai (?:re)?achet[ée]s?|j'ai pris|on a (?:re)?achet[ée]|il y a|y a)(?=\s|$)/;
+  const ADD = /^(?:ajoute[sz]?|rajoute[sz]?|mets|met|mettez|range[sz]?|note[sz]?|j'ai (?:re)?achet[ée]s?|j'ai pris|il (?:me |nous )?reste|j'ai encore|j'ai(?! (?:utilis|fini|termin|plus(?: |$)))|on a (?:re)?achet[ée]|il y a|y a)(?=\s|$)/;
   const REMOVE = /^(?:enl[èe]ve[sz]?|retire[sz]?|supprime[sz]?|efface[sz]?|j'ai (?:utilis[ée]|fini|termin[ée])|on a (?:utilis[ée]|fini)|il n'y a plus|il y a plus|y a plus|y'a plus|plus)(?=\s|$)/;
+  /* 30/12/2026 : « je n'ai plus de beurre », « il n'y a plus de lait » : à retirer des réserves, mais à acheter dans la liste de courses */
+  const PLUS = /^(?:(?:je n'|j'|on n'|on |nous n')(?:ai|a|avons) plus|il (?:ne )?(?:me |nous )?reste plus|il n'y a plus|il y a plus|y'? ?a plus)(?=\s|$)/;
   const PLACE_WORDS = 'frigo|frigidaire|réfrigérateur|refrigerateur|congélateur|congelateur|congélo|congelo|congel|placards?|épicerie|garde-manger|cellier';
   const numOf = w => /^\d+(?:[.,]\d+)?$/.test(w) ? parseFloat(w.replace(',', '.')) : NUM[w];
   const unitOf = w => { for (const [rx, u] of UNITS) if (rx.test(w)) return u; return null; };
@@ -106,7 +108,9 @@
     const segs = t.split(/\s*(?:,|\bet\b|\bpuis\b|\bainsi que\b)\s*|\s+(?=(?:ajoute|rajoute|enl[èe]ve|retire|supprime|mets)(?:\s|$))/);
     for (let s of segs.map(x => (x || '').trim()).filter(Boolean)) {
       let m;
-      if ((m = s.match(REMOVE))) { op = 'remove'; s = s.slice(m[0].length).trim(); }
+      if ((m = s.match(PLUS))) { op = COURSES ? 'add' : 'remove'; s = s.slice(m[0].length).trim(); }
+      else if ((m = s.match(REMOVE))) { op = 'remove'; s = s.slice(m[0].length).trim(); }
+      else if (COURSES && (m = s.match(/^(?:il (?:me |nous )?(?:faut|manque)|j'ai besoin)(?=\s|$)/))) { op = 'add'; s = s.slice(m[0].length).trim(); }
       else if ((m = s.match(ADD))) { op = 'add'; s = s.slice(m[0].length).trim(); }
       s = s.replace(/^(?:moi|nous|aussi|encore)\s+/, '');
       for (const piece of splitItems(s)) item(piece);

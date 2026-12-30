@@ -407,7 +407,7 @@ header{border-radius:0 0 24px 24px}
 <script src="calories.js?v=18"></script>
 <script src="../cookapli/simples.js?v=2"></script> <!-- 25/12/2026 : salade verte, riz… dans « Ton repas équilibré » -->
 <script src="../cookapli/bilan.js?v=1"></script>
-<script src="../cookapli/filtres.js?v=10"></script>
+<script src="../cookapli/filtres.js?v=11"></script>
 <script src="../cookapli/sanssel.js?v=1"></script>
 <script src="../cookapli/sansalcool.js?v=5"></script>
 <script src="../cookapli/batch.js?v=7"></script>
@@ -748,7 +748,7 @@ var ckIngP=null;
 function ckLoadING(cb){if(typeof ING!=="undefined")return cb();
   /* référentiel d'ingrédients puis calcul des quantités en réserve (communs avec Friscan) */
   var ckSrc=function(u){return new Promise(function(ok,ko){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})};
-  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=42").then(function(){return ckSrc("../friscan/qte.js?v=4").catch(function(){})});
+  if(!ckIngP)ckIngP=ckSrc("../friscan/data.js?v=43").then(function(){return ckSrc("../friscan/qte.js?v=4").catch(function(){})});
   ckIngP.then(cb,function(){cb()})}
 function ckNorm(t){return " "+String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe").replace(/[^a-z0-9]+/g," ").trim()+" "}
 var ckP=null,ckM={};function ckGuess(t){if(typeof ING==="undefined")return null;if(typeof devineIng==="function")return devineIng(t);var txt=ckNorm(t);if(Object.prototype.hasOwnProperty.call(ckM,txt))return ckM[txt];
@@ -863,6 +863,7 @@ function showRecipe(r,silent){
     if(ba.option){var ao=el("p","falc-o","Pour l’avoir directement dans tes recettes : ");var al=el("a",null,"coche « Sans alcool »");al.href="../cookapli/perso.html";ao.appendChild(al);ao.appendChild(document.createTextNode("."));ab.appendChild(ao)}
     if(ba.traces)ab.appendChild(el("p","falc-t",ba.traces));sh.appendChild(ab)}} /* 26/12/2026 : alcool, version sans alcool et avertissement */
   if(window.CookSansAlcool&&f&&!r.perso){var bg=CookSansAlcool.blocGluten(r.slug,f);if(bg){var gb=el("div","falc");gb.appendChild(el("p","falc-s","🌾 "+bg.sans));gb.appendChild(el("p","falc-t",bg.avert));sh.appendChild(gb)}} /* 27/12/2026 : version sans gluten (bouillon, sauce soja) */
+  if(f&&FA.indexOf("gluten")>=0){var av=CookFiltres.aVerifier(f);if(window.CookSansAlcool&&!r.perso&&CookSansAlcool.blocGluten(r.slug,f))av=av.filter(function(x){return x!=="les épices moulues"});if(av.length){var vb=el("div","falc");vb.appendChild(el("p","falc-a","⚠️ Sans gluten : lis l’étiquette pour "+(av.length>1?av.slice(0,-1).join(", ")+" et "+av[av.length-1]:av[0])+". Selon la marque, il peut y avoir du gluten."));sh.appendChild(vb)}} /* 30/12/2026 */
   if(window.CookSansSel&&f&&FA.indexOf("sel")>=0){var bs=CookSansSel.bloc(r,f);if(bs){var sb=el("div","falc");if(bs.avert)sb.appendChild(el("p","falc-a",bs.avert));if(bs.sans)sb.appendChild(el("p","falc-s","🌿 "+bs.sans));if(bs.choisir)sb.appendChild(el("p",null,bs.choisir));if(bs.note)sb.appendChild(el("p",null,bs.note));sb.appendChild(el("p","falc-t",bs.nota));sh.appendChild(sb)}} /* 28/12/2026 : version sans sel ajouté, recettes déjà salées */
   var kc=kcalRecette(r),bu=budgetRecette(r);
   if(f&&f.m){var info=el("div","finfo");
@@ -901,7 +902,7 @@ function showRecipe(r,silent){
           ja.onclick=function(){var id=ckGuess(t);if(!id)return;var fr=[];try{fr=JSON.parse(localStorage.getItem("friscan.fridge")||"[]")}catch(e){}if(!Array.isArray(fr))fr=[];
             var it={uid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:ING[id].n,ing:id,added:Date.now()};fr.unshift(it);
             try{localStorage.setItem("friscan.fridge",JSON.stringify(fr))}catch(e){toast("L’ajout à tes réserves n’a pas pu se faire.");return}
-            ajoutResv.push(it.uid);toast(ING[id].n+" ajouté à tes réserves");track("reserve-recette",ING[id].n);drawIng()};li.appendChild(ja)}
+            ajoutResv.push(it.uid);toast(ING[id].n+" ajouté à tes réserves");track("reserve-recette","");drawIng()};li.appendChild(ja)}
         if(h===true&&!eau&&ajoutResv.length){var idA=ckGuess(t),fA=[];try{fA=JSON.parse(localStorage.getItem("friscan.fridge")||"[]")}catch(e){}
           var mien=(Array.isArray(fA)?fA:[]).filter(function(p){return p.ing===idA&&ajoutResv.indexOf(p.uid)>=0})[0];
           if(mien){var an=el("button","jenai an","Annuler");an.type="button";an.setAttribute("aria-label","Retirer "+mien.name+" de mes réserves");

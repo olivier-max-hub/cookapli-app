@@ -357,13 +357,16 @@ const SUBST = {
 /* 10/12/2026 : l'eau du robinet est toujours là. Une ligne de recette qui ne parle que d'eau (« 50 cl d'eau tiède »,
    « 1 filet d'eau froide salée ») n'est jamais à acheter, ni à ranger, ni comptée comme manquante.
    Restent de vrais produits : eau de fleur d'oranger, de rose, eau-de-vie, eau gazeuse/pétillante, eau de coco,
-   et toute ligne qui cite autre chose (« 1 cube de bouillon dans 50 cl d'eau »). */
+   et toute ligne qui cite autre chose (« 1 cube de bouillon dans 50 cl d'eau »).
+   30/12/2026 (demande d'Olivier) : même règle pour les glaçons et la glace pilée (« 2 à 3 glaçons ») ;
+   la glace en dessert, le sucre glace et les glaçons d'autre chose (bouillon…) restent des produits. */
 function estEau(t) {
   const n = ' ' + String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe')
+    .replace(/\b(glacons?|(cubes?|pains?) de glace|glace (pilee|concassee|en cubes?))\b/g, ' eau ')
     .replace(/(\d)([a-z])/g, '$1 $2')  /* 19/12/2026 : « 250g », « 60ml » collés */
     .replace(/(cuill?eres?|c)\s*(a|de)\s*(cafe|the|soupe|s|c)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ') + ' ';
   if (!/ eau /.test(n) || /eau (de )?(vie|fleur|rose|coco|mer)|fleur d oranger|gazeuse|petillante/.test(n)) return false;
-  const reste = n.replace(/ (\d+|[a-z]|cl|ml|dl|l|g|gr|kg|litres?|de|du|des|la|le|les|un|une|eau|eaux|froide|chaude|tiede|bouillante|glacee|glacees?|fraiche|salee|temperee|ambiante|temperature|robinet|filtree|minerale|plate|cuisson|pour|peu|filet|verres?|bols?|tasses?|cs|cc|cas|cac|environ|ou|plus|et|si|besoin|necessaire|selon|a|au|volume|quantite|suffisante|qs|tres|bien|soupe|cafe|the|demi|approximativement|approx|peu|pres)(?= )/g, ' ').trim();
+  const reste = n.replace(/ (\d+|[a-z]|cl|ml|dl|l|g|gr|kg|litres?|de|du|des|la|le|les|un|une|eau|eaux|froide|chaude|tiede|bouillante|glacee|glacees?|fraiche|salee|temperee|ambiante|temperature|robinet|filtree|minerale|plate|cuisson|pour|peu|filet|verres?|bols?|tasses?|cs|cc|cas|cac|environ|ou|plus|et|si|besoin|necessaire|selon|a|au|volume|quantite|suffisante|qs|tres|bien|soupe|cafe|the|demi|approximativement|approx|peu|pres|quelques|poignees?|petite?s?|grande?s?|gros|grosses?|servir|service)(?= )/g, ' ').trim();
   return !reste;
 }
 
@@ -476,6 +479,7 @@ const devineIng = (() => {
     const m = memo[so]; if (m.has(txt)) return m.get(txt);
     const b = idx[so] || (idx[so] = index(so));
     let best = null;
+    if (estEau(t)) { m.set(txt, null); return null; }   /* 30/12/2026 : « eau glacée » ou « glace pilée » n'est pas de la glace */
     for (let i = 0; i < txt.length - 1 && !best; i++) {
       if (txt[i] !== ' ') continue;
       let bl = 0, bn = 1e9;

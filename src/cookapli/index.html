@@ -186,14 +186,14 @@ footer a{font-weight:800}
 </div></main>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="../friscan/data.js?v=42"></script>
+<script src="../friscan/data.js?v=43"></script>
 <script src="mesrecettes.js?v=1"></script>
 <script src="liens-recettes.js?v=3"></script>
 <script src="planif.js?v=5"></script> <!-- 27/12/2026 : semaines datées du planificateur -->
-<script src="../friscan/livre.js?v=19"></script>
+<script src="../friscan/livre.js?v=20"></script>
 <script src="../recettes/calories.js?v=18"></script>
 <script src="budget.js?v=7"></script>
-<script src="filtres.js?v=10"></script>
+<script src="filtres.js?v=11"></script>
 <script src="sanssel.js?v=1"></script>
 <script src="sansalcool.js?v=5"></script>
 <script src="accueil.js?v=25"></script>
@@ -421,7 +421,7 @@ function joursRestants(f){if(!f.dlc)return null;var p=f.dlc.split("-").map(Numbe
 var vite=fridge.filter(function(f){var d=joursRestants(f);return d!=null&&d<=2}).sort(function(a,b){return joursRestants(a)-joursRestants(b)});
 var urgents=vite.map(function(f){return f.ing}).filter(Boolean);
 if(vite.length){var v=$("vite"),d0=joursRestants(vite[0]);
-  v.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>'+esc(vite.slice(0,2).map(function(f){return f.name}).join(" et ")+(vite.length>2?" et "+(vite.length-2)+" autre"+(vite.length>3?"s":""):""))+" "+(d0<0?"à finir au plus vite":d0===0?"à finir aujourd'hui":"à finir d'ici "+(d0===1?"demain":d0+" jours"))+'</span><b>Idées</b>';v.hidden=false}
+  v.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>'+esc(vite.slice(0,2).map(function(f){return f.name}).join(vite.length>2?", ":" et ")+(vite.length>2?" et "+(vite.length-2)+" autre"+(vite.length>3?"s":""):""))+" "+(d0<0||d0===0&&vite.slice(1).some(function(f){return joursRestants(f)>0})?"à finir au plus vite":d0===0?"à finir aujourd'hui":"à finir d'ici "+(d0===1?"demain":d0+" jours"))+'</span><b>Idées</b>';v.hidden=false}
 
 /* ---------- inspiration de saison ---------- */
 /* 27/12/2026 (demande d'Olivier) : flèches ‹ ›, deux recettes à la fois. « vus » garde l'ordre des recettes montrées aujourd'hui, « i » la paire affichée ;
@@ -466,7 +466,7 @@ setTimeout(montrerMicro,300);
 if(window.CookBudget)CookBudget.charger().then(function(d){if(d)dessinerSoir();/* 22/12/2026 : budget aussi sur Ce soir / Rien de prévu */dessinerPoss();dessinerSaison()}).catch(function(){});
 })();
 </script>
-<script src="../friscan/voix.js?v=10"></script>
+<script src="../friscan/voix.js?v=11"></script>
 <script src="commentaire.js?v=9" data-context="Poelita · Accueil" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
 </body>

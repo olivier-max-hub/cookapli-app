@@ -177,6 +177,7 @@ main{padding-block:16px 40px}
 .note{background:var(--veil);border-radius:14px;padding:10px 14px;font-size:.95rem}
 .note a{color:var(--acc);font-weight:700}
 
+.fnote{background:#e8f6ec;border:1px solid #9fd8b0;border-radius:12px;padding:6px 10px;color:#14532d!important}.fnote a{color:#14532d;font-weight:800}
 #toast{position:fixed;left:50%;bottom:calc(var(--bar) + 20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);width:min(520px,calc(100% - 32px));display:flex;align-items:center;gap:12px;background:#fff;color:#1f2a24;border:1px solid #d3e6ea;border-left:6px solid #0f6b78;border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 10px 28px rgba(15,107,120,.25);font-size:1.05rem;line-height:1.3;white-space:normal;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:30}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #toast::before{content:"✓";flex:none;width:28px;height:28px;border-radius:50%;background:#0f6b78;color:#fff;display:grid;place-items:center;font-weight:700;font-size:1rem}
@@ -236,6 +237,7 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
     <section class="view" id="v-recette" aria-label="Depuis une recette" hidden>
       <input class="search" id="r-q" type="search" placeholder="Chercher dans tes recettes" aria-label="Chercher dans tes recettes">
       <p class="hint" id="r-state"></p>
+      <div id="r-note"></div>
       <div class="panel" id="r-panel" hidden></div>
       <div class="rlist" id="r-list"></div>
     </section>
@@ -263,10 +265,10 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
 <div id="toast" role="status" aria-live="polite"><span id="toast-txt"></span><button type="button" id="toast-undo" hidden>Annuler</button></div>
 
 <!-- Référentiel d'ingrédients partagé avec Friscan (même site) -->
-<script src="../friscan/data.js?v=42"></script>
+<script src="../friscan/data.js?v=43"></script>
 <script src="../friscan/qte.js?v=4"></script>
 <script src="mesrecettes.js?v=1"></script>
-<script src="filtres.js?v=10"></script>
+<script src="filtres.js?v=11"></script>
 <script src="sanssel.js?v=1"></script>
 <script src="sansalcool.js?v=5"></script>
 <script src="budget.js?v=7"></script>
@@ -537,7 +539,7 @@ function buildMine(csvT, fiches) {
     for (const l of fi.ing) { if (l.l) continue; const r = lineIng(l.t || ''); if (!r.skip) lines.push({ t: l.t, id: r.id || null }); }
     const fm = fi.m || {}, tp = minutes(fm.prep), tc = minutes(fm.cuisson);
     if (lines.length && !/pr[eé]paration/i.test(cur)) out.push({ n: name, cat: cur, slug, pers: fm.pers || '', lines, img: imgCol(row), ia: iaCol(row), tot: tp == null ? null : tp + (tc || 0),
-      veg: /vegetarien|vegan/.test(slugify(cur + ' ' + (row[3] || '') + ' ' + name)), vegan: /(^|-)vegan(-|$)/.test(slugify((row[3] || '') + ' ' + name)), f: { ing: fi.ing.map(x => ({ t: x.t, l: x.l })), m: { pers: fm.pers }, pers: fi.pers, r: fi.r } });
+      veg: /vegetarien|vegan/.test(slugify(cur + ' ' + (row[3] || '') + ' ' + name)), vegan: /(^|-)vegan(-|$)/.test(slugify((row[3] || '') + ' ' + name)), type: (row[3] || '').trim(), f: { ing: fi.ing.map(x => ({ t: x.t, l: x.l })), m: { pers: fm.pers }, pers: fi.pers, r: fi.r, al: window.CookFiltres ? CookFiltres.allergenesEtapes(fi) : undefined } });
   }
   return out;
 }
@@ -547,7 +549,7 @@ function minePerso() {
   return CookPerso.liste().map(r => {
     const f = CookPerso.fiche(r), tp = minutes(f.m.prep), lines = [];
     for (const l of f.ing) { if (l.l) continue; const x = lineIng(l.t); if (!x.skip) lines.push({ t: l.t, id: x.id || null }); }
-    return { n: r.n, cat: r.cat, slug: r.slug, pers: f.m.pers, lines, img: CookPerso.photo(r), ia: '', tot: tp == null ? null : tp + (minutes(f.m.cuisson) || 0), veg: !!r.veg, vegan: r.veg === 'vegan', f };
+    return { n: r.n, cat: r.cat, slug: r.slug, pers: f.m.pers, lines, img: CookPerso.photo(r), ia: '', tot: tp == null ? null : tp + (minutes(f.m.cuisson) || 0), veg: !!r.veg, vegan: r.veg === 'vegan', type: CookPerso.type(r), f };
   }).filter(r => r.lines.length);
 }
 /* 26/12/2026 : option « Sans alcool » : ingrédients de la version sans alcool, appliqués à la lecture (sansalcool.js) */
@@ -559,7 +561,7 @@ function sansAlc(L) {
 }
 async function loadMine() {
   const cache = store.get('cookapli.recettes', null);
-  const frais = cache && cache.v === 3; /* 3 : personnes des 58 anciennes recettes (12/12/2026) */
+  const frais = cache && cache.v === 4; /* 4 : type et allergènes des étapes, pour les filtres (30/12/2026) */
   if (frais && cache.list && cache.list.length) mine = sansAlc(cache.list).concat(minePerso());
   if (frais && Date.now() - cache.t < 6 * 3600e3) { renderRecettes(); renderPresque(); return; } /* 29/12/2026 : sans ça, « Presque prêtes » restait vide au retour d'une recette */
   if (!SRC || !SRC.csv) { rState = mine.length ? '' : 'Tes recettes ne sont pas accessibles depuis cette page.'; return; }
@@ -571,7 +573,7 @@ async function loadMine() {
     ]);
     const out = buildMine(csvT, typeof completerFiches === 'function' ? completerFiches((fj && fj.fiches) || {}) : (fj && fj.fiches) || {});
     if (!out.length) throw 0;
-    mine = sansAlc(out).concat(minePerso()); rState = ''; store.set('cookapli.recettes', { v: 3, list: out, t: Date.now() });
+    mine = sansAlc(out).concat(minePerso()); rState = ''; store.set('cookapli.recettes', { v: 4, list: out, t: Date.now() });
   } catch (e) {
     rState = mine.length ? 'Hors connexion : dernière version enregistrée de tes recettes.' : 'Tes recettes n’ont pas pu être chargées. Vérifie ta connexion puis recharge la page.';
   }
@@ -601,12 +603,18 @@ function carteLivre(r, extra) {
 }
 if (window.CookBudget) CookBudget.charger().then(d => { if (d) { renderRecettes(); renderPresque(); } });
 
+/* 30/12/2026 : régimes et allergies de Mon profil, mêmes règles que le Livre (recettes déjà salées gardées, en dernier) */
+const FA = window.CookFiltres ? CookFiltres.lire() : [], txtR = r => FA.length ? CookFiltres.texteFiche(r.n, r.f, r.type) : '';
+const okProfil = r => !FA.length || CookFiltres.okListe(txtR(r), FA);
+const noteFiltres = () => FA.length ? `<p class="note fnote">🥗 Recettes ${esc(CookFiltres.libelle(FA))} · <a href="perso.html">modifier</a></p>` : '';
 let picked = null;
 function renderRecettes() {
   $('#r-state').textContent = rState || (mine.length ? 'Choisis une recette pour ajouter ce qui te manque.' : '');
   const q = norm($('#r-q').value).trim();
-  const items = mine.filter(r => !q || norm(r.n + ' ' + r.cat).includes(q));
-  $('#r-list').innerHTML = items.map(r => `<button type="button" class="ccard" data-slug="${esc(r.slug)}" aria-pressed="${picked === r.slug}">${carteLivre(r)}</button>`).join('')
+  $('#r-note').innerHTML = noteFiltres();
+  let items = mine.filter(r => okProfil(r) && (!q || norm(r.n + ' ' + r.cat).includes(q)));
+  if (FA.length) items = CookFiltres.selDernier(items, txtR, FA);
+  $('#r-list').innerHTML = items.map(r => `<button type="button" class="ccard" data-slug="${esc(r.slug)}" aria-pressed="${picked === r.slug}">${carteLivre(r, FA.length ? CookFiltres.badgeSel(txtR(r), FA) : '')}</button>`).join('')
     || (mine.length ? '<p class="hint">Aucune recette ne correspond.</p>' : '');
   const r = mine.find(x => x.slug === picked), p = $('#r-panel');
   if (!r) { p.hidden = true; return; }
@@ -639,16 +647,16 @@ $('#r-list').addEventListener('click', e => {
 $('#r-q').addEventListener('input', renderRecettes);
 
 /* ---------- presque prêtes (même règle que Friscan : 1 ou 2 manquants) ---------- */
-const FSEL = !!window.CookFiltres && CookFiltres.lire().includes('sel'), txtSel = r => FSEL && r.f ? CookFiltres.texteFiche(r.n, r.f, '') : '', salee = x => / zalsel(?:non)? /.test(x.sel) ? 1 : 0;
+const FSEL = FA.includes('sel'), txtSel = r => FSEL && r.f ? txtR(r) : '', salee = x => / zalsel(?:non)? /.test(x.sel) ? 1 : 0;
 function allRecipes() {
   /* 11/12/2026 : une seule source, le Livre (plus de « recettes rapides » à part) */
-  return mine.map(r => ({ n: r.n, sub: r.cat, sel: txtSel(r), mineSlug: r.slug, href: SITE_LIVRE + '#' + r.slug, carte: x => carteLivre(r, x), ings: [...new Set(r.lines.filter(l => l.id).map(l => l.id))], qty: id => (r.lines.find(l => l.id === id) || {}).t || '' }));
+  return mine.filter(okProfil).map(r => ({ n: r.n, sub: r.cat, sel: txtSel(r), mineSlug: r.slug, href: SITE_LIVRE + '#' + r.slug, carte: x => carteLivre(r, x), ings: [...new Set(r.lines.filter(l => l.id).map(l => l.id))], qty: id => (r.lines.find(l => l.id === id) || {}).t || '' }));
 }
 function renderPresque() {
   const f = fridge();
   const note = $('#p-note');
   if (!HAS) { note.innerHTML = '<p class="note">Tes réserves ne sont pas disponibles sur cette page.</p>'; $('#p-list').innerHTML = ''; return; }
-  note.innerHTML = f.length ? '' : `<p class="note">${placard().length ? 'Pour l’instant, le calcul se base seulement sur tes réserves de base.' : 'Tes réserves sont vides sur cet appareil.'} ${SCAN_OK ? '<a href="../friscan/#scan">Scanner mon frigo</a>' : '<a href="../friscan/#frigo">Remplir mes réserves</a>'}</p>`;
+  note.innerHTML = noteFiltres() + (f.length ? '' : `<p class="note">${placard().length ? 'Pour l’instant, le calcul se base seulement sur tes réserves de base.' : 'Tes réserves sont vides sur cet appareil.'} ${SCAN_OK ? '<a href="../friscan/#scan">Scanner mon frigo</a>' : '<a href="../friscan/#frigo">Remplir mes réserves</a>'}</p>`);
   /* 29/11 : un ingrédient en quantité insuffisante compte comme manquant, pour la quantité qui manque */
   const R = typeof qteReserves === 'function' ? qteReserves() : null;
   const res = allRecipes().map(r => {
@@ -793,7 +801,7 @@ window.VOIX_HOTE = {
   }
 };
 </script>
-<script src="../friscan/voix.js?v=10"></script>
+<script src="../friscan/voix.js?v=11"></script>
 <script>if (document.documentElement.classList.contains('voix-mobile')) document.getElementById('micv').hidden = false;</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
 <script src="onglets.js?v=23"></script>
