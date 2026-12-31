@@ -17,10 +17,12 @@ h2{color:#0b4f59;font-size:1.2rem;margin:26px 0 6px}
 .maj{color:#3d5559;margin:0 0 18px}
 a{color:#0f6b78}
 ul{padding-left:20px}
+.retour{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));z-index:5;display:inline-flex;align-items:center;gap:6px;min-height:44px;box-sizing:border-box;margin:0 0 14px;padding:8px 18px;border:2px solid #0f6b78;border-radius:99px;background:#fff;color:#0f6b78;font-weight:800;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 </style>
 </head>
 <body>
 <div class="wrap">
+<a class="retour" id="retour" href="./index.html"><span aria-hidden="true">‹</span> Retour</a>
 <h1>Politique de confidentialité</h1>
 <p class="maj">Application Poelita (Android et web). Dernière mise à jour : 29 décembre 2026 (l'application s'appelait Cookapli jusqu'à cette date).</p>
 
@@ -67,7 +69,9 @@ ul{padding-left:20px}
 <p>Poelita – <a href="mailto:contact@poelita.com">contact@poelita.com</a> – <a href="https://poelita.com">poelita.com</a></p>
 </div>
 <!-- 15/12/2026 : « Laisser un commentaire » sur toutes les pages, y compris celle-ci -->
-<script src="../friscan/data.js?v=42"></script>
+<script src="../friscan/data.js?v=43"></script>
 <script src="commentaire.js?v=9" data-context="Poelita · Confidentialité" defer></script>
+<script>/* 30/12/2026 : retour à la page d'où l'on vient (l'iPhone n'a pas de bouton retour) ; sinon l'accueil */
+document.getElementById("retour").onclick=function(e){var d="";try{d=document.referrer&&new URL(document.referrer).origin}catch(x){}if(d===location.origin&&history.length>1){e.preventDefault();history.back()}};</script>
 </body>
 </html>
