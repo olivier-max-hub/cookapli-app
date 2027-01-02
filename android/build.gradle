@@ -24,6 +24,18 @@ allprojects {
     }
 }
 
+// Le plugin local-notifications exige une JDK 21 (jvmToolchain(21)) ; on compile avec
+// la JDK d'Android Studio (plus récente) tout en gardant la cible Java/Kotlin 21.
+subprojects { p ->
+    p.afterEvaluate {
+        def kt = p.extensions.findByName('kotlin')
+        if (kt != null) {
+            kt.jvmToolchain(Integer.parseInt(JavaVersion.current().majorVersion))
+            kt.compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+        }
+    }
+}
+
 task clean(type: Delete) {
     delete rootProject.buildDir
 }
